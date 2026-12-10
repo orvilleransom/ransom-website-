@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#10131d">
+  <meta name="description" content="The personal website of Ransom McCauley.">
+  <title>Ransom McCauley</title>
+  <style>
+    :root{color-scheme:dark;--bg:#10131d;--panel:#191e2c;--ink:#f4f5f8;--muted:#aab2c4;--accent:#a8f06a}
+    *{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:radial-gradient(ellipse at 75% 5%,#26334b 0,transparent 38%),var(--bg);color:var(--ink);font:16px/1.6 system-ui,-apple-system,Segoe UI,sans-serif}
+    a{color:inherit}.wrap{width:min(1080px,calc(100% - 40px));margin:auto}.nav{display:flex;justify-content:space-between;align-items:center;padding:26px 0}.brand{font-weight:800;letter-spacing:.04em}.nav a{color:var(--muted);text-decoration:none;margin-left:22px}.nav a:hover{color:var(--accent)}
+    .hero{min-height:72vh;display:flex;flex-direction:column;justify-content:center;padding:70px 0 100px}.eyebrow{color:var(--accent);font-weight:700;letter-spacing:.16em;text-transform:uppercase;font-size:.78rem}.hero h1{font-size:clamp(3.3rem,9vw,7.5rem);line-height:.98;letter-spacing:-.07em;max-width:900px;margin:20px 0}.hero p{max-width:570px;color:var(--muted);font-size:1.2rem}.actions{display:flex;gap:14px;flex-wrap:wrap;margin-top:28px}.btn{display:inline-block;padding:12px 19px;border-radius:999px;text-decoration:none;font-weight:750;background:var(--accent);color:#11170c}.btn.alt{background:transparent;border:1px solid #485168;color:var(--ink)}
+    section{padding:58px 0;border-top:1px solid #ffffff18}.section-title{font-size:1.8rem;letter-spacing:-.04em;margin:0 0 12px}.muted{color:var(--muted)}.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px;margin-top:26px}.card{background:var(--panel);border:1px solid #ffffff12;border-radius:18px;padding:22px}.card h3{margin:0 0 8px}.footer{padding:34px 0 48px;color:var(--muted);font-size:.9rem;display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+  </style>
+</head>
+<body>
+  <header class="wrap nav">
+    <div class="brand">RANSOM&nbsp; MCCAULEY</div>
+    <nav aria-label="Main navigation"><a href="#about">About</a><a href="#interests">Interests</a><a href="#contact">Contact</a></nav>
+  </header>
+  <main>
+    <div class="wrap hero">
+      <div class="eyebrow">Welcome to my corner of the internet</div>
+      <h1>Hey, I'm<br>Ransom.</h1>
+      <p>A personal space for the things I'm making, exploring, and enjoying. More coming soon.</p>
+      <div class="actions"><a class="btn" href="#about">Get to know me</a><a class="btn alt" href="#contact">Say hello</a></div>
+    </div>
+    <section id="about"><div class="wrap"><h2 class="section-title">A little about me</h2><p class="muted">This is my website — a place to share projects, ideas, and whatever I'm into. I'll keep adding to it as I go.</p></div></section>
+    <section id="interests"><div class="wrap"><h2 class="section-title">What I'm into</h2><p class="muted">A few things I enjoy and want to share.</p><div class="cards"><article class="card"><h3>Projects</h3><p class="muted">Things I'm building and experimenting with.</p></article><article class="card"><h3>Creative stuff</h3><p class="muted">Designs, ideas, and things made just for fun.</p></article><article class="card"><h3>Discoveries</h3><p class="muted">Cool things I find along the way.</p></article></div></div></section>
+    <section id="contact"><div class="wrap"><h2 class="section-title">Get in touch</h2><p class="muted">Want to say hello? Add your preferred contact link here when you're ready.</p></div></section>
+  </main>
+  <footer class="wrap footer"><span>© <span id="year"></span> Ransom McCauley</span><span>Made with curiosity.</span></footer>
+  <script>document.getElementById('year').textContent=new Date().getFullYear()</script>
+</body>
+</html>
