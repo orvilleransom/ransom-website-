@@ -1,66 +1,38 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#090d18">
-  <meta name="description" content="The personal website of Ransom McCauley.">
-  <title>Ransom McCauley</title>
-  <style>
-    :root{color-scheme:dark;--bg:#090d18;--panel:#111a2b;--ink:#f5f7ff;--muted:#a5b0c7;--blue:#58a6ff;--line:#ffffff18}
-    *{box-sizing:border-box}
-    html{scroll-behavior:smooth}
-    body{margin:0;background:radial-gradient(ellipse at 78% 8%,#16345a 0,transparent 36%),radial-gradient(ellipse at 12% 48%,#14223d 0,transparent 35%),var(--bg);color:var(--ink);font:16px/1.65 system-ui,-apple-system,Segoe UI,sans-serif}
-    a{color:inherit}
-    .wrap{width:min(1100px,calc(100% - 44px));margin:auto}
-    .nav{display:flex;justify-content:space-between;align-items:center;padding:25px 0}
-    .brand{font-weight:850;letter-spacing:.11em;font-size:.88rem}
-    .nav nav{display:flex;gap:25px}
-    .nav nav a{color:var(--muted);text-decoration:none;font-size:.94rem}
-    .nav nav a:hover{color:var(--blue)}
-    .hero{min-height:76vh;display:flex;flex-direction:column;justify-content:center;padding:80px 0 110px}
-    .eyebrow{color:var(--blue);font-size:.78rem;font-weight:800;letter-spacing:.2em;text-transform:uppercase}
-    h1{font-size:clamp(3.8rem,10vw,8rem);line-height:.92;letter-spacing:-.075em;margin:22px 0;max-width:900px}
-    h1 span{color:var(--blue)}
-    .intro{font-size:clamp(1.05rem,2vw,1.25rem);color:var(--muted);max-width:590px}
-    .actions{display:flex;gap:13px;flex-wrap:wrap;margin-top:30px}
-    .btn{display:inline-flex;align-items:center;justify-content:center;padding:12px 20px;border-radius:999px;text-decoration:none;font-weight:750;background:var(--blue);color:#07101e;transition:transform .2s,filter .2s}
-    .btn:hover{transform:translateY(-2px);filter:brightness(1.08)}
-    .btn.alt{background:transparent;color:var(--ink);border:1px solid #ffffff35}
-    section{padding:65px 0;border-top:1px solid var(--line)}
-    .section-title{font-size:clamp(1.8rem,4vw,2.5rem);letter-spacing:-.055em;margin:0 0 10px}
-    .muted{color:var(--muted)}
-    .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px;margin-top:28px}
-    .card{background:linear-gradient(145deg,#16243a,#101827);border:1px solid var(--line);border-radius:20px;padding:24px;min-height:160px}
-    .card .num{color:var(--blue);font-size:.78rem;font-weight:800;letter-spacing:.15em}
-    .card h3{margin:12px 0 7px;font-size:1.15rem}
-    .card p{margin:0;color:var(--muted)}
-    .contact-panel{background:linear-gradient(120deg,#132c4c,#101827);border:1px solid #58a6ff35;border-radius:24px;padding:clamp(24px,5vw,44px);margin-top:24px}
-    .footer{padding:32px 0 45px;color:var(--muted);font-size:.9rem;display:flex;justify-content:space-between;gap:15px;flex-wrap:wrap}
-    @media(max-width:600px){.nav{align-items:flex-start;gap:18px;flex-direction:column}.nav nav{gap:18px}.hero{min-height:68vh;padding-top:55px}}
-  </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0a1020">
+<meta name="description" content="Ransom McCauley — game developer, creative projects, gameplay and videos.">
+<title>Ransom McCauley | Game Developer</title>
+<style>
+:root{color-scheme:dark;--bg:#0a1020;--panel:#111c30;--ink:#f4f7ff;--muted:#afbed5;--accent:#79e3ff;--green:#a7f2ba;--line:#ffffff19}*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;color:var(--ink);background:radial-gradient(ellipse at 90% 0%,#203d5a 0,transparent 40%),var(--bg);font:16px/1.6 system-ui,sans-serif}a{color:inherit}a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--accent);outline-offset:4px}.wrap{width:min(1100px,calc(100% - 40px));margin:auto}header{display:flex;align-items:center;justify-content:space-between;gap:22px;padding:24px 0}.brand{display:flex;gap:12px;align-items:center;font-weight:800;text-decoration:none}.logo{display:grid;place-items:center;background:#182f49;border:1px solid #79e3ff50;border-radius:12px;width:42px;height:42px;color:var(--accent);font-weight:900}nav{display:flex;gap:20px;flex-wrap:wrap}nav a{color:var(--muted);text-decoration:none;font-size:.9rem}nav a:hover{color:var(--accent)}.hero{display:grid;grid-template-columns:1.2fr .8fr;align-items:center;gap:45px;padding:90px 0 85px}.eyebrow{font-size:.76rem;letter-spacing:.17em;text-transform:uppercase;font-weight:800;color:var(--accent)}h1{font-size:clamp(3.1rem,7.3vw,6.5rem);line-height:.99;letter-spacing:-.065em;margin:16px 0 20px}h1 span{color:var(--accent)}.intro{font-size:1.2rem;color:var(--muted);max-width:620px}.actions,.links{display:flex;flex-wrap:wrap;gap:12px;margin-top:24px}.btn{display:inline-flex;justify-content:center;align-items:center;gap:8px;padding:12px 19px;border-radius:11px;background:var(--accent);color:#081321;font:inherit;font-weight:800;border:0;text-decoration:none;cursor:pointer}.btn:hover{filter:brightness(1.12)}.btn.alt{background:#ffffff09;color:var(--ink);border:1px solid #ffffff30}.hero-art{min-height:310px;display:grid;place-items:center;position:relative;overflow:hidden;border-radius:28px;background:radial-gradient(circle,#355b7d 0,#152741 45%,#0d1729 75%);border:1px solid #79e3ff33}.hero-art:before{content:"";position:absolute;inset:0;background-image:linear-gradient(#79e3ff0d 1px,transparent 1px),linear-gradient(90deg,#79e3ff0d 1px,transparent 1px);background-size:28px 28px}.hero-art svg{position:relative;width:72%;max-width:280px;filter:drop-shadow(0 15px 20px #0008)}.art-label{position:absolute;bottom:16px;left:20px;color:var(--muted);font-size:.75rem;letter-spacing:.14em}section{padding:65px 0;border-top:1px solid var(--line);scroll-margin-top:20px}h2{font-size:clamp(1.85rem,4vw,2.8rem);letter-spacing:-.045em;line-height:1.1;margin:9px 0 15px}h3{margin:10px 0 6px;font-size:1.35rem}p{margin:0 0 12px}.muted{color:var(--muted)}.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:25px}.card{min-width:0;border:1px solid var(--line);border-radius:20px;background:linear-gradient(145deg,#182740,#101a2b);overflow:hidden}.content{padding:22px}.cover{height:142px;display:grid;place-items:center;font-size:3.6rem;background:#12374a}.cover.yarn{background:linear-gradient(130deg,#502e60,#654c83)}.cover.trick{background:linear-gradient(130deg,#174c39,#20372f)}.tag{font-size:.7rem;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--green)}.textlink{display:inline-block;color:var(--accent);font-weight:700;text-decoration:none;margin-top:12px}.textlink:hover{text-decoration:underline}.empty{padding:30px;border:1px dashed #79e3ff40;border-radius:16px;background:#111e30;margin-top:22px}.video-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:16px}video{width:100%;border-radius:12px;display:block;background:#060b15}.socials{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px;margin-top:24px}.socials article{padding:22px;border:1px solid var(--line);background:var(--panel);border-radius:16px}.socials ul{padding:0;list-style:none;margin:15px 0 0}.socials li{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-top:1px solid var(--line);font-size:.9rem}.pending{color:var(--muted);font-size:.8rem}.contact{display:grid;grid-template-columns:1fr 1fr;gap:32px;padding:clamp(22px,4vw,42px);border:1px solid #79e3ff30;background:linear-gradient(120deg,#172b45,#111c30);border-radius:24px}label{display:block;font-size:.88rem;font-weight:700;margin:0 0 7px}input,textarea{display:block;width:100%;padding:12px;color:var(--ink);font:inherit;border-radius:9px;border:1px solid #ffffff30;background:#0b1425;margin-bottom:16px}textarea{resize:vertical}footer{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;color:var(--muted);font-size:.85rem;padding:30px 0 45px}@media(max-width:780px){.hero{grid-template-columns:1fr;padding:55px 0}.hero-art{min-height:230px}.grid,.socials{grid-template-columns:1fr}.contact{grid-template-columns:1fr}header{align-items:flex-start;flex-direction:column}nav{gap:16px}section{padding:45px 0}}@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
 </head>
 <body>
-  <header class="wrap nav">
-    <div class="brand">RANSOM&nbsp; MCCAULEY</div>
-    <nav aria-label="Main navigation"><a href="#about">About</a><a href="#interests">Interests</a><a href="#contact">Contact</a></nav>
-  </header>
-  <main>
-    <div class="wrap hero">
-      <div class="eyebrow">Welcome to my website</div>
-      <h1>Hey, I'm<br><span>Ransom.</span></h1>
-      <p class="intro">A place for my projects, ideas, and the things I'm exploring. Take a look around.</p>
-      <div class="actions"><a class="btn" href="#about">Explore the site</a><a class="btn alt" href="#contact">Get in touch</a></div>
-    </div>
-    <section id="about"><div class="wrap"><h2 class="section-title">A little about me</h2><p class="muted">This is my corner of the internet — a place to share what I'm making, learning, and enjoying. I'll keep adding new things as I go.</p></div></section>
-    <section id="interests"><div class="wrap"><h2 class="section-title">What I'm into</h2><p class="muted">A few things you'll find around here.</p><div class="cards">
-      <article class="card"><div class="num">01 / BUILD</div><h3>Projects</h3><p>Things I'm building, trying, and experimenting with.</p></article>
-      <article class="card"><div class="num">02 / CREATE</div><h3>Creative ideas</h3><p>Designs, concepts, and creations made for fun.</p></article>
-      <article class="card"><div class="num">03 / EXPLORE</div><h3>Discoveries</h3><p>Interesting things I find and want to share.</p></article>
-    </div></div></section>
-    <section id="contact"><div class="wrap"><div class="contact-panel"><h2 class="section-title">Say hello.</h2><p class="muted">More ways to connect can be added here whenever you're ready.</p></div></div></section>
-  </main>
-  <footer class="wrap footer"><span>© <span id="year"></span> Ransom McCauley</span><span>Made with curiosity.</span></footer>
-  <script>document.getElementById('year').textContent=new Date().getFullYear()</script>
-</body>
-</html>
+<header class="wrap"><a href="#" class="brand"><span class="logo" aria-hidden="true">RM</span>Ransom McCauley</a><nav aria-label="Main navigation"><a href="#games">Games</a><a href="#videos">Videos</a><a href="#channels">Channels</a><a href="#contact">Contact</a></nav></header>
+<main>
+<div class="wrap hero"><div><div class="eyebrow">Game developer • Creator</div><h1>Ransom<br><span>McCauley.</span></h1><p class="intro">I mostly develop games. I like creating new worlds, building fun things to play, and sharing gameplay. Explore my projects, play some games, and see what's new.</p><div class="actions"><a class="btn" href="https://chopswag.com/">Play on Chop Swag ↗</a><a class="btn alt" href="#games">Explore my games</a></div></div><div class="hero-art" aria-hidden="true"><svg viewBox="0 0 300 190" fill="none"><path d="M70 40h160c23 0 39 20 45 47l12 49c8 38-23 48-43 28l-43-40H99l-43 40c-20 20-51 10-43-28l12-49c6-27 22-47 45-47Z" fill="#0c1425" stroke="#79e3ff" stroke-width="5"/><path d="M80 68v56M52 96h56" stroke="#e7f7ff" stroke-width="13" stroke-linecap="round"/><circle cx="226" cy="77" r="10" fill="#a7f2ba"/><circle cx="246" cy="97" r="10" fill="#79e3ff"/><circle cx="206" cy="97" r="10" fill="#fbbf78"/><circle cx="226" cy="117" r="10" fill="#c7a9ff"/><path d="M137 92h26" stroke="#79e3ff" stroke-width="7" stroke-linecap="round"/></svg><div class="art-label">MAKE • PLAY • CREATE</div></div></div>
+<section id="games"><div class="wrap"><div class="eyebrow">01 / Projects</div><h2>Games &amp; worlds</h2><p class="muted">Explore the projects I'm excited about.</p><div class="grid">
+<article class="card"><div class="cover" aria-hidden="true">🎮</div><div class="content"><div class="tag">Arcade</div><h3>Chop Swag</h3><p class="muted">Explore a collection of racing, adventure, multiplayer and arcade games.</p><a class="textlink" href="https://chopswag.com/">Play Chop Swag ↗</a></div></article>
+<article class="card"><div class="cover yarn" aria-hidden="true">🧶</div><div class="content"><div class="tag">Creative world</div><h3>Yarn Village</h3><p class="muted">A cozy world of yarn characters, stories and creative adventures.</p><a class="textlink" href="#channels">See channels ↓</a></div></article>
+<article class="card"><div class="cover trick" aria-hidden="true">♠ ♥</div><div class="content"><div class="tag">Card games</div><h3>Last Trick</h3><p class="muted">Play Hearts and Euchre, try puzzles and practice your card strategy.</p><a class="textlink" href="https://lasttrick.com/">Play Last Trick ↗</a></div></article>
+</div><div id="additional-games" class="grid" hidden></div><p class="muted" style="margin-top:20px">More games coming soon.</p></div></section>
+<section id="videos"><div class="wrap"><div class="eyebrow">02 / Watch</div><h2>Gameplay videos</h2><p class="muted">Game footage, highlights, trailers and behind-the-scenes looks at the games. Gameplay only — no face camera.</p><div id="video-grid" class="video-grid"></div><div id="video-empty" class="empty"><h3>Videos coming soon</h3><p class="muted">This is where new gameplay clips and trailers will appear.</p></div></div></section>
+<section id="channels"><div class="wrap"><div class="eyebrow">03 / Follow the projects</div><h2>Social channels</h2><p class="muted">Find videos and updates from Chop Swag, Yarn Village and Last Trick. Official channel links will be added when confirmed.</p><div class="socials" id="social-list"></div></div></section>
+<section id="contact"><div class="wrap"><div class="contact"><div><div class="eyebrow">04 / Say hello</div><h2>Get in touch</h2><p class="muted">Have a game idea, feedback, or a project question? Write a message here. Please don't include private or sensitive information.</p><p class="muted" id="contact-status">Contact email coming soon.</p></div><form id="contact-form"><label for="subject">Subject</label><input id="subject" maxlength="100" required placeholder="Game idea or question"><label for="message">Message</label><textarea id="message" rows="5" maxlength="2000" required placeholder="Write your message…"></textarea><button class="btn" type="submit" id="send-button" disabled>Open email draft ↗</button><p class="muted" id="form-note" style="margin-top:10px;font-size:.85rem">Messaging will be enabled when the contact inbox is configured. This website does not store your message.</p></form></div></div></section>
+</main><footer class="wrap"><span>© <span id="year"></span> Ransom McCauley</span><span>Make games. Have fun.</span></footer>
+<script>
+/* Add verified project accounts, approved gameplay videos and a family-managed public contact inbox here. */
+const site={contactEmail:"",channels:[{name:"Chop Swag",youtube:"",tiktok:"",instagram:""},{name:"Yarn Village",youtube:"",tiktok:"",instagram:""},{name:"Last Trick",youtube:"",tiktok:"",instagram:""}],videos:[],games:[]};
+const make=(tag,text,cls)=>{const e=document.createElement(tag);if(text)e.textContent=text;if(cls)e.className=cls;return e};
+const safeUrl=value=>{try{const u=new URL(value,location.href);return u.protocol==="https:"||u.origin===location.origin?u.href:null}catch{return null}};
+for(const channel of site.channels){const card=make("article");card.append(make("h3",channel.name));const list=make("ul");for(const [key,label] of [["youtube","YouTube"],["tiktok","TikTok"],["instagram","Instagram"]]){const row=make("li");row.append(make("span",label));const url=channel[key]&&safeUrl(channel[key]);if(url){const a=make("a","Visit ↗","textlink");a.style.marginTop="0";a.href=url;row.append(a)}else row.append(make("span","Coming soon","pending"));list.append(row)}card.append(list);document.getElementById("social-list").append(card)}
+for(const item of site.videos){const url=safeUrl(item.src);if(!url)continue;const card=make("article",null,"card");const v=make("video");v.src=url;v.controls=true;v.preload="metadata";v.playsInline=true;if(item.poster&&safeUrl(item.poster))v.poster=safeUrl(item.poster);card.append(v);const content=make("div",null,"content");content.append(make("h3",item.title));card.append(content);document.getElementById("video-grid").append(card);document.getElementById("video-empty").hidden=true}
+for(const item of site.games){const url=safeUrl(item.url);if(!url)continue;const card=make("article",null,"card content");card.append(make("h3",item.title),make("p",item.description,"muted"));const a=make("a","Play ↗","textlink");a.href=url;card.append(a);const grid=document.getElementById("additional-games");grid.hidden=false;grid.append(card)}
+if(site.contactEmail){const status=document.getElementById("contact-status");status.textContent="Email: ";const link=make("a",site.contactEmail);link.href="mailto:"+site.contactEmail;status.append(link);document.getElementById("send-button").disabled=false;document.getElementById("form-note").textContent="Opens your email app with the message ready to send. Nothing is stored on this website."}
+document.getElementById("contact-form").addEventListener("submit",e=>{e.preventDefault();if(!site.contactEmail)return;location.href="mailto:"+site.contactEmail+"?subject="+encodeURIComponent(document.getElementById("subject").value)+"&body="+encodeURIComponent(document.getElementById("message").value)});
+document.getElementById("year").textContent=new Date().getFullYear();
+</script>
+</body></html>
