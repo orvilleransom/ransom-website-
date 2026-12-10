@@ -3,15 +3,41 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#10131d">
+  <meta name="theme-color" content="#090d18">
   <meta name="description" content="The personal website of Ransom McCauley.">
   <title>Ransom McCauley</title>
   <style>
-    :root{color-scheme:dark;--bg:#10131d;--panel:#191e2c;--ink:#f4f5f8;--muted:#aab2c4;--accent:#a8f06a}
-    *{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:radial-gradient(ellipse at 75% 5%,#26334b 0,transparent 38%),var(--bg);color:var(--ink);font:16px/1.6 system-ui,-apple-system,Segoe UI,sans-serif}
-    a{color:inherit}.wrap{width:min(1080px,calc(100% - 40px));margin:auto}.nav{display:flex;justify-content:space-between;align-items:center;padding:26px 0}.brand{font-weight:800;letter-spacing:.04em}.nav a{color:var(--muted);text-decoration:none;margin-left:22px}.nav a:hover{color:var(--accent)}
-    .hero{min-height:72vh;display:flex;flex-direction:column;justify-content:center;padding:70px 0 100px}.eyebrow{color:var(--accent);font-weight:700;letter-spacing:.16em;text-transform:uppercase;font-size:.78rem}.hero h1{font-size:clamp(3.3rem,9vw,7.5rem);line-height:.98;letter-spacing:-.07em;max-width:900px;margin:20px 0}.hero p{max-width:570px;color:var(--muted);font-size:1.2rem}.actions{display:flex;gap:14px;flex-wrap:wrap;margin-top:28px}.btn{display:inline-block;padding:12px 19px;border-radius:999px;text-decoration:none;font-weight:750;background:var(--accent);color:#11170c}.btn.alt{background:transparent;border:1px solid #485168;color:var(--ink)}
-    section{padding:58px 0;border-top:1px solid #ffffff18}.section-title{font-size:1.8rem;letter-spacing:-.04em;margin:0 0 12px}.muted{color:var(--muted)}.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px;margin-top:26px}.card{background:var(--panel);border:1px solid #ffffff12;border-radius:18px;padding:22px}.card h3{margin:0 0 8px}.footer{padding:34px 0 48px;color:var(--muted);font-size:.9rem;display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+    :root{color-scheme:dark;--bg:#090d18;--panel:#111a2b;--ink:#f5f7ff;--muted:#a5b0c7;--blue:#58a6ff;--line:#ffffff18}
+    *{box-sizing:border-box}
+    html{scroll-behavior:smooth}
+    body{margin:0;background:radial-gradient(ellipse at 78% 8%,#16345a 0,transparent 36%),radial-gradient(ellipse at 12% 48%,#14223d 0,transparent 35%),var(--bg);color:var(--ink);font:16px/1.65 system-ui,-apple-system,Segoe UI,sans-serif}
+    a{color:inherit}
+    .wrap{width:min(1100px,calc(100% - 44px));margin:auto}
+    .nav{display:flex;justify-content:space-between;align-items:center;padding:25px 0}
+    .brand{font-weight:850;letter-spacing:.11em;font-size:.88rem}
+    .nav nav{display:flex;gap:25px}
+    .nav nav a{color:var(--muted);text-decoration:none;font-size:.94rem}
+    .nav nav a:hover{color:var(--blue)}
+    .hero{min-height:76vh;display:flex;flex-direction:column;justify-content:center;padding:80px 0 110px}
+    .eyebrow{color:var(--blue);font-size:.78rem;font-weight:800;letter-spacing:.2em;text-transform:uppercase}
+    h1{font-size:clamp(3.8rem,10vw,8rem);line-height:.92;letter-spacing:-.075em;margin:22px 0;max-width:900px}
+    h1 span{color:var(--blue)}
+    .intro{font-size:clamp(1.05rem,2vw,1.25rem);color:var(--muted);max-width:590px}
+    .actions{display:flex;gap:13px;flex-wrap:wrap;margin-top:30px}
+    .btn{display:inline-flex;align-items:center;justify-content:center;padding:12px 20px;border-radius:999px;text-decoration:none;font-weight:750;background:var(--blue);color:#07101e;transition:transform .2s,filter .2s}
+    .btn:hover{transform:translateY(-2px);filter:brightness(1.08)}
+    .btn.alt{background:transparent;color:var(--ink);border:1px solid #ffffff35}
+    section{padding:65px 0;border-top:1px solid var(--line)}
+    .section-title{font-size:clamp(1.8rem,4vw,2.5rem);letter-spacing:-.055em;margin:0 0 10px}
+    .muted{color:var(--muted)}
+    .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px;margin-top:28px}
+    .card{background:linear-gradient(145deg,#16243a,#101827);border:1px solid var(--line);border-radius:20px;padding:24px;min-height:160px}
+    .card .num{color:var(--blue);font-size:.78rem;font-weight:800;letter-spacing:.15em}
+    .card h3{margin:12px 0 7px;font-size:1.15rem}
+    .card p{margin:0;color:var(--muted)}
+    .contact-panel{background:linear-gradient(120deg,#132c4c,#101827);border:1px solid #58a6ff35;border-radius:24px;padding:clamp(24px,5vw,44px);margin-top:24px}
+    .footer{padding:32px 0 45px;color:var(--muted);font-size:.9rem;display:flex;justify-content:space-between;gap:15px;flex-wrap:wrap}
+    @media(max-width:600px){.nav{align-items:flex-start;gap:18px;flex-direction:column}.nav nav{gap:18px}.hero{min-height:68vh;padding-top:55px}}
   </style>
 </head>
 <body>
@@ -21,14 +47,18 @@
   </header>
   <main>
     <div class="wrap hero">
-      <div class="eyebrow">Welcome to my corner of the internet</div>
-      <h1>Hey, I'm<br>Ransom.</h1>
-      <p>A personal space for the things I'm making, exploring, and enjoying. More coming soon.</p>
-      <div class="actions"><a class="btn" href="#about">Get to know me</a><a class="btn alt" href="#contact">Say hello</a></div>
+      <div class="eyebrow">Welcome to my website</div>
+      <h1>Hey, I'm<br><span>Ransom.</span></h1>
+      <p class="intro">A place for my projects, ideas, and the things I'm exploring. Take a look around.</p>
+      <div class="actions"><a class="btn" href="#about">Explore the site</a><a class="btn alt" href="#contact">Get in touch</a></div>
     </div>
-    <section id="about"><div class="wrap"><h2 class="section-title">A little about me</h2><p class="muted">This is my website — a place to share projects, ideas, and whatever I'm into. I'll keep adding to it as I go.</p></div></section>
-    <section id="interests"><div class="wrap"><h2 class="section-title">What I'm into</h2><p class="muted">A few things I enjoy and want to share.</p><div class="cards"><article class="card"><h3>Projects</h3><p class="muted">Things I'm building and experimenting with.</p></article><article class="card"><h3>Creative stuff</h3><p class="muted">Designs, ideas, and things made just for fun.</p></article><article class="card"><h3>Discoveries</h3><p class="muted">Cool things I find along the way.</p></article></div></div></section>
-    <section id="contact"><div class="wrap"><h2 class="section-title">Get in touch</h2><p class="muted">Want to say hello? Add your preferred contact link here when you're ready.</p></div></section>
+    <section id="about"><div class="wrap"><h2 class="section-title">A little about me</h2><p class="muted">This is my corner of the internet — a place to share what I'm making, learning, and enjoying. I'll keep adding new things as I go.</p></div></section>
+    <section id="interests"><div class="wrap"><h2 class="section-title">What I'm into</h2><p class="muted">A few things you'll find around here.</p><div class="cards">
+      <article class="card"><div class="num">01 / BUILD</div><h3>Projects</h3><p>Things I'm building, trying, and experimenting with.</p></article>
+      <article class="card"><div class="num">02 / CREATE</div><h3>Creative ideas</h3><p>Designs, concepts, and creations made for fun.</p></article>
+      <article class="card"><div class="num">03 / EXPLORE</div><h3>Discoveries</h3><p>Interesting things I find and want to share.</p></article>
+    </div></div></section>
+    <section id="contact"><div class="wrap"><div class="contact-panel"><h2 class="section-title">Say hello.</h2><p class="muted">More ways to connect can be added here whenever you're ready.</p></div></div></section>
   </main>
   <footer class="wrap footer"><span>© <span id="year"></span> Ransom McCauley</span><span>Made with curiosity.</span></footer>
   <script>document.getElementById('year').textContent=new Date().getFullYear()</script>
