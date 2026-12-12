@@ -291,7 +291,7 @@ main>#star-putt:target{position:fixed;inset:0;height:100dvh;z-index:1000;padding
       <path d="m10 10 2 5 6 1-4 4 1 6-5-3-5 3 1-6-4-4 6-1Z" fill="#ffdc37"/>
       <circle cx="39" cy="35" r="6" fill="white" stroke="#aed8dd" stroke-width="1.5"/>
     </svg></span>
-    <span><b>Star Putt</b><small>Mini golf · 100 levels</small></span>
+    <span><b>Star Putt</b><small>Mini golf · 1–3 players · 100 levels</small></span>
     <span class="putt-play">Play</span>
   </a>
   <div class="grid">
@@ -485,6 +485,70 @@ dialog p{font-weight:600;line-height:1.45;margin:12px 0}
 @media(max-width:355px){.brand{display:none}}
 @media(max-width:739px) and (orientation:landscape){.stat svg,.stat .golf-ball,.level svg{display:none}.bar>div,.bar>button{padding-inline:6px}}
 @media(max-width:443px) and (orientation:landscape){.icon{width:32px;height:32px}.bar .level b{display:none}.bar .level small{letter-spacing:0}.top{width:calc(100% - 10px)}}
+#together,#players,.seat,.person,.target-size,.code-line,.room-buttons,.room-row{display:flex;align-items:center;gap:8px}
+#together{pointer-events:auto;min-height:44px;padding:9px 17px;background:#ffdc4d;border-radius:24px;box-shadow:0 3px #154943;border:2px solid #123e3b;font-size:15px}
+#together:hover{background:#ffed91}
+#players{justify-content:center;pointer-events:auto;gap:5px;flex-wrap:nowrap;max-width:100%;border:none;padding:0;background:none}
+.seat{background:#124744ef;border:2px solid #e8fff33a;color:#fffdf2;border-radius:15px;padding:8px 12px;font-size:14px;box-shadow:0 3px #123e3b;gap:7px}
+.seat.active{border-color:#ffe667;color:#ffdf56}
+.marble{display:inline-block;width:16px;height:16px;border-radius:50%;border:2px solid #fff;flex:none;background:radial-gradient(circle at 30% 18%,#ffffffa8,transparent 48%),var(--ball);box-shadow:0 1px 2px #123e3b88}
+.seat small{white-space:nowrap;font-size:13px}
+.seat.active .marble{outline:2px solid #ffc93d}
+.bottom.online{gap:10px}
+#rooms{width:min(433px,94vw)}
+#rooms button:disabled{opacity:.5;cursor:default}
+#rooms p{font-size:14px;line-height:1.4;color:#416557;margin:10px 0}
+#rooms .wide{font-size:16px;min-height:45px;padding:9px 12px}
+#rooms h3{font-size:16px;margin:16px 0 8px}
+#rooms .wide.full{width:100%;margin:12px 0 6px}
+#rooms .target-size button{background:#e5ecdb;border-radius:12px;flex:1;padding:12px 6px;border:2px solid transparent}
+#rooms .target-size button[aria-pressed="true"]{background:#175448;color:white;border-color:#143d38}
+#join-form{border-top:2px solid #d0decf;margin-top:22px}
+#join-code{min-width:0;flex:1;width:50%;border:2px solid #86a397;color:#113e3d;text-align:center;font:900 21px/1.2 system-ui;letter-spacing:3px;padding:10px;border-radius:12px;background:white}
+#rooms .code-line .wide{flex:0 0 auto}
+#rooms .code-line{gap:10px;justify-content:space-between}
+#room-code{font:950 32px/1.25 system-ui;letter-spacing:3px;user-select:all}
+#room-info{background:#e4ecdd;border-radius:14px;padding:12px 14px;margin:10px 0 14px}
+#room-info small{display:block;font-size:11px;text-transform:uppercase;font-weight:900;letter-spacing:1px}
+#room-info .wide{font-size:14px;box-shadow:0 2px #154943}
+#rooms #room-error{font-weight:800;color:#af3e22}
+#room-error:empty{display:none}
+#rooms .room-row{justify-content:space-between;gap:6px;padding:12px 2px;border-top:1px solid #cfddcd;font-size:15px}
+.room-row .marble{width:23px;height:23px}
+.room-row small{font-weight:750;color:#45635c}
+.room-row .person{gap:8px}
+#room-buttons{display:flex;gap:10px;flex-wrap:wrap;margin:15px 0 7px}
+#room-buttons button{white-space:nowrap;flex:auto}
+#rooms .link{background:transparent;display:block;margin:auto;text-decoration:underline;padding:10px 16px 4px;font-size:14px}
+#rooms #leave-room{color:#92382e}
+#rooms #room-label{color:#144a42;font-size:15px;font-weight:850}
+#rooms :focus-visible{outline-color:#bd8520}
+@media(max-width:840px) and (orientation:portrait){
+ .bottom{gap:6px;width:calc(100% - 18px)}
+ .bottom.online{flex-direction:column;gap:6px}
+ #together{font-size:13px;gap:4px;padding:8px 12px;min-height:43px}
+ #together svg{width:18px}
+ .guide{font-size:12px;min-height:43px;padding:6px 10px;flex-shrink:1;gap:5px;line-height:1.2}
+ .bottom.online .guide{min-height:32px;font-size:13px;padding:5px 16px}
+ #pull-icon{width:18px}
+ #players{width:100%;justify-content:center}
+ .seat{min-height:35px;gap:4px;flex:1;max-width:150px;justify-content:center;font-size:12px;padding:6px 3px}
+ .seat small{font-size:11px}
+ .seat .marble{width:12px;height:12px}
+ #track{width:clamp(46px,19vw,90px)}
+}
+@media(max-width:366px){#together svg,#pull-icon{display:none}.seat{font-size:11px}.seat small{font-size:10px}#room-code{font-size:24px}#room-info .wide{font-size:12px;padding:6px 8px}}
+@media(max-height:540px) and (orientation:landscape){
+ .bottom{gap:6px;width:calc(100% - 16px)}
+ #together,.seat,.guide{min-height:30px;padding:5px 8px;font-size:12px;gap:5px}
+ #together svg,.seat .marble{width:14px;height:14px}
+ .seat small{font-size:11px}
+ .bottom.online .guide{font-size:11px;line-height:1.1}
+}
+@media(max-width:660px) and (orientation:landscape){
+ .bottom.online{gap:5px}.seat{padding:4px}.seat .marble{display:none}
+ .bottom.online #track{width:55px}.bottom.online #pull-icon{display:none}
+}
 </style>
 <svg width="0" height="0" style="position:absolute;width:0;height:0" aria-hidden="true">
  <defs><path id="star-mark" d="m12 1.4 3.2 6.68 7.3 1.07-5.28 5.15 1.24 7.28-6.46-3.44-6.46 3.44 1.24-7.28L1.5 9.15l7.3-1.07Z"/></defs>
@@ -513,11 +577,53 @@ dialog p{font-weight:600;line-height:1.45;margin:12px 0}
 </div>
 <div id="notice" role="status" hidden></div>
 <div class="bottom">
+ <button id="together" aria-label="Multiplayer"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.3"/><path d="M2 20v-1c0-7 14-7 14 0v1M16 5a3.2 3.2 0 0 1 0 6m2 3q4 1 4 6"/></svg>Multiplayer</button>
+ <button id="players" aria-label="View room and scores" hidden></button>
  <div class="guide">
   <svg id="pull-icon" viewBox="0 0 24 24"><path d="M9 3 3 9l6 6M3 9h12"/><circle cx="17" cy="16" r="4"/></svg>
   <span id="hint"></span><span id="track" hidden><span id="force" style="display:block"></span></span>
  </div>
 </div>
+<dialog id="rooms" aria-labelledby="room-title">
+ <div class="dialog-top">
+  <h2 id="room-title">Play together</h2>
+  <button id="dismiss-room" aria-label="Close multiplayer" class="close"><svg viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></svg></button>
+ </div>
+ <div id="setup-room">
+  <p>Play online with friends. Take turns on the same hole, each with your own ball and stars.</p>
+  <h3 id="room-label"></h3>
+  <div class="target-size" role="group" aria-label="Room size">
+   <button id="duo" aria-pressed="true">2 players</button>
+   <button id="trio" aria-pressed="false">3 players</button>
+  </div>
+  <button id="create-room" class="wide primary full">Create room</button>
+  <form id="join-form">
+   <h3><label for="join-code">Join a friend’s room</label></h3>
+   <div class="code-line">
+    <input id="join-code" inputmode="numeric" pattern="[0-9]{6}" autocomplete="off" maxlength="6" placeholder="6 digits" required>
+    <button id="join-room" class="wide" type="submit">Join room</button>
+   </div>
+  </form>
+ </div>
+ <div id="room-lounge" hidden>
+  <div id="room-info">
+   <small id="room-meta"></small>
+   <div class="code-line"><strong id="room-code"></strong><button class="wide" id="invite">Copy link</button></div>
+  </div>
+  <div id="room-list"></div>
+  <p id="room-rules"></p>
+  <p id="room-note" role="status"></p>
+  <div id="room-buttons">
+   <button id="set-ready" class="wide primary">I’m ready</button>
+   <button id="back-match" class="wide primary">Back to game</button>
+   <button id="pass-hole" class="wide">Sit out this hole</button>
+   <button id="rematch" class="wide">Play again</button>
+   <button id="next-hole" class="wide primary">Next hole</button>
+  </div>
+ </div>
+ <p id="room-error" role="alert"></p>
+ <button id="leave-room" hidden class="link">Leave room</button>
+</dialog>
 <dialog id="options" aria-labelledby="options-title">
  <div class="dialog-top"><h2 id="options-title">Settings</h2><button class="close" aria-label="Cancel changes"><svg viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></svg></button></div>
  <label><span><b>Exact aim</b><small>Turn off for a shorter guide. Shots will vary a little in direction and power.</small></span><input type="checkbox" role="switch" aria-label="Exact aim" id="exact"></label>
@@ -1046,11 +1152,11 @@ let c,b,aim=null,pointer=null,dots=[],particles=[],trail=[],sinkAt=0,finishAt=0,
     frame=0,previous=0,time=0,accum=0,lastDraw=0,noticeUntil=0,active=false;
 const modal=()=>root.querySelector('dialog[open]');
 const moving=()=>!!(b.vx||b.vy);
-const ready=()=>active&&!modal()&&!moving()&&!b.sunk&&b.left>0;
+const ready=()=>active&&(!online||myTurn())&&!modal()&&!moving()&&!b.sunk&&b.left>0;
 const total=()=>Object.values(settings.best).reduce((sum,x)=>sum+x,0);
 function hud(){
-  el('island').textContent=islands[c.world];
-  el('number').textContent='Level '+c.level+' / 100';
+  el('island').textContent=online?'Room '+online.code:islands[c.world];
+  el('number').textContent='Level '+c.level+(online?'':' / 100');
   el('shots').textContent=b.left===Infinity?'∞':b.left;
   el('points').textContent=b.stars?b.score:b.hits;
   el('point-label').textContent=b.stars?'Points':'Strokes';
@@ -1063,9 +1169,10 @@ function hud(){
     !b.left?'Out of shots':b.hits===0&&c.level===1?'Pull back anywhere and release to putt':
     available(b,3)?'Rainbow star unlocked!':
     b.rainbow&&b.hits===0?'Get 3 gold stars to reveal the rainbow':
-    !settings.exact?'Shots vary a little with exact aim off':'Pull back to aim for the flag';
-  el('hint').textContent=msg;
-  el('pull-icon').style.display=!aim&&!moving()&&!b.sunk&&b.left?'':'none';
+    !exactAim()?'Shots vary a little with exact aim off':'Pull back to aim for the flag';
+  el('hint').textContent=online&&!aim?roomMessage():msg;
+  el('together').disabled=moving()||!!finishAt;
+  el('pull-icon').style.display=(!online||myTurn())&&!aim&&!moving()&&!b.sunk&&b.left?'':'none';
   el('track').hidden=!aim;
   if(aim)el('force').style.width=100*hypot(aim.x,aim.y)/MAX+'%';
 }
@@ -1156,7 +1263,7 @@ function aimAt(x,y){
   if(!d){cancel();return}
   const f=min(1,MAX/d);
   aim=vertical?{x:-y*f,y:x*f}:{x:x*f,y:y*f};
-  if(!settings.exact){
+  if(!exactAim()){
     // A short direction cue, without a prediction, bank preview or landing ring.
     dots=[];
     const len=hypot(aim.x,aim.y);
@@ -1180,7 +1287,10 @@ function cancel(){
 }
 function shoot(){
   if(!aim||!ready())return cancel();
-  const shot=releasedShot(aim,settings.exact);
+  if(online){
+    const {x,y}=aim;cancel();sendRoom('putt',{x,y});return;
+  }
+  const shot=releasedShot(aim,exactAim());
   strike(b,shot.x,shot.y);sound(260,.12,.09,0,'triangle');trail=[];cancel();
 }
 function drag(ev){
@@ -1219,7 +1329,7 @@ canvas.onkeydown=e=>{
   aimAt(cos(theta)*power,sin(theta)*power);
 };
 el('retry').onclick=()=>start(c.level);
-el('choose').onclick=()=>{cancel();levels()};
+el('choose').onclick=()=>{if(online)return openRoom();cancel();levels()};
 el('mute').onclick=()=>{settings.muted=!settings.muted;save();hud();if(!settings.muted)sound(550)};
 const switches=['exact','stars','rainbow','extra'];
 const starRulesChanged=()=>switches.slice(1).some(id=>el(id).checked!==settings[id]);
@@ -1242,7 +1352,7 @@ el('apply').onclick=()=>{
   save();el('options').close();hud();paint();canvas.focus({preventScroll:true});
 };
 el('how').onclick=()=>{
-  el('aim-help').textContent=settings.exact?'The dots show where the ball will go.':'The short guide shows your aim. Direction and power vary a little on release.';
+  el('aim-help').textContent=exactAim()?'The dots show where the ball will go.':'The short guide shows your aim. Direction and power vary a little on release.';
   el('gold-help').hidden=!b.stars;
   el('bonus-help').hidden=!b.extra;
   el('rain-help').hidden=!b.rainbow;
@@ -1255,6 +1365,265 @@ result.oncancel=e=>e.preventDefault();
 el('again').onclick=()=>{result.close();if(b.sunk)start(c.level);else levels()};
 el('next').onclick=()=>{result.close();if(!b.sunk)start(c.level);else if(c.level===100)levels();else start(c.level+1)};
 el('map').onclose=()=>{if((b.sunk||b.left===0)&&!result.open&&!finishAt&&!moving()&&active)report()};
+// Room credentials are per tab, so a refresh can reclaim a seat without a login.
+const roomApi='https://ctixeuwreaafpzqibjtt.supabase.co/functions/v1/star-putt-rooms';
+const roomKey='rm-star-putt-seat-v1',lounge=el('rooms');
+const golfers=['Ruby','Sky','Lime'],colors=['#e43847','#1188ee','#88bb20'];
+let online=null,seatKey='',size=2,pollTimer=0,epoch=0,fetching=false,pending=false,
+    replay=null,until=0,disconnected=false,offset=0,attempt=0;
+const mine=()=>online?.players.find(p=>p.seat===online.me);
+const golfer=id=>online?.players.find(p=>p.seat===id);
+const currentSeat=()=>replay?.seat??online?.turn;
+const myTurn=()=>online?.phase==='playing'&&online.me===online.turn&&!pending&&!replay&&!disconnected;
+const exactAim=()=>online?online.options.exact:settings.exact;
+const unpack=ball=>({...ball,left:ball.left===-1?Infinity:ball.left});
+const label=p=>golfers[p.seat]+(p.seat===online.me?' (you)':'');
+const touchButtons=['create-room','join-room','set-ready','pass-hole','rematch','next-hole'];
+const newSecret=()=>Array.from(crypto.getRandomValues(new Uint8Array(32)),v=>v.toString(16).padStart(2,'0')).join('');
+function remember(value){
+  try{if(value)sessionStorage.setItem(roomKey,JSON.stringify(value));else sessionStorage.removeItem(roomKey)}catch{}
+}
+function roomMessage(){
+  if(disconnected)return 'Reconnecting…';
+  if(pending)return 'Sending…';
+  if(replay)return (replay.seat===online.me?'Your':golfers[replay.seat]+'’s')+' shot';
+  if(online.phase!=='playing')return 'Room '+online.code;
+  const remaining=Math.max(0,Math.ceil((online.deadline-Date.now()-offset)/1000));
+  const turn=online.turn===online.me?'Your turn':golfers[online.turn]+'’s turn';
+  return turn+' · '+remaining+'s';
+}
+function chip(p){
+  const ball=document.createElement('i');
+  ball.className='marble';ball.style.setProperty('--ball',colors[p.seat]);
+  return ball;
+}
+function scoreText(p,compact=false){
+  const v=p.ball;
+  if(!v)return p.ready?'Ready':'Waiting';
+  if(p.pass)return 'Sat out';
+  const shots=v.hits+(v.hits===1?' shot':' shots');
+  const points=v.stars?'★'+v.score:'';
+  const done=v.sunk?'✓ ':'';
+  if(compact)return !v.sunk&&v.left===0?'Out':done+(points||shots);
+  if(!v.sunk&&v.left===0)return (points?points+' · ':'')+'Out of shots';
+  return done+(points?points+' · ':'')+shots;
+}
+function board(){
+  const bar=el('players');
+  bar.replaceChildren();
+  for(const p of online.players){
+    const div=document.createElement('span'),score=document.createElement('small');
+    div.className='seat'+(p.seat===currentSeat()?' active':'');
+    score.textContent=scoreText(p,true);
+    div.title=label(p)+' · '+scoreText(p);
+    div.append(chip(p),p.seat===online.me?'You':golfers[p.seat],score);bar.append(div);
+  }
+}
+function winner(){
+  const finishers=online.players.filter(p=>p.ball?.sunk).sort((a,b)=>b.ball.score-a.ball.score||a.ball.hits-b.ball.hits);
+  if(!finishers.length)return 'No one finished';
+  const [a,b]=finishers;
+  if(b&&a.ball.score===b.ball.score&&a.ball.hits===b.ball.hits)return 'It’s a tie!';
+  return a.seat===online.me?'You win!':golfers[a.seat]+' wins!';
+}
+function showRoom(){
+  if(!online)return;
+  const r=online,host=r.me===r.host,lobby=r.phase==='lobby',playing=r.phase==='playing',
+    results=r.phase==='results',full=r.players.length===r.size;
+  el('setup-room').hidden=true;el('room-lounge').hidden=false;
+  el('dismiss-room').hidden=!playing;el('leave-room').hidden=false;
+  el('room-title').textContent=lobby?'Play together':playing?'Your room':results?winner():'Room closed';
+  el('room-meta').textContent='Level '+r.level+' · '+islands[Math.floor((r.level-1)/10)]+' · '+r.players.length+'/'+r.size+' players';
+  el('room-code').textContent=r.code;
+  el('invite').hidden=!lobby;
+  const list=el('room-list');list.replaceChildren();
+  for(const p of r.players){
+    const row=document.createElement('div'),name=document.createElement('b'),score=document.createElement('small');
+    row.className='room-row';name.className='person';
+    name.append(chip(p),label(p));if(p.seat===r.host)name.title='Room host';
+    score.textContent=scoreText(p);
+    row.append(name,score);list.append(row);
+  }
+  const opts=r.options;
+  el('room-rules').textContent=[opts.exact?'Exact aim':'Variable aim',!opts.stars?'No stars':opts.rainbow?'Gold + rainbow':'Gold only',
+    opts.stars&&opts.extra?'Bonus shots':''].filter(Boolean).join(' · ');
+  el('room-note').textContent=lobby?(!full?'Share the six-digit code or copy the link. Everyone taps ready once the room is full.':
+    (opts.stars?'Finish the hole with the most points. Fewer shots break a tie.':'Finish in the fewest shots.')+' Take your shot within 90 seconds or sit out the hole.'):
+    playing?'Tap the player bar anytime to see scores. Each player gets 90 seconds per turn.':
+    results?(host?'Replay or choose the next hole. Everyone gets to ready up again.':'Waiting for '+golfers[r.host]+' to pick the next hole.'):'Your friends left. Return to solo play to make a new room.';
+  el('set-ready').hidden=!lobby;el('set-ready').disabled=!full||pending||disconnected;
+  el('set-ready').textContent=mine().ready?'Not ready':'I’m ready';
+  el('back-match').hidden=!playing;
+  el('pass-hole').hidden=!playing||!myTurn();
+  el('rematch').hidden=el('next-hole').hidden=!results||!host;
+  el('next-hole').textContent=r.level===100?'First hole':'Next hole';
+  el('leave-room').textContent=r.phase==='closed'?'Back to solo':'Leave room';
+}
+function openRoom(){
+  if(!active||modal()||finishAt||(!online&&moving()))return;
+  cancel();el('room-error').textContent='';
+  if(online)showRoom();
+  else{
+    el('room-title').textContent='Play together';el('room-label').textContent='Host level '+c.level+' · '+islands[c.world];
+    el('dismiss-room').hidden=el('setup-room').hidden=false;
+    el('room-lounge').hidden=el('leave-room').hidden=true;
+  }
+  lounge.showModal();
+}
+function presentation(on){
+  el('together').hidden=on;el('players').hidden=!on;
+  root.querySelector('.bottom').classList.toggle('online',on);
+  el('settings').hidden=el('retry').hidden=on;
+  const text=on?'View multiplayer room':'Choose a level';
+  el('choose').title=text;el('choose').setAttribute('aria-label',text);
+}
+function detach(notify=true){
+  ++epoch;clearTimeout(pollTimer);
+  if(online&&notify)fetch(roomApi,{method:'POST',credentials:'omit',keepalive:true,
+    headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'leave',code:online.code,secret:seatKey})}).catch(()=>{});
+  online=replay=null;seatKey='';pending=fetching=disconnected=false;until=0;
+  remember(null);presentation(false);
+  if(lounge.open)lounge.close();
+  for(const name of touchButtons)el(name).disabled=false;
+  el('dismiss-room').disabled=false;
+  if(active)start(settings.last);
+}
+function presentState(){
+  replay=null;until=0;trail=[];aim=pointer=null;accum=0;
+  const p=golfer(online.turn)||mine();
+  b=p.ball?unpack(p.ball):round(c,online.options);
+  sinkAt=time-1;board();hud();paint();showRoom();
+  if(online.phase!=='playing'){
+    if(modal()&&modal()!==lounge)modal().close();
+    if(!lounge.open)lounge.showModal();
+  }else if(!modal())canvas.focus({preventScroll:true});
+}
+function acceptState(data,initial=false){
+  const prev=online;
+  if(prev&&data.seq<prev.seq)return;
+  const changed=!prev||prev.seq!==data.seq;
+  online=data;offset=data.serverTime-Date.now();
+  if(!changed)return;
+  const opening=initial||prev?.match!==data.match||prev?.phase==='lobby'&&data.phase==='playing';
+  if(opening){
+    presentation(true);
+    if(modal())modal().close();
+    c=course(data.level);b=round(c,data.options);aim=pointer=null;
+    trail=[];particles=[];finishAt=sinkAt=0;el('notice').hidden=true;
+    board();fit();
+  }
+  const last=data.last;
+  if(!opening&&!document.hidden&&!modal()&&last&&last.seq===data.seq&&last.seq>prev.seq){
+    replay=last;until=0;aim=pointer=null;trail=[];accum=sinkAt=0;
+    b=unpack(last.before);
+    strike(b,last.shot.x,last.shot.y);
+    board();hud();paint();showRoom();
+  }else presentState();
+}
+function schedulePoll(delay){
+  clearTimeout(pollTimer);
+  if(!online||!active||online.phase==='closed')return;
+  pollTimer=setTimeout(()=>sendRoom('sync'),delay??(document.hidden?12000:
+    online.phase==='playing'&&online.turn===online.me?3800:online.phase==='results'?2200:1400));
+}
+async function sendRoom(action,extras={}){
+  const poll=action==='sync',initial=!online;
+  if(!active||pending||poll&&fetching||poll&&!online)return;
+  const run=epoch;
+  if(initial){
+    let prior;
+    try{prior=JSON.parse(sessionStorage.getItem(roomKey))}catch{}
+    seatKey=extras.secret||(action==='join'&&extras.code===prior?.code&&/^[0-9a-f]{64}$/.test(prior.secret)?prior.secret:newSecret());
+  }
+  const payload={action,secret:seatKey,code:online?.code,match:online?.match,seq:online?.seq,...extras};
+  if(poll)fetching=true;
+  else{
+    pending=true;for(const name of touchButtons)el(name).disabled=true;
+    el('dismiss-room').disabled=true;el('room-error').textContent='';
+    if(online)hud();
+  }
+  const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),9500);
+  try{
+    const response=await fetch(roomApi,{method:'POST',credentials:'omit',cache:'no-store',
+      headers:{'Content-Type':'application/json'},signal:controller.signal,body:JSON.stringify(payload)});
+    const data=await response.json();
+    if(run!==epoch||!active)return;
+    if(!response.ok){
+      if(response.status>=500)throw Error('Connection interrupted');
+      if(!initial&&[403,404].includes(response.status)){
+        detach(false);notice('Room closed. Back to solo.');return;
+      }
+      if(initial)remember(null);
+      el('room-error').textContent=data.error||'Please try again.';
+      if(!lounge.open)notice('Try your shot again.');
+      return;
+    }
+    if(data.code!==online?.code&&!initial)return;
+    if(initial)remember({code:data.code,secret:seatKey});
+    disconnected=false;attempt=0;el('room-error').textContent='';
+    acceptState(data,initial);
+  }catch{
+    if(run!==epoch||!active)return;
+    if(online){disconnected=true;attempt++;aim=pointer=null;hud()}
+    el('room-error').textContent=online?'Reconnecting to the room…':'Couldn’t connect. Check your internet and try again.';
+  }finally{
+    clearTimeout(timeout);
+    if(run===epoch){
+      if(poll)fetching=false;
+      else{
+        pending=false;for(const name of touchButtons)el(name).disabled=false;
+        el('dismiss-room').disabled=false;
+      }
+      if(online){
+        if(lounge.open)showRoom();
+        hud();schedulePoll(disconnected?min(8000,1000*(attempt+1)):undefined);
+      }
+    }
+  }
+}
+function resumeRoom(){
+  const url=new URL(location.href),invite=url.searchParams.get('putt');
+  if(invite!==null){url.searchParams.delete('putt');history.replaceState(history.state,'',url)}
+  let saved;try{saved=JSON.parse(sessionStorage.getItem(roomKey))}catch{}
+  if(saved&&/^[1-9][0-9]{5}$/.test(saved.code)&&/^[0-9a-f]{64}$/.test(saved.secret)&&(!invite||invite===saved.code)){
+    openRoom();el('join-code').value=saved.code;sendRoom('join',saved);
+  }else if(invite&&/^[1-9][0-9]{5}$/.test(invite)){openRoom();el('join-code').value=invite;el('join-room').focus()}
+}
+document.addEventListener('visibilitychange',()=>{
+  if(active&&online&&!document.hidden)schedulePoll(0);
+});
+el('together').onclick=el('players').onclick=openRoom;
+el('dismiss-room').onclick=el('back-match').onclick=()=>{if(!pending)lounge.close()};
+lounge.oncancel=e=>{if(pending||online&&online.phase!=='playing')e.preventDefault()};
+el('leave-room').onclick=()=>detach();
+for(const [id,n] of [['duo',2],['trio',3]])el(id).onclick=()=>{
+  size=n;el('duo').setAttribute('aria-pressed',String(n===2));el('trio').setAttribute('aria-pressed',String(n===3));
+};
+el('create-room').onclick=()=>sendRoom('create',{level:c.level,size,
+  options:Object.fromEntries(switches.map(k=>[k,settings[k]]))});
+el('join-form').onsubmit=e=>{e.preventDefault();sendRoom('join',{code:el('join-code').value.trim()})};
+el('set-ready').onclick=()=>sendRoom('ready',{ready:!mine().ready});
+el('rematch').onclick=()=>sendRoom('again');
+el('next-hole').onclick=()=>sendRoom('next');
+el('pass-hole').onclick=()=>{lounge.close();sendRoom('pass')};
+el('invite').onclick=async()=>{
+  const link=location.origin+'/?putt='+online.code+'#star-putt';
+  try{
+    await navigator.clipboard.writeText(link);
+    el('invite').textContent='Copied!';
+    setTimeout(()=>el('invite').textContent='Copy link',1800);
+  }catch{el('room-error').textContent='Share the six-digit code above.'}
+};
+
+function otherBalls(){
+  for(const player of online.players){
+    if(player.seat===currentSeat()||!player.ball||player.ball.sunk||player.pass||!player.ball.left)continue;
+    const point=screen(player.ball);
+    if(dist(player.ball,b)<R*1.7)continue;
+    ctx.save();ctx.globalAlpha=.76;dot(point.x,point.y,R*.86,colors[player.seat]);stroke('#fff',2.6);
+    dot(point.x-3,point.y-4,2.6,'#ffffffa0');ctx.restore();
+  }
+}
 function paint(){
   ctx=canvas.getContext('2d');
   ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,sw,sh);
@@ -1264,17 +1633,18 @@ function paint(){
   const p=screen(b);
   drawFlag(t);
   c.stars.forEach((s,i)=>{if(available(b,i))drawStar(s,t,i)});
+  if(online)otherBalls();
   if(aim){
     const last=dots.at(-1);
     const dir=vertical?{x:aim.y,y:-aim.x}:aim;
     seg(p.x,p.y,p.x-dir.x*.18,p.y-dir.y*.18,'#18342e70',9);
     seg(p.x,p.y,p.x-dir.x*.18,p.y-dir.y*.18,'#ffda49',5);
-    const count=dots.length-(settings.exact?1:0);
+    const count=dots.length-(exactAim()?1:0);
     for(let i=0;i<count;i++){
       const v=screen(dots[i]);
-      dot(v.x,v.y,settings.exact?3.7:5-i,'#fff');stroke('#173c398f',1.4);
+      dot(v.x,v.y,exactAim()?3.7:5-i,'#fff');stroke('#173c398f',1.4);
     }
-    if(settings.exact){
+    if(exactAim()){
       const v=screen(last.sunk?c.cup:last);
       dot(v.x,v.y,last.sunk?c.cupSize+6:R,'#ffffff33');
       stroke('#0a4a47a3',6);stroke(last.sunk?'#ffed47':'#fff',3.5);
@@ -1289,6 +1659,9 @@ function paint(){
   }
   const sink=b.sunk?clamp((time-sinkAt)/.28,0,1):0;
   const cup=screen(c.cup);
+  if(online&&currentSeat()!=null&&!sink){
+    dot(p.x,p.y,R+2.5);stroke(colors[currentSeat()],4);
+  }
   drawBall({x:p.x+(cup.x-p.x)*sink,y:p.y+(cup.y-p.y)*sink},R*(1-sink),t);
 }
 function tick(stamp){
@@ -1298,6 +1671,11 @@ function tick(stamp){
   previous=stamp;
   if(modal()||document.hidden)return;
   time+=dt;
+  if(online&&!aim){
+    const message=roomMessage();
+    if(el('hint').textContent!==message)el('hint').textContent=message;
+  }
+  if(replay&&until&&time>=until){presentState();return}
   if(moving()){
     accum+=dt;
     const old=b.mask,sand=b.sand;
@@ -1306,7 +1684,8 @@ function tick(stamp){
     trail.push(screen(b));if(trail.length>7)trail.shift();
     if(!moving()){
       accum=0;
-      if(b.sunk||!b.left)finishAt=time+(b.sunk?.75:.5);
+      if(replay)until=time+(b.sunk?.59:.28);
+      else if(b.sunk||!b.left)finishAt=time+(b.sunk?.75:.5);
     }
   }
   if(time>=noticeUntil)el('notice').hidden=true;
@@ -1319,13 +1698,13 @@ const pause=()=>{if(active&&pointer)cancel()};
 return {
   play(){
     if(active)return;
-    active=true;previous=accum=0;start(settings.last);
+    active=true;previous=accum=0;start(settings.last);resumeRoom();
     observer.observe(canvas);
     window.addEventListener('blur',pause);
     frame=requestAnimationFrame(tick);
   },
   stop(){
-    active=false;cancelAnimationFrame(frame);observer.disconnect();
+    active=false;if(online||pending)detach();cancelAnimationFrame(frame);observer.disconnect();
     window.removeEventListener('blur',pause);
     modal()?.close();pointer=aim=null;
     canvas.width=background.width=1;canvas.height=background.height=1;
