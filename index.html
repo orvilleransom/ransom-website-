@@ -299,7 +299,7 @@ main>#star-putt:target{position:fixed;inset:0;height:100dvh;z-index:1000;padding
       <g transform="rotate(15 35 28)"><rect x="24" y="7" width="22" height="43" rx="4" fill="#fff9e9" stroke="#214338"/><path d="M26 29h18" stroke="#748482"/>
         <g fill="#1b293d"><circle cx="30" cy="13" r="2.5"/><circle cx="35" cy="18" r="2.5"/><circle cx="40" cy="23" r="2.5"/><circle cx="30" cy="35" r="2.5"/><circle cx="40" cy="35" r="2.5"/><circle cx="30" cy="44" r="2.5"/><circle cx="40" cy="44" r="2.5"/></g></g>
     </svg></span>
-    <span><b>3D Dominoes</b><small>Play Kai · 6 locations · Music</small></span>
+    <span><b>3D Dominoes</b><small>Classic &amp; Mexican Train · 6 locations</small></span>
     <span class="putt-play">Play</span>
   </a>
   <a class="game putt-link" href="#star-putt" aria-label="Play Star Putt mini golf">
@@ -478,6 +478,32 @@ dialog button[aria-pressed=true]{border-color:var(--gold);box-shadow:inset 0 0 0
  #listen{top:auto;bottom:4%}
 }
 @media(max-height:500px){#notice{padding:5px 13px}#notice.action{padding:0 0 0 10px}#notice.action #draw{min-height:38px}}
+#mode{border-radius:28px;padding:0 15px;gap:7px}
+#mode svg{width:15px;color:var(--gold)}
+#modes button{display:grid;justify-content:stretch;text-align:left;width:100%;padding:16px;margin-top:12px;gap:5px}
+#modes small{font-size:14px;font-weight:500;color:#d7eae5}
+#targets .stop{background:#092d32e8;color:#fff5dd;border:1px solid #e6ddb86b;border-radius:14px;display:flex;gap:6px;justify-content:space-between;padding:4px 7px 4px 12px;box-shadow:0 3px 0 #00232a60;font-size:clamp(12px,1.25vw,16px);line-height:1.1;text-align:left}
+.stop small{display:block;color:#bcd8d4;font-size:.8em;padding-top:2px}
+.stop b{font-size:1.21em;display:grid;place-items:center;min-width:1.65em;aspect-ratio:1;border-radius:50%;background:#aee8cc;color:#092a31}
+.stop.locked b{background:#b5c3c8}
+.stop.required b{background:var(--gold)}
+#targets .stop:enabled{background:#ffda77;color:#122f34;border:2px solid #fff4c4;box-shadow:0 0 0 3px #ffcf6655}
+.stop:enabled b{background:#12343b;color:#fff1bc}
+.stop:enabled small{color:#295259}
+#targets .siding{position:absolute;transform:translateY(-50%);height:11px;border-block:2px solid #ffecad6b;background:repeating-linear-gradient(90deg,transparent 0 7px,#fff5b653 7px 9px)}
+#targets .count{background:none;min-width:36px;height:36px;font-size:12px;color:#ffdd87;text-decoration:underline}
+#history p{font-size:19px;overflow-wrap:anywhere}
+@media(max-width:570px) and (min-height:470px){
+ #mode{position:absolute;top:50px;left:0;height:40px;font-size:13px;gap:4px;padding:0 11px}
+}
+@media(max-width:570px) and (max-height:469px){
+ #bar{gap:4px}#where{padding:0 7px}#where span{max-width:62px;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+ #mode{padding:0 7px;font-size:12px}
+}
+@media(max-height:520px){
+ #targets .stop{padding:1px 6px;border-radius:12px;font-size:12px}
+ .stop small{display:inline;padding-left:3px;font-size:9px}
+}
 @media(prefers-reduced-motion:reduce){*{animation:none!important}}
 </style>
 <canvas id="scenery"></canvas><div id="train" hidden></div>
@@ -486,6 +512,7 @@ dialog button[aria-pressed=true]{border-color:var(--gold);box-shadow:inset 0 0 0
 <div id="bar">
  <a class="glass" href="#channels" aria-label="Back to games" title="Back to games"><svg viewBox="0 0 24 24"><path d="M20 12H4m7-7-7 7 7 7"/></svg></a>
  <button id="where" class="glass" title="Change location"><svg viewBox="0 0 24 24"><path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg><span></span><svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></button>
+ <button id="mode" class="glass" title="Change game mode" aria-haspopup="dialog"><span>Classic</span><svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></button>
  <button id="style" class="glass" aria-label="Domino colors and settings" title="Domino colors and settings"><i></i></button>
  <button id="help" class="glass" aria-label="How to play" title="How to play"><svg viewBox="0 0 24 24"><path d="M7 8a5 5 0 1 1 8 4c-2 1-3 1-3 4M12 20h.01" stroke-width="2.8"/></svg></button>
 </div>
@@ -502,6 +529,11 @@ dialog button[aria-pressed=true]{border-color:var(--gold);box-shadow:inset 0 0 0
 <dialog id="menu" aria-labelledby="heading">
  <button id="close" aria-label="Close">✕</button>
  <h2 id="heading"></h2>
+ <div id="modes" hidden>
+  <button><strong>Classic</strong><small>Match either end. Empty your hand first.</small></button>
+  <button><strong>Mexican Train</strong><small>Three trains, seven rounds. Lowest score wins.</small></button>
+  <p>Switch anytime. Each game keeps its own hand and score on this device.</p>
+ </div>
  <div class="grid" id="places" hidden></div>
  <div id="settings" hidden>
   <div class="grid swatches" id="colors"></div>
@@ -510,6 +542,15 @@ dialog button[aria-pressed=true]{border-color:var(--gold);box-shadow:inset 0 0 0
   <button class="wide" id="restart">Start a new round</button>
  </div>
  <div id="confirm" hidden><p>Leave this hand and deal again? Your match points will stay.</p><div class="grid"><button id="cancel">Keep playing</button><button class="primary" id="redeal">Deal again</button></div></div>
+ <div id="history" hidden></div>
+ <div id="guide" hidden>
+  <p>Start at the big double on the left. Tap a marked tile, then choose a glowing train if it fits more than one. Each number on the right tells you what fits next.</p>
+  <p>You can play on your own train, the shared Mexican Train, or Kai’s train when it’s open.</p>
+  <p>No match? Draw one tile. If it doesn’t fit, your train opens to Kai. Play on your own train to close it again.</p>
+  <p>A double gets another turn. Everyone must cover it first, even on a private train. Skip this if every matching tile is on the table or you just played your last tile.</p>
+  <p>When a player goes out or both are stuck, each adds their remaining pips. Play from double-six down to double-blank. Lowest total wins.</p>
+  <p>Tap a + count to see the whole train. Use 1–9 for tiles, D to draw or pass, and K, S or Y for Kai, Shared or You.</p>
+ </div>
  <div id="rules" hidden>
   <p>Empty your hand before Kai. You each start with seven dominoes. Kai opens the first round, then you take turns opening.</p>
   <p>Tap a tile with a gold mark to match either end. If it fits both ways, tap the end you want. A blank matches a blank.</p>
@@ -518,7 +559,7 @@ dialog button[aria-pressed=true]{border-color:var(--gold);box-shadow:inset 0 0 0
   <p>Use 1–9 for tiles, ← or → to pick an end, and D to draw or pass. Tap the radio to play music.</p>
  </div>
 </dialog>
-<dialog id="finish" aria-labelledby="outcome"><small>Round complete</small><h2 id="outcome"></h2><p id="tally"></p><button class="primary wide" id="again">Next round</button><a href="#channels">Back to games</a></dialog>
+<dialog id="finish" aria-labelledby="outcome"><small>Round complete</small><h2 id="outcome"></h2><p id="tally"></p><button class="primary wide" id="again">Next round</button><button id="other" class="wide">Switch game</button><a href="#channels">Back to games</a></dialog>
 </template>
 <script id="domino-runtime">
 (() => {
@@ -531,7 +572,7 @@ const set = Array.from({length: 7}, (_, a) =>
   Array.from({length: 7 - a}, (_, k) => [a, a + k])).flat();
 const id = ([a,b]) => 7 * Math.min(a,b) + Math.max(a,b);
 const pips = hand => hand.reduce((n,[a,b]) => n + a + b, 0);
-const ends = g => g.line.length ? [g.line[0][0], g.line.at(-1)[1]] : [];
+const ends = g => g.tracks ? trainEnds(g) : g.line.length ? [g.line[0][0], g.line.at(-1)[1]] : [];
 function shuffle(bag, random = Math.random) {
   for (let i = bag.length - 1; i > 0; i--) {
     const j = Math.floor(random() * (i + 1));
@@ -546,8 +587,85 @@ function deal(starter = 1, random) {
     passed:false, result:null, missing:[[],[]]};
 }
 
+// Two-player Mexican Train with a double-six set. The station is separate
+// from the three branches, ordered as human, Kai and the shared train.
+function trainDeal(engine=6, totals=[0,0], random) {
+  const bag=shuffle(set.filter(([a,b])=>a!==engine || b!==engine),random);
+  return {hands:[bag.splice(0,7),bag.splice(0,7)],bag,line:[[engine,engine]],
+    turn:engine%2,passed:false,result:null,missing:[[],[]],tracks:[[],[],[]],
+    marked:[false,false],cover:-1,totals:totals.slice()};
+}
+const visible=g=>g.tracks ? [...g.line,...g.tracks.flat()] : g.line;
+const trainEnds=g=>g.tracks.map(track=>track.at(-1)?.[1] ?? g.line[0][0]);
+const availableTrack=(g,side)=>g.cover>=0 ? g.cover===side :
+  side===2 || side===g.turn || g.marked[side];
+
+function trainOptions(g) {
+  const moves=[];
+  trainEnds(g).forEach((end,side)=>{
+    if(availableTrack(g,side)) g.hands[g.turn].forEach((t,i)=>{
+      if(t.includes(end))moves.push({i,side});
+    });
+  });
+  return moves;
+}
+function trainResult(g,blocked) {
+  const left=g.hands.map(pips);
+  g.totals=g.totals.map((n,i)=>n+left[i]);
+  const winner=blocked ? (left[0]===left[1] ? -1 : Number(left[0]>left[1])) : g.turn;
+  g.result={winner,points:Math.abs(left[0]-left[1]),blocked};
+}
+function trainDraw(g) {
+  const player=g.turn;
+  const missed=trainEnds(g).filter((n,i)=>availableTrack(g,i));
+  g.missing[player]=[...new Set([...g.missing[player],...missed])];
+  if(g.bag.length) {
+    g.hands[player].push(g.bag.pop());
+    if(trainOptions(g).length)return true;
+  }
+  // A miss opens the personal track. A newly opened track can break a stalemate.
+  g.marked[player]=true;
+  g.turn=1-player;
+  if(!g.bag.length && g.passed && !trainOptions(g).length)trainResult(g,true);
+  g.passed=!g.bag.length;
+  return true;
+}
+function trainPlace(g,i,side) {
+  const player=g.turn,hand=g.hands[player],end=trainEnds(g)[side];
+  const [tile]=hand.splice(i,1);
+  g.tracks[side].push(tile[0]===end ? tile : [tile[1],tile[0]]);
+  g.missing[player]=g.missing[player].filter(n=>!tile.includes(n));
+  if(side===player)g.marked[player]=false;
+  g.passed=false;
+  // Nobody needs to cover a double if all seven matching stones are already down.
+  g.cover=tile[0]===tile[1] && visible(g).filter(t=>t.includes(end)).length<7 ? side : -1;
+  if(!hand.length)trainResult(g,false);
+  else if(g.cover<0)g.turn=1-player;
+  return true;
+}
+function validTracks(g) {
+  if(g.line.length!==1 || !Array.isArray(g.line[0]) || g.line[0][0]!==g.line[0][1] ||
+    !Array.isArray(g.tracks) || g.tracks.length!==3 || !g.tracks.every(Array.isArray) ||
+    !Array.isArray(g.marked) || g.marked.length!==2 || !g.marked.every(v=>typeof v==='boolean') ||
+    !Array.isArray(g.totals) || g.totals.length!==2 || !g.totals.every(n=>Number.isInteger(n)&&n>=0) ||
+    ![-1,0,1,2].includes(g.cover))return false;
+  const double=g.tracks[g.cover]?.at(-1);
+  if(g.cover!==-1 && (!double || double[0]!==double[1]))return false;
+  return g.tracks.every(track=>track.every((tile,i)=>Array.isArray(tile) &&
+    tile[0]===(i?track[i-1][1]:g.line[0][0])));
+}
+function trainStrength(g,move) {
+  const hand=g.hands[g.turn], [a,b]=hand[move.i], side=move.side;
+  const n=trainEnds(g)[side]===a ? b : a;
+  const follow=hand.filter((tile,i)=>i!==move.i && tile.includes(n)).length;
+  const close=side===g.turn && g.marked[side];
+  return a+b+follow*3+(close?5:0)+(a===b?(follow?9:-5):0)+
+    (side!==g.turn && g.missing[1-g.turn].includes(n)?4:0);
+}
+
 function options(g) {
   if (g.result) return [];
+  if (g.tracks) return trainOptions(g);
   const [left,right] = ends(g), choices = [];
   g.hands[g.turn].forEach((tile,i) => {
     if (!g.line.length || tile.includes(left)) choices.push({i,side:0});
@@ -558,6 +676,7 @@ function options(g) {
 
 function draw(g) {
   if (g.result || options(g).length) return false;
+  if (g.tracks) return trainDraw(g);
   const player = g.turn;
   g.missing[player] = [...new Set(g.missing[player].concat(ends(g)))];
   if (g.bag.length) {
@@ -574,6 +693,7 @@ function draw(g) {
 
 function place(g,{i,side}) {
   if (!options(g).some(m => m.i === i && m.side === side)) return false;
+  if (g.tracks) return trainPlace(g,i,side);
   const player = g.turn, hand = g.hands[player];
   const [tile] = hand.splice(i,1);
   const join = ends(g)[side];
@@ -592,7 +712,8 @@ function valid(g) {
       ![...g.hands,g.bag,g.line,...(Array.isArray(g.missing) ? g.missing : [])].every(Array.isArray) ||
       !Array.isArray(g.missing) || g.missing.length !== 2 ||
       !g.missing.flat().every(n => Number.isInteger(n) && n >= 0 && n <= 6)) return false;
-  const all = [...g.hands[0],...g.hands[1],...g.bag,...g.line];
+  if (g.tracks!==undefined && !validTracks(g))return false;
+  const all = [...g.hands[0],...g.hands[1],...g.bag,...visible(g)];
   return all.length === 28 && all.every(t => Array.isArray(t) && t.length === 2 &&
     t.every(n => Number.isInteger(n) && n >= 0 && n <= 6)) &&
     new Set(all.map(id)).size === 28 && g.line.every(([a],i) => !i || g.line[i-1][1] === a) &&
@@ -602,6 +723,7 @@ function valid(g) {
 
 // Rank by pip risk, keeping playable numbers, and how many replies remain unseen.
 function strength(g, move) {
+  if(g.tracks)return trainStrength(g,move);
   const hand = g.hands[g.turn], [a,b] = hand[move.i];
   if (!g.line.length) return a + b + (a === b ? 8 : 0);
   const out = ends(g);
@@ -612,8 +734,11 @@ function strength(g, move) {
   return (a+b)*0.7 + (a === b ? 4 : 0) + follow*3 + exposed +
     (out[0] === out[1] ? 3 : 0) + (out.every(n => g.missing[1-g.turn].includes(n)) ? 12 : 0);
 }
+function branches(g) {
+  return g.tracks ? {tracks:g.tracks.map(t=>t.slice()),marked:g.marked.slice()} : {};
+}
 function copy(g) {
-  return {...g,hands:g.hands.map(h=>h.slice()),line:g.line.slice(),bag:g.bag.slice(),missing:g.missing.slice()};
+  return {...g,...branches(g),hands:g.hands.map(h=>h.slice()),line:g.line.slice(),bag:g.bag.slice(),missing:g.missing.slice()};
 }
 function value(g) {
   if (g.result) return g.result.winner < 0 ? 0 : (g.result.winner ? 1 : -1)*(90+g.result.points);
@@ -642,7 +767,7 @@ function choose(g,expert=true,random=Math.random) {
   const moves = options(g);
   if (moves.length < 2) return moves[0];
   if (!expert) return moves[Math.floor(random()*moves.length)];
-  const known = new Set([...g.line,...g.hands[1]].map(id));
+  const known = new Set([...visible(g),...g.hands[1]].map(id));
   const unknown = set.filter(t => !known.has(id(t)));
   const scores = moves.map(m => strength(g,m));
   if (!g.line.length) return moves[scores.indexOf(Math.max(...scores))];
@@ -654,11 +779,11 @@ function choose(g,expert=true,random=Math.random) {
     pool.sort((a,b) => excluded(a)-excluded(b));
     const hand = pool.splice(0,g.hands[0].length);
     moves.forEach((move,i) => {
-      const s = {...g,hands:[hand.slice(),g.hands[1].slice()],bag:pool.slice(),
+      const s = {...g,...branches(g),hands:[hand.slice(),g.hands[1].slice()],bag:pool.slice(),
         line:g.line.slice(),missing:g.missing.slice()};
       place(s,move);
       if (!pool.length) {
-        scores[i] += endgame(s,unknown.length+s.hands[1].length <= 10 ? 16 : 4)*100;
+        scores[i] += endgame(s,unknown.length+s.hands[1].length <= (g.tracks?7:10) ? 16 : 4)*100;
         return;
       }
       for (let j=0;j<7 && !s.result;j++) {
@@ -707,11 +832,42 @@ function face(tile,style,back=false) {
   });
   return c.canvas;
 }
+// The engine sits at a junction. Keep the live end of each train large and
+// show a count for older cars that no longer fit between the station and stop.
+function junction(l,g,upper,lower) {
+  const {w,h,center,small,board,targets}=l;
+  const height=Math.max(28,(lower-upper)/3);
+  const engine=Math.min(height*.94,w*.106,69);
+  const start=Math.max(engine+30,w*.115),origin=start*.48;
+  const stop=w-Math.max(12,w*.044),width=Math.min(148,Math.max(small?114:102,w*.18));
+  const trackWidth=stop-width-start;
+  board.push({tile:g.line[0],x:origin,y:center,s:engine,angle:0,kind:'line'});
+  l.rails=[];
+  for(const side of [0,1,2]) {
+    const row=[1,-1,0][side], y=center+row*height;
+    const track=g.tracks[side];
+    const maxSize=Math.min(54,height*.51,w*.097);
+    const capacity=Math.max(1,Math.floor(trackWidth/(Math.min(22,maxSize)*2.1)));
+    const tail=track.slice(-capacity);
+    const hidden=track.length-tail.length;
+    const size=Math.min(maxSize,(trackWidth-(hidden?25:0))/Math.max(1,tail.length*2.1));
+    let x=start+(hidden?25:0);
+    for (const tile of tail) {
+      const d=tile[0]===tile[1]?1.06:2.06;
+      board.push({tile,x:x+size*d/2,y,s:size,angle:d<2?0:Math.PI/2,kind:'line'});
+      x+=d*size;
+    }
+    l.rails[side]={start,y,x,hidden,height,width,origin};
+    targets[side]=[stop-width/2,y];
+  }
+  return l;
+}
+
 // Use a winding chain. Doubles sit across the line, taking half the space.
 function layout(w,h,game,page) {
   const small=h<500, top=h*.336, spread=Math.min(w*.92,1000);
   const radio=Math.min(w*.226,h*.204,184);
-  const size=Math.min(spread/8.45,h*.094,82);
+  const size=Math.min(spread/8.45,h*(game.tracks && small ? .080 : .094),82);
   const capacity=Math.max(7, Math.min(12, Math.floor(spread/(size*1.2))));
   const pages=Math.ceil(game.hands[0].length/capacity);
   page=clamp(page,0,Math.max(0,pages-1));
@@ -726,6 +882,8 @@ function layout(w,h,game,page) {
   const backs=game.hands[1].map((tile,j,a)=>({tile,x:w/2+(j-(a.length-1)/2)*backSize*1.13,
     y:backY,s:backSize,angle:0,kind:'back'}));
   const y0=backY+backSize*.96+h*.02,y1=hint-(small?17:27);
+  if(game.tracks) return junction({w,h,small,top,radio,hand,handY,hint,backs,page,pages,capacity,
+    board:[],targets:[],links:[],center:(y0+y1)/2,size},game,y0,y1);
   const avail=w-Math.min(145,Math.max(102,w*.15));
   const widths=game.line.map(([a,b])=>a===b?1.08:2.08);
   const total=widths.reduce((n,d)=>n+d,0);
@@ -1433,7 +1591,14 @@ function cpuView(T,canvas) {
     c.beginPath();c.roundRect(-a/2,-b/2,a,b,r);c.clip();
     c.drawImage(desk.material[0].map.image,-a/2,-b/2,a,b);
     c.restore();
+    c.save();
+    c.beginPath();
+    c.rect(0,0,L.w*.33,L.h);
+    c.rect(L.w*.33,0,L.w*.34,L.top+1);
+    c.rect(L.w*.67,0,L.w*.33,L.h);
+    c.clip();
     c.drawImage(layer.canvas,0,0,width/scale,height/scale);
+    c.restore();
     for(const {tile,p} of pool) {
       if(!tile.visible)continue;
       c.save();c.translate(p.x+2,p.y+p.s*.2);
@@ -1467,6 +1632,7 @@ function loadState() {
   try {
     const data=JSON.parse(localStorage.getItem(saveKey));
     if(valid(data?.game))s.game=data.game;
+    if(valid(data?.other) && !!data.other.tracks!==!!s.game.tracks)s.other=data.other;
     if(Array.isArray(data?.score) && data.score.length===2 && data.score.every(Number.isSafeInteger))s.score=data.score;
     for(const [key,limit] of Object.entries({starter:2,location:locations.length,finish:finishes.length,station:3,volume:101}))
       if(Number.isInteger(data?.[key])&&data[key]>=0&&data[key]<limit)s[key]=data[key];
@@ -1475,6 +1641,15 @@ function loadState() {
   return {...s,pick:-1,fx:{start:-Infinity},playing:false};
 }
 const state=loadState();
+function swapMode() {
+  const current=state.game;
+  state.game=state.other || (current.tracks?deal(state.starter):trainDeal());
+  state.other=current;
+  state.pick=-1;
+  state.fx={start:-Infinity};
+  save();
+}
+if(new URLSearchParams(location.search).get('domino')==='train' && !state.game.tracks)swapMode();
 function save(){
   const {pick,fx,playing,...persist}=state;
   try{localStorage.setItem(saveKey,JSON.stringify(persist));}catch{}
@@ -1516,7 +1691,17 @@ function notice(){
   q('#notice strong').textContent=g.result?'Round complete':g.turn?'Kai’s turn':state.pick>=0?'Pick an end':need?'No match':'Your turn';
   q('#notice span').textContent=message || (g.result||need?'':g.turn?'Thinking…':
     state.pick>=0?'Tap a number':!g.line.length?'Play any tile':'Tap a marked tile');
-  if(L.pages>1 && !g.turn && !g.result && !message)
+  if(g.tracks && !g.result) {
+    if(state.pick>=0) {
+      q('#notice strong').textContent='Pick a train';
+      q('#notice span').textContent='Tap a gold stop';
+    } else if(g.cover>=0){
+      q('#notice strong').textContent=g.turn?'Kai’s turn':'Cover '+ends(g)[g.cover];
+      q('#notice span').textContent=need?'':'Double '+ends(g)[g.cover];
+    } else if(need) q('#notice span').textContent='';
+    else if(!g.turn && !message && !g.tracks.flat().length)q('#notice span').textContent='Match the '+g.line[0][0];
+  }
+  if(L.pages>1 && !g.turn && !g.result && !message && state.pick<0 && !need && !(g.cover>=0))
     q('#notice span').textContent=(L.page+1)+' / '+L.pages+' · '+g.hands[0].length+' tiles';
 }
 function flash(text){
@@ -1526,7 +1711,10 @@ function flash(text){
 function refresh(){
   const g=state.game, moves=options(g);
   L=layout(L.w,L.h,g,page);page=L.page;
-  $('you-score').textContent=state.score[0];$('kai-score').textContent=state.score[1];
+  const score=g.tracks?g.totals:state.score;
+  $('you-score').textContent=score[0];$('kai-score').textContent=score[1];
+  q('#mode span').textContent=g.tracks?'Train '+(7-g.line[0][0])+'/7':'Classic';
+  $('mode').setAttribute('aria-label','Change game mode · '+(g.tracks?'Mexican Train':'Classic'));
   $('you').classList.toggle('active',!g.turn);$('kai').classList.toggle('active',!!g.turn);
   $('kai').title=g.hands[1].length+' tiles';
   q('#style i').style.background=finishes[state.finish][1];
@@ -1547,13 +1735,45 @@ function refresh(){
     b.style.width=Math.min(p.s*1.18,L.w*.96/L.hand.length)+'px';
     b.style.height=p.s*2.17+'px';
   }
+  const links=$('links');links.replaceChildren();
   L.targets.forEach(([x,y],side)=>{
     const n=ends(g)[side];
-    const b=target(x,y,(side?'Second':'First')+' end '+n,'end',()=>play({i:state.pick,side}));
+    if(g.tracks){
+      const lane=L.rails[side], name=['You','Kai','Shared'][side];
+      const required=g.cover===side,locked=side!==2 && !g.marked[side];
+      const status=required?'Cover':side===2?'Open':locked?'Private':'Open';
+      const b=target(x,y,name+' · '+status+' · '+n,'stop',()=>play({i:state.pick,side}));
+      b.disabled=state.pick<0 || !moves.some(m=>m.side===side&&m.i===state.pick);
+      b.classList.toggle('locked',locked);b.classList.toggle('required',required);
+      b.style.width=lane.width+'px';
+      b.style.height=Math.min(62,lane.height-3)+'px';
+      const label=document.createElement('span'),tag=document.createElement('small'),number=document.createElement('b');
+      label.textContent=name;tag.textContent=status;number.textContent=n;
+      label.append(tag);b.append(label,number);
+      const rail=document.createElement('i');
+      rail.className='siding';
+      Object.assign(rail.style,{left:lane.x+'px',top:y+'px',width:Math.max(0,x-lane.width/2-lane.x)+'px'});
+      targets.append(rail);
+      if(lane.hidden){
+        const count=target(lane.start+10,y,'Show all tiles · '+name,'count',()=>{
+          const line=document.createElement('p');
+          line.textContent=[g.line[0],...g.tracks[side]].map(t=>t.join('–')).join('  ›  ');
+          $('history').replaceChildren(line);
+          open('history',name+' · '+g.tracks[side].length+' tiles');
+        });
+        count.textContent='+'+lane.hidden;
+      }
+      const path=document.createElementNS('http://www.w3.org/2000/svg','path');
+      const from=lane.origin+L.board[0].s*.5;
+      const bend=(from+lane.start)*.5;
+      path.setAttribute('d','M'+from+' '+L.center+' C'+bend+' '+L.center+' '+bend+' '+y+' '+lane.start+' '+y);
+      links.append(path);
+      return;
+    }
+    const b=target(x,y,(side?'Second' :'First')+' end '+n,'end',()=>play({i:state.pick,side}));
     b.disabled=state.pick<0;
     b.append(document.createElement('span'));b.firstChild.textContent=n;
   });
-  const links=$('links');links.replaceChildren();
   for(const [x,y,d,a,b] of L.links) {
     const path=document.createElementNS('http://www.w3.org/2000/svg','path');
     const bend=d>0?Math.max(x,a)+18:Math.min(x,a)-18;
@@ -1570,7 +1790,7 @@ function schedule(wait=900) {
 }
 function finishTurn(wait){
   const result=state.game.result;
-  if(result && result.winner>=0)state.score[result.winner]+=result.points;
+  if(result && !state.game.tracks && result.winner>=0)state.score[result.winner]+=result.points;
   state.pick=-1;
   if(!state.game.turn && !result) {
     const first=options(state.game)[0];
@@ -1586,7 +1806,8 @@ function select(i){
   radio.ready();
   const moves=options(state.game).filter(m=>m.i===i);
   if(!moves.length) {
-    if(options(state.game).length)flash('Match '+[...new Set(ends(state.game))].join(' or '));
+    const g=state.game, legal=options(g);
+    if(legal.length && state.pick<0)flash('Match '+[...new Set(legal.map(m=>ends(g)[m.side]))].join(' or '));
     return;
   }
   if(moves.length===1)return play(moves[0]);
@@ -1597,7 +1818,7 @@ function play(move) {
   if(!allowed())return;
   const from=(cpu?L.backs:L.hand).find((p,i)=>(cpu?i:p.i)===move.i);
   if(!from || !place(g,move))return;
-  const dest=layout(L.w,L.h,g,page).board.at(move.side?-1:0);
+  const dest=layout(L.w,L.h,g,page).board.find(p=>id(p.tile)===id(from.tile));
   const now=performance.now();
   state.fx={key:id(dest.tile),x:dest.x,y:dest.y,fromX:from.x,fromY:from.y,start:now,cpu};
   lock=now+(reduced?100:370);
@@ -1605,12 +1826,13 @@ function play(move) {
   message='';finishTurn(g.result?900:1050);
 }
 function take() {
-  const g=state.game,who=g.turn?'Kai':'You',drawing=g.bag.length>0;
+  const g=state.game,player=g.turn,who=player?'Kai':'You',drawing=g.bag.length>0;
   if(!allowed() || !draw(g))return;
   if(!g.turn && drawing)page=Math.floor((g.hands[0].length-1)/L.capacity);
   radio.clack(0);lock=performance.now()+185;
   message='';finishTurn(drawing?555:920);
-  if(!g.result && (who==='Kai'||!drawing))flash(who+(drawing?' drew a tile':' passed'));
+  if(!g.result && g.tracks && g.turn!==player)flash(player?'Kai’s train is open':'Your train is open');
+  else if(!g.result && (who==='Kai'||!drawing))flash(who+(drawing?' drew a tile':' passed'));
 }
 function cpu() {
   if(!state.game.turn||state.game.result||!active)return;
@@ -1624,21 +1846,38 @@ function report() {
   $('outcome').textContent=['You win!','Kai wins'][r.winner]||'It’s a tie!';
   $('tally').textContent=(r.blocked?'Both passed. ':'')+'Pips left · You '+pips(g.hands[0])+' · Kai '+pips(g.hands[1])+
     (r.points?' · +'+r.points+' points':'');
+  const last=g.tracks && !g.line[0][0];
+  $('again').textContent=last?'New match':'Next round';
+  q('#finish small').textContent=g.tracks?'Mexican Train · '+(7-g.line[0][0])+' / 7':'Round complete';
+  if(g.tracks) {
+    if(last) $('outcome').textContent=g.totals[0]===g.totals[1]?'Match tied!':g.totals[0]<g.totals[1]?'You win the match!':'Kai wins the match';
+    $('tally').textContent=(r.blocked?'Both stuck. ':'')+'Pips this round · You '+pips(g.hands[0])+' · Kai '+pips(g.hands[1])+
+      '. Total · You '+g.totals[0]+' · Kai '+g.totals[1]+'. Lowest wins.';
+  }
+  $('other').textContent=g.tracks?'Play Classic':'Play Mexican Train';
   finish.showModal();
 }
 function restart() {
-  menu.close();finish.close();state.starter=1-state.starter;
-  state.game=deal(state.starter);state.fx={start:-Infinity};page=0;
+  menu.close();finish.close();
+  const g=state.game;
+  if(g.tracks) {
+    const next=g.line[0][0]-Number(!!g.result);
+    state.game=next<0?trainDeal():trainDeal(next,g.totals);
+  } else {
+    state.starter=1-state.starter;
+    state.game=deal(state.starter);
+  }
+  state.fx={start:-Infinity};page=0;
   lock=performance.now()+240;message='';finishTurn(920);
 }
 function refreshMenu() {
-  for(const [section,index] of [['places',state.location],['colors',state.finish],['skills',Number(state.expert)]])
+  for(const [section,index] of [['modes',Number(!!state.game.tracks)],['places',state.location],['colors',state.finish],['skills',Number(state.expert)]])
     [...$(section).children].forEach((b,i)=>b.setAttribute('aria-pressed',i===index));
   $('sound').textContent='Tile sounds · '+(state.sound?'On':'Off');
 }
 function open(section,title) {
   clearTimeout(timer);$('listen').hidden=true;radioUI();
-  for(const name of ['places','rules','settings','confirm'])$(name).hidden=section!==name;
+  for(const name of ['history','modes','guide','places','rules','settings','confirm'])$(name).hidden=section!==name;
   $('heading').textContent=title;refreshMenu();
   if(!menu.open)menu.showModal();
 }
@@ -1668,7 +1907,25 @@ $('where').onclick=()=>open('places','Pick a place');
 $('style').onclick=$('cancel').onclick=()=>open('settings','Domino colors');
 $('restart').onclick=()=>open('confirm','New round?');
 $('redeal').onclick=$('again').onclick=restart;
-$('help').onclick=()=>open('rules','Draw dominoes');
+$('help').onclick=()=>state.game.tracks?open('guide','Mexican Train'):open('rules','Draw dominoes');
+$('mode').onclick=()=>open('modes','Game mode');
+function switchGame(){
+  clearTimeout(timer);clearTimeout(messageTimer);message='';page=0;
+  menu.close();finish.close();swapMode();
+  const url=new URL(location.href);
+  if(state.game.tracks)url.searchParams.set('domino','train');
+  else url.searchParams.delete('domino');
+  try{history.replaceState(history.state,'',url);}catch{}
+  lock=performance.now()+150;
+  const playable=options(state.game)[0];
+  if(!state.game.turn && playable)page=Math.floor(playable.i/L.capacity);
+  refresh();schedule();
+}
+$('other').onclick=switchGame;
+[...$('modes').children].slice(0,2).forEach((b,i)=>b.onclick=()=>{
+  if(i===Number(!!state.game.tracks))menu.close();
+  else switchGame();
+});
 $('close').onclick=()=>menu.close();
 menu.onclose=()=>schedule(540);
 finish.oncancel=e=>e.preventDefault();
@@ -1697,7 +1954,10 @@ function keys(e){
   if(!allowed()||state.game.turn)return;
   if(/^[1-9]$/.test(e.key))select(L.page*L.capacity+Number(e.key)-1);
   if(e.key.toLowerCase()==='d')$('draw').click();
-  if(state.pick!==-1 && ['ArrowRight','ArrowLeft'].includes(e.key))
+  if(state.pick!==-1 && state.game.tracks) {
+    const side='yks'.indexOf(e.key.toLowerCase());
+    if(side>=0)play({i:state.pick,side});
+  } else if(state.pick!==-1 && ['ArrowRight','ArrowLeft'].includes(e.key))
     play({i:state.pick,side:e.key==='ArrowRight'?1:0});
 }
 function visibility(){
