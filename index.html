@@ -179,7 +179,7 @@ case 'agent_response_complete':if(waiting&&!waiting.sent)dispatch();break;case '
 socket.onerror=()=>{if(active())restore('Could not reach Cat. Check internet and retry in a regular browser.');};socket.onclose=()=>{if(active())restore('Chat disconnected. You can send another message to reconnect.');};}
 function allow(fn){if(consent){fn();return;}afterConsent=fn;permission.hidden=false;status('Tap Enable chat once to continue. Your draft is saved.');}
 $('cat-agree').addEventListener('click',()=>{consent=true;permission.hidden=true;initAudio();const fn=afterConsent;afterConsent=null;status('Ready. Ask Cat anything.');if(fn)fn();else if(input.value.trim())sendMessage();else input.focus();});$('cat-decline').addEventListener('click',()=>{permission.hidden=true;afterConsent=null;status('Chat is not enabled. Your draft has not been sent.');});
-function sendMessage(){const q=input.value.trim();if(!q||waiting)return;allow(()=>{if(waiting||!toggle.checked)return;const text=input.value.trim();if(!text)return;initAudio();input.value='';waiting={text,node:bubble(text,'mine'),sent:false};refresh();showThinking('Cat is thinking…');if(connected)dispatch();else connect();});}
+function sendMessage(){const q=input.value.trim();if(!q||waiting)return;if(/\b(?:make|create|design|build|dress up|customize)\b.{0,65}\b(?:avatar|character|pet|drip cat|cat|dog|bunny|robot|bear|outfit)\b|\b(?:change|give|put|wear|dress)\b.{0,48}\b(?:outfit|clothes|hoodie|shirt|shoes|sneakers|hat|jacket|pants|jeans|cap|chain)\b/i.test(q)&&document.getElementById('crew')){input.dispatchEvent(new CustomEvent('crew-request',{detail:q}));input.value='';return}allow(()=>{if(waiting||!toggle.checked)return;const text=input.value.trim();if(!text)return;initAudio();input.value='';waiting={text,node:bubble(text,'mine'),sent:false};refresh();showThinking('Cat is thinking…');if(connected)dispatch();else connect();});}
 function open(value){toggle.checked=value;launch.setAttribute('aria-expanded',String(value));if(!value){if(waiting){if(!input.value)input.value=waiting.text;waiting.node.classList.add('failed');waiting=null;}clearThinking();disconnect();permission.hidden=true;afterConsent=null;status('');refresh();}else{permission.hidden=consent;status(consent?'Ready. Ask Cat anything.':'Enable chat once to start.');scroll();}}
 toggle.addEventListener('change',()=>open(toggle.checked));end.addEventListener('click',()=>open(false));send.addEventListener('click',sendMessage);input.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();sendMessage();}});
 for(const el of [launch,$('cat-close'),$('cat-home-start')].filter(Boolean))el.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();open(el===launch?!toggle.checked:el.id!=='cat-close');}});
@@ -255,12 +255,27 @@ html:has(#crew[open]){overflow:hidden}
 @media(max-width:520px){#crew{height:100dvh;border-radius:0}}
 @media(max-height:560px){#look{padding:10px 0;gap:4px}#portrait,#portrait svg{height:18dvh}}
 @media(prefers-reduced-motion:reduce){#cat-widget .crewPet{animation:none!important}}
+#crew #designActions,#crew #ideaRow{display:flex;gap:9px;margin:5px 0}
+#crew #designActions button,#crew #studio #tryIt{border-radius:24px;padding:12px 16px;font-size:15px;font-weight:650;white-space:nowrap;width:auto;margin:0}
+#crew #makeNew,#crew #studio #tryIt{background:var(--lime);color:#151515}
+#crew #designActions button{flex:auto}
+#crew #idea{background:#343434;border-radius:22px;padding:12px;min-width:0;flex:1;cursor:text}
+#crew #result{font-size:13px;color:#c2c2c2;margin:8px 6px 10px}
+#crew.creating #look{padding:16px 0 12px;gap:5px;background:radial-gradient(ellipse closest-side,#414139,transparent)}
+#crew.creating #portrait,#crew.creating #portrait svg{height:min(30dvh,250px)}
+#crew #studio select{max-width:54%;min-width:0;padding:9px}
+#crew #clothes label{display:grid;grid-template-columns:1fr 42% 18%;gap:8px}
+#crew #clothes select,#crew #clothes input{width:100%;max-width:none}
+#crew #studio h3{color:var(--lime);margin:12px 0 6px}
+#crew #studio label{margin:6px 0}
+#crew #studio #keep{padding:14px}
+@media(max-height:500px){#crew.creating #portrait,#crew.creating #portrait svg{height:20dvh}}
 </style>
 <dialog id="crew" aria-label="Choose a character">
 <nav><button id="discard" aria-label="Cancel">×</button><button id="accept" aria-label="Save character">✓</button></nav>
 <div id="look"><div id="portrait"></div><input id="nickname" aria-label="Character name" maxlength="18" autocomplete="off" spellcheck="false"></div>
-<div id="shelf"><h3>Characters</h3><div class="rack" id="friends"></div><h3>Custom</h3><div class="rack" id="customPets"></div><h3>Pixel pals</h3><div class="rack" id="pixels"></div></div>
-<div id="studio" hidden><h3>Make your own</h3><label>Shape<select id="shapePick"></select></label><label>Color<input id="huePick" type="color"></label><label>Style<select id="wearPick"></select></label><button id="keep">Add to Custom</button><button id="backShelf">Back to characters</button></div>
+<div id="shelf"><div id="designActions"><button id="makeNew">＋ Create your own</button><button id="dressUp">Dress up</button></div><h3>Characters</h3><div class="rack" id="friends"></div><h3>Custom</h3><div class="rack" id="customPets"></div><h3>Pixel pals</h3><div class="rack" id="pixels"></div></div>
+<div id="studio" hidden><div id="ideaRow"><input id="idea" autocomplete="off" aria-label="Describe your character" placeholder="Describe your character…" maxlength="400"><button id="tryIt">Try it</button></div><div id="result" role="status"></div><h3>Character</h3><label>Shape<select id="shapePick"></select></label><label>Color<input id="huePick" type="color"></label><label>Style<select id="wearPick"></select></label><h3>Outfit</h3><div id="clothes"></div><button id="keep">Add to Custom</button><button id="backShelf">Back to characters</button></div>
 </dialog>
 <script>
 (()=>{
@@ -271,7 +286,52 @@ const colors='b9e608 e7edff ffd337 ef41cc ff693a bbef49 ff8baa 347af4 ffb32b bf7
 const pets=[{name:'Drip Cat',cat:true},...('Kubby Nimbus Pip Suki Marmalade Hopper Melody Bleu Nova Mocha Boo Mango Splash Crumbs Orbit Basil'.split(' ').map((name,i)=>({name,s:i,c:'#'+colors[i],a:[0,1,2,3,4,5,6,7,8,9,10,0,9,2,3,11][i]})))];
 const bots='Byte Dew Ember Hoot Boulder Twig Stack Zip Frost Sunny Mint Plum'.split(' ').map((name,i)=>({name,p:i,c:'#'+colors[[7,12,4,11,9,5,14,1,12,2,15,6][i]]}));
 let seq=0;
+const wardrobe={
+ top:['Hoodie','T-shirt','Jacket','Jersey','Dress','Sweater'],
+ legs:['Jeans','Shorts','Joggers','Skirt'],
+ feet:['Sneakers','Boots','High tops'],
+ hat:['None','Cap','Beanie','Crown','Top hat','Cowboy hat'],
+ jewel:['None','Gold chain','Silver chain','Scarf','Bow tie']
+};
+const defaults={top:0,legs:1,feet:0,hat:1,jewel:1,topC:'#2853e4',legsC:'#292933',feetC:'#2853e4',hatC:'#2853e4',jewelC:'#ffcd40'};
+function dressed(o){
+ const v={...defaults,...o.fit};
+ for(const k of Object.keys(wardrobe)){
+  if(!Number.isInteger(v[k])||!wardrobe[k][v[k]])v[k]=0;
+  if(!/^#[a-f0-9]{6}$/i.test(v[k+'C']))v[k+'C']=defaults[k+'C']
+ }
+ const {top:t,legs:l,feet:f,hat:h,jewel:j,topC:a,legsC:b,feetC:c,hatC:d,jewelC:e}=v;
+ const id='cloth'+(++seq),fur=/^#[a-f0-9]{6}$/i.test(o.c)?o.c:'#ffa331';
+ const duo=s=>s+'<g transform="translate(120 0) scale(-1 1)">'+s+'</g>';
+ const tag=(p,color,edge='#171621',w=1.3)=>'<path d="'+p+'" fill="'+color+'" stroke="'+edge+'" stroke-width="'+w+'" stroke-linejoin="round" stroke-linecap="round"/>';
+ const seam=(p,color,w=1.5)=>tag(p,'none',color,w);
+ const shade='url(#'+id+')';
+ let svg='<svg viewBox="0 0 120 158" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="'+id+'" x2=".2" y2="1"><stop stop-color="white" stop-opacity=".27"/><stop offset=".5" stop-opacity="0"/><stop offset="1" stop-opacity=".36"/></linearGradient></defs><ellipse cx="60" cy="150" rx="42" ry="4" fill="#0004"/>';
+ if(o.s===11||o.s===16)svg+=seam('M78 113Q109 122 108 88','#171621',12)+seam('M78 113Q109 122 108 88',fur,9)+seam('M108 88l-1 5','#fff3dc',9);
+ svg+=duo(tag('M37 108H56V141H38Z',fur)+tag(['M29 107H60V117L56 137H35Z','M31 105H60V119L57 127H29Z','M29 108H60L54 137H38Z','M31 104H60V124H24Z'][l],b)+seam('M34 110l8 7','#ffffff66'));
+ svg+=duo(tag('M35 '+[134,126,130][f]+'H56V148H21Q20 138 35 137Z',c)+tag('M21 144H56V150H21Z',f===1?'#211f29':'white')+seam('M35 138l6 2M40 135l6 2','#fff',2));
+ if(t===0)svg+=tag('M32 87Q11 60 60 65Q109 60 88 87Z',a);
+ const torso=t===4?'M40 75H80L84 98L99 124Q60 133 21 124L36 98Z':'M38 73H82L87 111Q60 117 33 111Z';
+ svg+=tag(torso,a)+tag(torso,shade,'none');
+ svg+=duo(tag('M36 79Q20 82 19 107Q17 120 29 116Q34 114 32 107L43 94Z',fur));
+ const sleeve=t===1||t===3||t===4?'M39 76Q24 76 20 91L34 97L42 87':'M39 76Q20 78 16 104L32 109L40 92';
+ svg+=duo(tag(sleeve,a)+tag(sleeve,shade,'none')+seam(t===1||t===3||t===4?'M23 88l10 5':'M19 100l12 4','#ffffffaa',2));
+ svg+=[tag('M47 96H73L79 107H41Z','#0002','#0004')+duo(seam('M49 78v14','white',2)),tag('M60 87l3 6 7 1-5 5 1 7-6-4-6 4 1-7-5-5 7-1Z','white','none'),seam('M60 81v31M39 99l8 6M81 99l-8 6','white',2)+tag('M41 78L54 97L60 82L66 97L79 78','#0005'),'<text x="60" y="106" text-anchor="middle" fill="white" font-size="21" font-weight="900">18</text>',seam('M35 97Q60 102 85 97M30 118Q60 125 90 118','white',3),seam('M36 95H84M36 103H84','white',4)][t];
+ if(j===1||j===2)svg+=seam('M39 76Q60 113 81 76','#27190c',5)+seam('M39 76Q60 113 81 76',e,4)+'<circle cx="60" cy="98" r="6" stroke="#6b5024" fill="'+e+'"/>'+seam('M58 96l2 -1','white',2);
+ if(j===3)svg+=seam('M38 78Q60 87 82 78M72 82l7 20',e,10);
+ if(j===4)svg+=tag('M60 85L46 79V92L60 86L74 92V79Z',e);
+ let head=art({...o,fit:null,s:o.s===16?9:o.s});
+ svg+=head.replace('<svg ','<svg x="9" y="-2" width="102" height="102" ');
+ if(o.s===16)svg+=duo(tag('M30 22Q4 13 10 57Q20 67 30 22Z',fur))+tag('M54 52Q60 49 66 52Q60 61 54 52Z','#26202a');
+ if(o.s===11&&h===1)svg+=duo(tag('M29 25L22 5Q35 6 42 16Z',fur)+tag('M29 19L26 10L36 15Z','#ff9988','none'));
+ if(o.s===11)svg+=tag('M56 52H64L60 56Z','#ffaaaa')+duo(seam('M35 56l-14 -2M35 60l-13 3','#392221'));
+ const hat=['','M28 26Q31 3 61 4Q88 4 92 27Z','M29 29Q28 5 60 5Q92 5 91 29Z','M31 28L25 6L46 17L60 2L74 17L95 6L89 28Z','M22 29V24H37L34 2H86L83 24H98V29Z','M10 18Q25 29 33 20L41 4L60 10L79 4L87 20Q95 29 110 18Q106 40 60 29Q14 40 10 18Z'][h];
+ if(hat)svg+=tag(hat,d)+tag(hat,shade,'none')+[ '',tag('M29 25Q48 22 72 26Q87 35 42 32L16 30Z',d)+seam('M60 6Q46 12 47 23','#ffffff66'),tag('M27 23H93V32H27Z',d)+seam('M37 27H83','#fff5',3),seam('M39 23H81','#ffffff99',3),seam('M38 21H82','#e93e44',4),''][h];
+ return svg+'</svg>'
+}
+
 function art(o){
+if(o.fit)return dressed(o);
 const id='pet'+(++seq);
 if(o.cat)return cat.outerHTML.replace(/style="display: none;"/g,"").replace(/id="/g,'id="'+id).replace(/url\(#/g,'url(#'+id).replace('class="drip-cat"','');
 const circle=(x,y,r,f)=>'<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="'+f+'"/>',path=(d,f)=>'<path d="'+d+'" fill="'+f+'"/>',line=(d,w=2,f='#16151a')=>'<path d="'+d+'" fill="none" stroke="'+f+'" stroke-width="'+w+'" stroke-linecap="round"/>';
@@ -290,14 +350,14 @@ let face=[phones+shades,eyes,pair(x=>line('M'+(x-5)+' 47q5 6 10 0')+circle(x,46,
 return '<svg viewBox="0 0 100 100"><defs><radialGradient id="'+id+'" cx=".35" cy=".23" r=".78"><stop stop-color="white"/><stop offset=".38" stop-color="white" stop-opacity="0"/><stop offset="1" stop-opacity=".46"/></radialGradient><radialGradient id="'+id+'b" cx=".3" cy=".2" r=".8"><stop stop-color="#39383d"/><stop offset="1" stop-color="#0e0e11"/></radialGradient></defs>'+path(shapesD[o.s],o.c)+'<g opacity=".65">'+path(shapesD[o.s],body)+'</g>'+(o.s===14?line('M17 51C-22 89 122 55 83 42',5,'#ffc66a'):'')+face+'</svg>'
 }
 const key='ransom.crew.v1',choose=el('chooseCrew'),shape=el('shapePick'),hue=el('huePick'),wear=el('wearPick');
-shapes.forEach(t=>shape.add(new Option(t)));styles.forEach(t=>wear.add(new Option(t)));
+
 let current={id:'f0',custom:[],names:{}},draft,editing,model;
 try{const v=JSON.parse(localStorage.getItem(key));if(v&&Array.isArray(v.custom)&&v.names&&typeof v.names==='object')current=v}catch{}
 function get(state,id=state.id){
 const n=Number(id.slice(1));
 if(id.startsWith('c')){
 const m=state.custom[n];
-if(m&&shapes[m.s]&&styles[m.a]&&/^#[a-f0-9]{6}$/i.test(m.c))return m;
+if(m&&bodyNames[m.s]&&styles[m.a]&&/^#[a-f0-9]{6}$/i.test(m.c))return m;
 }
 return (id.startsWith('p')?bots:pets)[n]||pets[0];
 }
@@ -330,19 +390,87 @@ for(const [target,list,prefix] of [['friends',pets,'f'],['customPets',draft.cust
 const rack=el(target);rack.replaceChildren();
 function tile(label,html,click){const b=document.createElement('button');b.innerHTML=html;b.title=label;b.setAttribute('aria-label',label);b.onclick=click;rack.append(b);return b}
 if(prefix!=='p')tile('Create a character','+',()=>edit(true));
-list.forEach((_,i)=>{const id=prefix+i,o=get(draft,id);tile(draft.names[id]||o.name,art(o),()=>id!==draft.id?pick(id):o.s!=null?edit(false):nick.select()).dataset.pet=id})
+list.forEach((_,i)=>{const id=prefix+i,o=get(draft,id);tile(draft.names[id]||o.name,art(o),()=>id!==draft.id?pick(id):edit(false)).dataset.pet=id})
 }
 pick(draft.id)
 }
-function edit(fresh){
-editing=!fresh&&draft.id.startsWith('c');
-model=fresh?{name:'Buddy',s:0,a:0,c:'#ff4052'}:{...get(draft)};
-nick.value=fresh?model.name:draft.names[draft.id]||model.name;
-shape.selectedIndex=model.s;wear.selectedIndex=model.a;hue.value=model.c;
-shelf.hidden=true;editor.hidden=false;el('keep').textContent=editing?'Update character':'Add to Custom';preview(model)
+const promptBox=el('idea'),feedback=el('result'),keys=Object.keys(wardrobe);
+const palette={red:'#ed2438',blue:'#2853e4',green:'#12ac63',lime:'#bcf024',pink:'#ff65aa',purple:'#9345dc',black:'#191921',white:'#fafaff',orange:'#ff9426',gold:'#ffcd40',silver:'#d0d8e2',yellow:'#ffe038',brown:'#945c39',gray:'#787783',grey:'#787783',teal:'#00b8aa',navy:'#132251',cyan:'#42e7fa',turquoise:'#0bcec7',cream:'#ffedc9',tan:'#eac48e'};
+const bodyNames=[...shapes,'Dog','Pixel robot'];
+bodyNames.forEach(t=>shape.add(new Option(t)));styles.forEach(t=>wear.add(new Option(t)));
+keys.forEach((k,i)=>{
+ const row=document.createElement('label');row.textContent=['Top','Bottoms','Shoes','Hat','Accessory'][i];
+ const select=document.createElement('select');select.id='item'+k;select.setAttribute('aria-label',row.textContent);
+ wardrobe[k].forEach(v=>select.add(new Option(v)));
+ const color=document.createElement('input');color.type='color';color.id='color'+k;color.setAttribute('aria-label',row.textContent+' color');
+ row.append(select,color);el('clothes').append(row);
+ select.onchange=()=>{model.fit[k]=select.selectedIndex;if(k==='jewel'&&select.selectedIndex<3)model.fit.jewelC=select.selectedIndex===2?palette.silver:palette.gold;if(k==='hat'&&select.selectedIndex===3)model.fit.hatC=palette.gold;syncLook()};
+ color.oninput=()=>{model.fit[k+'C']=color.value;preview(model)}
+});
+function syncLook(){
+ shape.selectedIndex=model.p!=null?17:model.s;wear.selectedIndex=model.a;hue.value=model.c;
+ wear.disabled=model.p!=null;
+ for(const k of keys){el('item'+k).selectedIndex=model.fit[k];el('color'+k).value=model.fit[k+'C']}
+ preview(model)
 }
-shape.onchange=wear.onchange=hue.oninput=()=>{model={s:shape.selectedIndex,a:wear.selectedIndex,c:hue.value,name:'Buddy'};preview(model)};
-function keep(){
+function edit(fresh){
+ editing=!fresh&&draft.id.startsWith('c');
+ const base=fresh?pets[0]:get(draft);
+ model=base.cat?{s:11,a:3,c:'#ff982d',name:fresh?'Buddy':'Drip Cat'}:{s:0,a:1,...base};
+ model.fit={...defaults,...base.fit};
+ if(!base.fit&&!base.cat){model.fit.hat=0;model.fit.jewel=0}
+ nick.value=fresh?model.name:draft.names[draft.id]||model.name;
+ shelf.hidden=true;editor.hidden=false;dialog.classList.add('creating');editor.scrollTop=0;
+ promptBox.dataset.applied=promptBox.value='';feedback.textContent='Type or use the mic on your keyboard. Try “a purple bunny in a yellow jacket.”';
+ el('keep').textContent=editing?'Update character':'Add to Custom';syncLook()
+}
+shape.onchange=()=>{model.s=shape.selectedIndex;if(model.s===17){model.p=0;model.s=0}else delete model.p;syncLook()};
+wear.onchange=hue.oninput=()=>{model.a=wear.selectedIndex;model.c=hue.value;preview(model)};
+const words=[
+ ['pebble|ball|blob|kubby','cloud','triangle','heart','bloom|flower','frog','bunny|rabbit','gem|diamond','star','bear|teddy','ghost','cat|kitty|kitten|tabby','drop|water','toast','planet','cactus','dog|puppy|pup','robot|bot'],
+ ['headphones|headset','eyes|no glasses|no shades','glasses|professor','sunglasses|shades','monocle','tuxedo','dreamy|sleepy','beret','royal','blush','visor','sprout'],
+ ['hoodie|sweatshirt','t shirt|tee|shirt','jacket|coat','jersey','dress','sweater'],
+ ['jeans|pants|trousers','shorts','joggers|sweatpants','skirt'],
+ ['sneakers?|shoes?|trainers?','boots?','high tops?'],
+ ['no hat|no cap|no beanie','cap|hat|baseball cap','beanie','crown','top hat','cowboy hat'],
+ ['no chain|no necklace|no accessory','gold chain|chain|necklace','silver chain','scarf','bow tie|bowtie']
+];
+const lookup=words.flatMap((group,i)=>group.flatMap((v,n)=>v.split('|').map(w=>({w,i,n,re:new RegExp('^'+w+'$')})))).sort((a,b)=>b.w.length-a.w.length);
+const tokens=new RegExp('\\b('+[...lookup.map(x=>x.w),...Object.keys(palette)].join('|')+')\\b','g');
+function describe(){
+ const raw=promptBox.value.trim();promptBox.dataset.applied=promptBox.value;let count=0,color=null,lastPart=null;
+ const name=raw.match(/\b(?:named|called|name is|name (?:him|her|it))\s+([\w'-]{1,18})/i);
+ if(name){nick.value=name[1];count++}
+ const input=raw.replace(name?.[0]||'','').toLowerCase().replace(/-/g,' ').replace(/\bdrip cat\b/g,'cat');
+ for(const [word] of input.matchAll(tokens)){
+  if(Object.hasOwn(palette,word)){color=palette[word];continue}
+  const {i,n}=lookup.find(x=>x.re.test(word));count++;
+  if(i===0){
+   delete model.p;model.s=n===17?0:n;if(n===17)model.p=0;
+   model.c=color||(n===11?'#ff982d':null)||colors[n]&&'#'+colors[n]||'#b98051';if(word==='kubby')model.a=0;else if(n===5&&model.a===3)model.a=5
+  }else if(i===1)model.a=n;
+  else{
+   const k=keys[i-2];lastPart=k;model.fit[k]=n;
+   if(word==='chain'&&color===palette.silver)model.fit.jewel=2; if(word==='silver chain')color=palette.silver;
+   if(word==='gold chain'||word==='crown'&&!color)color=palette.gold;
+   if(color)model.fit[k+'C']=color
+  }
+  color=null
+ }
+ if(color&&lastPart)model.fit[lastPart+"C"]=color;else if(color){model.c=color;count++}
+ feedback.textContent=count?'Preview updated with matching pieces. Adjust anything below.':'Try a cat, dog, bunny or robot. Put the color before each piece, like “red hoodie”.';
+ syncLook();promptBox.blur();editor.scrollTop=0
+}
+el('tryIt').onclick=describe;
+promptBox.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();describe()}};
+el('dressUp').onclick=()=>edit(false);
+el('makeNew').onclick=()=>edit(true);
+el('backShelf').addEventListener('click',()=>dialog.classList.remove('creating'));
+dialog.addEventListener('close',()=>dialog.classList.remove('creating'));
+el('cat-input').addEventListener('crew-request',e=>{
+ choose.onclick();edit(!/\b(my|his|her|their|wear|change|dress)\b/i.test(e.detail));promptBox.value=e.detail;describe()
+});
+function keep(){if(promptBox.value.trim()&&promptBox.dataset.applied!==promptBox.value)describe();dialog.classList.remove("creating");
 const id=editing?draft.id:'c'+draft.custom.length;
 draft.custom[Number(id.slice(1))]=model;draft.names[id]=nick.value.trim()||model.name;draft.id=id;
 editor.hidden=true;shelf.hidden=false;draw();shelf.querySelector('[aria-pressed=true]').scrollIntoView({block:'nearest'})
@@ -359,3 +487,4 @@ show()
 })();
 </script>
 </body></html>
+
