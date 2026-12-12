@@ -752,7 +752,7 @@ canvas.ball-art{position:static;display:block;flex:none;width:100%;height:auto;a
    <button id="mode-team" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="8" r="3.5"/><circle cx="17" cy="8" r="3.5"/><path d="M2 20q0-6 6-6t6 6m1-6q7-1 7 6"/></svg>Team Play</button>
    <button id="mode-race" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 22V3h16v12H5"/><path fill="currentColor" stroke="none" d="M5 3h4v4H5zm8 0h4v4h-4zM9 7h4v4H9zm8 0h4v4h-4zM5 11h4v4H5zm8 0h4v4h-4z"/></svg>Race</button>
   </div>
-  <p id="mode-desc">Take turns with two or three players. Finish with the most points to win.</p>
+  <p id="mode-desc">Play at the same time with 2 or 3 players. Finish with the most points to win.</p>
   <p id="partner-info" hidden></p>
   <h3 id="room-label"></h3>
   <div id="room-size" class="target-size" role="group" aria-label="Room size">
@@ -805,6 +805,7 @@ canvas.ball-art{position:static;display:block;flex:none;width:100%;height:auto;a
  <p id="gold-help"><strong>Gold stars</strong> give 1 point each.<span id="bonus-help"> Collect all three and stop outside the hole to get 2 extra shots.</span></p>
  <p id="rain-help"><strong>The rainbow star</strong> appears after you get all three gold stars. Collect it for 10 points and unlimited shots for this hole.</p>
  <p>Use ← → to aim, ↑ ↓ to change power and Space to putt. Press Esc to cancel.</p>
+ <p><strong>Multiplayer</strong> starts with a countdown. Everyone plays at once. As soon as your ball stops, you can putt again. Other balls can pass through yours.</p>
  <p><strong>Ball Shop</strong> lets you spend star points on new designs. Replays count. Buying a ball keeps your scores and rank intact. Your balance and collection stay in this browser.</p>
  <p id="saved"></p>
  <button class="wide primary close">Got it</button>
@@ -1283,14 +1284,12 @@ function drawBall(p,r,t){
     dot(x,y,20+2*sin(t*2.7));stroke('#ffffffb5',2);
   }
   oval(x+1,y+3,r+1,r,0,'#193d357d');
-  const player=online?golfer(currentSeat())||mine():null;
+  const player=mine();
   if(drawDesign(ctx,activeDesign(player),x,y,r)){
     stroke('#103b38',1.35);return;
   }
   const paint=ctx.createRadialGradient(x-r*.4,y-r*.5,0,x,y,r);
-  const activeBall=teams()&&golfer(currentSeat());
-  const cpuTint=activeBall?.cpu?ballColor(activeBall):null;
-  paint.addColorStop(0,'#fff');paint.addColorStop(.58,cpuTint||'#f9fcff');paint.addColorStop(1,cpuTint?'#253954':'#afcbd0');
+  paint.addColorStop(0,'#fff');paint.addColorStop(.58,'#f9fcff');paint.addColorStop(1,'#afcbd0');
   dot(x,y,r,paint);stroke('#1f454b',1.4);
   const a=(b.x+b.y)*.05;
   for(let i=0;i<8;i++)dot(x+.68*r*cos(a+i*PI/4),y+.68*r*sin(a+i*PI/4),r*.085,'#5e829736');
@@ -1325,7 +1324,7 @@ let c,b,aim=null,pointer=null,dots=[],particles=[],trail=[],sinkAt=0,finishAt=0,
     frame=0,previous=0,time=0,accum=0,lastDraw=0,noticeUntil=0,active=false;
 const modal=()=>root.querySelector('dialog[open]');
 const moving=()=>!!(b.vx||b.vy);
-const ready=()=>active&&(!online||myTurn())&&!modal()&&!moving()&&!b.sunk&&b.left>0;
+const ready=()=>active&&(!online||canPutt())&&!modal()&&!moving()&&!b.sunk&&b.left>0;
 const total=()=>Object.values(settings.best).reduce((sum,x)=>sum+x,0);
 // STAR PUTT COLLECTION
 // IDs follow the original six-by-six sheet. Keep them stable for saved collections.
@@ -1525,7 +1524,7 @@ window.addEventListener('storage',event=>{
 
 function hud(){
   el('shop-open').disabled=moving()||!!finishAt;
-  setDesign(root.querySelector('.golf-ball'),activeDesign(online?golfer(currentSeat())||mine():null),56);
+  setDesign(root.querySelector('.golf-ball'),activeDesign(mine()),56);
   el('island').textContent=online?'Room '+online.code:islands[c.world];
   el('number').textContent='Level '+c.level+(online?'':' / 100');
   el('shots').textContent=b.left===Infinity?'∞':b.left;
@@ -1543,7 +1542,7 @@ function hud(){
     !exactAim()?'Shots vary a little with exact aim off':'Pull back to aim for the flag';
   el('hint').textContent=online&&!aim?roomMessage():msg;
   el('together').disabled=moving()||!!finishAt;
-  el('pull-icon').style.display=(!online||myTurn())&&!aim&&!moving()&&!b.sunk&&b.left?'':'none';
+  el('pull-icon').style.display=(!online||canPutt())&&!aim&&!moving()&&!b.sunk&&b.left?'':'none';
   el('track').hidden=!aim;
   if(aim)el('force').style.width=100*hypot(aim.x,aim.y)/MAX+'%';
 }
@@ -1773,9 +1772,9 @@ function selectMode(mode){
   for(const id of Object.keys(modes))el('mode-'+id).setAttribute('aria-pressed',String(mode===id));
   el('room-size').hidden=mode==='team';
   el('mode-desc').textContent=mode==='team'?
-    'You and a friend take on two CPU golfers. Their rank is the average of yours and your partner’s, rounded up.':
+    'You and a friend play against two CPUs. All four shoot at once. The CPUs match your average rank, rounded up.':
     mode==='race'?'Start together after a countdown. Play at the same time. The first ball in the hole wins!':
-    settings.stars?'Take turns with two or three players. Finish with the most points to win.':'Take turns with two or three players. Finish in the fewest shots to win.';
+    settings.stars?'Play at the same time with 2 or 3 players. Finish with the most points to win.':'Play at the same time with 2 or 3 players. Finish in the fewest shots to win.';
   const info=el('partner-info'),{rank,points,next}=rankInfo();
   info.hidden=mode!=='team';
   const title=document.createElement('b');
@@ -1784,13 +1783,12 @@ function selectMode(mode){
 }
 for(const id of Object.keys(modes))el('mode-'+id).onclick=()=>selectMode(id);
 let online=null,seatKey='',size=2,pollTimer=0,epoch=0,fetching=false,pending=false,
-    replay=null,until=0,disconnected=false,offset=0,attempt=0;
+    disconnected=false,offset=0,attempt=0;
 const mine=()=>online?.players.find(p=>p.seat===online.me);
-const golfer=id=>roster().find(p=>p.seat===id);
-const currentSeat=()=>racing()?online.me:replay?.seat??online?.turn;
-const myTurn=()=>online?.phase==='playing'&&!pending&&!replay&&!disconnected&&
-  (racing()?serverNow()>=online.startAt&&serverNow()<online.deadline&&
-    !runners.has(online.me)&&!mine().pass&&!mine().ball.sunk&&mine().ball.left!==0:online.me===online.turn);
+const myDeadline=()=>racing()?online.deadline:mine().deadline;
+const canPutt=()=>online?.phase==='playing'&&!pending&&!disconnected&&
+  serverNow()>=online.startAt&&serverNow()<myDeadline()&&!runners.has(online.me)&&
+  !mine().pass&&!mine().ball.sunk&&mine().ball.left!==0;
 const exactAim=()=>online?online.options.exact:settings.exact;
 const unpack=ball=>({...ball,left:ball.left===-1?Infinity:ball.left});
 const label=p=>ballName(p)+(p.seat===online.me?' (you)':'');
@@ -1802,20 +1800,16 @@ function remember(value){
 function roomMessage(){
   if(disconnected)return 'Reconnecting…';
   if(pending)return 'Sending…';
-  if(replay)return (replay.seat===online.me?'Your':ballName(golfer(replay.seat))+'’s')+' shot';
   if(online.phase!=='playing')return 'Room '+online.code;
-  const remaining=Math.max(0,Math.ceil((online.deadline-Date.now()-offset)/1000));
-  if(racing()){
-    if(serverNow()<online.startAt)return 'Get ready to race!';
-    if(!remaining)return 'Time’s up!';
-    if(mine().pass||!mine().ball.left&&!moving()&&!b.sunk)return 'Watching · '+remaining+'s';
-    if(b.sunk)return 'In the hole!';
-    return 'Race · '+remaining+'s';
-  }
-  const active=golfer(online.turn);
-  if(active.cpu)return 'CPU '+ballName(active)+' is aiming…';
-  const turn=online.turn===online.me?'Your turn':ballName(active)+'’s turn';
-  return turn+' · '+remaining+'s';
+  const now=serverNow();
+  if(now<online.startAt)return 'Get ready to play!';
+  const seconds=Math.max(0,Math.ceil((myDeadline()-now)/1000));
+  if(moving())return b.sand?'Sand slows the ball':'Rolling…';
+  if(b.sunk)return 'In the hole!';
+  if(mine().pass||!b.left)return racing()?'Watching · '+seconds+'s':'Watching the others';
+  if(!seconds)return 'Time’s up!';
+  if(racing())return 'Race · '+seconds+'s';
+  return 'Pull back to putt · '+seconds+'s';
 }
 function chip(p){
   const ball=document.createElement('i');
@@ -1828,7 +1822,7 @@ function chip(p){
 function scoreText(p,compact=false){
   const v=p.ball;
   if(!v)return p.cpu?'CPU':p.ready?'Ready':'Waiting';
-  if(racing()&&online.phase==='playing'&&runners.has(p.seat))return compact?'…':'Rolling';
+  if(online.phase==='playing'&&runners.has(p.seat))return compact?'…':'Rolling';
   if(racing()&&online.phase==='results'&&online.winners?.length){
     return online.winners.includes(p.seat)?'✓ '+(online.finishTime/1000).toFixed(2)+'s':(compact?'—':'Runner-up');
   }
@@ -1845,7 +1839,7 @@ function board(){
   bar.replaceChildren();
   for(const p of roster()){
     const div=document.createElement('span'),score=document.createElement('small');
-    div.className='seat'+(p.cpu?' cpu':'')+(p.seat===currentSeat()?' active':'');
+    div.className='seat'+(p.cpu?' cpu':'')+(p.seat===online.me?' active':'');
     score.textContent=scoreText(p,true);
     div.title=label(p)+' · '+scoreText(p);
     div.append(chip(p),p.seat===online.me?'You':ballName(p),score);bar.append(div);
@@ -1900,18 +1894,16 @@ function showRoom(){
   const opts=r.options;
   el('room-rules').textContent=[opts.exact?'Exact aim':'Variable aim',!opts.stars?'No stars':opts.rainbow?'Gold + rainbow':'Gold only',
     opts.stars&&opts.extra?'Bonus shots':''].filter(Boolean).join(' · ');
-  el('room-note').textContent=lobby?(!full?'Share the six-digit code or copy the link. Everyone taps ready once the room is full.':
-    (opts.stars?'Finish the hole with the most points. Fewer shots break a tie.':'Finish in the fewest shots.')+' Take your shot within 90 seconds or sit out the hole.'):
-    playing?'Tap the player bar anytime to see scores. Each player gets 90 seconds per turn.':
+  const rules=teams()?'Get more balls in the hole. '+(opts.stars?'Points from finishers, then fewer shots break ties.':'Fewer shots break ties.'):
+    opts.stars?'Finish with the most points. Fewer shots break ties.':'Finish in the fewest shots.';
+  el('room-note').textContent=lobby&&!full?'Share the six-digit code or copy the link. Everyone taps ready once the room is full.':
+    lobby||playing?(racing()?'Shoot together after the five-second countdown. First in the hole wins within 90 seconds.':
+      'Everyone plays at once. Putt again when your ball stops. '+rules+' You have 90 seconds per shot.'):
     results?(host?'Replay or choose the next hole. Everyone gets to ready up again.':'Waiting for '+golfers[r.host]+' to pick the next hole.'):'Your friends left. Return to solo play to make a new room.';
-  if((lobby&&full)||playing){
-    if(teams())el('room-note').textContent='The team with more balls in the hole wins. '+(opts.stars?'Points from finishers, then fewer shots break ties. ':'Fewer shots break ties. ')+'90 seconds per turn.';
-    if(racing())el('room-note').textContent='A five-second countdown starts when everyone is ready. Shoot at the same time. First in the hole wins within 90 seconds.';
-  }
   el('set-ready').hidden=!lobby;el('set-ready').disabled=!full||pending||disconnected;
   el('set-ready').textContent=mine().ready?'Not ready':'I’m ready';
   el('back-match').hidden=!playing;
-  el('pass-hole').hidden=!playing||!myTurn();
+  el('pass-hole').hidden=!playing||!canPutt();
   el('rematch').hidden=el('next-hole').hidden=!results||!host;
   el('next-hole').textContent=r.level===100?'First hole':'Next hole';
   el('leave-room').textContent=r.phase==='closed'?'Back to solo':'Leave room';
@@ -1935,10 +1927,10 @@ function presentation(on){
   el('choose').title=text;el('choose').setAttribute('aria-label',text);
 }
 function detach(notify=true){
-  ++epoch;clearTimeout(pollTimer);resetRace();
+  ++epoch;clearTimeout(pollTimer);resetMotions();
   if(online&&notify)fetch(roomApi,{method:'POST',credentials:'omit',keepalive:true,
     headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'leave',code:online.code,secret:seatKey})}).catch(()=>{});
-  online=replay=null;seatKey='';pending=fetching=disconnected=false;until=0;
+  online=null;seatKey='';pending=fetching=disconnected=false;
   remember(null);presentation(false);
   if(lounge.open)lounge.close();
   for(const name of touchButtons)el(name).disabled=false;
@@ -1946,8 +1938,8 @@ function detach(notify=true){
   if(active)start(settings.last);
 }
 function presentState(){
-  replay=null;until=0;trail=[];aim=pointer=null;accum=0;
-  const p=golfer(online.turn)||mine();
+  trail=[];aim=pointer=null;accum=0;
+  const p=mine();
   b=p.ball?unpack(p.ball):round(c,online.options);
   sinkAt=time-1;board();hud();paint();showRoom();
   if(online.phase!=='playing'){
@@ -1956,10 +1948,10 @@ function presentState(){
     el('room-title').focus({preventScroll:true});lounge.scrollTop=0;
   }else if(!modal())canvas.focus({preventScroll:true});
 }
-// While racing, each ball follows its own confirmed shot. Other players' updates
+// Each golfer follows their own confirmed shot. Other players’ updates
 // must never interrupt a drag, change the local controls or move the camera.
 const runners=new Map();
-function raceFrame(){
+function motionFrame(){
   const now=serverNow(),start=online.startAt;
   const banner=el('race-start');
   const text=now<start?String(Math.ceil((start-now)/1000)):now<start+680?'GO!':'';
@@ -1968,27 +1960,36 @@ function raceFrame(){
     if(text)sound(text==='GO!'?920:465,.1,.055);
     hud();
   }
+  let finished=false;
   for(const [seat,run] of runners){
     const own=seat===online.me;
-    const n=Math.min(550,Math.floor((now-run.at)/(STEP*1000)));
+    const n=now>=run.stopAt?550:Math.floor((now-run.at)/(STEP*1000));
     const old=run.ball.mask;
     while(run.tick<n&&(run.ball.vx||run.ball.vy)){
+      if(!own&&!reduced&&run.tick%2===0){
+        run.trail.push({x:run.ball.x,y:run.ball.y});
+        if(run.trail.length>6)run.trail.shift();
+      }
       advance(c,run.ball,own?effect:undefined);run.tick++;
     }
     if(!run.ball.vx&&!run.ball.vy||now>=run.stopAt){
       runners.delete(seat);
       if(own){b=unpack(mine().ball);hud();trail=[]}
-      board();paint();
+      finished=true;
     }else if(own){
       if(old!==b.mask)hud();
       trail.push(screen(b));if(trail.length>7)trail.shift();
     }
   }
+  if(finished){board();paint();if(lounge.open)showRoom()}
 }
-function raceUpdate(opening,prev){
+function updateMotions(opening,prev){
   if(opening)presentState();
-  for(const p of online.players){
-    const old=prev?.players.find(z=>z.seat===p.seat);
+  const players=roster();
+  for(const seat of runners.keys())if(!players.some(p=>p.seat===seat))runners.delete(seat);
+  if(mine().pass){aim=pointer=null;dots=[]}
+  for(const p of players){
+    const old=(p.cpu?prev?.bots:prev?.players)?.find(z=>z.seat===p.seat);
     if(!p.motion||!opening&&old?.motion?.seq===p.motion.seq)continue;
     const own=p.seat===online.me;
     if(own){aim=pointer=null;trail=[];sinkAt=0}
@@ -1996,13 +1997,13 @@ function raceUpdate(opening,prev){
     if(p.stopAt>serverNow()){
       const ball=unpack(p.motion.before);
       strike(ball,p.motion.shot.x,p.motion.shot.y);
-      runners.set(p.seat,{ball,tick:0,at:p.motion.at,stopAt:p.stopAt});
+      runners.set(p.seat,{ball,tick:0,at:p.motion.at,stopAt:p.stopAt,trail:[]});
       if(own)b=ball;
     }else if(own)b=unpack(p.ball);
   }
-  raceFrame();board();hud();paint();if(lounge.open)showRoom();
+  motionFrame();board();hud();paint();if(lounge.open)showRoom();
 }
-function resetRace(){
+function resetMotions(){
   runners.clear();el('race-start').hidden=true;el('race-start').textContent='';
 }
 function acceptState(data,initial,roundTrip){
@@ -2016,7 +2017,7 @@ function acceptState(data,initial,roundTrip){
   if(!changed)return;
   const opening=initial||prev?.match!==data.match||prev?.phase==='lobby'&&data.phase==='playing';
   if(opening){
-    resetRace();presentation(true);
+    resetMotions();presentation(true);
     if(modal())modal().close();
     c=course(data.level);b=round(c,data.options);aim=pointer=null;
     trail=[];particles=[];finishAt=sinkAt=0;el('notice').hidden=true;
@@ -2025,28 +2026,17 @@ function acceptState(data,initial,roundTrip){
   if(mine()?.ball?.score)updateCollection(dataStore=>creditMatch(dataStore,data));
   else updateWallet();
   if(data.phase==='results')rememberFinish();
-  if(racing()){
-    if(data.phase==='playing')raceUpdate(opening,prev);
-    else{resetRace();presentState()}
-    return;
-  }
-  const last=data.last;
-  if(!opening&&!document.hidden&&!modal()&&last&&last.seq===data.seq&&last.seq>prev.seq){
-    replay=last;until=0;aim=pointer=null;trail=[];accum=sinkAt=0;
-    b=unpack(last.before);
-    strike(b,last.shot.x,last.shot.y);
-    board();hud();paint();showRoom();
-  }else presentState();
+  if(data.phase==='playing')updateMotions(opening,prev);
+  else{resetMotions();presentState()}
 }
 function schedulePoll(delay){
   clearTimeout(pollTimer);
   if(!online||!active||online.phase==='closed')return;
   const playing=online.phase==='playing';
-  const quick=playing&&racing()?500:playing&&teams()&&golfer(online.turn)?.cpu?
-    clamp(online.deadline-serverNow()+40,230,1100):0;
-  const idle=document.hidden&&!(racing()&&(playing||mine().ready&&online.phase==='lobby'));
-  pollTimer=setTimeout(()=>sendRoom('sync'),delay??(idle?12000:quick?quick:
-    online.phase==='playing'&&online.turn===online.me?3800:online.phase==='results'?2200:1400));
+  const readyInLobby=online.phase==='lobby'&&mine().ready;
+  const idle=document.hidden&&!playing&&!readyInLobby;
+  const interval=idle?12000:playing?350:readyInLobby?650:online.phase==='results'?2200:1400;
+  pollTimer=setTimeout(()=>sendRoom('sync'),delay??interval);
 }
 async function sendRoom(action,extras={}){
   const poll=action==='sync',initial=!online;
@@ -2057,11 +2047,11 @@ async function sendRoom(action,extras={}){
     try{prior=JSON.parse(sessionStorage.getItem(roomKey))}catch{}
     seatKey=extras.secret||(action==='join'&&extras.code===prior?.code&&/^[0-9a-f]{64}$/.test(prior.secret)?prior.secret:newSecret());
   }
-  const payload={v:2,action,secret:seatKey,code:online?.code,match:online?.match,seq:online?.seq,...extras};
+  const payload={v:3,action,secret:seatKey,code:online?.code,match:online?.match,seq:online?.seq,...extras};
   if(initial||action==='ready'){
     payload.rank=rankInfo().rank;payload.design=collection.equipped;
   }
-  if(racing()&&['putt','pass'].includes(action))payload.hits=mine().ball.hits;
+  if(['putt','pass'].includes(action))payload.hits=mine().ball.hits;
   if(poll)fetching=true;
   else{
     pending=true;for(const name of touchButtons)el(name).disabled=true;
@@ -2144,10 +2134,21 @@ el('invite').onclick=async()=>{
 function otherBalls(){
   for(const player of roster()){
     const other=runners.get(player.seat)?.ball||player.ball;
-    if(player.seat===currentSeat()||!other||other.sunk||player.pass||!other.left&&!(other.vx||other.vy))continue;
+    if(player.seat===online.me||!other||other.sunk||player.pass||!other.left&&!(other.vx||other.vy))continue;
     const point=screen(other);
-    if(dist(other,b)<R*1.7)continue;
-    ctx.save();ctx.globalAlpha=.9;dot(point.x,point.y,R,ballColor(player));stroke('#fff',1.8);
+    const color=ballColor(player),run=runners.get(player.seat);
+    if(run&&!reduced){
+      ctx.save();ctx.globalAlpha=.65;
+      run.trail.forEach((pos,i)=>{const v=screen(pos);dot(v.x,v.y,2+i*1.15,color)});
+      ctx.restore();
+    }
+    // Show a colored arc for each overlapping ball at the tee, keeping your ball on top.
+    if(!b.sunk&&dist(other,b)<R*1.7){
+      const here=screen(b),a=TAU*player.seat/(online.size+(teams()?2:0));
+      ctx.beginPath();ctx.arc(here.x,here.y,R+12,a-.44,a+.44);
+      stroke('#fff',6.5);stroke(color,4);continue;
+    }
+    ctx.save();ctx.globalAlpha=.94;dot(point.x,point.y,R+1,color);stroke('#fff',1.8);
     if(!drawDesign(ctx,activeDesign(player),point.x,point.y,R*.8))dot(point.x-3,point.y-4,2.6,'#ffffffa0');
     ctx.restore();
   }
@@ -2187,8 +2188,8 @@ function paint(){
   }
   const sink=b.sunk?clamp((time-sinkAt)/.28,0,1):0;
   const cup=screen(c.cup);
-  if(online&&currentSeat()!=null&&!sink){
-    dot(p.x,p.y,R+2.5);stroke(ballColor(golfer(currentSeat())),4);
+  if(online&&!sink){
+    dot(p.x,p.y,R+2.5);stroke(ballColor(mine()),4);
   }
   drawBall({x:p.x+(cup.x-p.x)*sink,y:p.y+(cup.y-p.y)*sink},R*(1-sink),t);
 }
@@ -2199,13 +2200,12 @@ function tick(stamp){
   previous=stamp;
   if(modal()||document.hidden)return;
   time+=dt;
-  if(racing())raceFrame();
+  if(online?.phase==='playing')motionFrame();
   if(online&&!aim){
     const message=roomMessage();
     if(el('hint').textContent!==message)el('hint').textContent=message;
   }
-  if(replay&&until&&time>=until){presentState();return}
-  if(moving()&&!racing()){
+  if(!online&&moving()){
     accum+=dt;
     const old=b.mask,sand=b.sand;
     while(accum>=STEP&&moving()){advance(c,b,effect);accum-=STEP}
@@ -2213,8 +2213,7 @@ function tick(stamp){
     trail.push(screen(b));if(trail.length>7)trail.shift();
     if(!moving()){
       accum=0;
-      if(replay)until=time+(b.sunk?.59:.28);
-      else if(b.sunk||!b.left)finishAt=time+(b.sunk?.75:.5);
+      if(b.sunk||!b.left)finishAt=time+(b.sunk?.75:.5);
     }
   }
   if(time>=noticeUntil)el('notice').hidden=true;
