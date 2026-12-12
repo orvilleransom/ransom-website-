@@ -376,7 +376,7 @@ nav a,.card,.game,.panel,.empty{background:var(--white)}nav a{background:transpa
 <div id="formats"><button aria-pressed="true">Storybook</button><button>Pixel art</button><button>Watercolor</button><button>3D toy</button></div>
 <p id="artMsg" role="status"></p>
 <canvas width="512" height="512" id="artImage" hidden></canvas>
-<div id="artActions" hidden class="bar"><button id="artSave">Save PNG</button><button id="artAgain">Remix</button><button id="artUse" class="bright">Use in chat</button><button style="width:100%" id="artAvatar">Make this my avatar</button></div>
+<div id="artActions" hidden class="bar"><button id="artSave">Save PNG</button><button id="artAgain">Remix</button><button id="artUse" class="bright">Use in chat</button><button style="width:100%" id="artAvatar">Make this my avatar</button><button style="width:100%" id="artToModel">Make 3D</button></div>
 <div id="artOptions">
 <div class="box"><h3>Instant illustration</h3><p>Build a scene with characters, mountains, trees, snow, stars or a beach. No download.</p><button id="instantArt" class="bright">Draw now</button></div>
 <div class="box"><h3>AI picture</h3><p>Draw from a full description with SDXS. About 1.8 GB on first use. Best on a computer with plenty of memory. Older phones may run out of memory. Results can be unpredictable.</p><button id="localArt">Use local image AI</button></div>
@@ -1177,9 +1177,10 @@ nav a,.card,.game,.panel,.empty{background:var(--white)}nav a{background:transpa
   studio.addEventListener('close',()=>{stopPainter();artMsg.textContent=''});
   $('artStop').onclick=()=>{stopPainter();artMsg.textContent='Stopped. You can still draw an instant illustration.'};
   artPrompt.oninput=()=>{imageCanvas.hidden=$('artActions').hidden=$('artConfirm').hidden=true;artMsg.textContent=''};
+  function safePicture(text){return !/\b(naked|nudes?|nudity|porn\w*|nsfw|erotic\w*|sexy|sexual\w*|gore|gory|fetish\w*|topless|lingerie|undress\w*|explicit|bloodbath|bikini|underwear)\b/i.test(text)}
   function allowedArt(){
    if(!artPrompt.value.trim()){artMsg.textContent='Describe a scene first.';artPrompt.focus();return false}
-   if(/\b(naked|nudes?|nudity|porn\w*|nsfw|erotic\w*|sexy|sexual\w*|gore|gory|fetish\w*|topless|lingerie|undress\w*|explicit|bloodbath|bikini|underwear)\b/i.test(artPrompt.value)){artMsg.textContent='Please describe a family-friendly picture.';return false}
+   if(!safePicture(artPrompt.value)){artMsg.textContent='Please describe a family-friendly picture.';return false}
    return true
   }
   function finishArt(kind){
@@ -1207,6 +1208,122 @@ nav a,.card,.game,.panel,.empty{background:var(--white)}nav a{background:transpa
     };
     postMessage({ready:true})
   }
+function depthWorker(){
+ self.onmessage=async({data:{assets,pixels}})=>{
+  try{
+   const js=URL.createObjectURL(new Blob([assets[0]],{type:'text/javascript'})),wasm=URL.createObjectURL(new Blob([assets[1]],{type:'application/wasm'}));
+   importScripts(js);
+   ort.env.wasm.numThreads=1;ort.env.wasm.wasmPaths={'ort-wasm-simd.wasm':wasm};
+   const session=await ort.InferenceSession.create(await assets[2].arrayBuffer(),{executionProviders:['wasm'],graphOptimizationLevel:'all'});
+   const n=518,size=n*n,input=new Float32Array(3*size),mu=[.485,.456,.406],sigma=[.229,.224,.225];
+   for(let i=0;i<size;i++)for(let k=0;k<3;k++)input[k*size+i]=(pixels[4*i+k]/255-mu[k])/sigma[k];
+   const res=await session.run({[session.inputNames[0]]:new ort.Tensor('float32',input,[1,3,n,n])});
+   const result=res[session.outputNames[0]].data;
+   if(result.length!==size)throw Error('Unexpected map size');
+   self.postMessage({result},[result.buffer])
+  }catch(e){self.postMessage({error:String(e)})}
+ }
+}
+  // Keep model weights off the page thread. A warm engine can draw another version.
+  let maker=null,makerReady=false,retire;
+  function dropMaker(){
+   clearTimeout(retire);maker?.terminate();maker=null;makerReady=false
+  }
+  function enginePrompt(text,style){
+   const idea=text.replace(/^(please )?(draw|make|create|generate)( me)? (an? )?(image|picture|illustration)( of)?\s*/i,'').trim();
+   const subject=idea.replace(/\b(?:named|called|name is)\s+[\w'-]+/ig,'').replace(/\b(?:a|an)\s+/i,'').trim();
+   const animal=subject.match(/\b(cat|kitten|puppy|dog|fox|wolf|tiger|lion|owl|bunny|rabbit|horse|mouse|axolotl|panda|dragon|bear|koala|monkey|penguin|unicorn|husky|otter|raccoon)\b/i);
+   return 'A '+subject.slice(0,310)+', '+(animal?'adorable '+animal[0]+' face, animal mascot, ':'')+style+' illustration, solo, centered, full body, clean white studio background, family friendly, beautifully detailed';
+  }
+  function drawCharacter({text,style,signal,notify}){
+   if(!safePicture(text))return Promise.reject(Error('Please describe a family-friendly character.'));
+   releaseAI();releaseVoice();stopAudio();stopMic();clearTimeout(retire);
+   return new Promise((resolve,reject)=>{
+    const prompt=enginePrompt(text,style);
+    const cancel=()=>end(Error('Stopped.'));
+    const timer=setTimeout(()=>end(Error('The model took too long. Try again on Wi-Fi or use Quick preview.')),1200000);
+    function end(err,pixels){
+     clearTimeout(timer);signal.removeEventListener('abort',cancel);
+     if(err){dropMaker();reject(err);return}
+     maker.onmessage=maker.onerror=null;
+     retire=setTimeout(dropMaker,90000);
+     const canvas=document.createElement('canvas');canvas.width=canvas.height=512;
+     canvas.getContext('2d').putImageData(new ImageData(new Uint8ClampedArray(pixels),512,512),0,0);
+     resolve(canvas.toDataURL('image/png'))
+    }
+    signal.addEventListener('abort',cancel,{once:true});
+    const fail=()=>end(Error('Image AI could not load here. Check Wi-Fi and free space, or use Quick preview.'));
+    try{
+     if(!maker){
+      const link=objectURL('('+imageWorker.toString()+')().catch(()=>postMessage({error:true}))','text/javascript');
+      try{maker=new Worker(link,{type:'module'})}finally{URL.revokeObjectURL(link)}
+     }
+     const worker=maker;
+     function draw(){notify('Painting your character…');worker.postMessage(prompt)}
+     worker.onerror=fail;
+     worker.onmessage=({data})=>{
+       if(signal.aborted||maker!==worker)return;
+       if(data.error)return fail();
+       if(data.ready){makerReady=true;draw()}
+       if(data.note)notify(data.note);
+       if(data.pixels)end(null,data.pixels)
+     };
+     if(makerReady)draw()
+    }catch{fail()}
+   })
+  }
+  async function runDepth({signal,canvas,notify}){
+   dropMaker();releaseAI();releaseVoice();
+   const store=await cache();
+   const assets=[],parts=[originalVoice[0],originalVoice[1],['https://huggingface.co/onnx-community/depth-anything-v2-small/resolve/4472b7362082ad9968fee890ca0f1e5aca36b93d/onnx/model_quantized.onnx',27258801,'fcf51f1b230362b28690bb9d1809bf0431f29cad20534e3f589bd7285547f20d']];
+   let total=0;
+   for(const part of parts){
+    signal.throwIfAborted();
+    let blob=await readFile(store,part);
+    const cached=!!blob;
+    if(!blob){
+     const r=await fetch(part[0],{signal,credentials:'omit',referrerPolicy:'no-referrer'});
+     if(!r.ok)throw Error('download');
+     const reader=r.body.getReader(),chunks=[];let size=0,last=-1;
+     try{
+      while(true){
+       const {value,done}=await reader.read();if(done)break;
+       size+=value.length;if(size>part[1])throw Error('size');
+       const percent=Math.floor(100*(size+total)/37996772);
+       if(percent!==last){notify('Preparing 3D · '+percent+'%');last=percent}
+       chunks.push(value)
+      }
+     }finally{reader.releaseLock()}
+     blob=new Blob(chunks)
+    }
+    if(blob.size!==part[1])throw Error('size');
+    const hash=await crypto.subtle.digest('SHA-256',await blob.arrayBuffer());
+    if(Array.from(new Uint8Array(hash),v=>v.toString(16).padStart(2,'0')).join('')!==part[2])throw Error('digest');
+    if(!cached)await saveFile(store,part,blob);
+    total+=part[1];assets.push(blob)
+   }
+   signal.throwIfAborted();notify('Estimating depth and shaping the model…');
+   const sample=document.createElement('canvas');sample.width=sample.height=518;
+   const ctx=sample.getContext('2d');ctx.drawImage(canvas,0,0,518,518);
+   const pixels=ctx.getImageData(0,0,518,518).data;
+   const link=objectURL('('+depthWorker.toString()+')()','text/javascript');
+   let worker;
+   try{
+    worker=new Worker(link);
+    return await new Promise((resolve,reject)=>{
+     worker.onmessage=({data})=>data.result?resolve(data.result):reject(Error(data.error));
+     worker.onerror=()=>reject(Error('Depth failed'));
+     signal.addEventListener('abort',()=>reject(signal.reason),{once:true});
+     worker.postMessage({assets,pixels},[pixels.buffer])
+    })
+   }finally{worker?.terminate();URL.revokeObjectURL(link)}
+  }
+  document.addEventListener('character-render',e=>{
+   const a=e.detail;
+   a.result=a.depth?runDepth(a):drawCharacter(a)
+  });
+  document.addEventListener('release-creator',dropMaker);
+
   function makeArt(){
     if(!allowedArt())return;
     const prompt='Wholesome '+artStyle+' illustration, '+artPrompt.value.trim().slice(0,370)+', colorful, detailed, beautiful light, family friendly, fully clothed characters';
@@ -1238,6 +1355,10 @@ nav a,.card,.game,.panel,.empty{background:var(--white)}nav a{background:transpa
   };
   $('artAgain').onclick=()=>artKind==='ai'?makeArt():instant();
   $('artSave').onclick=()=>{const link=document.createElement('a');link.download='ransom-art.png';link.href=imageCanvas.toDataURL();studio.append(link);link.click();link.remove()};
+  $('artToModel').onclick=()=>{
+   const photo=imageCanvas.toDataURL('image/png');
+   studio.close();document.dispatchEvent(new CustomEvent('studio-to-model',{detail:photo}))
+  };
   $('artAvatar').onclick=()=>{
    const cv=document.createElement('canvas');cv.width=cv.height=384;
    cv.getContext('2d').drawImage(imageCanvas,0,0,384,384);
@@ -1523,14 +1644,40 @@ html:has(#crew[open]){overflow:hidden}
 #crew #studio #choices button{margin:5px 0;padding:9px}
 #crew #studio #tryIt{touch-action:manipulation;min-width:72px}
 @media(max-height:580px){#crew.resultReady #portrait,#crew.resultReady #portrait svg,#crew.resultReady #portrait canvas{height:28dvh}#crew.resultReady #look{padding:3px}#crew.resultReady #previewInfo{margin-top:2px}}
+#crew #artistControls,#crew #editActions{display:flex;gap:8px;align-items:center}
+#crew #studio #artistControls #dictate{width:auto;flex:0 0 auto;padding-inline:10px}#crew #artistControls #quickTry{white-space:nowrap;width:auto;flex:0 0 auto;padding-inline:8px}
+#crew #studio #artistControls>*{flex:1;margin:2px 0;padding:8px 6px;font-size:14px}
+#crew #studio #editActions button{margin:6px 0;padding:10px 5px;font-size:14px;flex:1}
+#crew:not(.resultReady) #editActions,#crew.resultReady #artistControls,#crew:not(.hasArt) #anotherArt{display:none}
+#crew #studio #loadArtist{background:var(--lime);color:#171717;font-weight:700}
+#crew #studio #aiOffer button,#crew #studio #artWork button{margin:4px 0}
+#crew #studio #aiOffer p{margin:5px 0 12px;font-size:14px;color:#dfdfe5}
+#crew:is(.painting,.offering) #studio>:not(#aiOffer,#artWork),#crew:is(.painting,.offering) :is(#keep,#outputs,#modelNote,#accept){display:none!important}
+#crew:is(.painting,.offering) #look{flex:0 0 auto;padding:18px 0;gap:0}
+#crew:is(.painting,.offering) #portrait,#crew:is(.painting,.offering) #portrait svg{height:min(24dvh,196px);width:100%}
+#crew:is(.painting,.offering) #nickname{display:none}
+#crew #artWork{text-align:center;margin:10px auto}
+#crew #artMeter{display:block;accent-color:var(--lime);width:100%;height:10px;margin:16px 0}
+#crew #result.issue{color:#ffcb92}
+#crew.painting #portrait{opacity:.55}
+#crew.resultReady #look{flex:0 0 auto}
+#crew.resultReady #portrait,#crew.resultReady #portrait svg,#crew.resultReady #portrait canvas{height:min(39dvh,355px);width:min(78vw,355px)}
+#crew.resultReady #previewInfo{margin-top:4px}
+#crew #studio #tryIt{background:var(--lime);color:#121212}
+#crew #studio #aiOffer h3{margin-top:0}
+#crew #outputs{flex-wrap:wrap}
+@media(max-height:600px){#crew.resultReady #portrait,#crew.resultReady #portrait svg,#crew.resultReady #portrait canvas{height:26dvh}#crew #modelNote{font-size:11px}}
 </style>
-<dialog id="crew"  aria-label="Choose a character">
+<dialog id="crew"   aria-label="Choose a character">
 <nav><button id="discard" aria-label="Cancel">×</button><button id="accept" aria-label="Save character">✓ Save</button></nav>
 <div id="look"><div id="portrait"></div><input id="nickname" aria-label="Character name" maxlength="18" autocomplete="off" spellcheck="false"></div>
 <div id="outputs"><button id="turn">View 3D</button><button id="pngFile">Save PNG</button><button id="glbFile">Save GLB</button></div><small id="modelNote" role="status"></small><div id="shelf"><div id="designActions"><button id="makeNew">＋ Create your own</button><button id="dressUp">Edit &amp; dress up</button></div><h3>Characters</h3><div class="rack" id="friends"></div><h3>Custom</h3><div class="rack" id="customPets"></div></div>
-<div id="studio" hidden><div id="ideaRow"><textarea rows="2" id="idea" autocomplete="off" aria-label="Describe your character" placeholder="Describe your character…" maxlength="400"></textarea><button id="tryIt">Try it</button></div><div id="previewInfo"></div><div id="result" role="status"></div>
+<div id="studio" hidden><div id="ideaRow"><textarea rows="2" id="idea" autocomplete="off" aria-label="Describe your character" placeholder="Describe your character…" maxlength="400"></textarea><button id="tryIt">Try it</button></div><div id="artistControls"><select id="pictureStyle" aria-label="Picture style"><option>3D toy</option><option>Storybook</option><option>Watercolor</option><option>Pixel art</option><option>Comic book</option><option>Clay sculpture</option></select><button id="quickTry">Quick preview</button><button id="dictate" aria-label="Dictate a description">Speak</button></div>
+<div id="aiOffer" hidden><h3>Free on this device</h3><p id="offerNote"></p><button id="loadArtist"></button><button id="declineArtist"></button><button id="skipAI">Back</button></div>
+<div id="artWork" hidden><strong id="artProgress" role="status"></strong><progress id="artMeter" max="100"></progress><button id="cancelArt">Cancel</button></div>
+<div id="previewInfo"></div><div id="result" role="status"></div>
 <div id="choices" hidden><button>Blue dragon in a red jacket</button><button>Pink bunny with headphones</button><button>Black cat with a gold chain</button></div>
-<button id="revise">Keep editing</button><div id="identity"><label>Name<input id="profileName" maxlength="18" autocomplete="off" placeholder="Name your character"></label><label>Character<select id="gender"><option>Boy</option><option>Girl</option></select></label><label>Voice<select id="mode"><option>Classic</option><option>Live</option></select><button id="sample">▶ Listen</button></label><small id="sampleNote" role="status">Voice options depend on your device.</small></div>
+<div id="editActions"><button id="revise">Keep editing</button><button id="anotherArt">Draw again</button></div><div id="identity"><label>Name<input id="profileName" maxlength="18" autocomplete="off" placeholder="Name your character"></label><label>Character<select id="gender"><option>Boy</option><option>Girl</option></select></label><label>Voice<select id="mode"><option>Classic</option><option>Live</option></select><button id="sample">▶ Listen</button></label><small id="sampleNote" role="status">Voice options depend on your device.</small></div>
 <label id="bringLabel">Import a picture<input id="bring" type="file" accept="image/png,image/jpeg,image/webp"></label><button id="removeImage" hidden>Use the wardrobe instead</button>
 <div id="options"><h3>Character</h3><label>Shape<select id="shapePick"></select></label><label>Color<input id="huePick" type="color"></label><label>Style<select id="wearPick"></select></label><h3>Outfit</h3><div id="clothes"></div></div><button id="backShelf">Back to characters</button></div>
 <button id="keep">Save &amp; use character</button>
@@ -1731,7 +1878,9 @@ function edit(fresh){
  if(!base.fit&&!base.cat){model.fit.hat=0;model.fit.jewel=0}
  nick.value=fresh?model.name:draft.names[draft.id]||model.name;
  shelf.hidden=true;editor.hidden=false;dialog.classList.add('creating');editor.scrollTop=0;
- promptBox.dataset.fresh=fresh?'yes':'no';promptBox.dataset.applied=promptBox.value='';feedback.textContent='Try “a girl fox named Ruby in a red jacket.” Use your keyboard mic to dictate.';
+ promptBox.dataset.fresh=fresh?'yes':'no';promptBox.dataset.applied=promptBox.value='';feedback.textContent='Try it draws with free local AI. Type or use your keyboard mic. Quick preview uses the wardrobe.';
+ el('pictureStyle').value=model.medium||'3D toy';
+ if(model.idea)promptBox.dataset.applied=promptBox.value=model.idea;
  el('keep').textContent=editing?'Save changes':'Save & use character';syncLook()
 }
 shape.onchange=()=>{model.s=shape.selectedIndex;if(model.s===17){model.p=0;model.s=0}else delete model.p;syncLook()};
@@ -1760,7 +1909,7 @@ function describe(){
   if(Object.prototype.hasOwnProperty.call(palette,word)){color=palette[word];continue}
   const {i,n}=lookup.find(x=>x.re.test(word));count++;
   if(i===0){
-   delete model.photo;delete model.p;
+   delete model.photo;delete model.generated;delete model.idea;delete model.relief;delete model.p;
    if(n>=18&&model.s!==n){model.a=cast[n-18].a;if(!editing&&promptBox.dataset.fresh==='yes'){model.fit={...cast[n-18].fit};promptBox.dataset.fresh='no'}}
    model.s=n===17?0:n;if(n===17)model.p=0;
    model.c=color||(n>=18?'#'+shades[n-18]:null)||(n===11?'#ff982d':null)||colors[n]&&'#'+colors[n]||'#b98051';if(word==='kubby')model.a=0;else if(n===5&&model.a===3)model.a=5
@@ -1787,7 +1936,119 @@ function sizeForKeyboard(){
 window.visualViewport?.addEventListener('resize',sizeForKeyboard);
 window.visualViewport?.addEventListener('scroll',sizeForKeyboard);
 dialog.addEventListener('close',()=>dialog.classList.remove('typing'));
+const offer=el('aiOffer'),work=el('artWork'),progress=el('artProgress');
+let making=null,permit=false;
+try{permit=localStorage.getItem('rm-artist-v1')==='allow'}catch{}
+function jobState(state){
+ dialog.classList.toggle('painting',!!state);
+ work.hidden=!state;
+ for(const btn of [el('accept'),el('keep'),turn,el('glbFile'),el('pngFile')])btn.disabled=!!state;
+ if(!state)progress.textContent=''
+}
+function cancelMaking(){
+ const task=making;making=null;task?.abort();jobState(false);
+ offer.hidden=true;dialog.classList.remove('offering');
+}
+function notify(text){
+ progress.textContent=text;
+ const percent=text.match(/(\d+)%/);
+ if(percent)el('artMeter').value=+percent[1];else el('artMeter').removeAttribute('value')
+}
+async function runMaker(request){
+ const controller=new AbortController();making=controller;const signal=controller.signal;
+ const detail={...request,signal,notify};
+ document.dispatchEvent(new CustomEvent('character-render',{detail}));
+ if(!detail.result)throw Error('Refresh this page to load the image creator.');
+ return await detail.result
+}
+function rememberMaker(){
+ permit=true;
+ try{localStorage.setItem('rm-artist-v1','allow')}catch{}
+}
+function closeOffer(){offer.hidden=true;dialog.classList.remove('offering')}
+function showOffer(depth){
+ offer.hidden=false;dialog.classList.add('offering');
+ el('offerNote').textContent=depth?'3D uses a free depth model on your device. Up to 38 MB to download.':'The free image model downloads about 1.8 GB. Making a 3D model adds up to 38 MB. Use Wi-Fi and a device with plenty of memory. Your browser can download these files again if its cache is cleared.';
+ el('loadArtist').textContent=depth?'Download & make 3D':'Download & draw';
+ el('loadArtist').onclick=()=>{closeOffer();if(depth){output(pendingOutput,true)}else{rememberMaker();generatePicture()}};
+ el('declineArtist').textContent=depth?'Use simple 3D instead':'Quick preview instead';
+ el('declineArtist').onclick=()=>{closeOffer();if(depth)output(pendingOutput,false,true);else finishPreview()};
+ editor.scrollTop=0
+}
+let listening=null;
+function stopListening(){
+ const r=listening;listening=null;if(r){try{r.abort()}catch{}}
+ el('dictate').textContent='Speak'
+}
+el('dictate').onclick=async()=>{
+ if(listening){stopListening();feedback.textContent='Dictation stopped.';return}
+ const R=window.SpeechRecognition||window.webkitSpeechRecognition;
+ const fallback=()=>{stopListening();promptBox.focus();feedback.textContent='Tap the microphone on your keyboard to dictate, then tap Try it.'};
+ if(location.protocol==='file:'||!navigator.mediaDevices?.getUserMedia||!R||!('processLocally' in R.prototype))return fallback();
+ try{
+  const r=listening=new R();r.lang='en-US';r.processLocally=true;
+  if(r.processLocally!==true)return fallback();
+  if(R.available){
+   const ok=await R.available({langs:['en-US'],processLocally:true});
+   if(listening!==r)return;if(ok!=='available')return fallback()
+  }
+  r.onresult=e=>{
+   if(listening!==r)return;
+   promptBox.value=e.results[0][0].transcript.slice(0,400);promptBox.dispatchEvent(new Event('input'));
+   feedback.textContent='Review your description and tap Try it.'
+  };
+  r.onend=()=>{if(listening===r){listening=null;el('dictate').textContent='Speak';if(feedback.textContent==='Listening…')feedback.textContent='Tap Speak to try again.'}};
+  r.onerror=()=>{if(listening===r)fallback()};
+  r.start();el('dictate').textContent='Stop';feedback.textContent='Listening…'
+ }catch{fallback()}
+};
+dialog.addEventListener('close',stopListening);
+function requestPicture(){
+ stopListening();
+ if(making)return;
+ promptBox.blur();editor.scrollTop=0;
+ if(!promptBox.value.trim()){finishPreview();return}
+ if(!permit){showOffer(false);return}
+ generatePicture()
+}
+async function generatePicture(){
+ if(making)return;
+ const text=promptBox.value.trim();if(!text)return;
+ const target=model;
+ const gender=text.match(/\b(girl|boy|female|male)\b/i);
+ const name=text.match(/\b(?:named|called|name is|name (?:him|her|it))\s+([\w'-]{1,18})/i);
+ const voice=text.match(/\b(old|classic|live) voice\b/i);
+ const mode=el('pictureStyle').value;
+ closeOffer();resetView();el('choices').hidden=true;feedback.classList.remove('issue');editor.scrollTop=0;
+ jobState(true);notify('Opening the image model…');
+ const promise=runMaker({text,style:mode});
+ const active=making;
+ try{
+  const photo=await promise;
+  if(active!==making||!dialog.open||target!==model)return;
+  if(name)nick.value=name[1];
+  if(gender)model.gender=/girl|female/i.test(gender[1])?'Girl':'Boy';
+  if(voice)model.voice=/live/i.test(voice[1])?'Live':'Classic';
+  model.photo=photo;model.generated=true;model.idea=text;model.medium=mode;delete model.relief;
+  promptBox.dataset.applied=text;
+  syncLook();dialog.classList.add('resultReady');
+  el('previewInfo').textContent='Your AI picture';feedback.textContent='Make 3D estimates the shape from this one view.';
+  editor.scrollTop=0
+ }catch(err){
+  if(active!==making)return;
+  continueEditing();feedback.textContent=err.message||'Could not draw that picture here.';feedback.classList.add('issue')
+ }finally{if(making===active){making=null;jobState(false)}}
+}
+el('cancelArt').onclick=()=>{cancelMaking();feedback.textContent='Stopped. Your previous picture is unchanged.'};
+el('skipAI').onclick=()=>{closeOffer();editor.scrollTop=0};
+el('anotherArt').onclick=requestPicture;
+el('quickTry').onclick=()=>{closeOffer();finishPreview()};
+dialog.addEventListener('close',()=>{cancelMaking();document.dispatchEvent(new Event('release-creator'))});
+function selectAsset(){return editor.hidden?get(draft||current):model}
+let pendingOutput='view';
+
 function finishPreview(){
+ stopListening();
  const raw=promptBox.value.trim();
  promptBox.blur();
  editor.scrollTop=0;
@@ -1827,9 +2088,9 @@ function continueEditing(){
  dialog.classList.remove('resultReady');
  editor.scrollTop=0;
 }
-el('revise').onclick=continueEditing;
+el('revise').onclick=()=>{continueEditing();resetView()};
 el('tryIt').addEventListener('pointerdown',e=>{if(e.isPrimary&&e.button===0)e.preventDefault()});
-el('tryIt').onclick=finishPreview;
+el('tryIt').onclick=requestPicture;
 el('choices').onclick=e=>{
  if(e.target.tagName!=='BUTTON')return;
  promptBox.value=e.target.textContent;
@@ -1838,21 +2099,74 @@ el('choices').onclick=e=>{
 dialog.addEventListener('close',continueEditing);
 
 promptBox.addEventListener('input',()=>{
- el('choices').hidden=true;
+ el('choices').hidden=true;feedback.classList.remove('issue');
  const dirty=promptBox.value!==promptBox.dataset.applied;
- feedback.textContent=dirty?'Preview your changes or tap Save to use them.':'Change the description or choose parts below.';
+ feedback.textContent=dirty?'Try it paints a new AI picture. Quick preview uses the wardrobe.':'Change the description or choose parts below.';
 });
 
-promptBox.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();finishPreview()}};
+promptBox.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();requestPicture()}};
 el('dressUp').onclick=()=>edit(false);
 el('makeNew').onclick=()=>edit(true);
 el('backShelf').addEventListener('click',()=>dialog.classList.remove('creating'));
 dialog.addEventListener('close',()=>dialog.classList.remove('creating'));
 // The image's silhouette determines both surfaces. Chamfer distances round each section.
-function sculpt(canvas){
+// Normalize the near/far range using percentiles to reduce the influence of outliers.
+function reduceDepth(values){
+ const n=152,grid=new Float32Array(n*n),sample=[];
+ for(let y=2;y<n-2;y++)for(let x=2;x<n-2;x++){
+  const a=Math.floor((x-1.5)*518/(n-4)),b=Math.floor((y-1.5)*518/(n-4));
+  let v=0;for(let j=-1;j<=1;j++)for(let k=-1;k<=1;k++)v+=values[(b+j)*518+a+k];
+  grid[y*n+x]=v/9;sample.push(v/9)
+ }
+ sample.sort((a,b)=>a-b);
+ const lo=sample[Math.floor(sample.length*.06)],hi=sample[Math.floor(sample.length*.985)];
+ if(!(hi>lo))throw Error('depth');
+ const bytes=Uint8Array.from(grid,t=>Math.max(0,Math.min(255,Math.round((t-lo)*255/(hi-lo)))));
+ return btoa(String.fromCharCode(...bytes))
+}
+function outline(pixels,n,relief){
+ const count=n*n,mask=new Uint8Array(count),queue=new Int32Array(count),bins=new Uint32Array(256);
+ let mean=0,total=0;
+ if(relief){
+  for(let i=0;i<count;i++)if(pixels[4*i+3]>96){bins[relief[i]]++;mean+=relief[i];total++}
+ }
+ let best=0,cut=50,sum=0,w=0;
+ for(let k=0;k<255;k++){
+  w+=bins[k];sum+=k*bins[k];if(!w||w===total)continue;
+  const score=(mean*w-sum*total)**2/(w*(total-w));
+  if(score>best){best=score;cut=k}
+ }
+ cut=Math.max(27,Math.min(110,Math.round(cut*.77)));
+ const corners=[4*n+4,4*n+n-5,(n-5)*n+4,(n-5)*n+n-5];
+ for(let i=0;i<count;i++){
+  const t=i*4;if(pixels[t+3]<=96)continue;
+  const near=relief&&relief[i]>cut;
+  const bg=corners.some(o=>(pixels[t]-pixels[4*o])**2+(pixels[t+1]-pixels[4*o+1])**2+(pixels[t+2]-pixels[4*o+2])**2<1800);
+  mask[i]=relief?Number(near||(!bg&&relief[i]>cut*.52)):Number(!bg)
+ }
+ // Keep the most central connected subject and close single-pixel cracks.
+ let winner=[],high=0;
+ for(let i=0;i<count;i++)if(mask[i]===1){
+  let head=0,tail=1,score=0;queue[0]=i;mask[i]=2;
+  while(head<tail){
+   const p=queue[head++],x=p%n,y=p/n|0;
+   score+=1-((x-n/2)**2+(y-n/2)**2)/(n*n);
+   for(const j of [p-1,p+1,p-n,p+n])if(mask[j]===1){mask[j]=2;queue[tail++]=j}
+  }
+  if(score>high){high=score;winner=queue.slice(0,tail)}
+ }
+ if(winner.length<180)return;
+ mask.fill(0);for(const i of winner)mask[i]=1;
+ for(let i=n;i<count-n;i++)if(mask[i-1]+mask[i+1]+mask[i-n]+mask[i+n]>=3)mask[i]=1;
+ for(let i=0;i<count;i++)if(!mask[i])pixels[4*i+3]=0
+}
+
+function sculpt(canvas,asset){
  const n=152,buf=document.createElement('canvas');buf.width=buf.height=n;
  const ctx=buf.getContext('2d',{willReadFrequently:true});ctx.drawImage(canvas,2,2,n-4,n-4);
  const pixels=ctx.getImageData(0,0,n,n).data,depth=new Float32Array(n*n),map=new Int32Array(n*n).fill(-1);
+ const relief=asset?.photo&&typeof asset.relief==='string'&&asset.relief.length===30808&&/^[A-Za-z0-9+/=]+$/.test(asset.relief)?Uint8Array.from(atob(asset.relief),c=>c.charCodeAt(0)):null;
+ if(asset?.photo&&pixels[4*(4*n+4)+3]>96)outline(pixels,n,relief);
  for(let i=0;i<depth.length;i++)depth[i]=pixels[4*i+3]>96?999:0;
  for(const dir of [1,-1])for(let j=n+1;j<depth.length-n-1;j++){
   const i=dir===1?j:depth.length-1-j;
@@ -1866,7 +2180,7 @@ function sculpt(canvas){
  for(let i=0;i<depth.length;i++)if(depth[i]){
   const u=i%n,v=i/n|0,x=2*u/n-1,y=1-2*v/n,z=.46*Math.sqrt(1-Math.exp(-(depth[i]-.85)/19));
   map[i]=pos.length/3;
-  point(x,y,z,pixels[4*i],pixels[4*i+1],pixels[4*i+2]);
+  point(x,y,relief?z*(.47+.8*relief[i]/255):z,pixels[4*i],pixels[4*i+1],pixels[4*i+2]);
   let back=[0,0,0],weight=0;
   for(let a=-10;a<=10;a+=3)for(let b=-10;b<=10;b+=3){
    let t=i+a+b*n;if(!depth[t]||u+a<0||u+a>=n)continue;
@@ -1942,28 +2256,52 @@ async function raster(){
   const cv=document.createElement('canvas');cv.width=cv.height=1024;cv.getContext('2d').drawImage(img,0,0,1024,1024);return cv
  }finally{URL.revokeObjectURL(url)}
 }
-function resetView(){renderID++;rotating=false;sourceImage=null;turn.textContent='View 3D';el('modelNote').textContent='';picture.querySelector('canvas')?.remove();picture.classList.remove('spinning')}
+function resetView(){renderID++;rotating=false;sourceImage=null;turn.textContent=selectAsset()?.photo&&!selectAsset()?.relief?'Make 3D':'View 3D';el('modelNote').textContent='';picture.querySelector('canvas')?.remove();picture.classList.remove('spinning')}
 function saveFile(blob,ext){
  const a=document.createElement('a');a.download=(nick.value.replace(/[^a-z0-9_-]/gi,'')||'character')+'.'+ext;
  a.href=URL.createObjectURL(blob);dialog.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),30000)
 }
-async function output(mode){
- if(mode==='view'&&rotating){resetView();return}
- if(!editor.hidden&&promptBox.value.trim()&&promptBox.value!==promptBox.dataset.applied)describe();
+async function output(mode,allowDepth=false,simple=false){
+ if(making)return;
+ if(mode==='view'&&rotating){resetView();if(dialog.classList.contains('resultReady')&&model.generated){el('previewInfo').textContent='Your AI picture';feedback.textContent='Your 3D model is ready.'}return}
+ if(!editor.hidden&&!model.photo&&promptBox.value.trim()&&promptBox.value!==promptBox.dataset.applied)describe();
  const n=++renderID;
  try{
   const cv=await raster();if(n!==renderID)return;
   if(mode==='png'){cv.toBlob(blob=>{if(blob)saveFile(blob,'png')});return}
-  const m=sculpt(cv);
-  if(mode==='glb'){saveFile(pack(m),'glb');return}
-  const canvas=document.createElement('canvas');canvas.tabIndex=0;canvas.setAttribute('aria-label','Drag to rotate, or use the left and right arrows');
-  viewer(canvas,m);picture.append(canvas);picture.classList.add('spinning');rotating=true;turn.textContent='View 2D';el('modelNote').textContent='Drag to rotate · Rounded model from the front image'
+  const asset=selectAsset();
+  let fallback=simple;
+  if(asset?.photo&&!asset.relief&&!simple){
+   if(!permit&&!allowDepth){
+     pendingOutput=mode;
+     if(editor.hidden)edit(false);
+     showOffer(true);return
+   }
+   jobState(true);notify('Looking at the picture…');
+   const promise=runMaker({depth:true,canvas:cv});
+   const active=making;const timeout=setTimeout(()=>active.abort(),180000);
+   try{
+    const values=await promise;
+    if(n!==renderID||active!==making)return;
+    asset.relief=reduceDepth(values);
+    turn.textContent='View 3D';
+   }catch(err){
+    if(active!==making||n!==renderID)return;
+    fallback=true;console.warn('Using outline',err)
+   }finally{clearTimeout(timeout);if(making===active){making=null;jobState(false)}}
+  }
+  const m=sculpt(cv,asset);
+  if(mode==='glb'){saveFile(pack(m),'glb');if(fallback)el('modelNote').textContent='Saved a simple outline model.';return}
+  picture.querySelector('canvas')?.remove();const canvas=document.createElement('canvas');canvas.tabIndex=0;canvas.setAttribute('aria-label','Drag to rotate, or use the left and right arrows');
+  viewer(canvas,m);picture.append(canvas);picture.classList.add('spinning');rotating=true;turn.textContent='View 2D';if(asset?.relief&&dialog.classList.contains('resultReady')){el('previewInfo').textContent='Your 3D model';feedback.textContent='Save GLB to use the model on the web.'}
+  el('modelNote').textContent=asset?.relief?'Drag to rotate · Estimated depth and back':fallback?'Drag to rotate · Simple outline model':'Drag to rotate · Rounded model from the front image'
  }catch(err){el('modelNote').textContent='Could not build this preview. Try a different image.';console.warn(err)}
 }
 turn.onclick=()=>output('view');el('pngFile').onclick=()=>output('png');el('glbFile').onclick=()=>output('glb');
 el('profileName').oninput=()=>{nick.value=el('profileName').value;size()};
 nick.addEventListener('input',()=>el('profileName').value=nick.value);
 function syncProfile(){
+ dialog.classList.toggle('hasArt',!!model.generated);
  el('profileName').value=nick.value;
  el('gender').value=model.gender==='Girl'?'Girl':'Boy';el('mode').value=model.voice==='Classic'?'Classic':'Live';
  el('options').hidden=!!model.photo;el('removeImage').hidden=!model.photo
@@ -1972,7 +2310,7 @@ el('gender').onchange=()=>{model.gender=el('gender').value;el('sampleNote').text
 el('mode').onchange=()=>{model.voice=el('mode').value;el('sampleNote').textContent='Tap Listen to preview.'};
 el('sample').onclick=()=>document.dispatchEvent(new CustomEvent('crew-sample',{detail:{name:nick.value||'Buddy',voice:el('mode').value,gender:el('gender').value}}));
 dialog.addEventListener('close',()=>{document.dispatchEvent(new Event('crew-end-sample'));resetView();el('sampleNote').textContent=''});
-el('removeImage').onclick=()=>{delete model.photo;syncLook()};
+el('removeImage').onclick=()=>{delete model.photo;delete model.generated;delete model.relief;delete model.idea;syncLook()};
 el('bring').onchange=async e=>{
  const f=e.target.files[0];if(!f)return;e.target.value='';
  if(!['image/png','image/webp','image/jpeg'].includes(f.type)||f.size>10*1024*1024){feedback.textContent='Choose a PNG, WebP or JPEG under 10 MB.';return}
@@ -1982,7 +2320,7 @@ el('bring').onchange=async e=>{
   const cv=document.createElement('canvas');cv.width=cv.height=384;
   const scale=378/Math.max(img.width,img.height),w=img.width*scale,h=img.height*scale;
   cv.getContext('2d').drawImage(img,(384-w)/2,(384-h)/2,w,h);
-  model.photo=cv.toDataURL('image/png');syncLook();
+  delete model.relief;delete model.generated;delete model.idea;model.photo=cv.toDataURL('image/png');syncLook();
   feedback.textContent='Image imported. Transparent backgrounds give the best 3D outline.'
  }catch{feedback.textContent='Could not open that image.'}finally{URL.revokeObjectURL(url)}
 };
@@ -2026,6 +2364,9 @@ function replyWithArt(){
  box.append(card);log.append(box);while(log.children.length>41)log.children[1].remove();log.scrollTop=log.scrollHeight
 }
 
+document.addEventListener('studio-to-model',e=>{
+ choose.onclick();edit(true);model.photo=e.detail;syncLook();output('view')
+});
 document.addEventListener('studio-avatar',e=>{
  choose.onclick();edit(true);model.photo=e.detail;syncLook();
  feedback.textContent='Name your picture and select a voice. Save to use it in chat.'
@@ -2035,7 +2376,7 @@ el('cat-input').addEventListener('crew-request',e=>{
  choose.onclick();requested=true;edit(!reuse);promptBox.value=q;describe();
  if(/\b(3d|3-d|model|glb)\b/i.test(q))output('view');
 });
-function keep(){if(promptBox.value.trim()&&promptBox.dataset.applied!==promptBox.value)describe();dialog.classList.remove('creating');
+function keep(){if(!model.photo&&promptBox.value.trim()&&promptBox.dataset.applied!==promptBox.value)describe();dialog.classList.remove('creating');
 const id=editing?draft.id:'c'+draft.custom.length;
 draft.custom[Number(id.slice(1))]=model;draft.names[id]=nick.value.trim()||model.name;draft.id=id;
 
