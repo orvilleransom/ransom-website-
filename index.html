@@ -2631,6 +2631,48 @@ canvas.ball-art{position:static;display:block;flex:none;width:100%;height:auto;a
  #chosen{gap:4px}
  #shop-note{font-size:10px}
 }
+#cpu-open{display:flex;align-items:center;pointer-events:auto;gap:6px;padding:5px 10px 5px 13px;font-size:15px;min-height:44px;background:#b1f2d1;border:2px solid #123e3b;box-shadow:0 3px #154943;border-radius:24px}
+#cpu-open:hover{background:#c8ffe0}
+#cpu-open b{background:#124941;color:#fffce9;border-radius:50%;width:1.55em;line-height:1.55;font-weight:950}
+#cpu-pick{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}
+#cpu-pick button{border-radius:15px;border:2px solid #d3e0ce;background:#e8efe1;font-size:30px;font-weight:950;padding:8px 0}
+#cpu-pick small{display:block;font-size:13px;font-weight:800}
+#cpu-pick [aria-pressed=true]{background:#154e45;color:#ffdf53;border-color:#123b36;box-shadow:0 3px #092e2c}
+#cpu-pick [aria-pressed=true] small{color:white}
+#cpu-preview{display:flex;align-items:center;justify-content:center;gap:10px;padding:21px 0 2px;font-size:13px;font-weight:900}
+#cpu-preview span{display:grid;justify-items:center;gap:5px}
+#cpu-preview canvas{width:clamp(36px,11vw,51px)}
+#cpu-rules{font-size:15px}
+#cpu-play{width:100%;margin-top:16px}
+#cpu-strip,#cpu-strip span,#cpu-results div{display:flex;align-items:center}
+#cpu-strip{gap:12px;color:#ffe169}
+#cpu-strip span{gap:4px}
+#cpu-strip .marble,#cpu-results .marble{width:21px;height:21px}
+#cpu-results div{padding:6px 10px;gap:7px;font-size:14px;border-radius:10px}
+#cpu-results strong{margin-left:auto;font-size:13px}
+#cpu-results .leader{background:#ffea94}
+@media(max-width:900px){
+ #cpu-open{padding-inline:9px;gap:4px;font-size:13px;min-height:43px}
+ #cpu-open svg{display:none}
+}
+@media(max-width:430px){
+ #together svg{display:none}
+ #shop-open .shop-icon{width:20px}
+ #together,#shop-open,#cpu-open{padding-inline:7px;font-size:12px;gap:4px}
+ .bottom:not(.online){gap:6px}
+}
+@media(max-width:365px),(orientation:landscape) and (max-width:740px){
+ #shop-open .shop-icon,#together svg{display:none}
+ #shop-open .wallet-total{display:none}
+ #cpu-open,#together,#shop-open{padding-inline:6px;font-size:12px}
+}
+@media(orientation:landscape) and (max-height:540px){
+ #cpu-open{min-height:30px;padding-block:3px}
+ #cpu-strip{gap:7px}
+ #cpu-strip .marble{width:16px;height:16px}
+ .bottom:not(.online) #track{width:65px}
+}
+@media(max-width:540px) and (orientation:landscape){.bottom:not(.online) #pull-icon{display:none}}
 </style>
 <svg width="0" height="0" style="position:absolute;width:0;height:0" aria-hidden="true">
  <defs><path id="star-mark" d="m12 1.4 3.2 6.68 7.3 1.07-5.28 5.15 1.24 7.28-6.46-3.44-6.46 3.44 1.24-7.28L1.5 9.15l7.3-1.07Z"/></defs>
@@ -2662,12 +2704,13 @@ canvas.ball-art{position:static;display:block;flex:none;width:100%;height:auto;a
 <div id="pickups" aria-hidden="true"></div>
 <div id="cheer" role="status" aria-atomic="true" hidden></div>
 <div class="bottom">
+ <button id="cpu-open" aria-haspopup="dialog" aria-label="CPU opponents"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="7" width="18" height="14" rx="5"/><path d="M12 7V3m-1 0h2M8 12v2m8-2v2m-6 3h4M1 12v4m22-4v4"/></svg>CPUs <b id="cpu-count">0</b></button>
  <button id="together" aria-label="Multiplayer"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.3"/><path d="M2 20v-1c0-7 14-7 14 0v1M16 5a3.2 3.2 0 0 1 0 6m2 3q4 1 4 6"/></svg>Multiplayer</button>
  <button id="shop-open" aria-label="Ball Shop" aria-haspopup="dialog"><span class="shop-icon"></span>Ball Shop<span class="wallet-total"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#star-mark"/></svg><span class="wallet-value">0</span></span></button>
  <button id="players" aria-label="View room and scores" hidden></button>
  <div class="guide">
   <svg id="pull-icon" viewBox="0 0 24 24"><path d="M9 3 3 9l6 6M3 9h12"/><circle cx="17" cy="16" r="4"/></svg>
-  <span id="hint"></span><span id="track" hidden><span id="force" style="display:block"></span></span>
+  <span id="cpu-strip" hidden></span><span id="hint"></span><span id="track" hidden><span id="force" style="display:block"></span></span>
  </div>
 </div>
 <div id="race-start" role="status" hidden></div>
@@ -2734,6 +2777,21 @@ canvas.ball-art{position:static;display:block;flex:none;width:100%;height:auto;a
  <p id="room-error" role="alert"></p>
  <button id="leave-room" hidden class="link">Leave room</button>
 </dialog>
+<dialog id="opponents" aria-labelledby="cpu-heading">
+ <div class="dialog-top">
+  <h2 id="cpu-heading">CPU opponents</h2>
+  <button class="close" aria-label="Close opponents"><svg viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></svg></button>
+ </div>
+ <div id="cpu-pick" role="group" aria-label="Number of CPU opponents">
+  <button aria-pressed="true" data-count="0">0<small>Solo</small></button>
+  <button aria-pressed="false" data-count="1">1<small>CPU</small></button>
+  <button aria-pressed="false" data-count="2">2<small>CPUs</small></button>
+  <button aria-pressed="false" data-count="3">3<small>CPUs</small></button>
+ </div>
+ <div id="cpu-preview"></div>
+ <p id="cpu-rules"></p>
+ <button class="wide primary" id="cpu-play">Play solo</button>
+</dialog>
 <dialog id="options" aria-labelledby="options-title">
  <div class="dialog-top"><h2 id="options-title">Settings</h2><button class="close" aria-label="Cancel changes"><svg viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></svg></button></div>
  <label><span><b>Exact aim</b><small>Turn off for a shorter guide. Shots will vary a little in direction and power.</small></span><input type="checkbox" role="switch" aria-label="Exact aim" id="exact"></label>
@@ -2750,6 +2808,7 @@ canvas.ball-art{position:static;display:block;flex:none;width:100%;height:auto;a
  <p id="gold-help"><strong>Gold stars</strong> give 1 point each.<span id="bonus-help"> Collect all three and stop outside the hole to get 2 extra shots.</span></p>
  <p id="rain-help"><strong>The rainbow star</strong> appears after you get all three gold stars. Collect it for 10 points and unlimited shots for this hole.</p>
  <p>Use ← → to aim, ↑ ↓ to change power and Space to putt. Press Esc to cancel.</p>
+ <p><strong>CPUs</strong> lets you play solo or face up to three computer golfers. They start on your first shot and play at your rank. Only your stars count toward your Ball Shop balance.</p>
  <p><strong>Multiplayer</strong> starts with a countdown. Everyone plays at once. As soon as your ball stops, you can putt again. Other balls can pass through yours.</p>
  <p><strong>Ball Shop</strong> lets you spend star points on new designs. Replays count. Buying a ball keeps your scores and rank intact. Your balance and collection stay in this browser.</p>
  <p id="saved"></p>
@@ -2762,6 +2821,7 @@ canvas.ball-art{position:static;display:block;flex:none;width:100%;height:auto;a
 <dialog id="result" aria-labelledby="message" aria-live="polite">
  <div class="resultStars"></div><div id="summary" class="eyebrow"></div>
  <h2 id="message"></h2><p id="details"></p>
+ <div id="cpu-results" hidden></div>
  <button id="shop-result" aria-label="Ball Shop" aria-haspopup="dialog"><span class="shop-icon"></span>Ball Shop<span class="wallet-total"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#star-mark"/></svg><span class="wallet-value">0</span></span></button>
  <div class="actions"><button id="again" class="wide">Replay</button><button id="next" class="wide primary">Next level</button></div>
  <a href="#channels" style="display:inline-block;margin-top:21px;text-decoration:underline">Back to Socials</a>
@@ -3271,6 +3331,80 @@ const modal=()=>root.querySelector('dialog[open]');
 const moving=()=>!!(b.vx||b.vy);
 const ready=()=>active&&(!online||canPutt())&&!modal()&&!moving()&&!b.sunk&&b.left>0;
 const total=()=>Object.values(settings.best).reduce((sum,x)=>sum+x,0);
+// STAR PUTT OPPONENTS
+function opponentCount(value){
+  return Number.isInteger(value)&&value>=0&&value<=3?value:0;
+}
+function makeOpponents(c,options,rank,design,random=Math.random){
+  const skins=Array.from({length:10},(_,i)=>i+1);
+  const designs=Array.from({length:35},(_,i)=>i+1).filter(id=>id!==design);
+  const pick=pool=>pool.splice(Math.floor(random()*pool.length),1)[0];
+  return Array.from({length:opponentCount(options.cpus)},(_,i)=>({
+    cpu:true,seat:i+1,skin:pick(skins),design:pick(designs),rank,ball:round(c,options),
+    delay:i*22,target:1,trail:[]
+  }));
+}
+// Try the next bends and some bank angles using the same collision and pickup rules
+// as the human. Re-plan from the actual resting position after every putt.
+function chooseCPUShot(c,player,random=Math.random){
+  const {ball:v,rank}=player,line=c.line;
+  while(player.target<line.length-1&&dist(v,line[player.target])<42)player.target++;
+  let best;
+  function tryLine(index,angle){
+    const goal=line[index],d=dist(v,goal);
+    if(!d||index>player.target&&d>MAX+15)return;
+    const theta=Math.atan2(goal.y-v.y,goal.x-v.x)+angle;
+    const x=min(MAX,d)*cos(theta),y=min(MAX,d)*sin(theta);
+    const probe={...v};
+    if(!strike(probe,x,y))return;
+    for(let i=0;i<550&&(probe.vx||probe.vy);i++)advance(c,probe);
+    const miss=dist(probe,goal);
+    if(index>player.target&&!probe.sunk&&miss>36)return;
+    const value=probe.sunk?1e6:140*(index-player.target)+40*(probe.score-v.score)-miss;
+    if(!best||value>best.value)best={theta,d,index,value};
+  }
+  tryLine(player.target,0);
+  if(rank||v.left===1)for(let i=player.target+1;i<line.length;i++)tryLine(i,0);
+  if(!best||best.value < -32)for(const a of [.2,-.2,.5,-.5,1,-1])tryLine(player.target,a);
+  if(!best)return null;
+  player.target=best.index;
+  const spread=[.14,.1,.07,.045,.02][rank];
+  const theta=best.theta+(random()*2-1)*spread;
+  const power=min(MAX,best.d*(1+(random()*2-1)*spread*.85));
+  return {x:power*cos(theta),y:power*sin(theta)};
+}
+const cpuMoving=v=>!!(v.vx||v.vy);
+const cpuDone=v=>!cpuMoving(v)&&(v.sunk||!v.left);
+function stepOpponent(c,p,exact,random=Math.random){
+  const v=p.ball;
+  if(cpuDone(v)||p.delay>0&&--p.delay>0)return false;
+  if(!cpuMoving(v)){
+    // Bound a wayward CPU's attempts even if it found the unlimited-shot star.
+    const aim=v.hits<c.limit+12?chooseCPUShot(c,p,random):null;
+    if(!aim){v.left=0;return true}
+    const shot=releasedShot(aim,exact,random);
+    strike(v,shot.x,shot.y);
+  }
+  const score=v.score;
+  if(p.trail.length===6)p.trail.shift();
+  p.trail.push({x:v.x,y:v.y});
+  advance(c,v);
+  if(!cpuMoving(v)){
+    p.trail.length=0;p.delay=84+p.seat*10;
+    return true;
+  }
+  return score!==v.score;
+}
+function compareGolfers(a,b){
+  return Number(b.ball.sunk)-Number(a.ball.sunk)||b.ball.score-a.ball.score||a.ball.hits-b.ball.hits;
+}
+function scorecard(players){
+  const rows=[...players].sort(compareGolfers);
+  const leaders=rows.filter(p=>p.ball.sunk&&compareGolfers(p,rows[0])===0);
+  return {rows,leaders};
+}
+// END STAR PUTT OPPONENTS
+
 // STAR PUTT COLLECTION
 // IDs follow the original six-by-six sheet. Keep them stable for saved collections.
 const designs=[
@@ -3467,7 +3601,103 @@ window.addEventListener('storage',event=>{
   if(active&&!online)paint();
 });
 
+let opponents=[],preview=[],cpuClock=0;
+const cpuMenu=el('opponents');
+function selectOpponents(n){
+  const buttons=el('cpu-pick').children;
+  for(const button of buttons)button.setAttribute('aria-pressed',String(+button.dataset.count===n));
+  const stage=el('cpu-preview');stage.replaceChildren();
+  function add(name,design){
+    const row=document.createElement('span');
+    row.append(iconFor(design,110),name);stage.append(row);
+  }
+  add('You',collection.equipped);
+  if(n)stage.append('vs');
+  for(const p of preview.slice(0,n))add(ballName(p),p.design);
+  const rules=settings.stars?'Finish with the most stars. Fewer shots break a tie.':'Finish in the fewest shots.';
+  el('cpu-rules').textContent=n?'Your first putt starts everyone. '+rules:'Play on your own and beat your best score.';
+  const action=n?'Play vs '+n+(n===1?' CPU':' CPUs'):'Play solo';
+  el('cpu-play').textContent=b.hits?(n===opponents.length?'Resume':'Restart · '+action):action;
+}
+for(const button of el('cpu-pick').children)button.onclick=()=>selectOpponents(+button.dataset.count);
+el('cpu-open').onclick=()=>{
+  if(online||finishAt||moving()||modal())return;
+  cancel();
+  const pool=makeOpponents(c,{...settings,cpus:3},rankInfo().rank,collection.equipped);
+  // Preserve the current lineup in the preview when adding or removing a rival.
+  preview=opponents.slice();
+  for(const p of pool){
+    if(preview.length===3)break;
+    preview.push(p);
+  }
+  const usedSkins=new Set(),usedBalls=new Set([collection.equipped]);
+  preview=preview.map((p,i)=>{
+    const skin=usedSkins.has(p.skin)?golfers.findIndex((_,id)=>id>0&&!usedSkins.has(id)):p.skin;
+    const design=usedBalls.has(p.design)?designs.findIndex((_,id)=>id>0&&!usedBalls.has(id)):p.design;
+    usedSkins.add(skin);usedBalls.add(design);
+    return {...p,seat:i+1,skin,design};
+  });
+  selectOpponents(opponents.length);cpuMenu.showModal();
+};
+el('cpu-play').onclick=()=>{
+  const n=+el('cpu-pick').querySelector('[aria-pressed=true]').dataset.count;
+  cpuMenu.close();
+  if(n===opponents.length){canvas.focus({preventScroll:true});return}
+  settings.cpus=n;
+  start(c.level,preview);
+};
+function resetOpponents(lineup){
+  cpuClock=0;
+  opponents=makeOpponents(c,settings,rankInfo().rank,collection.equipped);
+  if(lineup)opponents.forEach((p,i)=>{p.design=lineup[i].design;p.skin=lineup[i].skin});
+  el('cpu-count').textContent=opponents.length;
+  el('cpu-open').title='CPU opponents · '+opponents.length;
+  cpuScores();
+}
+function cpuScores(){
+  const strip=el('cpu-strip');
+  strip.replaceChildren();
+  for(const p of opponents){
+    const row=document.createElement('span'),v=p.ball;
+    const score=(!v.sunk&&cpuDone(v))?'Out':(v.sunk?'✓':'')+(v.stars?'★'+v.score:v.hits);
+    row.append(chip(p),score);row.title=ballName(p)+' · '+score;strip.append(row);
+  }
+}
+function updateOpponents(dt){
+  if(!b.hits||!opponents.length||opponents.every(p=>cpuDone(p.ball)))return;
+  let changed=false;
+  // Speed up the remaining CPU shots once the human is done.
+  cpuClock+=dt*(finishAt?3:1);
+  while(cpuClock>=STEP){
+    for(const p of opponents)if(stepOpponent(c,p,settings.exact))changed=true;
+    cpuClock-=STEP;
+  }
+  if(changed){cpuScores();paint()}
+}
+function cpuResults(){
+  const table=el('cpu-results');
+  table.replaceChildren();table.hidden=!opponents.length;
+  if(!opponents.length)return;
+  const human={seat:0,ball:b,design:collection.equipped};
+  const {rows,leaders}=scorecard([human,...opponents]);
+  const name=p=>p===human?'You':ballName(p);
+  const title=!leaders.length?'No one finished':leaders.length>1?'It’s a tie!':
+    leaders[0]===human?'You win!':name(leaders[0])+' wins!';
+  el('message').textContent=title;
+  el('details').textContent=b.sunk?(b.hits===1?'Hole in one!':b.score===13?'Perfect score!':'In the hole!'):'Out of shots';
+  for(const p of rows){
+    const row=document.createElement('div'),score=document.createElement('strong');
+    if(leaders.includes(p))row.className='leader';
+    const v=p.ball;
+    score.textContent=(v.stars?'★'+v.score+' · ':'')+(v.sunk?v.hits+(v.hits===1?' shot':' shots'):'Out');
+    row.append(chip(p),name(p),score);table.append(row);
+  }
+}
 function hud(){
+  const scores=!online&&opponents.length&&b.hits&&!aim;
+  el('cpu-strip').hidden=!scores;
+  el('hint').hidden=!!scores;
+  el('cpu-open').disabled=moving()||!!finishAt;
   el('shop-open').disabled=moving()||!!finishAt;
   setDesign(root.querySelector('.golf-ball'),activeDesign(mine()),56);
   el('island').textContent=online?'Room '+online.code:islands[c.world];
@@ -3611,9 +3841,9 @@ function fit(){
   grass();hud();paint();
   if(!cheer.hidden)placeCheer();
 }
-function start(level){
+function start(level,lineup){
   if(modal())modal().close();
-  c=course(level);b=round(c,settings);
+  c=course(level);b=round(c,settings);resetOpponents(lineup);
   settings.last=level;save();
   trail=[];particles=[];sinkAt=finishAt=0;
   clearCheers();el('notice').hidden=true;aim=pointer=null;
@@ -3635,7 +3865,7 @@ function report(){
   root.querySelector('.resultStars').innerHTML=[1,2,4].map(bit=>'<svg viewBox="0 0 24 24" class="'+(b.mask&bit?'won':'')+'"><use href="#star-mark"/></svg>').join('');
   el('again').textContent=b.sunk?'Replay':'Levels';
   el('next').textContent=!b.sunk?'Try again':c.level===100?'Levels':'Next level';
-  result.showModal();el('next').focus();
+  cpuResults();result.showModal();el('next').focus();
 }
 function levels(){
   el('total').textContent=Object.keys(settings.best).length+' / 100 cleared · '+total()+' best points';
@@ -3745,7 +3975,7 @@ el('options').onchange=refreshOptions;
 el('apply').onclick=()=>{
   const reset=starRulesChanged();
   for(const id of switches)settings[id]=el(id).checked;
-  if(reset){start(c.level);return}
+  if(reset){start(c.level,opponents);return}
   save();el('options').close();hud();paint();canvas.focus({preventScroll:true});
 };
 el('how').onclick=()=>{
@@ -3947,7 +4177,7 @@ function openRoom(){
   lounge.showModal();
 }
 function presentation(on){
-  el('shop-open').hidden=on;el('together').hidden=on;el('players').hidden=!on;
+  el('cpu-open').hidden=on;el('shop-open').hidden=on;el('together').hidden=on;el('players').hidden=!on;
   root.querySelector('.bottom').classList.toggle('online',on);
   el('settings').hidden=el('retry').hidden=on;
   const text=on?'View multiplayer room':'Choose a level';
@@ -4169,11 +4399,12 @@ el('invite').onclick=async()=>{
 };
 
 function otherBalls(){
-  for(const player of roster()){
+  const others=online?roster():opponents;
+  for(const player of others){
     const other=runners.get(player.seat)?.ball||player.ball;
-    if(player.seat===online.me||!other||other.sunk||player.pass||!other.left&&!(other.vx||other.vy))continue;
+    if(player.seat===online?.me||!other||other.sunk||player.pass||!other.left&&!(other.vx||other.vy))continue;
     const point=screen(other);
-    const color=ballColor(player),run=runners.get(player.seat);
+    const color=ballColor(player),run=online?runners.get(player.seat):player;
     if(run&&!reduced){
       ctx.save();ctx.globalAlpha=.65;
       run.trail.forEach((pos,i)=>{const v=screen(pos);dot(v.x,v.y,2+i*1.15,color)});
@@ -4181,7 +4412,7 @@ function otherBalls(){
     }
     // Show a colored arc for each overlapping ball at the tee, keeping your ball on top.
     if(!b.sunk&&dist(other,b)<R*1.7){
-      const here=screen(b),a=TAU*player.seat/(online.size+(teams()?2:0));
+      const here=screen(b),a=TAU*player.seat/(online?others.length:others.length+1);
       ctx.beginPath();ctx.arc(here.x,here.y,R+12,a-.44,a+.44);
       stroke('#fff',6.5);stroke(color,4);continue;
     }
@@ -4199,7 +4430,7 @@ function paint(){
   const p=screen(b);
   drawFlag(t);
   c.stars.forEach((s,i)=>{if(available(b,i))drawStar(s,t,i)});
-  if(online)otherBalls();
+  if(online||opponents.length)otherBalls();
   if(aim){
     const last=dots.at(-1);
     const dir=vertical?{x:aim.y,y:-aim.x}:aim;
@@ -4225,8 +4456,8 @@ function paint(){
   }
   const sink=b.sunk?clamp((time-sinkAt)/.28,0,1):0;
   const cup=screen(c.cup);
-  if(online&&!sink){
-    dot(p.x,p.y,R+2.5);stroke(ballColor(mine()),4);
+  if((online||opponents.length)&&!sink){
+    dot(p.x,p.y,R+2.5);stroke(online?ballColor(mine()):colors[0],4);
   }
   drawBall({x:p.x+(cup.x-p.x)*sink,y:p.y+(cup.y-p.y)*sink},R*(1-sink),t);
 }
@@ -4253,10 +4484,11 @@ function tick(stamp){
       if(b.sunk||!b.left)finishAt=time+(b.sunk?1.25:.5);
     }
   }
+  if(!online)updateOpponents(dt);
   tickCheers();
   if(time>=noticeUntil)el('notice').hidden=true;
-  if(finishAt&&time>=finishAt){report();return}
-  if(!moving()&&!runners.size&&!finishAt&&!particles.length&&(reduced||stamp-lastDraw<40)){if(trail.length){trail=[];paint()}return}
+  if(finishAt&&time>=finishAt&&opponents.every(p=>cpuDone(p.ball))){report();return}
+  if(!moving()&&!runners.size&&(online||!opponents.some(p=>cpuMoving(p.ball)))&&!finishAt&&!particles.length&&(reduced||stamp-lastDraw<40)){if(trail.length){trail=[];paint()}return}
   lastDraw=stamp;paint();
 }
 const observer=new ResizeObserver(fit);
