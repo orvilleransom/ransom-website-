@@ -1,7 +1,7 @@
 // Deploy with the physics section of index.html as assembled in putt-bundle.mjs.
 // The only player credential is a per-tab random secret. No usernames or login codes are needed.
 const origin='https://ransommccauley.com';
-const turnMs=90000, grace=95000, ttl=1200000;
+const shotMs=90000, grace=95000, ttl=1200000;
 const makePlayer=(seat,key,seen)=>({seat,key,seen,ready:false,ball:null});
 const pack=b=>({...b,left:b.left===Infinity?-1:b.left});
 const alive=p=>p.ball&&!p.ball.sunk&&p.ball.left!==0&&!p.pass;
@@ -12,7 +12,9 @@ const designIndex=value=>Number.isInteger(value)&&value>=0&&value<36?value:0;
 const team=r=>r.mode==='team';
 const race=r=>r.mode==='race';
 const roster=r=>[...r.players,...(r.bots||[])];
-const botDelay=2180;
+// Both CPUs aim independently. Offset their releases a little so their trails separate.
+const thinkMs=p=>p.seat===2?1050:1490;
+const supported=(mode,v)=>v===3||(mode==='race'&&v===2);
 function pairBots(r,reroll=false){
   if(!team(r))return;
   const rank=Math.round(r.players.reduce((sum,p)=>sum+p.rank,0)/r.players.length);
@@ -32,20 +34,28 @@ function tally(side){
     shots:done.reduce((v,p)=>v+p.ball.hits,0)};
 }
 function finish(r){
-  r.phase='results';r.turn=null;r.deadline=0;
+  r.phase='results';r.deadline=0;
   if(team(r)){
     const a=tally(r.players),b=tally(r.bots);
     const margin=a.finished-b.finished||a.points-b.points||b.shots-a.shots;
     r.teams={friends:a,cpu:b,winner:margin>0?'friends':margin<0?'cpu':'tie'};
   }
 }
-function rotate(r,now){
-  const order=team(r)?[r.players[0],r.bots[0],r.players[1],r.bots[1]]:r.players;
-  let i=order.findIndex(p=>p.seat===r.turn);
-  if(i<0)i=order.filter(p=>p.seat<r.turn).length-1;
-  const next=[...order.slice(i+1),...order.slice(0,i+1)].find(alive);
-  if(!next){finish(r);return}
-  r.turn=next.seat;r.deadline=now+(next.cpu?botDelay:turnMs);
+function begin(r,now,c,round){
+  r.phase='playing';
+  r.startAt=now+(race(r)?5000:3000);
+  if(race(r))r.deadline=r.startAt+shotMs;
+  for(const p of roster(r)){
+    p.ball=pack(round(c,r.options));
+    if(p.cpu)p.shootAt=r.startAt+thinkMs(p);
+    else if(!race(r))p.deadline=r.startAt+shotMs;
+  }
+}
+// A shot is simulated up front, but the hole is still live until its ball stops.
+function settle(r,now){
+  if(race(r))return settleRace(r,now);
+  if(roster(r).some(p=>alive(p)||p.stopAt>now))return false;
+  finish(r);return true;
 }
 // Decide a race using the simulated instant of cup entry. An earlier release can
 // still lose to a shorter shot that reaches the flag first.
@@ -56,7 +66,7 @@ function settleRace(r,now){
   r.finishTime=first?first.stopAt-r.startAt:null;
   finish(r);return true;
 }
-function remove(r,p,now){
+function remove(r,p){
   r.players=r.players.filter(x=>x!==p);
   if(!r.players.length)return;
   if(r.host===p.seat)r.host=r.players[0].seat;
@@ -64,8 +74,8 @@ function remove(r,p,now){
     for(const left of r.players)left.ready=false;
     pairBots(r);
   }else if(r.players.length<2){
-    r.phase='closed';r.turn=null;
-  }else if(r.turn===p.seat)rotate(r,now);
+    r.phase='closed';
+  }
 }
 function snapshot(r,me,now){
   const {players,...rest}=r;
@@ -134,13 +144,29 @@ function takeShot(physics,r,p,aim,now,c=physics.course(r.level)){
   const shot=physics.releasedShot(aim,r.options.exact);
   const result=simulate(physics,c,p.ball,shot);
   if(!result)return false;
-  const motion={seq:r.seq+1,seat:p.seat,shot,before:p.ball,at:now};
-  if(race(r)){
-    p.motion=motion;p.stopAt=now+result.duration;
-  }else r.last=motion;
+  p.motion={seq:r.seq+1,seat:p.seat,shot,before:p.ball,at:now};
+  p.stopAt=now+result.duration;
   p.ball=result.ball;
-  if(!race(r))rotate(r,now);
+  if(p.cpu)p.shootAt=p.stopAt+thinkMs(p);
+  else if(!race(r))p.deadline=p.stopAt+shotMs;
   return true;
+}
+// Polls and player shots may drive the same AI step. Changes are committed
+// together with the requesting golfer's action using the room revision below.
+function advanceRoom(physics,r,now){
+  if(race(r))return settleRace(r,now);
+  let changed=false,c;
+  for(const p of r.players){
+    if(alive(p)&&now>=p.deadline){p.pass=true;changed=true}
+  }
+  for(const p of r.bots||[]){
+    if(!alive(p)||now<p.shootAt)continue;
+    c??=physics.course(r.level);
+    const aim=planPutt(physics,c,p);
+    if(!takeShot(physics,r,p,aim,now,c))p.pass=true;
+    changed=true;
+  }
+  return settle(r,now)||changed;
 }
 export function roomService(physics,store,clock=Date.now){
   const {course,round,MAX}=physics;
@@ -154,13 +180,13 @@ export function roomService(physics,store,clock=Date.now){
       if(![2,3].includes(d.size)||!Number.isInteger(d.level)||d.level<1||d.level>100)return fail('Choose a level and two or three players.');
       const mode=d.mode??'classic';
       if(!['classic','team','race'].includes(mode)||mode==='team'&&d.size!==2)return fail('Team Play needs two players.');
+      if(!supported(mode,d.v))return fail('Refresh Star Putt to play together.',409);
       const options={};
       for(const name of ['exact','stars','rainbow','extra'])options[name]=d.options?.[name]!==false;
       const host=makePlayer(0,key,now);host.rank=tier(d.rank);host.design=designIndex(d.design);
       for(let attempt=0;attempt<5;attempt++){
         const code=String(100000+crypto.getRandomValues(new Uint32Array(1))[0]%900000);
-        const room={code,mode,seq:1,phase:'lobby',size:d.size,level:d.level,options,host:0,turn:null,deadline:0,
-          players:[host],last:null,match:1};
+        const room={code,mode,seq:1,phase:'lobby',size:d.size,level:d.level,options,host:0,players:[host],match:1};
         pairBots(room);
         const out=await store('create',code,null,room,attempt?null:await limitKey('create'));
         if(out.limited)return fail('Too many rooms. Try again in a minute.',429);
@@ -174,25 +200,23 @@ export function roomService(physics,store,clock=Date.now){
       if(row.limited)return fail('Too many attempts. Try again in a minute.',429);
       const r=row.state;
       if(!r)return fail('Room not found. Check the code or create another room.',404);
-      if(d.action==='join'&&(race(r)||team(r))&&d.v!==2)return fail('Refresh Star Putt to join this mode.',409);
+      if(d.action!=='leave'&&!supported(r.mode,d.v))return fail('Refresh Star Putt to play together.',409);
       let me=r.players.find(p=>p.key===key);
       if(!me&&d.action!=='join')return fail('Your seat expired. Join the room again.',403);
       let changed=false;
       for(const p of r.players.slice()){
-        if(now-p.seen>grace){remove(r,p,now);changed=true}
+        if(now-p.seen>grace){remove(r,p);changed=true}
       }
       if(!r.players.length)return fail('That room has expired.',404);
       if(me&&!r.players.includes(me))return fail('Your seat expired. Join the room again.',403);
-      if(r.phase==='playing'&&race(r)){
-        if(settleRace(r,now))changed=true;
-      }else if(r.phase==='playing'&&now>=r.deadline){
-        const active=roster(r).find(p=>p.seat===r.turn);
-        if(active.cpu){
-          const c=course(r.level);
-          takeShot(physics,r,active,planPutt(physics,c,active),now,c);
-        }else{active.pass=true;rotate(r,now)}
+      // A refreshed tab can resume a pre-update room with the same balls and scores.
+      if(r.phase==='playing'&&r.turn!=null){
+        delete r.turn;delete r.last;
+        for(const p of r.players)p.deadline=now+shotMs;
+        for(const p of r.bots||[])p.shootAt=now+thinkMs(p);
         changed=true;
       }
+      if(r.phase==='playing'&&advanceRoom(physics,r,now))changed=true;
       if(!me){
         if(r.phase!=='lobby'||r.players.length>=r.size)return fail('This room is full or already playing.',409);
         me=makePlayer([0,1,2].find(i=>!r.players.some(p=>p.seat===i)),key,now);
@@ -203,7 +227,7 @@ export function roomService(physics,store,clock=Date.now){
       const heartbeat=now-me.seen>15000;
       me.seen=now;
       // Repeated or stale actions return the committed state without spending another shot.
-      if(!changed&&d.match===r.match){
+      if(d.match===r.match){
         if(d.action==='ready'&&r.phase==='lobby'&&r.players.length===r.size&&typeof d.ready==='boolean'){
           if(me.ready!==d.ready){
             me.ready=d.ready;changed=true;
@@ -211,18 +235,11 @@ export function roomService(physics,store,clock=Date.now){
             if(d.design!==undefined)me.design=designIndex(d.design);
             pairBots(r);
           }
-          if(r.players.every(p=>p.ready)){
-            const c=course(r.level);
-            for(const p of roster(r))p.ball=pack(round(c,r.options));
-            r.phase='playing';r.turn=race(r)?null:r.host;
-            r.startAt=now+(race(r)?5000:0);r.deadline=r.startAt+turnMs;
-          }
+          if(r.players.every(p=>p.ready))begin(r,now,course(r.level),round);
         }else if(r.phase==='playing'&&['putt','pass'].includes(d.action)&&alive(me)&&
-            (race(r)?now>=r.startAt&&now<r.deadline&&!(me.stopAt>now)&&d.hits===me.ball.hits:
-              d.seq===r.seq&&me.seat===r.turn)){
+            now>=r.startAt&&now<(race(r)?r.deadline:me.deadline)&&!(me.stopAt>now)&&d.hits===me.ball.hits){
           if(d.action==='pass'){
-            me.pass=true;r.last=null;
-            if(race(r))settleRace(r,now);else rotate(r,now);
+            me.pass=true;settle(r,now);
           }else{
             const {x,y}=d;
             if(!Number.isFinite(x)||!Number.isFinite(y)||Math.hypot(x,y)<.001||Math.hypot(x,y)>MAX+.01)return fail('Aim again.');
@@ -231,16 +248,20 @@ export function roomService(physics,store,clock=Date.now){
           changed=true;
         }else if(r.phase==='results'&&me.seat===r.host&&d.seq===r.seq&&['next','again'].includes(d.action)){
           r.level=d.action==='next'?r.level%100+1:r.level;
-          r.match++;r.last=null;r.phase='lobby';r.size=r.players.length;
+          r.match++;r.phase='lobby';r.size=r.players.length;
           for(const p of r.players){
-            p.ready=false;p.ball=null;delete p.pass;delete p.motion;delete p.stopAt;
+            p.ready=false;p.ball=null;delete p.pass;delete p.motion;delete p.stopAt;delete p.deadline;
           }
           delete r.startAt;delete r.winners;delete r.finishTime;delete r.teams;
           pairBots(r,true);
           changed=true;
         }
       }
-      if(d.action==='leave'){remove(r,me,now);changed=true}
+      if(d.action==='leave'){
+        remove(r,me);
+        if(r.phase==='playing'&&r.players.length)settle(r,now);
+        changed=true;
+      }
       if(changed)r.seq++;
       if(changed||heartbeat){
         const out=await store(r.players.length?'save':'empty',d.code,row.revision,r,null);
