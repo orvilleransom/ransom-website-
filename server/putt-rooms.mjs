@@ -5,11 +5,52 @@ const turnMs=90000, grace=95000, ttl=1200000;
 const makePlayer=(seat,key,seen)=>({seat,key,seen,ready:false,ball:null});
 const pack=b=>({...b,left:b.left===Infinity?-1:b.left});
 const alive=p=>p.ball&&!p.ball.sunk&&p.ball.left!==0&&!p.pass;
+// Guest ranks use five tiers. A team always has two human seats and two server-run opponents.
+const tier=n=>Number.isInteger(n)&&n>=0&&n<=4?n:0;
+const team=r=>r.mode==='team';
+const race=r=>r.mode==='race';
+const roster=r=>[...r.players,...(r.bots||[])];
+const botDelay=2180;
+function pairBots(r,reroll=false){
+  if(!team(r))return;
+  const rank=Math.round(r.players.reduce((sum,p)=>sum+p.rank,0)/r.players.length);
+  if(reroll||!r.bots){
+    const skins=[3,4,5,6,7,8,9,10];
+    r.bots=[2,3].map(seat=>({seat,cpu:true,ready:true,ball:null,
+      skin:skins.splice(Math.floor(Math.random()*skins.length),1)[0]}));
+  }
+  for(const p of r.bots)p.rank=rank;
+  r.teamRank=rank;
+}
+function tally(side){
+  const done=side.filter(p=>p.ball.sunk);
+  return {finished:done.length,points:done.reduce((v,p)=>v+p.ball.score,0),
+    shots:done.reduce((v,p)=>v+p.ball.hits,0)};
+}
+function finish(r){
+  r.phase='results';r.turn=null;r.deadline=0;
+  if(team(r)){
+    const a=tally(r.players),b=tally(r.bots);
+    const margin=a.finished-b.finished||a.points-b.points||b.shots-a.shots;
+    r.teams={friends:a,cpu:b,winner:margin>0?'friends':margin<0?'cpu':'tie'};
+  }
+}
 function rotate(r,now){
-  const current=r.turn;
-  const next=r.players.find(p=>p.seat>current&&alive(p))||r.players.find(alive);
-  if(!next){r.phase='results';r.turn=null;r.deadline=0;return}
-  r.turn=next.seat;r.deadline=now+turnMs;
+  const order=team(r)?[r.players[0],r.bots[0],r.players[1],r.bots[1]]:r.players;
+  let i=order.findIndex(p=>p.seat===r.turn);
+  if(i<0)i=order.filter(p=>p.seat<r.turn).length-1;
+  const next=[...order.slice(i+1),...order.slice(0,i+1)].find(alive);
+  if(!next){finish(r);return}
+  r.turn=next.seat;r.deadline=now+(next.cpu?botDelay:turnMs);
+}
+// Decide a race using the simulated instant of cup entry. An earlier release can
+// still lose to a shorter shot that reaches the flag first.
+function settleRace(r,now){
+  const first=r.players.filter(p=>p.ball.sunk&&p.stopAt<=now).sort((a,b)=>a.stopAt-b.stopAt)[0];
+  if(!first&&r.players.some(p=>p.stopAt>now||now<r.deadline&&alive(p)))return false;
+  r.winners=first?r.players.filter(p=>p.ball.sunk&&p.stopAt===first.stopAt).map(p=>p.seat):[];
+  r.finishTime=first?first.stopAt-r.startAt:null;
+  finish(r);return true;
 }
 function remove(r,p,now){
   r.players=r.players.filter(x=>x!==p);
@@ -17,6 +58,7 @@ function remove(r,p,now){
   if(r.host===p.seat)r.host=r.players[0].seat;
   if(r.phase==='lobby'){
     for(const left of r.players)left.ready=false;
+    pairBots(r);
   }else if(r.players.length<2){
     r.phase='closed';r.turn=null;
   }else if(r.turn===p.seat)rotate(r,now);
@@ -30,8 +72,74 @@ const digest=async value=>{
   const hash=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(value));
   return Array.from(new Uint8Array(hash),n=>n.toString(16).padStart(2,'0')).join('');
 };
+function simulate(physics,c,b,shot){
+  const ball={...b};
+  if(ball.left===-1)ball.left=Infinity;
+  if(!physics.strike(ball,shot.x,shot.y))return null;
+  let ticks=0;
+  while((ball.vx||ball.vy)&&ticks<550){physics.advance(c,ball);ticks++}
+  if(ball.vx||ball.vy)return null;
+  return {ball:pack(ball),duration:Math.ceil(ticks*1000/120)};
+}
+// Aim down the playable lane, then simulate approaches, safer layups and shortcuts.
+// Re-plan from the actual stop after every rebound, instead of moving a ball by script.
+export function planPutt(physics,c,p,random=Math.random){
+  const b=p.ball,rank=p.rank;
+  const distance=(a,z)=>Math.hypot(a.x-z.x,a.y-z.y);
+  const line=c.line;
+  let next=Math.min(p.target||1,line.length-1);
+  while(next<line.length-1&&distance(b,line[next])<42)next++;
+  let best=null;
+  function consider(target,index){
+    const d=distance(b,target);
+    if(d<.01)return;
+    const scale=Math.min(1,physics.MAX/d);
+    const aim={x:(target.x-b.x)*scale,y:(target.y-b.y)*scale};
+    const test=simulate(physics,c,b,aim);
+    if(!test)return;
+    const end=test.ball,miss=distance(end,target);
+    if(index>next&&miss>36&&!end.sunk)return;
+    const value=end.sunk?1e6:(index-next)*140-miss+40*(end.score-b.score);
+    if(!best||value>best.value)best={aim,value,index};
+  }
+  consider(line[next],next);
+  if(rank>0||b.left===1){
+    for(let i=next+1;i<line.length;i++){
+      if(distance(b,line[i])<=physics.MAX+15)consider(line[i],i);
+      if(best?.value===1e6)break;
+    }
+  }
+  if(!best||best.value < -32){
+    for(const angle of [.18,-.18,.48,-.48,1.1,-1.1]){
+      const t=line[next],a=Math.atan2(t.y-b.y,t.x-b.x)+angle;
+      const d=Math.min(physics.MAX,distance(t,b));
+      const aim={x:d*Math.cos(a),y:d*Math.sin(a)};
+      const end=simulate(physics,c,b,aim).ball;
+      const value=end.sunk?1e6:-distance(end,t)+40*(end.score-b.score);
+      if(!best||value>best.value)best={aim,value,index:next};
+    }
+  }
+  p.target=best.index;
+  const aim=best.aim,len=Math.hypot(aim.x,aim.y);
+  const spread=Math.min([.145,.105,.07,.048,.022][rank],[72,58,44,34,20][rank]/len);
+  const theta=Math.atan2(aim.y,aim.x)+(random()*2-1)*spread;
+  const power=Math.min(physics.MAX,len*(1+(random()*2-1)*spread*.85));
+  return {x:power*Math.cos(theta),y:power*Math.sin(theta)};
+}
+function takeShot(physics,r,p,aim,now,c=physics.course(r.level)){
+  const shot=physics.releasedShot(aim,r.options.exact);
+  const result=simulate(physics,c,p.ball,shot);
+  if(!result)return false;
+  const motion={seq:r.seq+1,seat:p.seat,shot,before:p.ball,at:now};
+  if(race(r)){
+    p.motion=motion;p.stopAt=now+result.duration;
+  }else r.last=motion;
+  p.ball=result.ball;
+  if(!race(r))rotate(r,now);
+  return true;
+}
 export function roomService(physics,store,clock=Date.now){
-  const {course,round,advance,strike,MAX,releasedShot}=physics;
+  const {course,round,MAX}=physics;
   async function run(d,ip){
     const now=clock();
     if(!d||!['create','join','sync','leave','ready','putt','pass','again','next'].includes(d.action)
@@ -40,16 +148,19 @@ export function roomService(physics,store,clock=Date.now){
     const limitKey=async kind=>digest('putt/'+kind+'/'+Math.floor(now/ttl)+'/'+ip);
     if(d.action==='create'){
       if(![2,3].includes(d.size)||!Number.isInteger(d.level)||d.level<1||d.level>100)return fail('Choose a level and two or three players.');
+      const mode=d.mode??'classic';
+      if(!['classic','team','race'].includes(mode)||mode==='team'&&d.size!==2)return fail('Team Play needs two players.');
       const options={};
       for(const name of ['exact','stars','rainbow','extra'])options[name]=d.options?.[name]!==false;
-      const host=makePlayer(0,key,now);
+      const host=makePlayer(0,key,now);host.rank=tier(d.rank);
       for(let attempt=0;attempt<5;attempt++){
         const code=String(100000+crypto.getRandomValues(new Uint32Array(1))[0]%900000);
-        const room={code,seq:1,phase:'lobby',size:d.size,level:d.level,options,host:0,turn:null,deadline:0,
+        const room={code,mode,seq:1,phase:'lobby',size:d.size,level:d.level,options,host:0,turn:null,deadline:0,
           players:[host],last:null,match:1};
+        pairBots(room);
         const out=await store('create',code,null,room,attempt?null:await limitKey('create'));
         if(out.limited)return fail('Too many rooms. Try again in a minute.',429);
-        if(out.ok)return snapshot(room,host,now);
+        if(out.ok)return snapshot(room,host,clock());
       }
       return fail('Try creating the room again.',503);
     }
@@ -59,6 +170,7 @@ export function roomService(physics,store,clock=Date.now){
       if(row.limited)return fail('Too many attempts. Try again in a minute.',429);
       const r=row.state;
       if(!r)return fail('Room not found. Check the code or create another room.',404);
+      if(d.action==='join'&&(race(r)||team(r))&&d.v!==2)return fail('Refresh Star Putt to join this mode.',409);
       let me=r.players.find(p=>p.key===key);
       if(!me&&d.action!=='join')return fail('Your seat expired. Join the room again.',403);
       let changed=false;
@@ -67,47 +179,59 @@ export function roomService(physics,store,clock=Date.now){
       }
       if(!r.players.length)return fail('That room has expired.',404);
       if(me&&!r.players.includes(me))return fail('Your seat expired. Join the room again.',403);
-      if(r.phase==='playing'&&now>r.deadline){
-        r.players.find(p=>p.seat===r.turn).pass=true;
-        rotate(r,now);changed=true;
+      if(r.phase==='playing'&&race(r)){
+        if(settleRace(r,now))changed=true;
+      }else if(r.phase==='playing'&&now>=r.deadline){
+        const active=roster(r).find(p=>p.seat===r.turn);
+        if(active.cpu){
+          const c=course(r.level);
+          takeShot(physics,r,active,planPutt(physics,c,active),now,c);
+        }else{active.pass=true;rotate(r,now)}
+        changed=true;
       }
       if(!me){
         if(r.phase!=='lobby'||r.players.length>=r.size)return fail('This room is full or already playing.',409);
         me=makePlayer([0,1,2].find(i=>!r.players.some(p=>p.seat===i)),key,now);
+        me.rank=tier(d.rank);
         for(const p of r.players)p.ready=false;
-        r.players.push(me);r.players.sort((a,b)=>a.seat-b.seat);changed=true;
+        r.players.push(me);r.players.sort((a,b)=>a.seat-b.seat);pairBots(r);changed=true;
       }
       const heartbeat=now-me.seen>15000;
       me.seen=now;
       // Repeated or stale actions return the committed state without spending another shot.
       if(!changed&&d.match===r.match){
         if(d.action==='ready'&&r.phase==='lobby'&&r.players.length===r.size&&typeof d.ready==='boolean'){
-          if(me.ready!==d.ready){me.ready=d.ready;changed=true}
+          if(me.ready!==d.ready){
+            me.ready=d.ready;changed=true;
+            if(d.rank!==undefined)me.rank=tier(d.rank);
+            pairBots(r);
+          }
           if(r.players.every(p=>p.ready)){
             const c=course(r.level);
-            for(const p of r.players)p.ball=pack(round(c,r.options));
-            r.phase='playing';r.turn=r.host;r.deadline=now+turnMs;
+            for(const p of roster(r))p.ball=pack(round(c,r.options));
+            r.phase='playing';r.turn=race(r)?null:r.host;
+            r.startAt=now+(race(r)?5000:0);r.deadline=r.startAt+turnMs;
           }
-        }else if(d.seq===r.seq&&r.phase==='playing'&&me.seat===r.turn&&['putt','pass'].includes(d.action)){
-          if(d.action==='pass'){me.pass=true;r.last=null}
-          else {
+        }else if(r.phase==='playing'&&['putt','pass'].includes(d.action)&&alive(me)&&
+            (race(r)?now>=r.startAt&&now<r.deadline&&!(me.stopAt>now)&&d.hits===me.ball.hits:
+              d.seq===r.seq&&me.seat===r.turn)){
+          if(d.action==='pass'){
+            me.pass=true;r.last=null;
+            if(race(r))settleRace(r,now);else rotate(r,now);
+          }else{
             const {x,y}=d;
             if(!Number.isFinite(x)||!Number.isFinite(y)||Math.hypot(x,y)<.001||Math.hypot(x,y)>MAX+.01)return fail('Aim again.');
-            const ball={...me.ball};
-            if(ball.left===-1)ball.left=Infinity;
-            const shot=releasedShot({x,y},r.options.exact);
-            const c=course(r.level);
-            if(!strike(ball,shot.x,shot.y))return fail('This shot is unavailable.',409);
-            r.last={seq:r.seq+1,seat:me.seat,shot,before:me.ball};
-            for(let k=0;k<550&&(ball.vx||ball.vy);k++)advance(c,ball);
-            if(ball.vx||ball.vy)return fail('Please aim again.',409);
-            me.ball=pack(ball);
+            if(!takeShot(physics,r,me,{x,y},now))return fail('Please aim again.',409);
           }
-          rotate(r,now);changed=true;
+          changed=true;
         }else if(r.phase==='results'&&me.seat===r.host&&d.seq===r.seq&&['next','again'].includes(d.action)){
           r.level=d.action==='next'?r.level%100+1:r.level;
           r.match++;r.last=null;r.phase='lobby';r.size=r.players.length;
-          for(const p of r.players){p.ready=false;p.ball=null;delete p.pass}
+          for(const p of r.players){
+            p.ready=false;p.ball=null;delete p.pass;delete p.motion;delete p.stopAt;
+          }
+          delete r.startAt;delete r.winners;delete r.finishTime;delete r.teams;
+          pairBots(r,true);
           changed=true;
         }
       }
@@ -117,7 +241,7 @@ export function roomService(physics,store,clock=Date.now){
         const out=await store(r.players.length?'save':'empty',d.code,row.revision,r,null);
         if(!out.ok)continue;
       }
-      return d.action==='leave'?{left:true}:snapshot(r,me,now);
+      return d.action==='leave'?{left:true}:snapshot(r,me,clock());
     }
     return fail('Room is busy. Try again.',503);
   }
