@@ -187,3 +187,40 @@ test('only your own stars pay out, with no duplicates after a sync or reload',()
   assert.equal(creditMatch(state,room),13);
   assert.equal(state.balance,26);
 });
+
+const {puttMessage}=runInNewContext(page.split('// STAR PUTT CALLOUTS')[1]
+  .split('// END STAR PUTT CALLOUTS')[0]+';({puttMessage})');
+test('callouts match actual star pickups and keep the spawn visible when the bonus lands',()=>{
+  const c=course(1);
+  for(const rainbow of [true,false])for(const extra of [true,false]){
+    const b=round(c,{rainbow,extra}),messages=[];
+    assert.ok(strike(b,c.stars[2].x-b.x,c.stars[2].y-b.y));
+    while(b.vx||b.vy)advance(c,b,event=>{
+      const m=puttMessage(event,b);
+      if(m)messages.push(m.filter(Boolean).join(' '));
+    });
+    assert.equal(messages.length,extra?2:1);
+    for(const m of messages){
+      assert.match(m,/All 3 stars!/);
+      assert.equal(m.includes('Rainbow Star has spawned!'),rainbow);
+    }
+    assert.equal(messages.at(-1).includes('+2 shots'),extra);
+    assert.ok(!messages[0].includes('+2 shots'));
+    if(rainbow){
+      assert.ok(shoot(c,b,c.stars[3]).includes('rainbow'));
+      assert.match(puttMessage('rainbow',b).join(' '),/Rainbow star! Unlimited shots! \+10 points/);
+    }
+  }
+});
+test('putting callouts distinguish a hole in one, a perfect score and a regular finish',()=>{
+  const c=course(1),b=round(c);
+  shoot(c,b,c.cup);
+  assert.match(puttMessage('cup',b).join(' '),/Good putt! Hole in one! · All 3 stars!/);
+  const plain=round(c,{stars:false});
+  shoot(c,plain,c.stars[1]);shoot(c,plain,c.cup);
+  assert.equal(puttMessage('cup',plain).filter(Boolean).join(' '),'Good putt!');
+  assert.match(puttMessage('cup',{...b,mask:15,hits:4}).join(' '),/Perfect score!/);
+  assert.equal(puttMessage('gold',{mask:3}),null);
+  assert.equal(puttMessage('bank',b).join(' '),'Bank shot!');
+  assert.equal(puttMessage('pop',b).join(' '),'Super bounce!');
+});
