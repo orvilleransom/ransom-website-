@@ -730,7 +730,7 @@ function layout(w,h,game,page) {
   const widths=game.line.map(([a,b])=>a===b?1.08:2.08);
   const total=widths.reduce((n,d)=>n+d,0);
   let best=0, rows=[];
-  for(let n=1;n<=Math.max(1,widths.length);n++) {
+  for(let n=1;n<=widths.length;n++) {
     const maxRow=Math.max(2.1, total/n+(n>1?1:0));
     let row={width:0,items:[]};
     const groups=[row];
@@ -972,7 +972,7 @@ function surface(w,h) {
     c.beginPath(); c.moveTo(0,y); c.bezierCurveTo(a*.57,y-33,a*.44,y+39,a,y-11);c.stroke();
   }
   const trim=(d,r,col,line)=>{
-    c.beginPath();c.roundRect(d,d,a-2*d,b-2*d,r);
+    c.beginPath();c.roundRect(d,d,a-2*d,b-2*d,Math.max(0,r));
     if(line){c.strokeStyle=col;c.lineWidth=line;c.stroke();}
     else {c.fillStyle=col;c.fill();}
   };
@@ -995,7 +995,10 @@ function surface(w,h) {
 }
 
 function stage3d(T,canvas) {
-  const renderer=new T.WebGLRenderer({canvas,alpha:true,antialias:true,powerPreference:'low-power'});
+  const flags={alpha:true,antialias:true,powerPreference:'low-power'};
+  const context=canvas.getContext('webgl2',flags);
+  const renderer=context ? new T.WebGLRenderer({canvas,context,...flags}) : null;
+  const software=renderer ? null : cpuView(T,canvas);
   const world=new T.Scene(),camera=new T.OrthographicCamera(0,1,0,-1,1,12000);
   camera.position.z=6000;
   const resources=new Set(), own=r=>(resources.add(r),r);
@@ -1003,7 +1006,7 @@ function stage3d(T,canvas) {
   function group(parent=world) {
     const g=new T.Group();parent.add(g);return g;
   }
-  const shapes={orb:own(new T.SphereGeometry(1,22,14)),box:own(new T.BoxGeometry()),
+  const shapes={orb:own(new T.SphereGeometry(1,renderer?22:14,renderer?14:10)),box:own(new T.BoxGeometry()),
     disk:own(new T.CylinderGeometry(1,1,1,28)),plane:own(new T.PlaneGeometry())};
   function paint(color) {
     if(!materials.has(color)) materials.set(color,own(new T.MeshStandardMaterial({color,roughness:.65})));
@@ -1165,8 +1168,9 @@ function stage3d(T,canvas) {
     L=l;
     const {w,h,top,radio:r}=L;
     camera.right=w;camera.bottom=-h;camera.updateProjectionMatrix();
-    renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.7,Math.sqrt(2800000/(w*h))));
-    renderer.setSize(w,h,false);
+    renderer?.setPixelRatio(Math.min(devicePixelRatio||1,1.7,Math.sqrt(2800000/(w*h))));
+    renderer?.setSize(w,h,false);
+    software?.resize(l);
     if(desk) {
       world.remove(desk);
       for(const v of [desk.geometry,desk.material[0],desk.material[0].map]) {v.dispose();resources.delete(v);}
@@ -1255,11 +1259,12 @@ function stage3d(T,canvas) {
       tile.rotation.set((p.kind==='line'?-.63:p.kind==='back'?-.26:-.29)+tilt,tilt,p.angle+roll);
       shade.position.set(p.x+2,-p.y-p.s*.11,z-p.s*.78);
     }
-    renderer.render(world,camera);
+    if(renderer)renderer.render(world,camera);
+    else software.draw(L,world,[venue,kai,radio],desk,pool);
   }
   return {resize,sync,render,dispose(){
     for(const resource of resources)resource.dispose();
-    renderer.dispose();
+    renderer?.dispose();
   }};
 }
 // Original looping radio arrangements. Schedule near-future notes against the audio clock.
@@ -1357,6 +1362,105 @@ function flatStage(canvas) {
   }
   return {resize,sync(l){L=l;},render,dispose(){}};
 }
+// On browsers without WebGL, project the same Three.js scene on the CPU. Only
+// the people and radio need a depth buffer. Draw flat textured faces as quads.
+function cpuView(T,canvas) {
+  const c=canvas.getContext('2d'),layer=art(1,1);
+  const normalMatrix=new T.Matrix3(),srgb=new T.Color();
+  let scale,width,height,depth,image,vertices=new Float32Array(0);
+
+  function resize({w,h}){
+    scale=Math.min(devicePixelRatio*1.35,1.6,Math.sqrt(1650000/(w*h)));
+    canvas.width=width=Math.ceil(w*scale);
+    canvas.height=Math.ceil(h*scale);
+    layer.canvas.width=width;
+    layer.canvas.height=height=Math.ceil(h*.42*scale);
+    depth=new Float32Array(width*height);
+    image=layer.createImageData(width,height);
+  }
+  function actor(mesh) {
+    if(!mesh.isMesh)return;
+    const {attributes:{position,normal},index}=mesh.geometry;
+    const m=mesh.matrixWorld.elements;
+    const n=normalMatrix.getNormalMatrix(mesh.matrixWorld).elements;
+    const count=position.count;
+    if(vertices.length<count*4)vertices=new Float32Array(count*4);
+    const a=vertices;
+    srgb.copyLinearToSRGB(mesh.material.color);
+    const r=srgb.r*255,g=srgb.g*255,b=srgb.b*255;
+    for(let i=0;i<count;i++) {
+      const x=position.getX(i),y=position.getY(i),z=position.getZ(i),j=i*4;
+      a[j]=(m[0]*x+m[4]*y+m[8]*z+m[12])*scale;
+      a[j+1]=-(m[1]*x+m[5]*y+m[9]*z+m[13])*scale;
+      a[j+2]=m[2]*x+m[6]*y+m[10]*z+m[14];
+      const u=normal.getX(i),v=normal.getY(i),w=normal.getZ(i);
+      const dx=n[0]*u+n[3]*v+n[6]*w,dy=n[1]*u+n[4]*v+n[7]*w,dz=n[2]*u+n[5]*v+n[8]*w;
+      const d=Math.sqrt(dx*dx+dy*dy+dz*dz)||1;
+      a[j+3]=.67+.47*Math.max(0,(-.46*dx+.64*dy+.64*dz)/d)+.18*Math.max(0,(.52*dx+.76*dy-.41*dz)/d);
+    }
+    const limit=index?index.count:count,indices=index?.array, data=image.data;
+    for(let k=0;k<limit;k+=3){
+      const i=(indices?indices[k]:k)*4,j=(indices?indices[k+1]:k+1)*4,l=(indices?indices[k+2]:k+2)*4;
+      const x=a[i],y=a[i+1],ax=a[j]-x,ay=a[j+1]-y,bx=a[l]-x,by=a[l+1]-y;
+      const det=ax*by-ay*bx;
+      if(det>=-.0001)continue;
+      const left=Math.max(0,Math.ceil(Math.min(x,a[j],a[l])));
+      const right=Math.min(width-1,Math.floor(Math.max(x,a[j],a[l])));
+      const top=Math.max(0,Math.ceil(Math.min(y,a[j+1],a[l+1])));
+      const bottom=Math.min(height-1,Math.floor(Math.max(y,a[j+1],a[l+1])));
+      for(let py=top;py<=bottom;py++)for(let px=left;px<=right;px++){
+        const u=((px-x)*by-(py-y)*bx)/det;
+        const v=((py-y)*ax-(px-x)*ay)/det;
+        if(u<0||v<0||u+v>1)continue;
+        const z=a[i+2]*(1-u-v)+a[j+2]*u+a[l+2]*v;
+        const offset=py*width+px;
+        if(z<depth[offset])continue;
+        depth[offset]=z;
+        const light=a[i+3]*(1-u-v)+a[j+3]*u+a[l+3]*v;
+        data[offset*4]=light*r;data[offset*4+1]=light*g;data[offset*4+2]=light*b;data[offset*4+3]=255;
+      }
+    }
+  }
+  function draw(L,world,actors,desk,pool) {
+    world.updateMatrixWorld();
+    image.data.fill(0);depth.fill(-Infinity);
+    for(const group of actors)group.traverseVisible(actor);
+    layer.putImageData(image,0,0);
+    c.setTransform(scale,0,0,scale,0,0);
+    c.clearRect(0,0,L.w,L.h);
+    const a=L.w*1.07,b=L.h*.74,r=Math.min(a,b/.81)*.21;
+    c.save();c.translate(L.w/2,L.top+b/2);
+    c.beginPath();c.roundRect(-a/2,-b/2,a,b,r);c.clip();
+    c.drawImage(desk.material[0].map.image,-a/2,-b/2,a,b);
+    c.restore();
+    c.drawImage(layer.canvas,0,0,width/scale,height/scale);
+    for(const {tile,p} of pool) {
+      if(!tile.visible)continue;
+      c.save();c.translate(p.x+2,p.y+p.s*.2);
+      c.scale(p.s*(p.angle?1.55:.93),p.s*(p.angle?.74:1.4));
+      const shadow=c.createRadialGradient(0,0,0,0,0,1);
+      shadow.addColorStop(0,'#021419bf');shadow.addColorStop(1,'#02141900');
+      c.fillStyle=shadow;c.fillRect(-1,-1,2,2);c.restore();
+    }
+    for(const {tile} of pool.filter(slot=>slot.tile.visible).sort((a,b)=>a.tile.position.z-b.tile.position.z)){
+      const m=tile.matrixWorld.elements;
+      for(const level of [0,.12,.247]){
+        c.setTransform(m[0]*scale,-m[1]*scale,-m[4]*scale,m[5]*scale,
+          (m[12]+level*m[8])*scale,-(m[13]+level*m[9])*scale);
+        c.save();c.beginPath();c.roundRect(-.5,-1,1,2,.105);
+        if(level<.2){
+          c.fillStyle='#'+tile.material[1].color.getHexString();c.fill();
+          c.fillStyle='#07152a50';c.fill();
+        }else{
+          c.clip();c.drawImage(tile.material[0].map.image,-.5,-1,1,2);
+          c.strokeStyle='#ffffff63';c.lineWidth=.036;c.stroke();
+        }
+        c.restore();
+      }
+    }
+  }
+  return {resize,draw};
+}
 const saveKey='ransom.dominoes.v1';
 function loadState() {
   const s={game:deal(),score:[0,0],starter:1,location:0,finish:0,expert:true,sound:true,station:0,volume:45};
@@ -1392,6 +1496,7 @@ function animate(now){
 }
 function measure() {
   const w=host.clientWidth,h=host.clientHeight;
+  if(!w||!h)return;
   L=layout(w,h,state.game,page);
   stage.resize(L,state.location);
   panorama($('scenery'),state.location,w,h*.41);
@@ -1637,8 +1742,9 @@ return function stop() {
 function navigate() {
   if(location.hash==='#dominoes'){
     if(stop)return;
+    if(!host.clientWidth || !host.clientHeight){requestAnimationFrame(navigate);return;}
     const root=host.shadowRoot||host.attachShadow({mode:'open'});
-    root.append(document.getElementById('domino-ui').content.cloneNode(true));
+    root.replaceChildren(document.getElementById('domino-ui').content.cloneNode(true));
     stop=build(root);
   } else leave();
 }
@@ -1646,7 +1752,8 @@ function leave(){stop?.();stop=null;}
 window.addEventListener('hashchange',navigate);
 window.addEventListener('pageshow',navigate);
 window.addEventListener('pagehide',leave);
-navigate();
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',navigate,{once:true});
+else navigate();
 })();
 </script>
 <section class="page" id="star-putt" aria-label="Star Putt mini golf"></section>
