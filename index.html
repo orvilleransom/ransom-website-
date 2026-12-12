@@ -299,7 +299,7 @@ main>#star-putt:target{position:fixed;inset:0;height:100dvh;z-index:1000;padding
       <g transform="rotate(15 35 28)"><rect x="24" y="7" width="22" height="43" rx="4" fill="#fff9e9" stroke="#214338"/><path d="M26 29h18" stroke="#748482"/>
         <g fill="#1b293d"><circle cx="30" cy="13" r="2.5"/><circle cx="35" cy="18" r="2.5"/><circle cx="40" cy="23" r="2.5"/><circle cx="30" cy="35" r="2.5"/><circle cx="40" cy="35" r="2.5"/><circle cx="30" cy="44" r="2.5"/><circle cx="40" cy="44" r="2.5"/></g></g>
     </svg></span>
-    <span><b>3D Dominoes</b><small>Classic &amp; Mexican Train · 6 locations</small></span>
+    <span><b>3D Dominoes</b><small>Classic &amp; Mexican Train · Solo or 2 players online</small></span>
     <span class="putt-play">Play</span>
   </a>
   <a class="game putt-link" href="#star-putt" aria-label="Play Star Putt mini golf">
@@ -493,12 +493,43 @@ dialog button[aria-pressed=true]{border-color:var(--gold);box-shadow:inset 0 0 0
 #targets .siding{position:absolute;transform:translateY(-50%);height:11px;border-block:2px solid #ffecad6b;background:repeating-linear-gradient(90deg,transparent 0 7px,#fff5b653 7px 9px)}
 #targets .count{background:none;min-width:36px;height:36px;font-size:12px;color:#ffdd87;text-decoration:underline}
 #history p{font-size:19px;overflow-wrap:anywhere}
-@media(max-width:570px) and (min-height:470px){
- #mode{position:absolute;top:50px;left:0;height:40px;font-size:13px;gap:4px;padding:0 11px}
+#multi{border-radius:26px;padding:0 15px;gap:7px;background:#ffda77;color:#12333b;font-weight:900}
+#multi svg{width:21px}
+#room p{margin:12px 0}
+#room h3{color:#b9e9d6}
+#room .primary{font-size:17px}
+#room button:disabled,#again:disabled{opacity:.65}
+#room form{display:flex;align-items:stretch;gap:8px}
+#join-code{border:1px solid #fff4ce70;background:#061f2b;color:#fff7e6;border-radius:14px;min-width:0;text-align:center;font:800 21px/1.3 ui-monospace,monospace;letter-spacing:4px;user-select:text;-webkit-user-select:text}
+#join-code::placeholder{font-size:16px;letter-spacing:1px;color:#a1babb}
+#room form button{min-width:92px}
+#room-code{display:block;letter-spacing:5px;text-align:center;font:800 clamp(32px,9vw,45px)/1.3 ui-monospace,monospace;color:#ffda77;background:#08252e;border:var(--stroke);padding:12px;border-radius:16px;user-select:text;-webkit-user-select:text}
+#room-status{font-size:15px;color:#ffde88;overflow-wrap:anywhere}
+#room-status:empty{display:none}
+#seated{text-align:center}
+#room-kind button[aria-pressed=true]{background:#214a48}
+#leave-room{color:#ffd3be}
+#where span{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+@media(max-width:710px) and (min-height:470px){
+ #mode{position:absolute;top:52px;left:0;height:40px;font-size:13px;gap:4px;padding:0 11px}
+ #multi{position:absolute;top:52px;right:0;height:40px;font-size:13px;padding:0 11px}
+}
+@media(max-height:469px) and (max-width:710px){
+ #multi{font-size:13px;padding:0 10px}
+ #where{padding:0 8px}
+}
+@media(max-height:469px) and (max-width:600px){
+ #multi span,#where span,#where svg:last-child{display:none}
+ #multi,#where{padding:0;min-width:44px;width:44px}
 }
 @media(max-width:570px) and (max-height:469px){
- #bar{gap:4px}#where{padding:0 7px}#where span{max-width:62px;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+ #bar{gap:4px}
  #mode{padding:0 7px;font-size:12px}
+}
+@media(max-height:469px) and (max-width:400px){
+ #mode svg{display:none}
+ #bar{gap:2px}
+ #mode{padding:0 4px}
 }
 @media(max-height:520px){
  #targets .stop{padding:1px 6px;border-radius:12px;font-size:12px}
@@ -513,6 +544,7 @@ dialog button[aria-pressed=true]{border-color:var(--gold);box-shadow:inset 0 0 0
  <a class="glass" href="#channels" aria-label="Back to games" title="Back to games"><svg viewBox="0 0 24 24"><path d="M20 12H4m7-7-7 7 7 7"/></svg></a>
  <button id="where" class="glass" title="Change location"><svg viewBox="0 0 24 24"><path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg><span></span><svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></button>
  <button id="mode" class="glass" title="Change game mode" aria-haspopup="dialog"><span>Classic</span><svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></button>
+ <button id="multi" class="glass" aria-label="Multiplayer" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="8" r="3.5"/><path d="M1.5 20v-1a6.5 6.5 0 0 1 13 0v1M16 5a3.5 3.5 0 0 1 0 7m2 2a6 6 0 0 1 4.5 6"/></svg><span>Multiplayer</span></button>
  <button id="style" class="glass" aria-label="Domino colors and settings" title="Domino colors and settings"><i></i></button>
  <button id="help" class="glass" aria-label="How to play" title="How to play"><svg viewBox="0 0 24 24"><path d="M7 8a5 5 0 1 1 8 4c-2 1-3 1-3 4M12 20h.01" stroke-width="2.8"/></svg></button>
 </div>
@@ -534,6 +566,28 @@ dialog button[aria-pressed=true]{border-color:var(--gold);box-shadow:inset 0 0 0
   <button><strong>Mexican Train</strong><small>Three trains, seven rounds. Lowest score wins.</small></button>
   <p>Switch anytime. Each game keeps its own hand and score on this device.</p>
  </div>
+ <div id="room" hidden>
+  <div id="setup">
+   <p>Play a friend online. Use a separate device for each player.</p>
+   <h3>Start a table</h3>
+   <div class="grid" id="room-kind"><button>Classic</button><button>Mexican Train</button></div>
+   <button class="primary wide" id="create-room">Create room</button>
+   <h3><label for="join-code">Have a room code?</label></h3>
+   <form id="join-room">
+    <input id="join-code" inputmode="numeric" placeholder="6-digit code" maxlength="6" autocomplete="off" pattern="[0-9]{6}" required>
+    <button type="submit">Join</button>
+   </form>
+  </div>
+  <div id="seated" hidden>
+   <h3 id="room-info"></h3>
+   <strong id="room-code"></strong>
+   <p id="invite">Share this code with your friend. The game starts when they join.</p>
+   <button class="primary wide" id="copy-room">Copy code</button>
+   <button class="primary wide" id="resume">Back to table</button>
+   <button class="wide" id="leave-room">Leave room</button>
+  </div>
+  <p role="status" id="room-status"></p>
+ </div>
  <div class="grid" id="places" hidden></div>
  <div id="settings" hidden>
   <div class="grid swatches" id="colors"></div>
@@ -545,17 +599,17 @@ dialog button[aria-pressed=true]{border-color:var(--gold);box-shadow:inset 0 0 0
  <div id="history" hidden></div>
  <div id="guide" hidden>
   <p>Start at the big double on the left. Tap a marked tile, then choose a glowing train if it fits more than one. Each number on the right tells you what fits next.</p>
-  <p>You can play on your own train, the shared Mexican Train, or Kai’s train when it’s open.</p>
-  <p>No match? Draw one tile. If it doesn’t fit, your train opens to Kai. Play on your own train to close it again.</p>
+  <p>You can play on your own train, the shared Mexican Train, or your opponent’s train when it’s open.</p>
+  <p>No match? Draw one tile. If it doesn’t fit, your train opens to your opponent. Play on your own train to close it again.</p>
   <p>A double gets another turn. Everyone must cover it first, even on a private train. Skip this if every matching tile is on the table or you just played your last tile.</p>
   <p>When a player goes out or both are stuck, each adds their remaining pips. Play from double-six down to double-blank. Lowest total wins.</p>
-  <p>Tap a + count to see the whole train. Use 1–9 for tiles, D to draw or pass, and K, S or Y for Kai, Shared or You.</p>
+  <p>Tap a + count to see the whole train. Use 1–9 for tiles, D to draw or pass, and K, S or Y for your opponent, Shared or You.</p>
  </div>
  <div id="rules" hidden>
-  <p>Empty your hand before Kai. You each start with seven dominoes. Kai opens the first round, then you take turns opening.</p>
+  <p>Empty your hand first. Each player starts with seven dominoes. The room creator opens online and Kai opens solo. Take turns opening after that.</p>
   <p>Tap a tile with a gold mark to match either end. If it fits both ways, tap the end you want. A blank matches a blank.</p>
   <p>With no match, draw until you can play. If the pile is empty, pass. Two passes end the round and the lower pip total wins.</p>
-  <p>Score the pips left in Kai’s hand, or the difference if blocked. Kai scores the same way. Play as many rounds as you like.</p>
+  <p>Score the pips left in your opponent’s hand, or the difference if blocked. Play as many rounds as you like.</p>
   <p>Use 1–9 for tiles, ← or → to pick an end, and D to draw or pass. Tap the radio to play music.</p>
  </div>
 </dialog>
@@ -664,7 +718,7 @@ function trainStrength(g,move) {
 }
 
 function options(g) {
-  if (g.result) return [];
+  if (g.result || (g.masked && g.turn)) return [];
   if (g.tracks) return trainOptions(g);
   const [left,right] = ends(g), choices = [];
   g.hands[g.turn].forEach((tile,i) => {
@@ -1641,6 +1695,8 @@ function loadState() {
   return {...s,pick:-1,fx:{start:-Infinity},playing:false};
 }
 const state=loadState();
+let solo=null,room=null,seat=null,submitting=false,offline=false,poll,reading=false;
+const rival=()=>room?.game?'Rival':'Kai';
 function swapMode() {
   const current=state.game;
   state.game=state.other || (current.tracks?deal(state.starter):trainDeal());
@@ -1652,6 +1708,7 @@ function swapMode() {
 if(new URLSearchParams(location.search).get('domino')==='train' && !state.game.tracks)swapMode();
 function save(){
   const {pick,fx,playing,...persist}=state;
+  if(solo)Object.assign(persist,solo);
   try{localStorage.setItem(saveKey,JSON.stringify(persist));}catch{}
 }
 const $=id=>root.getElementById(id), q=s=>root.querySelector(s);
@@ -1688,21 +1745,27 @@ function notice(){
   n.classList.toggle('action',need);
   action.hidden=!need;
   action.textContent=g.bag.length?'Draw · '+g.bag.length:'Pass';
-  q('#notice strong').textContent=g.result?'Round complete':g.turn?'Kai’s turn':state.pick>=0?'Pick an end':need?'No match':'Your turn';
-  q('#notice span').textContent=message || (g.result||need?'':g.turn?'Thinking…':
+  q('#notice strong').textContent=g.result?'Round complete':g.turn?rival()+'’s turn':state.pick>=0?'Pick an end':need?'No match':'Your turn';
+  q('#notice span').textContent=message || (g.result||need?'':g.turn?(room?g.hands[1].length+' tiles':'Thinking…'):
     state.pick>=0?'Tap a number':!g.line.length?'Play any tile':'Tap a marked tile');
   if(g.tracks && !g.result) {
     if(state.pick>=0) {
       q('#notice strong').textContent='Pick a train';
       q('#notice span').textContent='Tap a gold stop';
     } else if(g.cover>=0){
-      q('#notice strong').textContent=g.turn?'Kai’s turn':'Cover '+ends(g)[g.cover];
+      q('#notice strong').textContent=g.turn?rival()+'’s turn':'Cover '+ends(g)[g.cover];
       q('#notice span').textContent=need?'':'Double '+ends(g)[g.cover];
     } else if(need) q('#notice span').textContent='';
     else if(!g.turn && !message && !g.tracks.flat().length)q('#notice span').textContent='Match the '+g.line[0][0];
   }
   if(L.pages>1 && !g.turn && !g.result && !message && state.pick<0 && !need && !(g.cover>=0))
     q('#notice span').textContent=(L.page+1)+' / '+L.pages+' · '+g.hands[0].length+' tiles';
+  if(room?.game){
+    action.disabled=offline||submitting;
+    if(offline||submitting||room.away){
+      q('#notice span').textContent=offline?'Reconnecting…':submitting?'Sending…':'Rival offline';
+    }
+  }else action.disabled=false;
 }
 function flash(text){
   clearTimeout(messageTimer);message=text;notice();
@@ -1712,9 +1775,13 @@ function refresh(){
   const g=state.game, moves=options(g);
   L=layout(L.w,L.h,g,page);page=L.page;
   const score=g.tracks?g.totals:state.score;
+  $('kai').textContent=rival();
+  q('#multi span').textContent=room?'Room '+room.code:'Multiplayer';
+  $('multi').setAttribute('aria-label',room?'Multiplayer room '+room.code:'Multiplayer');
   $('you-score').textContent=score[0];$('kai-score').textContent=score[1];
   q('#mode span').textContent=g.tracks?'Train '+(7-g.line[0][0])+'/7':'Classic';
-  $('mode').setAttribute('aria-label','Change game mode · '+(g.tracks?'Mexican Train':'Classic'));
+  $('mode').title=room?'View room':'Change game mode';
+  $('mode').setAttribute('aria-label',$('mode').title+' · '+(g.tracks?'Mexican Train':'Classic'));
   $('you').classList.toggle('active',!g.turn);$('kai').classList.toggle('active',!!g.turn);
   $('kai').title=g.hands[1].length+' tiles';
   q('#style i').style.background=finishes[state.finish][1];
@@ -1739,7 +1806,7 @@ function refresh(){
   L.targets.forEach(([x,y],side)=>{
     const n=ends(g)[side];
     if(g.tracks){
-      const lane=L.rails[side], name=['You','Kai','Shared'][side];
+      const lane=L.rails[side], name=['You',rival(),'Shared'][side];
       const required=g.cover===side,locked=side!==2 && !g.marked[side];
       const status=required?'Cover':side===2?'Open':locked?'Private':'Open';
       const b=target(x,y,name+' · '+status+' · '+n,'stop',()=>play({i:state.pick,side}));
@@ -1786,7 +1853,7 @@ function schedule(wait=900) {
   clearTimeout(timer);
   if(!active || document.hidden || menu.open || finish.open)return;
   if(state.game.result)timer=setTimeout(report,wait);
-  else if(state.game.turn)timer=setTimeout(cpu,wait);
+  else if(!seat && state.game.turn)timer=setTimeout(cpu,wait);
 }
 function finishTurn(wait){
   const result=state.game.result;
@@ -1799,7 +1866,7 @@ function finishTurn(wait){
   save();refresh();schedule(wait);
 }
 function allowed() {
-  return active && performance.now()>=lock && !menu.open && !finish.open && !state.game.result;
+  return active && !submitting && !offline && performance.now()>=lock && !menu.open && !finish.open && !state.game.result;
 }
 function select(i){
   if(!allowed()||state.game.turn)return;
@@ -1817,17 +1884,27 @@ function play(move) {
   const g=state.game,cpu=!!g.turn;
   if(!allowed())return;
   const from=(cpu?L.backs:L.hand).find((p,i)=>(cpu?i:p.i)===move.i);
+  if(room){
+    if(!cpu && from && options(g).some(m=>m.i===move.i && m.side===move.side))sendMove('play',move);
+    return;
+  }
   if(!from || !place(g,move))return;
-  const dest=layout(L.w,L.h,g,page).board.find(p=>id(p.tile)===id(from.tile));
+  land(from,from.tile,cpu);
+  message='';finishTurn(g.result?900:1050);
+}
+function land(from,tile,cpu){
+  const dest=layout(L.w,L.h,state.game,page).board.find(p=>id(p.tile)===id(tile));
+  if(!dest || !from)return;
   const now=performance.now();
   state.fx={key:id(dest.tile),x:dest.x,y:dest.y,fromX:from.x,fromY:from.y,start:now,cpu};
   lock=now+(reduced?100:370);
   radio.clack(reduced?0:.3);
-  message='';finishTurn(g.result?900:1050);
 }
 function take() {
   const g=state.game,player=g.turn,who=player?'Kai':'You',drawing=g.bag.length>0;
-  if(!allowed() || !draw(g))return;
+  if(!allowed())return;
+  if(room){if(!player&&!options(g).length)sendMove('draw');return;}
+  if(!draw(g))return;
   if(!g.turn && drawing)page=Math.floor((g.hands[0].length-1)/L.capacity);
   radio.clack(0);lock=performance.now()+185;
   message='';finishTurn(drawing?555:920);
@@ -1835,7 +1912,7 @@ function take() {
   else if(!g.result && (who==='Kai'||!drawing))flash(who+(drawing?' drew a tile':' passed'));
 }
 function cpu() {
-  if(!state.game.turn||state.game.result||!active)return;
+  if(seat||!state.game.turn||state.game.result||!active)return;
   if(!allowed())return schedule(250);
   const move=choose(state.game,state.expert);
   if(move)play(move);else take();
@@ -1843,19 +1920,29 @@ function cpu() {
 function report() {
   const g=state.game,r=g.result;
   if(!active||!r||menu.open)return;
-  $('outcome').textContent=['You win!','Kai wins'][r.winner]||'It’s a tie!';
-  $('tally').textContent=(r.blocked?'Both passed. ':'')+'Pips left · You '+pips(g.hands[0])+' · Kai '+pips(g.hands[1])+
-    (r.points?' · +'+r.points+' points':'');
+  const left=r.left||g.hands.map(pips);
+  $('outcome').textContent=['You win!',rival()+' wins'][r.winner]||'It’s a tie!';
+  $('tally').textContent=(r.blocked?'Both passed. ':'')+'Pips left · You '+left[0]+' · '+rival()+' '+left[1]+
+    (r.points?' · '+(r.winner?rival():'You')+' +'+r.points+' points':'');
   const last=g.tracks && !g.line[0][0];
   $('again').textContent=last?'New match':'Next round';
   q('#finish small').textContent=g.tracks?'Mexican Train · '+(7-g.line[0][0])+' / 7':'Round complete';
   if(g.tracks) {
-    if(last) $('outcome').textContent=g.totals[0]===g.totals[1]?'Match tied!':g.totals[0]<g.totals[1]?'You win the match!':'Kai wins the match';
-    $('tally').textContent=(r.blocked?'Both stuck. ':'')+'Pips this round · You '+pips(g.hands[0])+' · Kai '+pips(g.hands[1])+
-      '. Total · You '+g.totals[0]+' · Kai '+g.totals[1]+'. Lowest wins.';
+    if(last) $('outcome').textContent=g.totals[0]===g.totals[1]?'Match tied!':g.totals[0]<g.totals[1]?'You win the match!':rival()+' wins the match';
+    $('tally').textContent=(r.blocked?'Both stuck. ':'')+'Pips this round · You '+left[0]+' · '+rival()+' '+left[1]+
+      '. Total · You '+g.totals[0]+' · '+rival()+' '+g.totals[1]+'. Lowest wins.';
   }
   $('other').textContent=g.tracks?'Play Classic':'Play Mexican Train';
-  finish.showModal();
+  $('again').disabled=false;
+  if(room){
+    $('other').textContent='Leave room';
+    $('again').disabled=room.ready[0]||offline||submitting;
+    if(offline)$('again').textContent='Reconnecting…';
+    else if(room.ready[0])$('again').textContent='Waiting for rival…';
+    else if(room.ready[1])$('again').textContent+=' · Rival ready';
+    if(room.away&&room.ready[0]&&!offline)$('again').textContent='Waiting for rival to return…';
+  }
+  if(!finish.open)finish.showModal();
 }
 function restart() {
   menu.close();finish.close();
@@ -1873,11 +1960,12 @@ function restart() {
 function refreshMenu() {
   for(const [section,index] of [['modes',Number(!!state.game.tracks)],['places',state.location],['colors',state.finish],['skills',Number(state.expert)]])
     [...$(section).children].forEach((b,i)=>b.setAttribute('aria-pressed',i===index));
+  for(const el of [q('#settings h3'),$('skills'),$('restart')])el.hidden=!!room;
   $('sound').textContent='Tile sounds · '+(state.sound?'On':'Off');
 }
 function open(section,title) {
   clearTimeout(timer);$('listen').hidden=true;radioUI();
-  for(const name of ['history','modes','guide','places','rules','settings','confirm'])$(name).hidden=section!==name;
+  for(const name of ['room','history','modes','guide','places','rules','settings','confirm'])$(name).hidden=section!==name;
   $('heading').textContent=title;refreshMenu();
   if(!menu.open)menu.showModal();
 }
@@ -1906,9 +1994,10 @@ $('volume').oninput=e=>{state.volume=Number(e.target.value);radio.volume();save(
 $('where').onclick=()=>open('places','Pick a place');
 $('style').onclick=$('cancel').onclick=()=>open('settings','Domino colors');
 $('restart').onclick=()=>open('confirm','New round?');
-$('redeal').onclick=$('again').onclick=restart;
+$('redeal').onclick=restart;
+$('again').onclick=()=>room?sendMove('next'):restart();
 $('help').onclick=()=>state.game.tracks?open('guide','Mexican Train'):open('rules','Draw dominoes');
-$('mode').onclick=()=>open('modes','Game mode');
+$('mode').onclick=()=>room?showRoom():open('modes','Game mode');
 function switchGame(){
   clearTimeout(timer);clearTimeout(messageTimer);message='';page=0;
   menu.close();finish.close();swapMode();
@@ -1921,12 +2010,13 @@ function switchGame(){
   if(!state.game.turn && playable)page=Math.floor(playable.i/L.capacity);
   refresh();schedule();
 }
-$('other').onclick=switchGame;
+$('other').onclick=()=>room?exitRoom():switchGame();
 [...$('modes').children].slice(0,2).forEach((b,i)=>b.onclick=()=>{
   if(i===Number(!!state.game.tracks))menu.close();
   else switchGame();
 });
-$('close').onclick=()=>menu.close();
+$('close').onclick=()=>seat&&!room?.game?exitRoom():menu.close();
+menu.oncancel=e=>{if(seat&&!room?.game){e.preventDefault();exitRoom();}};
 menu.onclose=()=>schedule(540);
 finish.oncancel=e=>e.preventDefault();
 $('draw').onclick=()=>{if(!state.game.turn){radio.ready();take();}};
@@ -1948,6 +2038,190 @@ for (const [i,[name,base]] of finishes.entries()) {
   b.append(dot,name);$('colors').append(b);
   b.onclick=()=>{state.finish=i;refreshMenu();save();refresh();};
 }
+// Online tables use the same layout as solo play. Only the server holds the full deal.
+const endpoint='https://ctixeuwreaafpzqibjtt.supabase.co/functions/v1/domino-rooms';
+const seatKey='ransom.dominoes.seat.v1';
+let kind='classic';
+function chooseKind(value){
+  kind=value;
+  [...$('room-kind').children].forEach((b,i)=>b.setAttribute('aria-pressed',i===Number(kind==='train')));
+}
+function rememberSeat(){
+  try{
+    if(seat)sessionStorage.setItem(seatKey,JSON.stringify(seat));
+    else sessionStorage.removeItem(seatKey);
+  }catch{}
+}
+function roomUI(note=''){
+  $('setup').hidden=!!seat;
+  $('seated').hidden=!seat;
+  $('room-status').textContent=note||(offline?'Reconnecting…':room?.away?'Rival offline. Waiting for them to return.':
+    room?.waiting?'Waiting for player 2…':'');
+  if(!seat)return;
+  $('room-code').textContent=seat.code||'······';
+  $('room-info').textContent=room?(room.mode==='train'?'Mexican Train':'Classic')+
+    ' · '+(room.waiting?'1 of 2 players':'2 of 2 players'):'Connecting…';
+  $('copy-room').hidden=$('invite').hidden=!room?.waiting;
+  $('resume').hidden=!room?.game;
+  $('leave-room').textContent=room?.game?'Leave room':'Cancel';
+}
+function showRoom(note){
+  if(!seat)chooseKind(state.game.tracks?'train':'classic');
+  open('room','Multiplayer');
+  roomUI(note);
+}
+async function request(s,action,data={}){
+  const controller=new AbortController();
+  const timeout=setTimeout(()=>controller.abort(),action==='create'||action==='join'?22000:12000);
+  try{
+    const response=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({...s,action,...data}),signal:controller.signal,keepalive:action==='leave'});
+    const json=await response.json();
+    if(!response.ok)throw Object.assign(new Error(json.error||'Could not open the room.'),{status:response.status});
+    return json;
+  }finally{clearTimeout(timeout);}
+}
+function releaseSeat(){
+  clearTimeout(poll);
+  if(seat?.code)request(seat,'leave').catch(()=>{});
+  seat=null;rememberSeat();
+}
+function exitRoom(reason){
+  if(reason){seat=null;clearTimeout(poll);rememberSeat();}
+  else releaseSeat();
+  room=null;reading=false;submitting=false;offline=false;
+  if(solo){Object.assign(state,solo);solo=null;}
+  state.pick=-1;state.fx={start:-Infinity};page=0;message='';lock=0;
+  clearTimeout(messageTimer);
+  finish.close();menu.close();refresh();schedule();
+  if(reason)showRoom(reason);
+}
+function queuePoll(){
+  clearTimeout(poll);
+  if(!seat||!active||document.hidden)return;
+  // Poll most often while the other player can move. Back off on our own turn.
+  const wait=offline?2800:room?.waiting?1450:room?.game?.result?1800:room?.game?.turn?1100:5000;
+  poll=setTimeout(syncRoom,wait);
+}
+function applyRoom(next){
+  const old=room;
+  if(old&&next.seq<old.seq)return;
+  offline=false;room=next;
+  roomUI();
+  if(next.waiting)return;
+  if(old?.seq===next.seq || (old?.game?.result && old.round===next.round)){
+    notice();
+    if(finish.open)report();
+    return;
+  }
+  if(!solo)solo={game:state.game,score:state.score};
+  const fresh=old?.round!==next.round;
+  if(fresh){
+    menu.close();finish.close();page=0;state.fx={start:-Infinity};
+    lock=performance.now()+140;
+  }
+  const {hand,bagCount,opponentCount,...g}=next.game;
+  // Placeholders supply only the dimensions for the boneyard and face-down rack.
+  state.game={...g,masked:true,hands:[hand,Array(opponentCount).fill(null)],bag:Array(bagCount)};
+  state.score=next.score;state.pick=-1;message='';clearTimeout(messageTimer);
+  if(!g.turn&&!g.result){
+    const first=options(state.game)[0];
+    if(first)page=Math.floor(first.i/L.capacity);
+  }
+  const event=next.last;
+  if(!fresh && event){
+    const other=event.seat!==next.seat;
+    if(event.tile){
+      const from=other?L.backs.at(-1):L.hand.find(p=>id(p.tile)===id(event.tile));
+      land(from,event.tile,other);
+    }else{
+      radio.clack(0);
+      if(!g.result && (other||!event.drew||g.turn))flash((other?'Rival':'You')+(event.drew?' drew':' passed'));
+    }
+  }
+  refresh();schedule(780);
+}
+function connectionError(err){
+  if([403,404].includes(err.status)){exitRoom(err.message);return;}
+  offline=true;roomUI();notice();
+  if(finish.open)report();
+}
+async function syncRoom(){
+  const s=seat;
+  if(!active||!s||!s.code||reading||submitting||document.hidden)return;
+  clearTimeout(poll);reading=true;
+  try{
+    const next=await request(s,'sync');
+    if(active&&s===seat&&!submitting)applyRoom(next);
+  }catch(err){
+    if(active&&s===seat&&!submitting)connectionError(err);
+  }finally{
+    if(active&&s===seat){reading=false;queuePoll();}
+  }
+}
+async function sendMove(action,move={}){
+  const s=seat;
+  if(!s||!room?.game||submitting||offline)return;
+  clearTimeout(poll);submitting=true;notice();
+  if(finish.open)report();
+  try{
+    const next=await request(s,action,{seq:room.seq,round:room.round,...move});
+    if(!active||s!==seat)return;
+    submitting=false;applyRoom(next);
+  }catch(err){
+    if(!active||s!==seat)return;
+    submitting=false;
+    if(err.status===409){
+      state.pick=-1;refresh();flash(err.message);
+      syncRoom();return;
+    }
+    connectionError(err);
+  }finally{
+    if(active&&s===seat)queuePoll();
+  }
+}
+async function enterRoom(code){
+  if(seat)return;
+  const secret=Array.from(crypto.getRandomValues(new Uint8Array(32)),v=>v.toString(16).padStart(2,'0')).join('');
+  const s=seat={secret,code};
+  submitting=true;
+  if(code)rememberSeat();
+  roomUI();radio.ready();
+  try{
+    const next=await request(s,code?'join':'create',{mode:kind});
+    s.code=next.code;
+    if(!active||s!==seat){
+      if(!code||s!==seat)request(s,'leave').catch(()=>{});
+      return;
+    }
+    submitting=false;rememberSeat();applyRoom(next);queuePoll();
+  }catch(err){
+    if(!active||s!==seat)return;
+    submitting=false;
+    // The server may have seated us before the join response was lost.
+    if(code&&(!err.status||err.status>=500)){connectionError(err);queuePoll();return;}
+    seat=null;rememberSeat();roomUI(err.status?err.message:'Could not connect. Try again.');
+  }
+}
+function restoreRoom(){
+  let saved;
+  try{saved=JSON.parse(sessionStorage.getItem(seatKey));}catch{}
+  if(!/^[1-9][0-9]{5}$/.test(saved?.code)||!/^[a-f0-9]{64}$/.test(saved?.secret))return;
+  seat={code:saved.code,secret:saved.secret};
+  showRoom();syncRoom();
+}
+$('multi').onclick=()=>showRoom();
+[...$('room-kind').children].forEach((b,i)=>b.onclick=()=>chooseKind(i?'train':'classic'));
+$('create-room').onclick=()=>enterRoom('');
+$('join-code').oninput=e=>{e.target.value=e.target.value.replace(/\D/g,'').slice(0,6);};
+$('join-room').onsubmit=e=>{e.preventDefault();enterRoom($('join-code').value);};
+$('leave-room').onclick=()=>exitRoom();
+$('resume').onclick=()=>menu.close();
+$('copy-room').onclick=async()=>{
+  try{await navigator.clipboard.writeText(seat.code);roomUI('Code copied.');}
+  catch{roomUI('Select the code above to copy it.');}
+};
+
 function keys(e){
   if(e.altKey||e.ctrlKey||e.metaKey||e.repeat||menu.open||finish.open||!$('listen').hidden)return;
   if(e.key==='Escape'){state.pick=-1;refresh();return;}
@@ -1966,12 +2240,14 @@ function visibility(){
     radio.stop();radioUI();
   }else if(active){
     measure();frame=requestAnimationFrame(animate);schedule();
+    if(seat)syncRoom();
   }
 }
 const observer=new ResizeObserver(()=>{
   if(active&&host.clientHeight&&(L.w!==host.clientWidth||L.h!==host.clientHeight))measure();
 });
 measure();observer.observe(host);frame=requestAnimationFrame(animate);schedule();
+restoreRoom();
 document.addEventListener('visibilitychange',visibility);
 window.addEventListener('keydown',keys);
 async function upgrade(){
@@ -1992,6 +2268,8 @@ async function upgrade(){
 }
 upgrade();
 return function stop() {
+  clearTimeout(poll);
+  if(location.hash!=='#dominoes'&&seat)releaseSeat();
   active=false;observer.disconnect();cancelAnimationFrame(frame);clearTimeout(timer);clearTimeout(messageTimer);
   document.removeEventListener('visibilitychange',visibility);
   window.removeEventListener('keydown',keys);
