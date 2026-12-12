@@ -6,8 +6,8 @@ import {runInNewContext} from 'node:vm';
 // Exercise the same code the one-page deployment ships, without a second physics engine.
 const page=readFileSync(new URL('../index.html',import.meta.url),'utf8');
 const engine=page.split('// STAR PUTT ENGINE')[1].split('// Draw static scenery')[0];
-const {course,round,dist,strike,advance,MAX}=runInNewContext(
-  engine+';({course,round,dist,strike,advance,MAX})'
+const {course,round,dist,strike,advance,MAX,available,releasedShot}=runInNewContext(
+  engine+';({course,round,dist,strike,advance,MAX,available,releasedShot})'
 );
 
 function shoot(c,b,target){
@@ -22,11 +22,12 @@ function shoot(c,b,target){
 test('all 100 levels grow and can be completed on the gold route and the rainbow detour',()=>{
   let w=0,h=0;
   for(let i=1;i<=100;i++){
-    const c=course(i),b=round(c),z=round(c),s=c.stars[3];
+    const c=course(i),b=round(c),z=round(c,{extra:false}),s=c.stars[3];
     assert.ok(c.w>w&&c.h>h);
     w=c.w;h=c.h;
     assert.equal(c.stars.length,4);
     assert.ok(s.rainbow);
+    assert.ok(!available(z,3));
     const events=[];
     for(const p of c.line.slice(1))events.push(...shoot(c,b,p));
     assert.ok(b.sunk);
@@ -35,15 +36,30 @@ test('all 100 levels grow and can be completed on the gold route and the rainbow
     assert.ok(bonuses<=1);
     assert.equal(b.left,c.limit-b.hits+2*bonuses);
     if(i===1)assert.equal(bonuses,0,'no bonus on a hole in one');
-    for(const p of c.line){
-      if(p!==c.tee)shoot(c,z,p);
-      if(p===s.from)break;
+    // Take the rainbow detour only after the third gold star, even without a refill.
+    const third=c.stars[2];
+    let via=c.line.indexOf(s.from);
+    const mid=via<0;
+    if(mid){
+      assert.equal(s.from,third);
+      via=c.line.findIndex((end,j)=>j>0&&Math.abs(
+        dist(c.line[j-1],third)+dist(third,end)-dist(c.line[j-1],end)
+      )<.001);
+      assert.ok(via>=1);
+      via--;
     }
+    for(const p of c.line.slice(1,via+1))shoot(c,z,p);
+    if(mid)shoot(c,z,third);
+    assert.equal(z.score,3);
+    assert.ok(available(z,3));
+    assert.equal(z.left,c.limit-z.hits);
+    assert.ok(z.left>0,'no shot left to reach rainbow on level '+i);
     assert.ok(shoot(c,z,s).includes('rainbow'));
     assert.equal(z.left,Infinity);
-    assert.equal(z.score,10+[1,2,4].filter(x=>z.mask&x).length);
+    assert.equal(z.score,13);
+    assert.ok(!available(z,3));
     shoot(c,z,s.from);
-    for(const p of c.line.slice(c.line.indexOf(s.from)+1))shoot(c,z,p);
+    for(const p of c.line.slice(via+1))shoot(c,z,p);
     assert.ok(z.sunk);
     assert.equal(z.score,13);
     assert.equal(z.left,Infinity);
@@ -67,4 +83,45 @@ test('last-shot refill, one-time pickups, stop at zero and clean retries',()=>{
   assert.equal(reset.score,0);
   assert.equal(strike(reset,0,0),false);
   assert.equal(reset.hits,0);
+});
+
+test('rainbow pickup is inactive until all three gold stars, then resets on a retry',()=>{
+  const c=course(1),s=c.stars[3];
+  for(let mask=0;mask<8;mask++){
+    const b=round(c);
+    Object.assign(b,{mask,x:s.x-2,y:s.y,score:[1,2,4].filter(bit=>mask&bit).length});
+    assert.equal(available(b,3),mask===7);
+    const events=shoot(c,b,s);
+    assert.equal(events.includes('rainbow'),mask===7);
+    assert.equal(b.score,mask===7?13:[1,2,4].filter(bit=>mask&bit).length);
+    assert.equal(b.left,mask===7?Infinity:2);
+    assert.ok(!available(b,3));
+  }
+  assert.ok(!available(round(c),3));
+});
+
+test('disabling stars, the rainbow or extra shots affects only the selected rules',()=>{
+  const c=course(1);
+  for(const options of [{stars:false},{rainbow:false},{extra:false},{extra:false,rainbow:false}]){
+    const b=round(c,options);
+    shoot(c,b,c.stars[2]);
+    const gold=options.stars!==false;
+    assert.equal(b.score,gold?3:0);
+    assert.equal(b.left,gold&&options.extra!==false?4:2);
+    assert.equal(available(b,3),gold&&options.rainbow!==false);
+    if(!gold)assert.ok(c.stars.every((s,i)=>!available(b,i)));
+    shoot(c,b,c.stars[3]);
+    assert.equal(b.left===Infinity,gold&&options.rainbow!==false);
+  }
+});
+
+test('exact aim is deterministic and the alternative varies direction and power within limits',()=>{
+  const aim={x:400,y:0};
+  assert.deepEqual(releasedShot(aim,true,()=>assert.fail('unexpected random draw')),aim);
+  const right=releasedShot(aim,false,()=>1),left=releasedShot(aim,false,()=>0);
+  assert.ok(right.y>0&&left.y<0);
+  assert.ok(dist(right,{x:0,y:0})>400&&dist(left,{x:0,y:0})<400);
+  assert.ok(Math.abs(Math.atan2(right.y,right.x))<.06);
+  const full=releasedShot({x:MAX,y:0},false,()=>1);
+  assert.ok(Math.hypot(full.x,full.y)<=MAX+.001);
 });
