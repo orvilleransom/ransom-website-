@@ -444,7 +444,7 @@ dialog p{font-weight:600;line-height:1.45;margin:12px 0}
 #help p{font-size:15px}
 #help strong{font-weight:900}
 @media(max-width:900px){.brand{display:none}.bar>div,.bar>button{padding:6px 13px}.top{gap:8px}.group{gap:6px}}
-@media(max-width:675px) and (orientation:portrait){
+@media(max-width:739px) and (orientation:portrait){
  .top{height:106px;align-items:flex-start;top:max(10px,env(safe-area-inset-top));width:calc(100% - 26px)}
  .brand{display:flex;font-size:22px}
  .bar{position:absolute;top:54px;width:100%;min-height:50px;justify-content:space-evenly;border-radius:16px}
@@ -470,6 +470,21 @@ dialog p{font-weight:600;line-height:1.45;margin:12px 0}
  .bar>div,.bar>button{padding:3px 7px}.stat svg,.stat .golf-ball,.level svg{display:none}
  .top,.group{gap:4px}.bar b,.bar .level b{font-size:12px}
 }
+#options .dialog-top{margin-bottom:8px}
+#options label{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:14px 0;border-top:1px solid #dae0cc;cursor:pointer}
+#options label b{display:block;font-size:17px;font-weight:900}
+#options label small{display:block;line-height:1.35;margin-top:3px;color:#486359;font-weight:600;font-size:14px}
+#options label:has(input:disabled){opacity:.48;cursor:default}
+#options input{appearance:none;-webkit-appearance:none;width:52px;height:30px;flex:none;margin:0;border-radius:30px;background:#85938c;border:2px solid #334942;cursor:inherit}
+#options input:before{content:"";display:block;border-radius:50%;width:20px;height:20px;background:white;margin:3px;box-shadow:0 2px 2px #102b2344}
+#options input:checked{background:#187049;border-color:#144735}
+#options input:checked:before{transform:translateX(22px);background:#ffdf55}
+#options input:focus-visible{outline-color:#c27912}
+#apply{width:100%;margin:8px 0 4px}
+#restart-hint{font-size:14px;color:#824314}
+@media(max-width:355px){.brand{display:none}}
+@media(max-width:739px) and (orientation:landscape){.stat svg,.stat .golf-ball,.level svg{display:none}.bar>div,.bar>button{padding-inline:6px}}
+@media(max-width:443px) and (orientation:landscape){.icon{width:32px;height:32px}.bar .level b{display:none}.bar .level small{letter-spacing:0}.top{width:calc(100% - 10px)}}
 </style>
 <svg width="0" height="0" style="position:absolute;width:0;height:0" aria-hidden="true">
  <defs><path id="star-mark" d="m12 1.4 3.2 6.68 7.3 1.07-5.28 5.15 1.24 7.28-6.46-3.44-6.46 3.44 1.24-7.28L1.5 9.15l7.3-1.07Z"/></defs>
@@ -487,11 +502,12 @@ dialog p{font-weight:600;line-height:1.45;margin:12px 0}
     <span><small id="number"></small><b id="island"></b></span>
   </button>
   <div class="stat"><div class="golf-ball"></div><span><small>Shots left</small><b id="shots"></b></span></div>
-  <div class="stat"><svg id="points-icon" viewBox="0 0 24 24"><use href="#star-mark"/></svg><span><small>Points</small><b id="points"></b></span></div>
+  <div class="stat"><svg id="points-icon" viewBox="0 0 24 24"><use href="#star-mark"/></svg><span><small id="point-label">Points</small><b id="points"></b></span></div>
  </div>
  <div class="group">
    <button class="icon" id="retry" title="Restart level" aria-label="Restart level"><svg viewBox="0 0 24 24"><path d="M4 4v6h6M4.4 10A8 8 0 1 1 5 16"/></svg></button>
    <button class="icon" id="mute" title="Mute sound" aria-label="Mute sound" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M3 9h4l5-5v16l-5-5H3z"/><path class="on" d="M16 9q3 3 0 6m3-9q5 6 0 12"/><path class="off" d="m16 9 6 6m0-6-6 6"/></svg></button>
+   <button class="icon" id="settings" title="Settings" aria-label="Settings" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true" style="stroke-width:2"><path d="m9.6 4.4.6-2h3.6l.6 2 2 .9 2-.9 2.4 2.5-1 2 .9 2 1.4.5v3l-2.2.6-.9 1.7.6 2-2.5 2.2-2-.9-1.6.5-.6 1.5h-3l-.6-2-1.6-.8-2 .6-2.3-2.4.9-2-.8-1.8-1.7-.6v-3l2-.7.8-1.7-.7-2L6.4 4l1.7 1Z"/><circle cx="12" cy="12" r="3.6"/></svg></button>
    <button class="icon" id="how" title="How to play" aria-label="How to play"><svg viewBox="0 0 24 24"><path d="M7 8a5 5 0 1 1 8 4q-3 1-3 4M12 20v.1" stroke-width="3"/></svg></button>
  </div>
 </div>
@@ -502,12 +518,21 @@ dialog p{font-weight:600;line-height:1.45;margin:12px 0}
   <span id="hint"></span><span id="track" hidden><span id="force" style="display:block"></span></span>
  </div>
 </div>
+<dialog id="options" aria-labelledby="options-title">
+ <div class="dialog-top"><h2 id="options-title">Settings</h2><button class="close" aria-label="Cancel changes"><svg viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></svg></button></div>
+ <label><span><b>Exact aim</b><small>Turn off for a shorter guide. Shots will vary a little in direction and power.</small></span><input type="checkbox" role="switch" aria-label="Exact aim" id="exact"></label>
+ <label><span><b>Stars</b><small>Collect gold stars for points. Turn off to play without stars.</small></span><input type="checkbox" role="switch" aria-label="Stars" id="stars"></label>
+ <label><span><b>Rainbow star</b><small>Appears after all 3 gold stars. Grab it for 10 points and unlimited shots.</small></span><input type="checkbox" role="switch" aria-label="Rainbow star" id="rainbow"></label>
+ <label><span><b>Extra shots</b><small>Get 2 more shots if you collect all 3 gold stars and stop outside the hole.</small></span><input type="checkbox" role="switch" aria-label="Extra shots" id="extra"></label>
+ <p id="restart-hint" hidden>Changing star rules restarts this hole.</p>
+ <button class="wide primary" id="apply">Save settings</button>
+</dialog>
 <dialog id="help" aria-labelledby="help-text">
  <div class="dialog-top"><h2 id="help-text">How to play</h2><button class="close" aria-label="Close"><svg viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></svg></button></div>
- <p><strong>Pull back anywhere on the course.</strong> The white dots show where the ball will go. Pull farther for more power. Release to putt.</p>
+ <p><strong>Pull back anywhere on the course.</strong> <span id="aim-help"></span> Pull farther for more power. Release to putt.</p>
  <p>Sink the ball at the red flag before your shots run out. Bank off the sides, bounce off red bumpers and watch for sand.</p>
- <p><strong>Gold stars</strong> give 1 point each. Collect all three before sinking the ball to get 2 more shots.</p>
- <p><strong>The rainbow star</strong> gives 10 points and unlimited shots for this hole.</p>
+ <p id="gold-help"><strong>Gold stars</strong> give 1 point each.<span id="bonus-help"> Collect all three and stop outside the hole to get 2 extra shots.</span></p>
+ <p id="rain-help"><strong>The rainbow star</strong> appears after you get all three gold stars. Collect it for 10 points and unlimited shots for this hole.</p>
  <p>Use ← → to aim, ↑ ↓ to change power and Space to putt. Press Esc to cancel.</p>
  <p id="saved"></p>
  <button class="wide primary close">Got it</button>
@@ -623,22 +648,23 @@ function course(level){
     const a=route[i-1],b=route[i],count=Math.ceil(dist(a,b)/(MAX-10));
     for(let j=1;j<=count;j++)line.push({x:a.x+(b.x-a.x)*j/count,y:a.y+(b.y-a.y)*j/count});
   }
-  let length=0;
+  let length=0,lastLeg=0;
   for(let j=1;j<line.length;j++)length+=dist(line[j],line[j-1]);
   for(const ratio of [.216,.5,.784]){
     let left=ratio*length;
     for(let i=1;i<line.length;i++){
       const a=line[i-1],b=line[i],len=dist(a,b);
-      if(left<=len){stars.push({x:a.x+(b.x-a.x)*left/len,y:a.y+(b.y-a.y)*left/len});break}
+      if(left<=len){lastLeg=i;stars.push({x:a.x+(b.x-a.x)*left/len,y:a.y+(b.y-a.y)*left/len});break}
       left-=len;
     }
   }
-  // Reserve an off-route pocket reachable from a real stopping point.
+  // Every rainbow detour must start at the third gold star or a later stop.
+  const launchPoints=[stars[2],...line.slice(lastLeg,-1)];
   let pocket=null,merit=-Infinity;
   const testPocket=(p)=>{
     const away=min(...route.slice(1).map((b,i)=>segmentDistance(p,route[i],b)));
     if(away<62 || objects.some(o=>gap(p,o)<31) || dist(p,cup)<100)return;
-    for(const a of line.slice(0,-1)){
+    for(const a of launchPoints){
       const d=dist(a,p);
       if(d>MAX-20||d<125||segmentDistance(cup,p,a)<40||objects.some(o=>separation(o,a,p)<R+8))continue;
       const guarded=objects.some(o=>separation(o,tee,p)<R);
@@ -649,6 +675,10 @@ function course(level){
   for(let k=0;k<80;k++){
     const u=rand(),v=rand(),edge=k%4,pad=36+rand()*14;
     testPocket(pt(edge===0?pad/w:edge===1?1-pad/w:u*.8+.1,edge===2?pad/h:edge===3?1-pad/h:v*.8+.1));
+  }
+  if(!pocket){
+    // Narrow switchbacks sometimes have no open pocket along the outer edge.
+    for(let ix=1;ix<=20;ix++)for(let iy=1;iy<=12;iy++)testPocket(pt(ix/21,iy/13));
   }
   stars.push(pocket);
   // Guard the pocket from the sides, leaving a narrow but direct shot from the lane.
@@ -672,11 +702,25 @@ function course(level){
       objects.push(o);break;
     }
   }
-  const limit=line.length-1+(world<3?2:world<7?1:0);
+  const limit=max(lastLeg+1,line.length-1+(world<3?2:world<7?1:0));
   return {level,w,h,world,type,tee,cup,objects,stars,line,limit,cupSize:23-5*q};
 }
-function round(c){
-  return {x:c.tee.x,y:c.tee.y,vx:0,vy:0,left:c.limit,hits:0,mask:0,score:0,sunk:false,sand:false,bonus:false};
+function round(c,options={}){
+  const stars=options.stars!==false;
+  return {stars,rainbow:stars&&options.rainbow!==false,extra:stars&&options.extra!==false,
+    x:c.tee.x,y:c.tee.y,vx:0,vy:0,left:c.limit,hits:0,mask:0,score:0,sunk:false,sand:false,bonus:false};
+}
+// The renderer and pickup physics use the same eligibility check.
+function available(b,index){
+  if(!b.stars||(b.mask&(1<<index)))return false;
+  return index<3||(b.rainbow&&(b.mask&7)===7);
+}
+function releasedShot(aim,exact,random=Math.random){
+  if(exact)return aim;
+  // Sample only on release. Short putts stay controllable even with help off.
+  const angle=Math.atan2(aim.y,aim.x)+(2*random()-1)*PI/54;
+  const power=min(MAX,hypot(aim.x,aim.y)*(.95+.1*random()));
+  return {x:power*cos(angle),y:power*sin(angle)};
 }
 function strike(b,x,y){
   const d=hypot(x,y);
@@ -714,7 +758,7 @@ function advance(c,b,emit){
   }
   for(let i=0;i<4;i++){
     const s=c.stars[i];
-    if(b.mask&(1<<i)||dist(b,s)>(s.rainbow?18:31))continue;
+    if(!available(b,i)||dist(b,s)>(s.rainbow?18:31))continue;
     b.mask|=1<<i;b.score+=s.rainbow?10:1;
     if(s.rainbow)b.left=Infinity;
     if(emit)emit(s.rainbow?'rainbow':'gold',s);
@@ -722,7 +766,7 @@ function advance(c,b,emit){
   if(dist(b,c.cup)<=c.cupSize){
     b.sunk=true;b.vx=0;b.vy=0;
     if(emit)emit('cup');
-  }else if(!b.vx&&!b.vy&&!b.bonus&&(b.mask&7)===7&&Number.isFinite(b.left)){
+  }else if(!b.vx&&!b.vy&&b.extra&&!b.bonus&&(b.mask&7)===7&&Number.isFinite(b.left)){
     // Award only after the ball stops outside the cup, even on the last shot.
     b.bonus=true;b.left+=2;
     if(emit)emit('bonus');
@@ -978,10 +1022,10 @@ const el=id=>root.getElementById(id);
 const canvas=el('course'),background=el('land'),result=el('result');
 const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const key='rm-star-putt-v1';
-let audio,canSave=true,settings={last:1,best:{},muted:false};
+let audio,canSave=true,settings={last:1,best:{},muted:false,stars:true,rainbow:true,extra:true,exact:true};
 try{
   const stored=JSON.parse(localStorage.getItem(key));
-  if(stored?.best && Number.isInteger(stored.last) && stored.last>=1 && stored.last<=100)settings=stored;
+  if(stored?.best && Number.isInteger(stored.last) && stored.last>=1 && stored.last<=100)settings={...settings,...stored};
 }catch{canSave=false}
 function save(){
   try{localStorage.setItem(key,JSON.stringify(settings))}catch{canSave=false}
@@ -1008,15 +1052,18 @@ function hud(){
   el('island').textContent=islands[c.world];
   el('number').textContent='Level '+c.level+' / 100';
   el('shots').textContent=b.left===Infinity?'∞':b.left;
-  el('points').textContent=b.score;
+  el('points').textContent=b.stars?b.score:b.hits;
+  el('point-label').textContent=b.stars?'Points':'Strokes';
+  el('points-icon').toggleAttribute('hidden',!b.stars);
   el('mute').setAttribute('aria-pressed',String(settings.muted));
   el('mute').title=settings.muted?'Turn sound on':'Mute sound';
   const msg=aim?'Power '+Math.round(100*hypot(aim.x,aim.y)/MAX)+'%':
     b.sunk?'In the hole!':b.left===Infinity?'Unlimited shots for this level':
     moving()?(b.sand?'Sand slows the ball':'Rolling…'):
     !b.left?'Out of shots':b.hits===0&&c.level===1?'Pull back anywhere and release to putt':
-    (b.mask&7)===7?'All three stars! Aim for the flag':
-    b.hits===0?'Find the rainbow star for unlimited shots':'Pull back to aim for the flag';
+    available(b,3)?'Rainbow star unlocked!':
+    b.rainbow&&b.hits===0?'Get 3 gold stars to reveal the rainbow':
+    !settings.exact?'Shots vary a little with exact aim off':'Pull back to aim for the flag';
   el('hint').textContent=msg;
   el('pull-icon').style.display=!aim&&!moving()&&!b.sunk&&b.left?'':'none';
   el('track').hidden=!aim;
@@ -1027,12 +1074,13 @@ function notice(s){
 }
 function effect(event,s){
   if(event==='bank'||event==='pop'){sound(event==='pop'?380:160,.09,.03);return}
-  if(event==='bonus'){notice('All 3 stars! +2 shots');sound(1260,.2,.055,.18);return}
+  if(event==='bonus'){notice(b.rainbow?'Rainbow unlocked! +2 shots':'All 3 stars! +2 shots');sound(1260,.2,.055,.18);return}
   if(event==='cup'){
     sinkAt=time;
     [523,659,784,1046].forEach((f,i)=>sound(f,.31,.065,i*.085));
     return;
   }
+  if(event==='gold'&&available(b,3))notice('Rainbow star unlocked!');
   const rain=event==='rainbow';
   const freq=rain?880:587+90*b.score;
   sound(freq,.18);sound(freq*1.5,.25,.065,.075);
@@ -1062,7 +1110,7 @@ function fit(){
 }
 function start(level){
   if(modal())modal().close();
-  c=course(level);b=round(c);
+  c=course(level);b=round(c,settings);
   settings.last=level;save();
   trail=[];particles=[];sinkAt=finishAt=0;
   el('notice').hidden=true;aim=pointer=null;
@@ -1076,8 +1124,11 @@ function report(){
   }
   el('message').textContent=b.sunk?(Object.keys(settings.best).length===100?'All 100 complete!':b.hits===1?'Hole in one!':b.score===13?'Perfect score!':'In the hole!'):'Out of shots';
   el('summary').textContent='Level '+c.level+' · '+islands[c.world];
-  el('details').textContent=b.sunk?b.score+' / 13 points · '+b.hits+(b.hits===1?' shot':' shots')+
-    ((b.mask&8)?' · Rainbow star!':''):'Try a different angle, or grab the rainbow star for unlimited shots.';
+  const tally=b.stars?b.score+' / '+(b.rainbow?13:3)+' points · ':'';
+  const hint=b.rainbow?(available(b,3)?'Aim for the rainbow star to get unlimited shots.':'Collect all 3 gold stars to reveal the rainbow star.'):'Try a new angle or bank a shot off the side.';
+  el('details').textContent=b.sunk?tally+b.hits+(b.hits===1?' shot':' shots')+
+    ((b.mask&8)?' · Rainbow star!':''):hint;
+  root.querySelector('.resultStars').hidden=!b.stars;
   root.querySelector('.resultStars').innerHTML=[1,2,4].map(bit=>'<svg viewBox="0 0 24 24" class="'+(b.mask&bit?'won':'')+'"><use href="#star-mark"/></svg>').join('');
   el('again').textContent=b.sunk?'Replay':'Levels';
   el('next').textContent=!b.sunk?'Try again':c.level===100?'Levels':'Next level';
@@ -1105,6 +1156,17 @@ function aimAt(x,y){
   if(!d){cancel();return}
   const f=min(1,MAX/d);
   aim=vertical?{x:-y*f,y:x*f}:{x:x*f,y:y*f};
+  if(!settings.exact){
+    // A short direction cue, without a prediction, bank preview or landing ring.
+    dots=[];
+    const len=hypot(aim.x,aim.y);
+    for(let i=1;i<=4&&i*16<len;i++){
+      const x=b.x+i*16*aim.x/len,y=b.y+i*16*aim.y/len;
+      if(min(x,y,c.w-x,c.h-y)<4)break;
+      dots.push({x,y});
+    }
+    hud();paint();return;
+  }
   const probe={...b};strike(probe,aim.x,aim.y);
   dots=[];let p={...b};
   for(let i=0;i<550&&(probe.vx||probe.vy);i++){
@@ -1118,7 +1180,8 @@ function cancel(){
 }
 function shoot(){
   if(!aim||!ready())return cancel();
-  strike(b,aim.x,aim.y);sound(260,.12,.09,0,'triangle');trail=[];cancel();
+  const shot=releasedShot(aim,settings.exact);
+  strike(b,shot.x,shot.y);sound(260,.12,.09,0,'triangle');trail=[];cancel();
 }
 function drag(ev){
   const dx=pointer.x-ev.clientX,dy=pointer.y-ev.clientY,d=hypot(dx,dy);
@@ -1158,7 +1221,31 @@ canvas.onkeydown=e=>{
 el('retry').onclick=()=>start(c.level);
 el('choose').onclick=()=>{cancel();levels()};
 el('mute').onclick=()=>{settings.muted=!settings.muted;save();hud();if(!settings.muted)sound(550)};
+const switches=['exact','stars','rainbow','extra'];
+const starRulesChanged=()=>switches.slice(1).some(id=>el(id).checked!==settings[id]);
+function refreshOptions(){
+  el('rainbow').disabled=el('extra').disabled=!el('stars').checked;
+  const restart=starRulesChanged()&&b.hits>0;
+  el('restart-hint').hidden=!restart;
+  el('apply').textContent=restart?'Save and restart hole':'Save settings';
+}
+el('settings').onclick=()=>{
+  cancel();
+  for(const id of switches)el(id).checked=settings[id];
+  refreshOptions();el('options').showModal();
+};
+el('options').onchange=refreshOptions;
+el('apply').onclick=()=>{
+  const reset=starRulesChanged();
+  for(const id of switches)settings[id]=el(id).checked;
+  if(reset){start(c.level);return}
+  save();el('options').close();hud();paint();canvas.focus({preventScroll:true});
+};
 el('how').onclick=()=>{
+  el('aim-help').textContent=settings.exact?'The dots show where the ball will go.':'The short guide shows your aim. Direction and power vary a little on release.';
+  el('gold-help').hidden=!b.stars;
+  el('bonus-help').hidden=!b.extra;
+  el('rain-help').hidden=!b.rainbow;
   cancel();
   el('saved').textContent=canSave?'Your best points for each completed hole are saved on this device.':'Progress lasts until this page closes.';
   el('help').showModal();
@@ -1176,19 +1263,22 @@ function paint(){
   const t=reduced?0:time;
   const p=screen(b);
   drawFlag(t);
-  c.stars.forEach((s,i)=>{if(!(b.mask&(1<<i)))drawStar(s,t,i)});
+  c.stars.forEach((s,i)=>{if(available(b,i))drawStar(s,t,i)});
   if(aim){
     const last=dots.at(-1);
     const dir=vertical?{x:aim.y,y:-aim.x}:aim;
     seg(p.x,p.y,p.x-dir.x*.18,p.y-dir.y*.18,'#18342e70',9);
     seg(p.x,p.y,p.x-dir.x*.18,p.y-dir.y*.18,'#ffda49',5);
-    for(let i=0;i<dots.length-1;i++){
+    const count=dots.length-(settings.exact?1:0);
+    for(let i=0;i<count;i++){
       const v=screen(dots[i]);
-      dot(v.x,v.y,3.7,'#fff');stroke('#173c398f',1.4);
+      dot(v.x,v.y,settings.exact?3.7:5-i,'#fff');stroke('#173c398f',1.4);
     }
-    const v=screen(last.sunk?c.cup:last);
-    dot(v.x,v.y,last.sunk?c.cupSize+6:R,'#ffffff33');
-    stroke('#0a4a47a3',6);stroke(last.sunk?'#ffed47':'#fff',3.5);
+    if(settings.exact){
+      const v=screen(last.sunk?c.cup:last);
+      dot(v.x,v.y,last.sunk?c.cupSize+6:R,'#ffffff33');
+      stroke('#0a4a47a3',6);stroke(last.sunk?'#ffed47':'#fff',3.5);
+    }
   }
   if(moving()&&!reduced)trail.forEach((v,i)=>dot(v.x,v.y,2+i*1.15,'#f2fff672'));
   particles=particles.filter(f=>time-f.at<.46);
