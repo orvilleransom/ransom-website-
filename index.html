@@ -109,6 +109,58 @@ nav a,.card,.game,.panel,.empty{background:var(--white)}nav a{background:transpa
 @media(max-width:390px){#cat-widget .cat-quick{padding:0 10px}#cat-widget .cat-quick button{font-size:12px}#cat-widget .cat-name{min-width:0}}
 @media(max-height:600px){#cat-widget.local-cat .cat-window{height:calc(100dvh - 16px);max-height:calc(100dvh - 16px);bottom:8px}#cat-widget .cat-head{padding:3px 10px}#cat-widget .drip-stage{min-height:65px;max-height:70px}#cat-widget .drip-caption strong{display:none!important}#cat-widget .drip-cat{height:66px}}
 @media(max-height:420px){#cat-widget .drip-stage{display:none}#cat-widget #cat-permission p+p{display:none}#cat-widget #cat-privacy{display:none}}
+</style><style>
+#contact .contact-layout{align-items:start;gap:clamp(24px,5vw,72px);grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr)}
+#contact .page-head{margin:15px 0 0}
+#contact .lead{font-size:1.12rem;margin:0;max-width:40ch}
+.mail-art{display:block;width:92%;margin:25px 0}
+.contact-panel{box-shadow:0 20px 60px #0004}
+.contact-modes,.contact-targets{display:flex;gap:8px}
+.contact-modes{padding:5px;background:var(--paper);border-radius:12px;margin-bottom:22px}
+.contact-modes button,.contact-targets label{display:flex;align-items:center;justify-content:center;flex:1;gap:8px;color:var(--muted);font-size:.92rem;font-weight:700;background:transparent;cursor:pointer;padding:8px 2px;min-height:44px;border:1px solid transparent;border-radius:8px;margin:0}
+.contact-modes svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linejoin:round}
+.contact-modes button[aria-pressed=true]{background:#302c2c;color:#fff;border-color:#474343}
+.contact-modes button[aria-pressed=true] svg{color:var(--blue)}
+.contact-modes button:hover,.contact-targets label:hover{color:white;background:#272323}
+.contact-panel fieldset{border:0;padding:0;margin:0 0 18px;min-width:0}
+.contact-panel legend{padding:0;margin-bottom:6px;font-weight:700;font-size:.87rem}
+.contact-targets label{border-color:#474343;font-size:.9rem}
+.contact-targets input{width:1em;height:1em;margin:0;accent-color:#f31b1b}
+.contact-targets label:has(:checked){border-color:var(--blue);background:var(--soft);color:white}
+.contact-panel input:not([type=radio]),.contact-panel textarea{border-color:#474343;line-height:1.45;min-width:0}
+.contact-panel :is(input,textarea)::placeholder{color:#a6a2a2}
+.contact-panel textarea{margin-bottom:10px;min-height:88px}
+.contact-panel .note{line-height:1.5;margin:0 0 16px}
+.contact-panel .btn{min-height:46px;width:100%;font-size:.95rem}
+.contact-panel .btn:disabled{opacity:.58;cursor:wait}
+.form-status{color:#8fe1b2;margin:12px 0 0;font-size:.92rem}
+.form-status:empty,#chat-connection:empty{display:none}
+.form-status.error,#chat-connection{color:#ff9891}
+#group-feed{overflow-y:auto;overflow-wrap:anywhere;overscroll-behavior:contain;height:clamp(210px,36vh,400px);padding:14px;background:var(--paper);border:1px solid var(--line);border-radius:10px;margin-bottom:14px;font-size:.94rem}
+#group-feed .empty-chat{text-align:center;padding:42px 12px}
+#group-feed article+article{margin-top:14px}
+#group-feed p{margin:2px 0;line-height:1.45;white-space:pre-wrap}
+#group-feed .byline{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:.8rem;color:var(--muted)}
+#group-feed b{color:#ff8580}
+#group-feed button{margin-left:auto;border:0;background:none;color:inherit;padding:3px 5px;cursor:pointer;text-decoration:underline}
+.chat-compose{display:flex;gap:8px}
+.chat-compose .btn{width:auto;padding:10px 20px}
+.chat-compose input{margin:0}
+@media(max-width:850px){
+  #contact .contact-layout{grid-template-columns:minmax(0,1fr);max-width:610px;margin:auto;gap:20px}
+  #contact .page-head{margin:0}
+  #contact .lead{font-size:1rem;max-width:none;line-height:1.5}
+  .mail-art{display:none}
+}
+@media(max-width:500px){
+  #contact{padding-top:22px}
+  #contact .eyebrow{margin-bottom:7px}
+  .contact-panel{padding:15px}
+  .contact-modes{gap:3px;margin-bottom:16px}
+  .contact-targets,.contact-targets label,.contact-modes button{gap:5px;font-size:.82rem}
+  .contact-panel textarea{height:112px}
+}
+@media(max-width:370px){.contact-modes svg{display:none}.contact-targets label{font-size:.76rem}}
 </style></head><body>
 <header><div class="wrap nav"><a class="brand" href="#home"><svg class="mark" aria-hidden="true" viewBox="0 0 150 100" fill="#ff2525"><path transform="translate(0)" d="M0 16Q17 11 28 0Q41 11 60 15L57 21V43L44 53L57 82L65 89Q51 92 44 100L27 58H23V84L30 90Q17 94 11 100L0 90L5 83V54L1 50L5 45V22ZM23 17V44L39 38V24Z"/>
 <path transform="translate(70)" d="M0 14L17 0L39 38L61 0L78 14L73 21V82L79 89L64 100L50 89L56 82V37L39 68L22 37V82L28 89L13 100L0 89L5 82V21Z"/>
@@ -118,7 +170,65 @@ nav a,.card,.game,.panel,.empty{background:var(--white)}nav a{background:transpa
 <section class="page" id="projects"><div class="page-head"><p class="eyebrow">Portfolio</p><h1>My projects.</h1><p class="lead">Games, websites and creative worlds, all organized in one place.</p></div><div class="grid" id="project-grid"><article class="card"><div aria-hidden="true" class="cover"><span>CS</span></div><div class="content"><div class="tag">Arcade / games</div><h3>Chop Swag</h3><p>A collection of racing, adventure, multiplayer and arcade games.</p><a class="textlink" href="https://chopswag.com/">Play Chop Swag<svg width="13" height="13" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 13L13 3M4 3H13V12" fill="none" stroke="currentColor" stroke-width="2"/></svg></a></div></article><article class="card"><div aria-hidden="true" class="cover yarn"><span>🧶</span></div><div class="content"><div class="tag">Creative world / animation</div><h3>Yarn Village</h3><p>A cozy world of yarn characters, stories and adventures.</p><a class="textlink" href="#channels">See social channels →</a></div></article><article class="card"><div aria-hidden="true" class="cover trick"><span>♠ ♥</span></div><div class="content"><div class="tag">Card games / strategy</div><h3>Last Trick</h3><p>Hearts, Euchre, daily puzzles and card strategy.</p><a class="textlink" href="https://lasttrick.com/">Play Last Trick<svg width="13" height="13" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 13L13 3M4 3H13V12" fill="none" stroke="currentColor" stroke-width="2"/></svg></a></div></article></div><div class="subsection"><div class="section-head"><h2>Games on Chop Swag</h2><a class="textlink" href="https://chopswag.com/" rel="noopener" target="_blank">Open the arcade<svg width="13" height="13" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 13L13 3M4 3H13V12" fill="none" stroke="currentColor" stroke-width="2"/></svg></a></div><p class="muted">A selection of games and projects. Links open the arcade, where you can choose a game.</p><div class="game-list" id="game-list"><a aria-label="Daredevil Race — open Chop Swag arcade" class="game" href="https://chopswag.com/"><span aria-hidden="true" class="game-icon">🏁</span><span><b>Daredevil Race</b><small>Racing</small></span><span class="arr">↗</span></a><a aria-label="Sneak Attack — open Chop Swag arcade" class="game" href="https://chopswag.com/"><span aria-hidden="true" class="game-icon">🎮</span><span><b>Sneak Attack</b><small>Battle royale</small></span><span class="arr">↗</span></a><a aria-label="Animal Kingdom — open Chop Swag arcade" class="game" href="https://chopswag.com/"><span aria-hidden="true" class="game-icon">🐾</span><span><b>Animal Kingdom</b><small>Exploration</small></span><span class="arr">↗</span></a><a aria-label="The Goos — open Chop Swag arcade" class="game" href="https://chopswag.com/"><span aria-hidden="true" class="game-icon">🟣</span><span><b>The Goos</b><small>Arcade</small></span><span class="arr">↗</span></a><a aria-label="Twisty — open Chop Swag arcade" class="game" href="https://chopswag.com/"><span aria-hidden="true" class="game-icon">🎵</span><span><b>Twisty</b><small>Rhythm / levels</small></span><span class="arr">↗</span></a><a aria-label="Recorder Jam — open Chop Swag arcade" class="game" href="https://chopswag.com/"><span aria-hidden="true" class="game-icon">🎶</span><span><b>Recorder Jam</b><small>Music</small></span><span class="arr">↗</span></a><a aria-label="Dinosaur Survivor — open Chop Swag arcade" class="game" href="https://chopswag.com/"><span aria-hidden="true" class="game-icon">🦕</span><span><b>Dinosaur Survivor</b><small>Survival</small></span><span class="arr">↗</span></a><a aria-label="Big Family Big House — open Chop Swag arcade" class="game" href="https://chopswag.com/"><span aria-hidden="true" class="game-icon">🏠</span><span><b>Big Family Big House</b><small>Creative play</small></span><span class="arr">↗</span></a><a aria-label="Backgammon — open Chop Swag arcade" class="game" href="https://chopswag.com/"><span aria-hidden="true" class="game-icon">🎲</span><span><b>Backgammon</b><small>Board game</small></span><span class="arr">↗</span></a><a aria-label="Walkie-Talkie — open Chop Swag arcade" class="game" href="https://chopswag.com/"><span aria-hidden="true" class="game-icon">📻</span><span><b>Walkie-Talkie</b><small>Social game</small></span><span class="arr">↗</span></a></div><p class="muted note">More games can be added here as the portfolio grows.</p></div><article id="drip-lab" class="panel" style="margin-top:24px"><div class="section-head"><h2>Drip Cat — 3D animation studio</h2></div><p class="muted">Rotate, zoom, and try Cat's six motions.</p><div id="drip-lab-view" style="height:420px;max-height:70vh;position:relative;overflow:hidden;border-radius:18px;background:radial-gradient(ellipse at 50% 35%,#65131a,#141214 80%);touch-action:none"><p id="drip-lab-status" style="position:absolute;top:12px;left:14px;color:white;z-index:1;margin:0;font-size:13px">Loading 3D viewer…</p></div><div id="drip-lab-clips" style="display:flex;flex-wrap:wrap;gap:8px;margin-top:14px"><button type="button" class="btn secondary" data-clip="Idle" aria-pressed="true" style="font:inherit;cursor:pointer">Idle</button><button type="button" class="btn secondary" data-clip="Thinking" aria-pressed="false" style="font:inherit;cursor:pointer">Thinking</button><button type="button" class="btn secondary" data-clip="Typing" aria-pressed="false" style="font:inherit;cursor:pointer">Typing</button><button type="button" class="btn secondary" data-clip="Listening" aria-pressed="false" style="font:inherit;cursor:pointer">Listening</button><button type="button" class="btn secondary" data-clip="Talking" aria-pressed="false" style="font:inherit;cursor:pointer">Talking</button><button type="button" class="btn secondary" data-clip="Celebrating" aria-pressed="false" style="font:inherit;cursor:pointer">Celebrating</button></div><p class="muted note">Drag to rotate. Pinch or scroll to zoom. This browser version recreates the original model's geometry and poses.</p></article></section>
 <section class="page" id="videos"><div class="page-head"><p class="eyebrow">Gameplay &amp; media</p><h1>Watch my games.</h1><p class="lead">Gameplay, trailers, highlights and development videos. No face camera.</p></div><div class="video-grid" id="video-grid"></div><div class="empty" id="video-empty"><div class="play">▶</div><h3>Gameplay videos coming soon</h3><p>New clips will appear here when they're added.</p></div><div class="actions"><a class="btn secondary" href="#channels">See social channels →</a></div></section>
 <section class="page" id="channels"><div class="page-head"><p class="eyebrow">Social media</p><h1>Follow the projects.</h1><p class="lead">YouTube, TikTok and Instagram for gameplay, stories and updates.</p></div><div class="socials" id="social-list"><article class="panel"><h3>Chop Swag</h3><ul><li><span>YouTube</span><span class="pending">Coming soon</span></li><li><span>TikTok</span><span class="pending">Coming soon</span></li><li><span>Instagram</span><span class="pending">Coming soon</span></li></ul></article><article class="panel"><h3>Yarn Village</h3><ul><li><span>YouTube</span><span class="pending">Coming soon</span></li><li><span>TikTok</span><span class="pending">Coming soon</span></li><li><span>Instagram</span><span class="pending">Coming soon</span></li></ul></article><article class="panel"><h3>Last Trick</h3><ul><li><span>YouTube</span><span class="pending">Coming soon</span></li><li><span>TikTok</span><span class="pending">Coming soon</span></li><li><span>Instagram</span><span class="pending">Coming soon</span></li></ul></article></div><p class="muted note">Official channel links will appear when confirmed.</p></section>
-<section class="page" id="contact"><div class="page-head"><p class="eyebrow">Contact</p><h1>Get in touch.</h1><p class="lead">A family-managed project contact inbox will be added soon.</p></div></section>
+<section class="page" id="contact">
+  <div class="contact-layout">
+    <div class="page-head">
+      <p class="eyebrow">Contact</p>
+      <h1>Get in touch.</h1>
+      <p class="lead">Got an idea for a game, spotted a bug, or want to talk about another project? Send a private message or join the group chat.</p>
+      <svg class="mail-art" viewBox="0 0 400 190" fill="none" aria-hidden="true">
+        <path d="M1 150C80 197 164 103 120 88C74 73 66 203 210 112" stroke="#e53b38" stroke-width="3" stroke-dasharray="8 9" stroke-linecap="round"/>
+        <g transform="rotate(-12 286 81)" stroke="#090909" stroke-width="4" stroke-linejoin="round">
+          <path fill="#780812" d="M244 84L366 18 249 150Z"/>
+          <path fill="#ff6b60" d="M249 150L263 92 366 18Z"/>
+          <path fill="#ff3027" d="M177 61L366 18 244 84Z"/>
+          <path fill="#d80e13" d="M263 92L366 18 320 147Z"/>
+        </g>
+      </svg>
+    </div>
+    <div class="panel contact-panel">
+      <div class="contact-modes" role="group" aria-label="Contact options">
+        <button type="button" aria-controls="private-message" aria-pressed="true">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="3"/><path d="m3 7 9 6 9-6"/></svg>
+          Private email
+        </button>
+        <button type="button" aria-controls="group-chat" aria-pressed="false">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 10V6a3 3 0 0 0-3-3H5a3 3 0 0 0-3 3v10l4-3h3"/><path d="M12 10h7a3 3 0 0 1 3 3v8l-4-3h-6a3 3 0 0 1-3-3v-2a3 3 0 0 1 3-3Z"/></svg>
+          Group chat
+        </button>
+      </div>
+      <noscript>Turn on JavaScript to send a message or join the chat.</noscript>
+      <form id="private-message" method="post" autocomplete="off">
+        <fieldset>
+          <legend>Send to</legend>
+          <div class="contact-targets">
+            <label><input type="radio" name="recipient" value="nathan" required/>Nathan</label>
+            <label><input type="radio" name="recipient" value="ransom"/>Ransom</label>
+            <label><input type="radio" name="recipient" value="both"/>Both</label>
+          </div>
+        </fieldset>
+        <label for="email-subject">Subject <span class="muted">(optional)</span></label>
+        <input id="email-subject" maxlength="90" placeholder="What’s it about?"/>
+        <label for="email-message">Message</label>
+        <textarea id="email-message" rows="5" maxlength="1800" required placeholder="Share an idea, ask a question, or tell us what you’d change."></textarea>
+        <p class="muted note">Only your chosen recipients get this email. Please leave out personal details.</p>
+        <button type="submit" class="btn" disabled>Send email</button>
+        <p class="form-status" role="status"></p>
+      </form>
+      <form id="group-chat" method="post" autocomplete="off" hidden>
+        <p class="muted note"><strong>Public chat.</strong> Anyone can read and join in. Be kind. Keep names, links and contact details out of chat.</p>
+        <div id="group-feed" role="log" aria-label="Group messages" aria-relevant="additions"></div>
+        <p id="chat-connection" class="note" role="status"></p>
+        <label for="public-message">Message everyone</label>
+        <div class="chat-compose">
+          <input id="public-message" maxlength="300" required placeholder="Join the conversation…"/>
+          <button type="submit" class="btn" disabled>Post</button>
+        </div>
+        <p class="form-status" role="status"></p>
+      </form>
+    </div>
+  </div>
+</section>
 <section class="page" id="home"><div class="hero"><div><p class="eyebrow">Game developer / Creator</p><h1><span class="read-name">Ransom McCauley</span><svg aria-hidden="true" viewBox="-12 -10 564 240" class="signature">
 <defs><linearGradient id="red-ink" x2="0" y2="100%"><stop stop-color="#ff3129"/><stop offset=".52" stop-color="#ff100c"/><stop offset="1" stop-color="#ae000b"/></linearGradient>
 <g id="ransom-type" fill-rule="evenodd"><g transform="scale(1.29808 1)"><path transform="translate(0)" d="M0 16Q17 11 28 0Q41 11 60 15L57 21V43L44 53L57 82L65 89Q51 92 44 100L27 58H23V84L30 90Q17 94 11 100L0 90L5 83V54L1 50L5 45V22ZM23 17V44L39 38V24Z"/>
@@ -1431,6 +1541,170 @@ el('accept').onclick=()=>{
  if(!persisted)alert('This character is active for this visit. Your browser could not save it. Check storage or try a smaller picture.')
 };
 show()
+})();
+</script>
+<script>
+(() => {
+  'use strict';
+  const api = 'https://ctixeuwreaafpzqibjtt.supabase.co/functions/v1/ransom-contact';
+  const byId = id => document.getElementById(id);
+  const mail = byId('private-message'), chat = byId('group-chat');
+  const feed = byId('group-feed'), connection = byId('chat-connection');
+  const modes = document.querySelectorAll('.contact-modes button');
+  const visitor = crypto.randomUUID();
+  let timer, version = 0;
+
+  async function request(path, body) {
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 20000);
+    try {
+      const response = await fetch(api + '/' + path, {
+        method: body ? 'POST' : 'GET', credentials: 'omit', cache: 'no-store',
+        headers: body ? {'Content-Type':'application/json'} : {},
+        body: body ? JSON.stringify(body) : undefined, signal:controller.signal
+      });
+      const data = await response.json();
+      if (!response.ok || data.ok !== true) {
+        const error = new Error(data.error || 'Please try again in a moment.');
+        error.userMessage = true;
+        throw error;
+      }
+      return data;
+    } finally {
+      clearTimeout(timeout);
+    }
+  }
+
+  function status(form, message, error = false) {
+    const note = form.querySelector('.form-status');
+    note.classList.toggle('error', error);
+    note.textContent = message;
+  }
+
+  function add(parent, tag, text, css) {
+    const node = document.createElement(tag);
+    node.textContent = text;
+    if (css) node.className = css;
+    parent.append(node);
+    return node;
+  }
+
+  function render(rows, jump) {
+    const latest = jump || feed.scrollHeight - feed.clientHeight - feed.scrollTop < 50;
+    const ids = new Set(rows.map(row => row.id));
+    for (const item of [...feed.children]) {
+      if (!ids.has(item.dataset.id)) item.remove();
+    }
+    if (!rows.length) {
+      add(feed,'p','No messages yet. What should we build next?','empty-chat muted');
+      return;
+    }
+    const shown = new Set([...feed.children].map(item => item.dataset.id));
+    for (const row of rows) {
+      if (shown.has(row.id)) continue;
+      const item = add(feed,'article','');
+      item.dataset.id = row.id;
+      const meta = add(item,'div','','byline');
+      add(meta,'b',row.alias);
+      const when = new Date(row.created_at);
+      add(meta,'time',when.toLocaleString(undefined,{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})).dateTime = row.created_at;
+      const report = add(meta,'button','Report');
+      report.type = 'button';
+      report.onclick = async () => {
+        if (!confirm('Hide this message and flag it for review?')) return;
+        report.disabled = true;
+        try {
+          await request('report',{id:row.id});
+          item.remove();
+          status(chat,'Message hidden and reported.');
+          refresh();
+        } catch (e) {
+          status(chat, e.userMessage ? e.message : 'Couldn’t report this message. Try again.', true);
+          report.disabled = false;
+        }
+      };
+      add(item,'p',row.message);
+    }
+    if (latest) feed.scrollTop = feed.scrollHeight;
+  }
+
+  function active() {
+    return location.hash === '#contact' && !chat.hidden && !document.hidden;
+  }
+
+  async function refresh(jump = false) {
+    clearTimeout(timer);
+    const current = ++version;
+    if (!active()) return;
+    if (!feed.children.length) feed.textContent = 'Loading messages…';
+    try {
+      const read = await request('chat');
+      if (current !== version || !active()) return;
+      if (!feed.children.length) feed.textContent = '';
+      render(read.messages, jump);
+      connection.textContent = '';
+    } catch {
+      if (current !== version) return;
+      if (!feed.children.length) feed.textContent = '';
+      connection.textContent = 'Can’t refresh the chat. Reconnecting…';
+    } finally {
+      if (current === version && active()) timer = setTimeout(() => refresh(), connection.textContent ? 15000 : 6000);
+    }
+  }
+
+  for (const tab of modes) {
+    tab.onclick = () => {
+      for (const mode of modes) {
+        const selected = mode === tab;
+        mode.setAttribute('aria-pressed', String(selected));
+        byId(mode.getAttribute('aria-controls')).hidden = !selected;
+      }
+      refresh();
+    };
+  }
+  window.addEventListener('hashchange', () => refresh());
+  document.addEventListener('visibilitychange', () => refresh());
+
+  function bind(form, path, field, payload) {
+    const button = form.querySelector('button[type="submit"]');
+    let id = crypto.randomUUID();
+    button.disabled = false;
+    form.oninput = () => { id = crypto.randomUUID(); status(form,''); };
+    form.onsubmit = async event => {
+      event.preventDefault();
+      if (form.hidden || button.disabled) return;
+      const message = field.value.trim();
+      if (!message) {
+        status(form,'Write a message first.',true);
+        field.focus();
+        return;
+      }
+      const data = {id, message, ...payload()};
+      for (const input of form.elements) input.disabled = true;
+      status(form, form === mail ? 'Sending email…' : 'Posting…');
+      try {
+        const result = await request(path,data);
+        form.reset();
+        id = crypto.randomUUID();
+        if (form === mail) {
+          const to = {both:'Nathan and Ransom',nathan:'Nathan',ransom:'Ransom'};
+          status(mail, 'Email sent to ' + to[data.recipient] + '.');
+        } else {
+          status(chat, 'Posted as ' + result.alias + '.');
+          refresh(true);
+        }
+      } catch (e) {
+        status(form, e.userMessage ? e.message : 'Couldn’t confirm delivery. Your message is still here. Try again.',true);
+      } finally {
+        for (const input of form.elements) input.disabled = false;
+        if (form === chat && active()) field.focus();
+      }
+    };
+  }
+  bind(mail,'email',byId('email-message'),() => ({
+    recipient:mail.elements.recipient.value, subject:byId('email-subject').value.trim()
+  }));
+  bind(chat,'chat',byId('public-message'),() => ({visitor}));
 })();
 </script>
 </body></html>
