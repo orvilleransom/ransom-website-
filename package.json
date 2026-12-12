@@ -2,7 +2,7 @@
   "name": "ransom-portfolio-checks",
   "private": true,
   "scripts": {
-    "test": "node --test server/handler.test.mjs tests/voice.test.mjs"
+    "test": "node --test server/handler.test.mjs tests/voice.test.mjs tests/star-putt.test.mjs"
   },
   "devDependencies": {
     "jsdom": "26.1.0"
