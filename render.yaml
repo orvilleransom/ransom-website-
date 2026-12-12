@@ -7,6 +7,6 @@ services:
     buildCommand: mkdir -p dist && cp index.html dist/index.html
     staticPublishPath: dist
     autoDeployTrigger: commit
-    renderSubdomainPolicy: enabled
+    renderSubdomainPolicy: disabled
     domains:
       - ransommccauley.com
