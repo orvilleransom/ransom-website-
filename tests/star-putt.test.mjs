@@ -224,3 +224,44 @@ test('putting callouts distinguish a hole in one, a perfect score and a regular 
   assert.equal(puttMessage('bank',b).join(' '),'Bank shot!');
   assert.equal(puttMessage('pop',b).join(' '),'Super bounce!');
 });
+
+const cpu=runInNewContext(engine+page.split('// STAR PUTT OPPONENTS')[1].split('// END STAR PUTT OPPONENTS')[0]+
+  ';({opponentCount,makeOpponents,stepOpponent,scorecard,cpuDone,seeded})');
+
+test('zero to three local rivals start independently and putt together',()=>{
+  for(const value of [null,undefined,-1,4,2.5,'3'])assert.equal(cpu.opponentCount(value),0);
+  const c=course(1),rng=cpu.seeded(200);
+  for(let n=0;n<=3;n++){
+    const players=cpu.makeOpponents(c,{cpus:n,stars:false},2,7,rng);
+    assert.equal(players.length,n);
+    assert.equal(new Set([7,...players.map(p=>p.design)]).size,n+1);
+    assert.equal(new Set(players.map(p=>p.ball)).size,n);
+    for(let i=0;i<50;i++)for(const p of players)cpu.stepOpponent(c,p,true,rng);
+    for(const p of players){
+      assert.equal(p.rank,2);
+      assert.equal(p.ball.hits,1);
+      assert.ok(!p.ball.stars&&p.ball.score===0);
+    }
+  }
+});
+
+test('ranked opponents play all courses within a bounded number of ticks',()=>{
+  let sunk=0;
+  for(let level=1;level<=100;level++){
+    const c=course(level),rng=cpu.seeded(level);
+    const [p]=cpu.makeOpponents(c,{cpus:1,stars:true},4,0,rng);
+    for(let i=0;i<12000&&!cpu.cpuDone(p.ball);i++)cpu.stepOpponent(c,p,true,rng);
+    assert.ok(cpu.cpuDone(p.ball),'stalled at level '+level);
+    if(p.ball.sunk)sunk++;
+  }
+  assert.ok(sunk>=95,'finished '+sunk+' courses');
+});
+
+test('only finishers win, then points and fewer shots decide or tie',()=>{
+  const player=(score,hits,sunk=true)=>({ball:{score,hits,sunk}});
+  const out=player(13,4,false),a=player(3,3),b=player(2,1),d=player(3,2);
+  assert.equal(cpu.scorecard([out]).leaders.length,0);
+  assert.equal(cpu.scorecard([out,a,b]).leaders[0],a);
+  assert.equal(cpu.scorecard([out,a,b,d]).leaders[0],d);
+  assert.equal(cpu.scorecard([a,d,player(3,2)]).leaders.length,2);
+});
