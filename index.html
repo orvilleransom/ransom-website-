@@ -2337,6 +2337,28 @@ button:hover,.icon:hover{background:#fff0b9}
 #track{width:clamp(100px,24vw,250px);border-radius:20px;height:11px;background:#062f32;overflow:hidden}
 #force{height:100%;background:linear-gradient(90deg,#72ed9e,#ffe148);border-radius:10px}
 #notice{position:absolute;top:calc(90px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);white-space:nowrap;z-index:3;font-weight:950;font-size:16px;background:#ffdd50;border-radius:14px;padding:9px 14px;pointer-events:none}
+/* On-course lettering uses the same slant, colors and face as the Star Putt logo. */
+#rooms #room-putt{margin:10px 0 5px;text-align:center;font-size:25px;font-style:italic;font-weight:1000;letter-spacing:-.04em;line-height:1;text-transform:uppercase;color:#ffe04a;-webkit-text-stroke:3px #103f3b;paint-order:stroke fill;text-shadow:0 3px #103f3b}
+#cheer,.pickup{position:absolute;z-index:3;pointer-events:none;text-align:center;white-space:nowrap;font-weight:1000;font-style:italic;line-height:1;color:#fffdec;paint-order:stroke fill}
+#cheer{font-size:clamp(22px,min(8.8vw,7.2dvh),52px);letter-spacing:-.055em;transform:translate(-50%,-50%) rotate(-3deg);width:max-content;max-width:98%}
+#cheer .burst{display:flex;flex-direction:column;align-items:center;gap:.25em}
+#cheer .shout,.pickup{-webkit-text-stroke:.15em #103f3b;text-shadow:0 .10em #103f3b,0 .14em #103f3b,0 .19em .1em #113e3d50}
+#cheer .shout{display:flex;align-items:center;text-transform:uppercase}
+#cheer .shout b{font-weight:inherit;color:#ffe04a;margin-right:.23em}
+#cheer .shout::before,#cheer .shout::after{content:"";width:.62em;height:.64em;margin-inline:.22em;background:#fff7ae;clip-path:polygon(0 0,100% 40%,100% 46%,4% 27%,0 0,15% 50%,98% 58%,98% 63%,18% 73%,15% 50%,0 0,27% 87%,94% 74%,94% 78%,34% 100%,27% 87%)}
+#cheer .shout::after{transform:scaleX(-1)}
+#cheer .detail{padding:.37em .85em;border:2px solid #103f3b;background:#104640;color:#fffdec;box-shadow:0 2px #103f3b;font-size:clamp(13px,.47em,22px);font-style:normal;letter-spacing:-.025em;font-weight:850;border-radius:2em}
+#cheer .detail:empty{display:none}
+#cheer .detail strong{color:#ffdf46;font-weight:950}
+#cheer[data-glow] .detail{background:linear-gradient(#104640,#104640) padding-box,linear-gradient(110deg,#ff9fbb,#ffe549,#65ffbc,#5edfff,#d9acff) border-box;border-color:transparent;box-shadow:0 0 0 2px #103f3b,0 4px #103f3b}
+.pickup{font-size:clamp(18px,min(5.6vw,4.5dvh),30px);letter-spacing:-.06em;color:#ffe354;transform:translate(-50%,-110%)}
+@keyframes putt-pop{0%{transform:scale(.7) rotate(-5deg);opacity:0}13%{transform:scale(1.06) rotate(1deg);opacity:1}23%,84%{transform:scale(1);opacity:1}100%{transform:scale(.94) translateY(-.18em);opacity:0}}
+@keyframes putt-rise{0%{transform:translate(-50%,-50%) scale(.65)}20%{transform:translate(-50%,-100%) scale(1.16)}68%{opacity:1}100%{transform:translate(-50%,-210%);opacity:0}}
+@media(prefers-reduced-motion:no-preference){
+ #cheer .burst{animation:putt-pop var(--hold) ease-out both}
+ .pickup{animation:putt-rise .76s ease-out both}
+}
+@media(max-height:430px){#cheer{font-size:clamp(17px,6.4dvh,26px)}#cheer .detail{font-size:12px;padding:.26em .7em}}
 #mute[aria-pressed=true] .on,#mute[aria-pressed=false] .off{display:none}
 dialog{border:3px solid #153d37;background:#fffbed;color:#123b36;padding:24px;width:min(420px,94vw);max-height:min(90dvh,720px);border-radius:26px;box-shadow:0 7px #123b36,0 14px 64px #073c474d;margin:auto;overscroll-behavior:contain}
 dialog::backdrop{background:#082f39a8}
@@ -2637,6 +2659,8 @@ canvas.ball-art{position:static;display:block;flex:none;width:100%;height:auto;a
  </div>
 </div>
 <div id="notice" role="status" hidden></div>
+<div id="pickups" aria-hidden="true"></div>
+<div id="cheer" role="status" aria-atomic="true" hidden></div>
 <div class="bottom">
  <button id="together" aria-label="Multiplayer"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.3"/><path d="M2 20v-1c0-7 14-7 14 0v1M16 5a3.2 3.2 0 0 1 0 6m2 3q4 1 4 6"/></svg>Multiplayer</button>
  <button id="shop-open" aria-label="Ball Shop" aria-haspopup="dialog"><span class="shop-icon"></span>Ball Shop<span class="wallet-total"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#star-mark"/></svg><span class="wallet-value">0</span></span></button>
@@ -2695,6 +2719,7 @@ canvas.ball-art{position:static;display:block;flex:none;width:100%;height:auto;a
   </div>
   <div id="room-list"></div>
   <div id="team-summary" hidden></div>
+  <p id="room-putt" hidden>Good putt!</p>
   <p id="shop-earn" hidden></p>
   <p id="room-rules"></p>
   <p id="room-note" role="status"></p>
@@ -3463,26 +3488,104 @@ function hud(){
   el('hint').textContent=online&&!aim?roomMessage():msg;
   el('together').disabled=moving()||!!finishAt;
   el('pull-icon').style.display=(!online||canPutt())&&!aim&&!moving()&&!b.sunk&&b.left?'':'none';
-  el('track').hidden=!aim;
+  el('track').hidden=!aim;pickups.hidden=!!aim;
   if(aim)el('force').style.width=100*hypot(aim.x,aim.y)/MAX+'%';
 }
 function notice(s){
   el('notice').textContent=s;el('notice').hidden=false;noticeUntil=time+1.65;
 }
+// STAR PUTT CALLOUTS
+// Keep related rewards together, including the refill that only happens at rest.
+function puttMessage(event,ball){
+  const trio=(ball.mask&7)===7,prism=!!(ball.mask&8);
+  if(event==='cup')return ['Good','putt!',[
+    ball.hits===1?'Hole in one!':'',prism?'Perfect score!':trio?'All 3 stars!':''
+  ].filter(Boolean).join(' · '),'',prism];
+  if(event==='rainbow')return ['Rainbow','star!','Unlimited shots!','+10 points',true];
+  if((event==='gold'&&trio)||event==='bonus'){
+    return ['All 3','stars!',ball.rainbow?'Rainbow Star has spawned!':'',ball.bonus?'+2 shots':'',ball.rainbow];
+  }
+  if(event==='pop')return ['Super','bounce!'];
+  if(event==='bank')return ['Bank','shot!'];
+  return null;
+}
+// END STAR PUTT CALLOUTS
+const cheer=el('cheer'),pickups=el('pickups');
+let cheerUntil=0,cheerEvent='',cheerY=0,upper=0,lower=0;
+function clearCheers(){
+  cheerUntil=0;cheerEvent='';cheer.hidden=true;cheer.replaceChildren();pickups.replaceChildren();
+}
+function placeCheer(){
+  // Use the edge farthest from play. Avoid the cup and the just-unlocked star.
+  const ballY=oy+screen(b).y*scale;
+  const margin=Math.min((lower-upper)*.26,cheer.offsetHeight/2+sw*.004+15);
+  const cost=y=>{
+    const near=p=>Math.abs(oy+screen(p).y*scale-y)<margin+30*scale;
+    return (near(b)?10:0)+(available(b,3)&&near(c.stars[3])?4:0)+(near(c.cup)?2:0)
+      -Math.abs(ballY-y)/sh;
+  };
+  const top=upper+margin,bottom=lower-margin;
+  cheerY=cost(top)<=cost(bottom)?top:bottom;
+  if(cost(cheerY)>0&&cost((top+bottom)/2)<cost(cheerY))cheerY=(top+bottom)/2;
+  cheer.style.top=cheerY+'px';cheer.style.left='50%';
+}
+function showCheer(event){
+  const rebound=event==='bank'||event==='pop';
+  if(rebound&&time<cheerUntil)return;
+  const message=puttMessage(event,b);
+  if(!message)return;
+  const [lead,end,detail='',reward='',glow=false]=message;
+  const hold=rebound ? .92 : event==='cup' ? 1.25 : 2.25;
+  // A bonus updates the same banner without restarting the entrance.
+  const merge=event==='bonus'&&cheerEvent==='gold'&&time<cheerUntil;
+  if(!merge){
+    const burst=document.createElement('div'),shout=document.createElement('div');
+    const first=document.createElement('b'),sub=document.createElement('div');
+    burst.className='burst';shout.className='shout';sub.className='detail';
+    first.textContent=lead;shout.append(first,' '+end);burst.append(shout,sub);
+    cheer.replaceChildren(burst);
+    cheer.style.setProperty('--hold',hold+'s');
+    cheerUntil=time+hold;cheerEvent=event;
+    cheer.toggleAttribute('data-glow',glow);
+  }
+  const sub=cheer.querySelector('.detail');
+  sub.replaceChildren(detail);
+  if(reward){
+    const amount=document.createElement('strong');amount.textContent=reward;
+    sub.append(detail?' · ':'',amount);
+  }
+  cheer.hidden=false;placeCheer();
+}
+function showPickup(star){
+  const p=screen(star),tag=document.createElement('span');
+  tag.className='pickup';tag.textContent='+1';
+  tag.style.left=clamp(ox+p.x*scale,22,sw-22)+'px';
+  tag.style.top=clamp(oy+p.y*scale-8,upper+40,lower-8)+'px';
+  pickups.append(tag);
+  setTimeout(()=>tag.remove(),780);
+}
+function tickCheers(){
+  if(!cheerUntil)return;
+  if(time>=cheerUntil){cheerUntil=0;cheer.hidden=true;return}
+  if(aim){cheer.hidden=true;return}
+  if(cheer.hidden){cheer.hidden=false;placeCheer()}
+  else if(moving()&&Math.abs(oy+screen(b).y*scale-cheerY)<Math.min(65,(lower-upper)*.21))placeCheer();
+}
 function effect(event,s){
+  if(event==='gold')showPickup(s);
+  showCheer(event);
   if(event==='bank'||event==='pop'){sound(event==='pop'?380:160,.09,.03);return}
-  if(event==='bonus'){notice(b.rainbow?'Rainbow unlocked! +2 shots':'All 3 stars! +2 shots');sound(1260,.2,.055,.18);return}
+  if(event==='bonus'){sound(1260,.2,.055,.18);return}
   if(event==='cup'){
     sinkAt=time;
     [523,659,784,1046].forEach((f,i)=>sound(f,.31,.065,i*.085));
     return;
   }
-  if(event==='gold'&&available(b,3))notice('Rainbow star unlocked!');
   const rain=event==='rainbow';
   if(!online)updateCollection(data=>{data.balance+=rain?10:1;return true});
   const freq=rain?880:587+90*b.score;
   sound(freq,.18);sound(freq*1.5,.25,.065,.075);
-  if(rain){notice('+10 points · Unlimited shots!');sound(1760,.4,.06,.16)}
+  if(rain){sound(1760,.4,.06,.16)}
   if(!reduced)for(let j=0;j<16;j++){
     const a=TAU*j/16;
     particles.push({x:s.x,y:s.y,vx:115*cos(a),vy:115*sin(a),at:time,color:rain?'hsl('+j*23+',95%,70%)':j%2?'#ffcf31':'#fff'});
@@ -3495,6 +3598,7 @@ function fit(){
   if(!sw||!sh)return;
   const top=root.querySelector('.top').getBoundingClientRect().bottom+11;
   const bottom=root.querySelector('.bottom').getBoundingClientRect().top-9;
+  upper=top;lower=bottom;
   const room=max(80,bottom-top);
   vertical=room>sw;
   viewW=vertical?c.h:c.w;viewH=vertical?c.w:c.h;
@@ -3505,17 +3609,18 @@ function fit(){
     cv.width=Math.round(sw*dpr);cv.height=Math.round(sh*dpr);
   }
   grass();hud();paint();
+  if(!cheer.hidden)placeCheer();
 }
 function start(level){
   if(modal())modal().close();
   c=course(level);b=round(c,settings);
   settings.last=level;save();
   trail=[];particles=[];sinkAt=finishAt=0;
-  el('notice').hidden=true;aim=pointer=null;
+  clearCheers();el('notice').hidden=true;aim=pointer=null;
   hud();fit();canvas.focus({preventScroll:true});
 }
 function report(){
-  finishAt=0;el('notice').hidden=true;
+  clearCheers();finishAt=0;el('notice').hidden=true;
   if(b.sunk){
     settings.best[c.level]=max(settings.best[c.level]||0,b.score);
     settings.last=c.level===100?100:c.level+1;save();
@@ -3578,6 +3683,7 @@ function cancel(){
 }
 function shoot(){
   if(!aim||!ready())return cancel();
+  clearCheers();
   if(online){
     const {x,y}=aim;cancel();sendRoom('putt',{x,y});return;
   }
@@ -3804,6 +3910,7 @@ function showRoom(){
     score.textContent=teams()&&lobby&&!p.cpu?rankNames[p.rank]+' · '+scoreText(p):scoreText(p);
     row.append(name,score);list.append(row);
   }
+  el('room-putt').hidden=!(results&&mine().ball?.sunk&&(!racing()||r.winners?.includes(r.me)));
   const summary=el('team-summary');
   summary.hidden=!(teams()&&results);
   if(teams()&&results){
@@ -3919,11 +4026,21 @@ function updateMotions(opening,prev){
       strike(ball,p.motion.shot.x,p.motion.shot.y);
       runners.set(p.seat,{ball,tick:0,at:p.motion.at,stopAt:p.stopAt,trail:[]});
       if(own)b=ball;
-    }else if(own)b=unpack(p.ball);
+    }else if(own){
+      b=unpack(p.ball);
+      // Short shots may already have stopped by the time the server replies.
+      if(!opening){
+        const before=p.motion.before;
+        if(b.sunk)showCheer('cup');
+        else if(b.mask!==before.mask)showCheer(b.mask&8?'rainbow':'gold');
+        else if(b.bonus&&!before.bonus)showCheer('bonus');
+      }
+    }
   }
   motionFrame();board();hud();paint();if(lounge.open)showRoom();
 }
 function resetMotions(){
+  clearCheers();
   runners.clear();el('race-start').hidden=true;el('race-start').textContent='';
 }
 function acceptState(data,initial,roundTrip){
@@ -4133,9 +4250,10 @@ function tick(stamp){
     trail.push(screen(b));if(trail.length>7)trail.shift();
     if(!moving()){
       accum=0;
-      if(b.sunk||!b.left)finishAt=time+(b.sunk?.75:.5);
+      if(b.sunk||!b.left)finishAt=time+(b.sunk?1.25:.5);
     }
   }
+  tickCheers();
   if(time>=noticeUntil)el('notice').hidden=true;
   if(finishAt&&time>=finishAt){report();return}
   if(!moving()&&!runners.size&&!finishAt&&!particles.length&&(reduced||stamp-lastDraw<40)){if(trail.length){trail=[];paint()}return}
