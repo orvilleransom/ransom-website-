@@ -24,3 +24,9 @@ Email uses a plain-text message with an optional subject. The server sends it th
 ## Tests
 
 Run `node --experimental-strip-types --test server/handler.test.mjs` with Node 24. The tests use simulated email delivery and storage. No live keys or addresses are needed. After applying the SQL, run `accounts.test.sql` as database owner to check grants, username uniqueness, login limits, expiry and logout. It rolls back all test records.
+
+## Online 3D Dominoes
+
+Apply `domino-rooms.sql` once in the same project as Star Putt. Run `node server/domino-bundle.mjs` and deploy its output as `index.ts` in the `domino-rooms` Edge Function. Redeploy whenever the shared Domino rules change. Guest access uses a six-digit room invitation and a per-tab seat secret, with JWT verification off. The database RPC only accepts the service role. The browser receives its own hand, the public table and counts. Both players must request the next deal.
+
+The function accepts the production site origin. Each player can resume in the same tab for three minutes after their last heartbeat. Leaving closes both seats. Inactive room data expires after 15 minutes and a scheduled cleanup runs every ten minutes. The room never stores account details. Run `npm test` for the server and rules tests.
