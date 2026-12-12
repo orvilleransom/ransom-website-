@@ -84,6 +84,31 @@ nav a,.card,.game,.panel,.empty{background:var(--white)}nav a{background:transpa
 @media(max-width:850px){.hero{gap:12px}.hero .lead{font-size:.97rem}.btn{padding:10px}}
 @media(max-width:700px){.hero{grid-template-columns:1fr;padding:30px 0}.hero-art{width:78%;margin:auto}.signature{max-width:520px}.actions{margin-top:16px}.eyebrow{font-size:.66rem}.hero .lead{margin-bottom:0}.brand{justify-content:center}.nav{padding:10px 0}.btn{font-size:.83rem}.mark{width:42px}nav a{min-height:38px;padding:6px}.hero h1{margin:12px 0 4px}.section-head{align-items:center;flex-direction:row}.section-head h2{font-size:1.25rem}.section-head a{font-size:.84rem}}
 @media(max-width:700px){#cat-home-start{display:none}.hero-art{margin-bottom:32px}}
+</style><style>
+#cat-widget.local-cat .cat-window{height:min(565px,calc(100dvh - 98px));max-height:calc(100dvh - 98px)}
+#cat-widget .cat-log{flex:1;max-height:none;overflow-anchor:none}
+#cat-widget .cat-message{overflow-wrap:anywhere;flex:none}
+#cat-widget .cat-message.thinking{min-height:42px}
+#cat-widget .cat-name small{color:#c9c9c9}
+#cat-widget #cat-permission{max-height:calc(100dvh - 110px);font-size:13px;line-height:1.4;margin:3px 12px 8px;padding:12px}
+#cat-widget #cat-permission p+p{font-size:12px;color:#c7c7c7}
+#cat-widget #cat-permission button{font-weight:650}
+#cat-widget #cat-agree{background:#ff4343!important;color:#160000!important}
+#cat-widget #cat-stop{color:#fff}
+#cat-widget #cat-send{background:#e32126;color:white}
+#cat-widget #cat-controls:has(#cat-permission:not([hidden])) :is(.cat-form,.cat-quick){display:none!important}
+#cat-widget .cat-quick button{font-size:13px;color:#d4d4d4}
+#cat-widget .cat-quick button:hover{color:white;text-decoration:underline}
+#cat-widget .cat-quick{align-items:center;gap:2px}
+#cat-widget #cat-privacy{font-size:11px;padding-top:0}
+#cat-widget #cat-note{font-size:12px}
+#cat-widget.keyboard .cat-window{bottom:calc(var(--keyboard) + 6px);height:min(565px,calc(var(--room) - 12px));max-height:calc(var(--room) - 12px)}
+#cat-widget.keyboard .drip-stage,#cat-widget.keyboard #cat-privacy{display:none}
+#cat-widget.keyboard #cat-permission{max-height:calc(var(--room) - 110px)}
+#cat-widget .cat-form input:read-only{opacity:.66}
+@media(max-width:390px){#cat-widget .cat-quick{padding:0 10px}#cat-widget .cat-quick button{font-size:12px}#cat-widget .cat-name{min-width:0}}
+@media(max-height:600px){#cat-widget.local-cat .cat-window{height:calc(100dvh - 16px);max-height:calc(100dvh - 16px);bottom:8px}#cat-widget .cat-head{padding:3px 10px}#cat-widget .drip-stage{min-height:65px;max-height:70px}#cat-widget .drip-caption strong{display:none!important}#cat-widget .drip-cat{height:66px}}
+@media(max-height:420px){#cat-widget .drip-stage{display:none}#cat-widget #cat-permission p+p{display:none}#cat-widget #cat-privacy{display:none}}
 </style></head><body>
 <header><div class="wrap nav"><a class="brand" href="#home"><svg class="mark" aria-hidden="true" viewBox="0 0 150 100" fill="#ff2525"><path transform="translate(0)" d="M0 16Q17 11 28 0Q41 11 60 15L57 21V43L44 53L57 82L65 89Q51 92 44 100L27 58H23V84L30 90Q17 94 11 100L0 90L5 83V54L1 50L5 45V22ZM23 17V44L39 38V24Z"/>
 <path transform="translate(70)" d="M0 14L17 0L39 38L61 0L78 14L73 21V82L79 89L64 100L50 89L56 82V37L39 68L22 37V82L28 89L13 100L0 89L5 82V21Z"/>
@@ -142,7 +167,7 @@ nav a,.card,.game,.panel,.empty{background:var(--white)}nav a{background:transpa
 <use href="#key" x="368" y="166"/><use href="#key" x="399" y="196"/><use href="#key" x="337" y="196"/><use href="#key" x="368" y="226"/>
 <path fill="#ff1515" d="M46 306Q57 273 83 293T142 304Q122 312 122 331V356A6 6 0 0 1 110 356V333C110 318 90 318 90 341V391A9 9 0 0 1 72 391V328Q72 305 46 306M359 298Q381 303 402 281T452 279Q435 280 435 319V353A6 6 0 0 1 423 353V318C423 307 402 309 402 329V379A9 9 0 0 1 384 379V327Q384 308 359 298"/>
 </g></svg>
-</div></div><div class="section-head"><h2>Featured projects</h2><a class="textlink" href="#projects">All projects →</a></div><div class="grid" id="featured"><article class="card"><div aria-hidden="true" class="cover"><span>CS</span></div><div class="content"><div class="tag">Arcade / games</div><h3>Chop Swag</h3><p>A collection of racing, adventure, multiplayer and arcade games.</p><a class="textlink" href="https://chopswag.com/">Play Chop Swag<svg width="13" height="13" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 13L13 3M4 3H13V12" fill="none" stroke="currentColor" stroke-width="2"/></svg></a></div></article><article class="card"><div aria-hidden="true" class="cover yarn"><span>🧶</span></div><div class="content"><div class="tag">Creative world / animation</div><h3>Yarn Village</h3><p>A cozy world of yarn characters, stories and adventures.</p><a class="textlink" href="#channels">See social channels →</a></div></article><article class="card"><div aria-hidden="true" class="cover trick"><span>♠ ♥</span></div><div class="content"><div class="tag">Card games / strategy</div><h3>Last Trick</h3><p>Hearts, Euchre, daily puzzles and card strategy.</p><a class="textlink" href="https://lasttrick.com/">Play Last Trick<svg width="13" height="13" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 13L13 3M4 3H13V12" fill="none" stroke="currentColor" stroke-width="2"/></svg></a></div></article></div><div class="local-cat" id="cat-widget"><input aria-label="Open Cat chat" id="cat-open" tabindex="-1" type="checkbox"/><label aria-controls="cat-window" aria-expanded="false" class="cat-launch" for="cat-open" id="cat-launch" role="button" tabindex="0">🐱 <span class="chat-open-label">Chat with Cat</span><span class="chat-close-label">Close chat</span></label><aside aria-label="Chat with Cat" class="cat-window" id="cat-window"><div class="cat-head"><div aria-hidden="true" class="cat-avatar">🐱</div><div class="cat-name"><strong>Cat</strong><small>AI cat · Playful boy voice</small></div><label aria-label="Close chat" class="cat-icon" for="cat-open" id="cat-close" role="button" tabindex="0">×</label></div><div class="drip-stage" id="drip-stage" data-state="idle">
+</div></div><div class="section-head"><h2>Featured projects</h2><a class="textlink" href="#projects">All projects →</a></div><div class="grid" id="featured"><article class="card"><div aria-hidden="true" class="cover"><span>CS</span></div><div class="content"><div class="tag">Arcade / games</div><h3>Chop Swag</h3><p>A collection of racing, adventure, multiplayer and arcade games.</p><a class="textlink" href="https://chopswag.com/">Play Chop Swag<svg width="13" height="13" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 13L13 3M4 3H13V12" fill="none" stroke="currentColor" stroke-width="2"/></svg></a></div></article><article class="card"><div aria-hidden="true" class="cover yarn"><span>🧶</span></div><div class="content"><div class="tag">Creative world / animation</div><h3>Yarn Village</h3><p>A cozy world of yarn characters, stories and adventures.</p><a class="textlink" href="#channels">See social channels →</a></div></article><article class="card"><div aria-hidden="true" class="cover trick"><span>♠ ♥</span></div><div class="content"><div class="tag">Card games / strategy</div><h3>Last Trick</h3><p>Hearts, Euchre, daily puzzles and card strategy.</p><a class="textlink" href="https://lasttrick.com/">Play Last Trick<svg width="13" height="13" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 13L13 3M4 3H13V12" fill="none" stroke="currentColor" stroke-width="2"/></svg></a></div></article></div><div class="local-cat" id="cat-widget"><input aria-label="Open Cat chat" id="cat-open" tabindex="-1" type="checkbox"/><label aria-controls="cat-window" aria-expanded="false" class="cat-launch" for="cat-open" id="cat-launch" role="button" tabindex="0">🐱 <span class="chat-open-label">Chat with Cat</span><span class="chat-close-label">Close chat</span></label><aside aria-label="Chat with Cat" class="cat-window" id="cat-window"><div class="cat-head"><div aria-hidden="true" class="cat-avatar">🐱</div><div class="cat-name"><strong>Cat</strong><small>On this device</small></div><label aria-label="Close chat" class="cat-icon" for="cat-open" id="cat-close" role="button" tabindex="0">×</label></div><div class="drip-stage" id="drip-stage" data-state="idle">
 <svg class="drip-cat" viewBox="0 0 180 145" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
 <defs><linearGradient id="dc-fur" x2="0" y2="1"><stop stop-color="#ffc46e"/><stop offset="1" stop-color="#e9852d"/></linearGradient><linearGradient id="dc-blue" x2=".8" y2="1"><stop stop-color="#5573ff"/><stop offset=".55" stop-color="#203bc2"/><stop offset="1" stop-color="#14217d"/></linearGradient><linearGradient id="dc-gold" x2=".5" y2="1"><stop stop-color="#fff0a0"/><stop offset=".5" stop-color="#ffc13a"/><stop offset="1" stop-color="#b86b10"/></linearGradient></defs>
 <ellipse cx="90" cy="136" rx="51" ry="5" fill="#000" opacity=".18"/>
@@ -153,39 +178,658 @@ nav a,.card,.game,.panel,.empty{background:var(--white)}nav a{background:transpa
 <g class="dc-arm dc-left"><path d="M65 76Q52 79 53 94L64 101" fill="none" stroke="#203dbd" stroke-width="13" stroke-linecap="round"/><path d="M63 96l5 4" stroke="#5774ef" stroke-width="9" stroke-linecap="round"/><ellipse cx="70" cy="101" rx="6.5" ry="5.5" fill="#ffd4a0"/></g>
 <g class="dc-arm dc-right"><path d="M114 76Q128 79 127 94L116 101" fill="none" stroke="#203dbd" stroke-width="13" stroke-linecap="round"/><path d="M117 96l-5 4" stroke="#5774ef" stroke-width="9" stroke-linecap="round"/><ellipse cx="110" cy="101" rx="6.5" ry="5.5" fill="#ffd4a0"/></g>
 <g class="dc-computer"><path d="M58 96h64l-7 23H65Z" fill="#393c55" stroke="#959cba" stroke-width="1.5"/><path d="M62 99h56l-6 17H68Z" fill="#1b2036"/><path d="M75 105h16m-16 4h24" stroke="#8aa8ff" stroke-width="1.6" stroke-linecap="round"/><circle cx="106" cy="105" r="2" fill="#ffe17b"/><path d="M53 119h74l-4 4H57Z" fill="#a3a7b7"/><g class="dc-keys" fill="#ffd4a0"><ellipse cx="72" cy="117" rx="6" ry="3"/><ellipse cx="107" cy="117" rx="6" ry="3"/></g></g>
-<g class="dc-thought" fill="#bcd0ff"><circle cx="141" cy="28" r="3"/><circle cx="151" cy="19" r="4"/><circle cx="163" cy="11" r="5"/></g><g class="dc-spark" fill="#ffd166"><path d="M149 34l3-8 3 8 8 3-8 3-3 8-3-8-8-3Z"/><path d="M31 26l2-5 2 5 5 2-5 2-2 5-2-5-5-2Z"/></g><g class="dc-listen" fill="none" stroke="#83baff" stroke-width="2" stroke-linecap="round"><path d="M145 45q8 5 0 10m5-14q14 9 0 18"/></g></svg><div class="drip-caption"><strong>Drip Cat</strong><span id="drip-action">Just chilling</span><span class="drip-dots"><i></i><i></i><i></i></span><button type="button" id="chooseCrew">Characters</button></div></div><div aria-live="polite" class="cat-log" id="cat-log" role="log"><div class="cat-message">Meow! I’m Cat. Ask me anything — I’m all ears.</div></div><div id="cat-controls"><div id="cat-permission"><p>Cat uses online AI. Messages or audio may be processed and stored. If you’re a child, ask a parent first.</p><button id="cat-agree" type="button">Enable chat</button><button id="cat-decline" type="button">Not now</button></div><div class="cat-quick"><button aria-pressed="false" id="cat-mute" type="button">🔊 Sound on</button><button id="cat-end" type="button">End chat</button></div><div aria-label="Message Cat" class="cat-form" role="group"><button aria-label="Use microphone" aria-pressed="false" id="cat-mic" title="Use microphone" type="button"><svg aria-hidden="true" fill="none" height="24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" viewbox="0 0 24 24" width="24"><rect height="13" rx="3" width="6" x="9" y="2"></rect><path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3M9 22h6"></path></svg></button><input aria-label="Type a message" autocomplete="off" id="cat-input" maxlength="500" placeholder="Ask Cat anything…" type="text"/><button aria-label="Send message" id="cat-send" title="Send message" type="button"><svg aria-hidden="true" fill="none" height="25" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" viewbox="0 0 24 24" width="25"><path d="m22 2-7 20-4-9-9-4 20-7ZM22 2 11 13"></path></svg></button></div><p class="cat-status" id="cat-note" role="status">Type a question to begin.</p><p class="cat-note" id="cat-script-warning">This viewer is not running the chat scripts. Open the website in a regular browser. <a href="https://elevenlabs.io/app/talk-to?agent_id=agent_2001m9jvnkzyf4wa4d1e3cfyv9r9" rel="noopener noreferrer" target="_blank">Test Cat’s AI separately</a></p><p class="cat-note" id="cat-privacy">Online AI by ElevenLabs. Messages/audio may be processed or stored. Don’t share private information. Children: ask a parent first.</p></div></aside></div></section></main><footer><div class="wrap foot"><span>© <span id="year">2026</span> Ransom McCauley</span><span>Game developer &amp; creator</span></div></footer>
-<script>(()=>{'use strict';
-const $=id=>document.getElementById(id),w=$('cat-widget'),toggle=$('cat-open'),launch=$('cat-launch'),log=$('cat-log'),input=$('cat-input'),send=$('cat-send'),mic=$('cat-mic'),mute=$('cat-mute'),end=$('cat-end'),permission=$('cat-permission');
-const agent='agent_2001m9jvnkzyf4wa4d1e3cfyv9r9';let ws=null,connected=false,epoch=0,waiting=null,thinking=null,connectTimer=null,replyTimer=null,muted=false,consent=false,afterConsent=null,recognition=null,ctx=null,gain=null,playAt=0,outputRate=16000,sources=new Set(),greetingSeen=false;
-const status=t=>{$('cat-note').textContent=t};const scroll=()=>{log.scrollTop=log.scrollHeight};
-function bubble(text,cls=''){const e=document.createElement('div');e.className='cat-message'+(cls?' '+cls:'');e.textContent=text;log.append(e);scroll();return e;}
-function showThinking(text){if(!thinking)thinking=bubble(text,'thinking');else thinking.textContent=text;scroll();}
-function clearThinking(){thinking?.remove();thinking=null;clearTimeout(replyTimer);replyTimer=null;}
-function refresh(){send.disabled=!!waiting;mute.textContent=muted?'🔇 Sound off':'🔊 Sound on';mute.setAttribute('aria-pressed',String(muted));mic.setAttribute('aria-pressed',String(!!recognition));mic.title=recognition?'Stop dictation':'Use microphone';}
-function initAudio(){try{if(!ctx){const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;ctx=new AC();gain=ctx.createGain();gain.gain.value=muted?0:1;gain.connect(ctx.destination);}if(ctx.state==='suspended')ctx.resume().catch(()=>{});}catch{}}
-function stopAudio(){for(const a of sources){try{a.stop()}catch{}}sources.clear();playAt=0;document.dispatchEvent(new CustomEvent('drip-audio',{detail:'end'}));}
-function play(data){if(!data||muted||!ctx)return;try{const raw=atob(data),n=Math.floor(raw.length/2);if(!n)return;const b=ctx.createBuffer(1,n,outputRate),a=b.getChannelData(0);for(let i=0;i<n;i++){let v=raw.charCodeAt(i*2)|(raw.charCodeAt(i*2+1)<<8);if(v>=32768)v-=65536;a[i]=v/32768;}const node=ctx.createBufferSource();node.buffer=b;node.connect(gain);playAt=Math.max(ctx.currentTime+.03,playAt);node.start(playAt);playAt+=b.duration;sources.add(node);document.dispatchEvent(new CustomEvent('drip-audio',{detail:'start'}));node.onended=()=>{sources.delete(node);if(!sources.size)document.dispatchEvent(new CustomEvent('drip-audio',{detail:'end'}));};}catch{status('Audio is unavailable; you can still read the reply.');}}
-function stopMic(){if(recognition){const r=recognition;recognition=null;try{r.abort()}catch{}}refresh();}
-function disconnect(){epoch++;const old=ws;ws=null;connected=false;greetingSeen=false;clearTimeout(connectTimer);connectTimer=null;if(old)try{old.close()}catch{}stopAudio();stopMic();}
-function restore(reason){clearThinking();if(waiting){if(!input.value)input.value=waiting.text;waiting.node.classList.add('failed');waiting.node.title='Not answered. Message restored to typing bar.';waiting=null;}disconnect();status(reason);refresh();}
-function finish(text){clearThinking();if(text)bubble(text);waiting=null;status('');refresh();}
-function dispatch(){if(!waiting||waiting.sent||!connected||!ws)return;try{ws.send(JSON.stringify({type:'user_message',text:waiting.text}));waiting.sent=true;showThinking('Cat is thinking…');status('');replyTimer=setTimeout(()=>restore('No reply yet. Your message is ready to retry.'),45000);}catch{restore('Connection failed. Your message is ready to retry.');}}
-function connect(){if(ws)return;const token=++epoch;let socket;try{socket=new WebSocket('wss://api.elevenlabs.io/v1/convai/conversation?agent_id='+encodeURIComponent(agent));}catch{restore('This browser cannot connect to Cat. Open in Safari or Chrome.');return;}ws=socket;connected=false;greetingSeen=false;showThinking('Connecting to Cat…');connectTimer=setTimeout(()=>{if(token===epoch)restore('Could not connect. Check internet, then retry.')},18000);
-const active=()=>ws===socket&&token===epoch;
-socket.onopen=()=>{if(!active())return;try{socket.send(JSON.stringify({type:'conversation_initiation_client_data'}));}catch{restore('Connection failed. Try again.');}};
-socket.onmessage=e=>{if(!active())return;let d;try{d=JSON.parse(e.data)}catch{return;}switch(d.type){case 'conversation_initiation_metadata':{connected=true;clearTimeout(connectTimer);const m=d.conversation_initiation_metadata_event||{};const a=/^pcm_(\d+)$/.exec(m.agent_output_audio_format||'pcm_16000');if(a)outputRate=Number(a[1]);showThinking('Cat is thinking…');/* Initial greeting is sent by the agent; wait briefly before sending. */setTimeout(()=>{if(active())dispatch()},2200);break;}case 'ping':try{socket.send(JSON.stringify({type:'pong',event_id:d.ping_event?.event_id}))}catch{}break;
-case 'agent_response':{const t=d.agent_response_event?.agent_response;if(!t)break;const initial=!greetingSeen&&(!waiting?.sent||/i'm cat, your chill little ai helper/i.test(t));greetingSeen=true;if(initial){dispatch();break;}if(waiting&&!waiting.sent){dispatch();break;}finish(t);break;}
-case 'agent_response_complete':if(waiting&&!waiting.sent)dispatch();break;case 'audio':play(d.audio_event?.audio_base_64);break;case 'interruption':stopAudio();break;case 'client_error':case 'guardrail_triggered':restore('Cat could not answer. Your message is ready to retry.');break;}};
-socket.onerror=()=>{if(active())restore('Could not reach Cat. Check internet and retry in a regular browser.');};socket.onclose=()=>{if(active())restore('Chat disconnected. You can send another message to reconnect.');};}
-function allow(fn){if(consent){fn();return;}afterConsent=fn;permission.hidden=false;status('Tap Enable chat once to continue. Your draft is saved.');}
-$('cat-agree').addEventListener('click',()=>{consent=true;permission.hidden=true;initAudio();const fn=afterConsent;afterConsent=null;status('Ready. Ask Cat anything.');if(fn)fn();else if(input.value.trim())sendMessage();else input.focus();});$('cat-decline').addEventListener('click',()=>{permission.hidden=true;afterConsent=null;status('Chat is not enabled. Your draft has not been sent.');});
-function sendMessage(){const q=input.value.trim();if(!q||waiting)return;if(/\b(?:make|create|design|build|dress up|customize)\b.{0,65}\b(?:avatar|character|pet|drip cat|cat|dog|bunny|robot|bear|outfit)\b|\b(?:change|give|put|wear|dress)\b.{0,48}\b(?:outfit|clothes|hoodie|shirt|shoes|sneakers|hat|jacket|pants|jeans|cap|chain)\b/i.test(q)&&document.getElementById('crew')){input.dispatchEvent(new CustomEvent('crew-request',{detail:q}));input.value='';return}allow(()=>{if(waiting||!toggle.checked)return;const text=input.value.trim();if(!text)return;initAudio();input.value='';waiting={text,node:bubble(text,'mine'),sent:false};refresh();showThinking('Cat is thinking…');if(connected)dispatch();else connect();});}
-function open(value){toggle.checked=value;launch.setAttribute('aria-expanded',String(value));if(!value){if(waiting){if(!input.value)input.value=waiting.text;waiting.node.classList.add('failed');waiting=null;}clearThinking();disconnect();permission.hidden=true;afterConsent=null;status('');refresh();}else{permission.hidden=consent;status(consent?'Ready. Ask Cat anything.':'Enable chat once to start.');scroll();}}
-toggle.addEventListener('change',()=>open(toggle.checked));end.addEventListener('click',()=>open(false));send.addEventListener('click',sendMessage);input.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();sendMessage();}});
-for(const el of [launch,$('cat-close'),$('cat-home-start')].filter(Boolean))el.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();open(el===launch?!toggle.checked:el.id!=='cat-close');}});
-mute.addEventListener('click',()=>{muted=!muted;if(gain)gain.gain.value=muted?0:1;if(muted)stopAudio();else initAudio();refresh();});
-mic.addEventListener('click',()=>{if(recognition){stopMic();status('');return;}allow(()=>{const R=window.SpeechRecognition||window.webkitSpeechRecognition;if(!R){status('Voice dictation is not available here. Use your keyboard microphone or type.');return;}try{const r=new R();recognition=r;r.lang='en-US';r.interimResults=false;r.continuous=false;r.onresult=e=>{input.value=e.results[0][0].transcript;status('Review your message and tap Send.');};r.onerror=()=>status('Microphone unavailable. You can still type.');r.onend=()=>{if(recognition===r)recognition=null;refresh();};r.start();status('Listening…');refresh();}catch{stopMic();status('Microphone unavailable.');}});});
-window.addEventListener('hashchange',()=>{if(location.hash&&location.hash!=='#home')open(false)});document.addEventListener('keydown',e=>{if(e.key==='Escape'&&toggle.checked)open(false)});window.addEventListener('pagehide',()=>open(false));w.classList.add('cat-ready');permission.hidden=consent;status('Enable chat once to start.');refresh();})();</script><script>(()=>{const stage=document.getElementById('drip-stage'),label=document.getElementById('drip-action'),log=document.getElementById('cat-log'),mic=document.getElementById('cat-mic'),note=document.getElementById('cat-note'),toggle=document.getElementById('cat-open');if(!stage||!label||!log||!mic||!note||!toggle)return;let last=null,timer=0,completion=0;const names={idle:'Just chilling',thinking:'Thinking…',typing:'Working on an answer…',listening:'Listening closely…',speaking:'Talking to you…',done:'Answer ready!',error:'Ready to try again'};function set(s){if(stage.dataset.state!==s){stage.dataset.state=s;label.textContent=names[s]||names.idle;}}function sync(){const pending=log.querySelector('.cat-message.thinking');if(!toggle.checked){clearTimeout(timer);clearTimeout(completion);last=null;set('idle');return}if(mic.getAttribute('aria-pressed')==='true'){set('listening');return}if(pending){clearTimeout(completion);if(last!==pending){last=pending;clearTimeout(timer);set('thinking');timer=setTimeout(()=>{if(toggle.checked&&log.querySelector('.cat-message.thinking')===pending&&mic.getAttribute('aria-pressed')!=='true')set('typing')},1000)}else if(!['typing','thinking'].includes(stage.dataset.state))set('thinking');return}if(last){last=null;clearTimeout(timer);const tail=log.lastElementChild;if(tail?.classList.contains('failed')||/retry|could not|disconnected/i.test(note.textContent)){set('error');return}set('done');clearTimeout(completion);completion=setTimeout(()=>{if(stage.dataset.state==='done')set('idle')},2200);return}if(stage.dataset.state==='listening')set('idle');}const mo=new MutationObserver(sync);mo.observe(log,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:['class']});mo.observe(mic,{attributes:true,attributeFilter:['aria-pressed']});mo.observe(note,{childList:true,characterData:true,subtree:true});toggle.addEventListener('change',sync);document.addEventListener('drip-audio',e=>{if(!toggle.checked)return;if(e.detail==='start'){clearTimeout(completion);set('speaking')}else if(stage.dataset.state==='speaking'){set('done');clearTimeout(completion);completion=setTimeout(()=>{if(stage.dataset.state==='done')set('idle')},1800);}});sync();})();</script><script type="module">
+<g class="dc-thought" fill="#bcd0ff"><circle cx="141" cy="28" r="3"/><circle cx="151" cy="19" r="4"/><circle cx="163" cy="11" r="5"/></g><g class="dc-spark" fill="#ffd166"><path d="M149 34l3-8 3 8 8 3-8 3-3 8-3-8-8-3Z"/><path d="M31 26l2-5 2 5 5 2-5 2-2 5-2-5-5-2Z"/></g><g class="dc-listen" fill="none" stroke="#83baff" stroke-width="2" stroke-linecap="round"><path d="M145 45q8 5 0 10m5-14q14 9 0 18"/></g></svg><div class="drip-caption"><strong>Drip Cat</strong><span id="drip-action">Just chilling</span><span class="drip-dots"><i></i><i></i><i></i></span><button type="button" id="chooseCrew">Characters</button></div></div><div aria-live="polite" class="cat-log" id="cat-log" role="log"><div class="cat-message">Meow! I’m Cat. Ask me about a game, try some math, or ask a question.</div></div><div id="cat-controls">
+<div id="cat-permission" role="group" aria-label="Download to this device" hidden>
+  <p id="cat-info"></p>
+  <p>Use Wi-Fi if you can. Your browser saves the files when space allows.</p>
+  <button id="cat-agree" type="button"></button><button id="cat-decline" type="button">Not now</button>
+</div>
+<div class="cat-quick">
+  <button id="cat-mute" aria-pressed="false" type="button" hidden>Sound on</button>
+  <button id="cat-ai" type="button">Get AI</button>
+  <button id="cat-voice" type="button">Get Cat voice</button>
+  <button id="cat-stop" type="button" hidden>Cancel</button>
+  <button id="cat-end" type="button">End chat</button>
+</div><div aria-label="Message Cat" class="cat-form" role="group"><button aria-label="Use microphone" aria-pressed="false" id="cat-mic" title="Use microphone" type="button"><svg aria-hidden="true" fill="none" height="24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" viewbox="0 0 24 24" width="24"><rect height="13" rx="3" width="6" x="9" y="2"></rect><path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3M9 22h6"></path></svg></button><input aria-label="Type a message" autocomplete="off" id="cat-input" spellcheck="false" autocorrect="off" enterkeyhint="send" maxlength="500" placeholder="Ask Cat anything…" type="text"/><button aria-label="Send message" id="cat-send" title="Send message" type="button"><svg aria-hidden="true" fill="none" height="25" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" viewbox="0 0 24 24" width="25"><path d="m22 2-7 20-4-9-9-4 20-7ZM22 2 11 13"></path></svg></button></div>
+<p class="cat-status" id="cat-note" role="status"></p>
+<p class="cat-note" id="cat-script-warning">Open the site with JavaScript enabled to chat.</p>
+<p class="cat-note" id="cat-privacy">Chat stays on your device. AI can make mistakes.</p></div></aside></div></section></main><footer><div class="wrap foot"><span>© <span id="year">2026</span> Ransom McCauley</span><span>Game developer &amp; creator</span></div></footer>
+<script>
+(() => {
+  'use strict';
+  const $ = id => document.getElementById(id);
+  const widget = $('cat-widget'), toggle = $('cat-open'), launch = $('cat-launch');
+  const log = $('cat-log'), input = $('cat-input'), send = $('cat-send'), mic = $('cat-mic');
+  const mute = $('cat-mute'), voiceButton = $('cat-voice'), aiButton = $('cat-ai');
+  const panel = $('cat-permission'), accept = $('cat-agree'), cancel = $('cat-decline');
+  const status = message => { $('cat-note').textContent = message; };
+  const name = () => widget.querySelector('.cat-name strong').textContent;
+  const scroll = () => { log.scrollTop = log.scrollHeight; };
+  const greetings = log.firstElementChild;
+  let job = null, model = null, history = [], idleTimer;
+  let voiceWorker = null, audio = null, speaking = null, recognition = null;
+  let muted = false, useCharacter = false, lastAnswer = '';
+  const ready = {ai:false, voice:false};
+
+  // Render publishes only index.html. Fetch immutable public files, never a prompt URL.
+  const cdn = 'https://cdn.jsdelivr.net/npm/';
+  const files = {
+    ai: [
+      [cdn+'@wllama/wllama@2.3.7/esm/index.js',273525,'1a4c0b01578eeaf6b10ab290037d34fa727b362bb27bd6a60bfa5786c8d160fc'],
+      [cdn+'@wllama/wllama@2.3.7/esm/single-thread/wllama.wasm',2158740,'529c780d43cb57cb9ac7ef4c42e16463afb0b2dec4ecaae9a6df8179c435fd71'],
+      ['https://huggingface.co/bartowski/SmolLM2-360M-Instruct-GGUF/resolve/7be6f65f1db715fe5dc5a4634c0d459b4eed42ec/SmolLM2-360M-Instruct-Q4_K_M.gguf',270590880,'2fa3f013dcdd7b99f9b237717fa0b12d75bbb89984cc1274be1471a465bac9c2']
+    ],
+    voice: [
+      [cdn+'onnxruntime-web@1.18.0/dist/ort.wasm.min.js',142930,'90533a3fd7006df7f897c0d63c468996da5c8e430e39964d92ebe586c4996614'],
+      [cdn+'onnxruntime-web@1.18.0/dist/ort-wasm-simd.wasm',10595041,'f533b5f21790563d7556c611c3835ac65848ee326da2689aac54ed7d9cc8c6a4'],
+      [cdn+'@mintplex-labs/piper-tts-web@1.0.5/dist/piper-o91UDS6e.js',158217,'b5ac96981729547606fd026b8e3829aad81e9e3c22308869d50473259c563283'],
+      [cdn+'@diffusionstudio/piper-wasm@1.0.0/build/piper_phonemize.wasm',635212,'b777cd107a91d2bcc6a1ea46f2c26a662a7407394fe84589198aeaa83dd7a9d6'],
+      [cdn+'@diffusionstudio/piper-wasm@1.0.0/build/piper_phonemize.data',18077249,'29f1025eb23a5b5c192cd14a6efbce4509402ff265405072ee6f7d1a09b78f8c'],
+      ['https://huggingface.co/rhasspy/piper-voices/resolve/5e5cbfd83ff2692b1220d72e3effc4a4a62c6dd7/en/en_US/bryce/medium/en_US-bryce-medium.onnx',63531379,'dc9caa6c313199ffb5ac698b6e542fa6cba388aeaf2731e25262e33b9810aef1']
+    ]
+  };
+  // Some browsers reject a single cache entry over 100 MB, even with room left.
+  const partSize = 48*1024*1024;
+  const partKeys = ([,size,hash]) => Array.from({length:Math.ceil(size/partSize)},
+    (_,i) => '/cat-models/'+hash+'/'+i);
+  const cache = async () => {
+    try { return await caches.open('ransom-cat-v1'); } catch { return null; }
+  };
+  async function hasFiles(group) {
+    const store = await cache();
+    if (!store) return false;
+    const saved = new Set((await store.keys()).map(r=>new URL(r.url).pathname));
+    return files[group].flatMap(partKeys).every(k=>saved.has(k));
+  }
+  async function readFile(store,file) {
+    if (!store) return null;
+    try {
+      const parts = [];
+      for (const k of partKeys(file)) {
+        const res = await store.match(k);
+        if (!res) return null;
+        parts.push(await res.blob());
+      }
+      const blob = new Blob(parts);
+      return blob.size === file[1] ? blob : null;
+    } catch { return null; }
+  }
+  async function saveFile(store,file,blob) {
+    if (!store) return false;
+    const keys = partKeys(file);
+    try {
+      for (const [i,k] of keys.entries()) {
+        await store.put(k,new Response(blob.slice(i*partSize,(i+1)*partSize)));
+      }
+      return true;
+    } catch {
+      await Promise.allSettled(keys.map(k=>store.delete(k)));
+      return false;
+    }
+  }
+  function compatible() {
+    return window.Worker && window.WebAssembly && window.crypto?.subtle && window.TransformStream &&
+      WebAssembly.validate(new Uint8Array([0,97,115,109,1,0,0,0,1,5,1,96,0,1,123,3,2,1,0,10,10,1,8,0,65,0,253,15,253,98,11])) &&
+      WebAssembly.validate(new Uint8Array([0,97,115,109,1,0,0,0,1,4,1,96,0,0,3,2,1,0,10,8,1,6,0,6,64,25,11,11]));
+  }
+  function askDownload(group, signal) {
+    panel.hidden = false;
+    const ai = group === 'ai';
+    $('cat-info').textContent = ai
+      ? 'For general questions, get the small AI model. Games and math already work.'
+      : 'Give your character a playful voice that runs on this device.';
+    accept.textContent = ai ? 'Download AI · 273 MB' : 'Download voice · 93 MB';
+    cancel.textContent = 'Not now';
+    status('');
+    scroll();
+    accept.focus({preventScroll:true});
+    return new Promise((resolve,reject) => {
+      const abort = () => reject(signal.reason);
+      signal.addEventListener('abort', abort, {once:true});
+      accept.onclick = () => {
+        signal.removeEventListener('abort',abort);
+        panel.hidden = true;
+        accept.onclick = null;
+        primeAudio();
+        resolve();
+      };
+    });
+  }
+  async function getFiles(group, task) {
+    if (!compatible() || (group==='voice' && !audio)) throw new Error('unsupported');
+    const {signal} = task.controller;
+    const store = await cache();
+    const assets = [], total = files[group].reduce((n,f) => n+f[1],0);
+    let downloaded = 0, consent = false;
+    const title = group === 'ai' ? 'AI' : 'voice';
+    for (const file of files[group]) {
+      const [url, size, hash] = file;
+      const saved = await readFile(store,file);
+      let blob = saved;
+      signal.throwIfAborted();
+      if (!saved) {
+        if (!consent) {
+          await askDownload(group,signal);
+          consent = true;
+          watch(task, 300000);
+        }
+        signal.throwIfAborted();
+        status('Downloading '+title+'…');
+        const res = await fetch(url,{signal,credentials:'omit',referrerPolicy:'no-referrer'});
+        if (!res.ok || !res.body) throw new Error('download');
+        let seen = 0, percent = -1;
+        const progress = new TransformStream({transform(chunk,output) {
+          seen += chunk.byteLength;
+          if (seen > size) throw new Error('size');
+          const now = Math.floor(100*(downloaded+seen)/total);
+          if (!signal.aborted && percent !== now) {
+            percent = now;
+            status('Downloading '+title+' · '+now+'%');
+          }
+          output.enqueue(chunk);
+        }});
+        blob = await new Response(res.body.pipeThrough(progress)).blob();
+        if (blob.size !== size) throw new Error('size');
+      }
+      // Verify downloads before executing or caching, and recheck cached code.
+      if (!saved || size < 20000000) {
+        const bytes = await crypto.subtle.digest('SHA-256',await blob.arrayBuffer());
+        const digest = Array.from(new Uint8Array(bytes),n=>n.toString(16).padStart(2,'0')).join('');
+        if (digest !== hash) {
+          if (store) await Promise.allSettled(partKeys(file).map(k=>store.delete(k)));
+          throw new Error('integrity');
+        }
+      }
+      signal.throwIfAborted();
+      if (!saved && !await saveFile(store,file,blob)) task.temporary = true;
+      downloaded += size;
+      assets.push(blob);
+    }
+    signal.throwIfAborted();
+    ready[group] = true;
+    refresh();
+    return assets;
+  }
+
+  // The inference worker uses one CPU thread. No GPU, cross-origin isolation or server is required.
+  const objectURL = (data,type) => URL.createObjectURL(new Blob([data],{type}));
+  async function loadAI(task) {
+    if (model) return;
+    const [js,wasm,weights] = await getFiles('ai',task);
+    watch(task,60000);
+    status('Starting AI on this device…');
+    const script = objectURL(js,'text/javascript'), binary = objectURL(wasm,'application/wasm');
+    try {
+      const {Wllama} = await import(script);
+      task.controller.signal.throwIfAborted();
+      const engine = new Wllama({'single-thread/wllama.wasm':binary},{suppressNativeLog:true});
+      task.engine = engine;
+      await engine.loadModel([weights],{n_threads:1,n_ctx:1024,n_batch:64});
+      task.controller.signal.throwIfAborted();
+      model = engine;
+    } finally {
+      URL.revokeObjectURL(script);
+      URL.revokeObjectURL(binary);
+    }
+  }
+  function releaseAI(engine = model) {
+    if (engine === model) model = null;
+    engine?.exit().catch(()=>{});
+  }
+  function bubble(text,cls='') {
+    const node = document.createElement('div');
+    node.className = 'cat-message '+cls;
+    node.textContent = text;
+    log.append(node);
+    scroll();
+    return node;
+  }
+  const clean = s => s.replace(/<\|/g,'').replace(/\|>/g,'');
+  async function generate(task) {
+    await loadAI(task);
+    const {signal} = task.controller;
+    signal.throwIfAborted();
+    task.engine = model;
+    status('');
+    watch(task,90000);
+    const thinking = task.pending = bubble('Thinking…','thinking');
+    refresh();
+    const prompt = [
+      {role:'system', content:'You are a friendly helper for kids. Answer in one or two short, accurate sentences. If unsure, say you do not know. Never request personal details.'},
+      ...history,
+      {role:'user',content:clean(task.text)}
+    ];
+    while ((await model.tokenize(await model.formatChat(prompt,true),true)).length > 920) {
+      if (prompt.length <= 2) throw new Error('length');
+      prompt.splice(1,2);
+    }
+    signal.throwIfAborted();
+    const answer = await model.createChatCompletion(prompt,{
+      useCache:history.length>0, nPredict:80, sampling:{temp:0,penalty_repeat:1.1}, abortSignal:signal,
+      onNewToken(_token,_bytes,text,{abortSignal}) {
+        if (signal.aborted) return abortSignal();
+        thinking.textContent = text.trimStart().replace(/\uFFFD$/,'');
+        scroll();
+        if (/(?:[.!?]\s+)[^.!?]+[.!?]$/.test(text) || /<\||\n(?:User|Human):/i.test(text)) abortSignal();
+      }
+    });
+    signal.throwIfAborted();
+    const result = answer.split(/<\||\n(?:User|Human):/i)[0].trim();
+    if (!result) throw new Error('blank');
+    history = [...prompt.slice(1),{role:'assistant',content:clean(result)}].slice(-4);
+    return result;
+  }
+
+  // Piper en_US-bryce-medium. Keep both phonemization and synthesis off the UI thread.
+  function piperWorker() {
+    let ph, ids, session;
+    const url = (data,type) => URL.createObjectURL(new Blob([data],{type}));
+    async function init([ortCode,ortWasm,phCode,phWasm,phData,voice]) {
+      const js = url(ortCode,'text/javascript'), wasm = url(ortWasm,'application/wasm');
+      const module = url(phCode,'text/javascript');
+      try {
+        importScripts(js);
+        ort.env.wasm.numThreads = 1;
+        ort.env.wasm.wasmPaths = {'ort-wasm-simd.wasm':wasm};
+        const {createPiperPhonemize} = await import(module);
+        const dictionary = await phData.arrayBuffer();
+        ph = await createPiperPhonemize({
+          wasmBinary: await phWasm.arrayBuffer(), getPreloadedPackage:()=>dictionary,
+          print: value => { ids = JSON.parse(value).phoneme_ids; }, printErr:()=>{}
+        });
+        session = await ort.InferenceSession.create(await voice.arrayBuffer());
+      } finally {
+        [js,wasm,module].forEach(value=>URL.revokeObjectURL(value));
+      }
+    }
+    self.onmessage = async ({data}) => {
+      try {
+        if (data.files) {
+          await init(data.files);
+          return postMessage({ready:true});
+        }
+        const parts = data.text.match(/.{1,145}(?:[.!?](?=\s|$)|\s|$)|.{1,145}/g) || [];
+        for (const [i,text] of parts.entries()) {
+          ids = null;
+          ph.callMain(['-l','en-us','--input',JSON.stringify([{text}]),'--espeak_data','/espeak-ng-data']);
+          if (!ids?.length) throw new Error();
+          const {output} = await session.run({
+            input:new ort.Tensor('int64',ids,[1,ids.length]),
+            input_lengths:new ort.Tensor('int64',[ids.length]),
+            scales:new ort.Tensor('float32',[0.57,1.15,0.65])
+          });
+          const pcm = output.data;
+          postMessage({pcm,last:i===parts.length-1},[pcm.buffer]);
+        }
+      } catch { postMessage({error:true}); }
+    };
+  }
+  function releaseVoice() {
+    voiceWorker?.terminate();
+    voiceWorker = null;
+  }
+  async function loadVoice(task) {
+    if (voiceWorker) return;
+    const assets = await getFiles('voice',task);
+    const {signal} = task.controller;
+    signal.throwIfAborted();
+    watch(task,45000);
+    status('Getting the voice ready…');
+    const url = objectURL('('+piperWorker.toString()+')()','text/javascript');
+    try {
+      const worker = voiceWorker = new Worker(url);
+      await new Promise((resolve,reject) => {
+        signal.addEventListener('abort',()=>reject(signal.reason),{once:true});
+        worker.onerror = () => reject(new Error('voice'));
+        worker.onmessage = ({data})=>data.ready ? resolve() : reject(new Error('voice'));
+        worker.postMessage({files:assets});
+      });
+    } finally { URL.revokeObjectURL(url); }
+  }
+  const synth = window.speechSynthesis;
+  function deviceVoice() {
+    const local = synth?.getVoices().filter(v => v.localService === true && /^en(?:[-_]|$)/i.test(v.lang));
+    return local?.find(v=>/Alex|Daniel|David|Aaron|Evan|Fred|James|Tom|Ryan|Oliver|Arthur|Reed|Guy|Rishi|Junior/i.test(v.name)) || local?.[0];
+  }
+  function primeAudio() {
+    try {
+      const Context = window.AudioContext || window.webkitAudioContext;
+      if (!audio && Context) audio = new Context();
+      if (audio?.state==='suspended') audio.resume().catch(()=>{});
+    } catch {}
+  }
+  const dispatch = detail => document.dispatchEvent(new CustomEvent('drip-audio',{detail}));
+  function stopAudio() {
+    const current = speaking;
+    if (!current) return;
+    speaking = null;
+    clearTimeout(current.timer);
+    if (current.utterance) synth.cancel();
+    if (current.generating) releaseVoice();
+    for (const node of current.nodes) { try { node.stop(); } catch {} }
+    dispatch('end');
+  }
+  function speak(text) {
+    stopAudio();
+    if (muted || !toggle.checked || !text) return;
+    const voice = deviceVoice();
+    if (!voice && !(useCharacter && voiceWorker && audio)) return;
+    const current = speaking = {nodes:new Set()};
+    const done = () => { if (speaking===current) stopAudio(); };
+    const failed = () => {
+      if (speaking!==current) return;
+      stopAudio();
+      muted = true;
+      refresh();
+      status('Couldn’t play the voice. Tap Sound off to try again.');
+    };
+    current.timer = setTimeout(failed,90000);
+    try {
+      if (useCharacter && voiceWorker && audio) {
+        let at = 0;
+        current.generating = true;
+        voiceWorker.onerror = failed;
+        voiceWorker.onmessage = ({data}) => {
+          if (speaking!==current) return;
+          if (data.error || audio.state!=='running') return failed();
+          const buffer = audio.createBuffer(1,data.pcm.length,22050);
+          buffer.copyToChannel(data.pcm,0);
+          const node = audio.createBufferSource();
+          node.buffer = buffer;
+          node.playbackRate.value = 1.24;
+          node.connect(audio.destination);
+          at = Math.max(audio.currentTime,at);
+          node.start(at);
+          at += buffer.duration/node.playbackRate.value;
+          current.nodes.add(node);
+          current.generating = !data.last;
+          dispatch('start');
+          node.onended = () => {
+            current.nodes.delete(node);
+            if (!current.generating && !current.nodes.size) done();
+          };
+        };
+        voiceWorker.postMessage({text:text.replace(/[*_`#]/g,'').replace(/\s+/g,' ').trim()});
+      } else if (voice) {
+        const utterance = current.utterance = new SpeechSynthesisUtterance(text);
+        utterance.voice = voice;
+        utterance.lang = voice.lang;
+        utterance.pitch = 1.22;
+        utterance.rate = 1.04;
+        utterance.onstart = () => { if (speaking===current) dispatch('start'); };
+        utterance.onend = done;
+        utterance.onerror = failed;
+        synth.speak(utterance);
+      } else done();
+    } catch { failed(); }
+  }
+
+  // Never start dictation unless the browser supports and enforces on-device recognition.
+  function stopMic() {
+    const active = recognition;
+    recognition = null;
+    try { active?.abort(); } catch {}
+    refresh();
+  }
+  mic.onclick = async () => {
+    if (recognition) { stopMic(); status(''); return; }
+    if (job) return;
+    stopAudio();
+    const R = window.SpeechRecognition || window.webkitSpeechRecognition;
+    const unavailable = 'Local dictation isn’t available here. Type your question instead.';
+    try {
+      if (!R || !('processLocally' in R.prototype)) return status(unavailable);
+      const r = recognition = new R();
+      r.lang = 'en-US';
+      r.processLocally = true;
+      if (r.processLocally!==true) throw new Error();
+      if (R.available) {
+        const state = await R.available({langs:[r.lang],processLocally:true});
+        if (recognition!==r) return;
+        if (state!=='available') {
+          stopMic();
+          status(state==='downloadable' ? 'Install English dictation in your browser to use the mic offline.' : unavailable);
+          return;
+        }
+      }
+      r.onresult = e => {
+        if (recognition!==r) return;
+        input.value = e.results[0][0].transcript.slice(0,input.maxLength);
+        status('Review your question and tap Send.');
+      };
+      r.onerror = () => { if (recognition===r) status('Couldn’t hear you. Try again or type.'); };
+      r.onend = () => {
+        if (recognition!==r) return;
+        recognition = null;
+        if ($('cat-note').textContent==='Listening…') status('');
+        refresh();
+      };
+      r.start();
+      status('Listening…');
+      refresh();
+    } catch {
+      stopMic();
+      status(unavailable);
+    }
+  };
+
+  // Small, deterministic answers remain available without either download.
+  function quickAnswer(text) {
+    const q = text.toLowerCase().replace(/[’']/g,'').replace(/[?!.,]+$/,'').trim();
+    const math = q.match(/^(?:(?:what(?:s| is)|solve|calculate)\s+)?(-?\d{1,8}(?:\.\d{1,6})?)\s*(\+|-|\*|x|×|\/|÷|plus|minus|times|divided by)\s*(-?\d{1,8}(?:\.\d{1,6})?)\s*=?$/);
+    if (math) {
+      const a = Number(math[1]), b = Number(math[3]), op = math[2];
+      const value = ['+','plus'].includes(op) ? a+b : ['-','minus'].includes(op) ? a-b :
+        ['x','*','×','times'].includes(op) ? a*b : a/b;
+      if (!Number.isFinite(value)) return 'You can’t divide by zero.';
+      return 'The answer is '+Number(value.toPrecision(14))+'.';
+    }
+    if (/^(?:hi|hello|hey|yo|meow|good (?:morning|afternoon|evening))(?: there| cat| drip cat)?$/.test(q)) return 'Hi! I’m '+name()+'. What would you like to know?';
+    if (/^(who are you|whats? your name|what is your name|who is drip cat|are you (real|a (cat|robot)))$/.test(q)) return 'I’m '+name()+', your chat buddy on Ransom’s website. My answers run on your device.';
+    if (/^(thanks|thank you|thx)( so much)?$/.test(q)) return 'You’re welcome!';
+    if (/^(how are you|hows it going)$/.test(q)) return 'Ready to play! How are you doing?';
+    if (/^(?:tell me )?(?:a |another )?joke$/.test(q)) return 'Why did the cat sit on the computer? To keep an eye on the mouse!';
+    if (/\b(address|email|phone number|password|where (?:does|do) (?:ransom|you|i|he|she|they) live|where is ransom)\b/.test(q)) return 'Let’s keep private details off the chat. We can talk about games instead.';
+    if (/\b(?:kill myself|hurt myself|suicide|self.harm)\b/.test(q)) return 'Please tell a trusted adult right now and stay with them. If you’re in immediate danger, call your local emergency number.';
+    if (/\b(?:porn|sex|nudes?|weapons?|make a bomb|kill someone|how to hurt)\b/.test(q)) return 'I can help with kid-friendly questions. Try asking about a game or an animal.';
+    if (/\b(last ?trick|euchre|play hearts|hearts card game)\b/.test(q)) return 'Last Trick has Hearts, Euchre and daily card puzzles. You can play at lasttrick.com.';
+    if (/\byarn village\b/.test(q)) return 'Yarn Village is a cozy world of yarn characters, stories and adventures. Look for it under Projects.';
+    if (/\b(?:who (?:made|created|built) (?:you|this (?:site|website))|who is ransom|whos ransom|tell me about ransom)\b/.test(q)) return 'Ransom McCauley is a game developer and creator. His projects include Chop Swag, Yarn Village and Last Trick.';
+    const games = [...document.querySelectorAll('#game-list .game')];
+    const match = games.find(link => {
+      const title = link.querySelector('b')?.textContent.trim().toLowerCase();
+      return title && q.replace(/-/g,' ').includes(title.replace(/-/g,' '));
+    });
+    if (match) {
+      const label = match.querySelector('b').textContent;
+      const type = match.querySelector('small').textContent.toLowerCase();
+      const article = /^[aeiou]/.test(type) ? 'an' : 'a';
+      return label+' is '+article+' '+type+' game. Visit chopswag.com and choose '+label+' to play.';
+    }
+    if (/\b(chop ?swag|what games|your games|your projects|what can i play|recommend a game|where can i play)\b/.test(q)) return 'At chopswag.com, try Daredevil Race for racing, Animal Kingdom for exploring, or Twisty for rhythm challenges.';
+    if (/^(?:help|what can you do)$/.test(q)) return 'Ask me about Chop Swag, try 12 times 7, or get the local AI for other questions.';
+    if (/\b(?:weather today|current weather|latest news|live scores)\b/.test(q)) return 'I don’t have live updates. I answer questions here on your device.';
+    return null;
+  }
+
+  function refresh() {
+    const native = !!deviceVoice();
+    const sound = native || useCharacter;
+    send.disabled = mic.disabled = !!job;
+    input.readOnly = !!job;
+    mute.hidden = !sound || job?.group==='voice';
+    $('cat-stop').textContent = job?.pending ? 'Stop' : 'Cancel';
+    mute.textContent = muted ? 'Sound off' : 'Sound on';
+    mute.setAttribute('aria-pressed',String(muted));
+    voiceButton.hidden = !!job || (useCharacter && !native);
+    voiceButton.textContent = useCharacter ? 'Use device voice' : ready.voice ? 'Use Cat voice' : 'Get Cat voice';
+    aiButton.hidden = !!job || ready.ai;
+    $('cat-stop').hidden = !job;
+    mic.setAttribute('aria-pressed',String(!!recognition));
+    mic.title = recognition ? 'Stop dictation' : 'Use on-device dictation';
+    mic.setAttribute('aria-label',mic.title);
+  }
+  function watch(task,ms) {
+    clearTimeout(task.timer);
+    task.timer = setTimeout(()=>{ if (task===job) abort('That took too long. Please try again.'); },ms);
+  }
+  function clearJob(task) {
+    clearTimeout(task.timer);
+    task.pending?.remove();
+    accept.onclick = null;
+    panel.hidden = true;
+    job = null;
+    refresh();
+    clearTimeout(idleTimer);
+    idleTimer = setTimeout(()=>{ releaseAI(); releaseVoice(); },180000);
+  }
+  function abort(reason='') {
+    const task = job;
+    if (task) {
+      task.controller.abort();
+      if (task.engine) releaseAI(task.engine);
+      if (task.group==='voice') { releaseVoice(); useCharacter = false; }
+      task.message?.remove();
+      if (task.text) input.value = task.text;
+      clearJob(task);
+    }
+    stopAudio();
+    stopMic();
+    status(reason);
+  }
+  async function start(group,text='') {
+    if (job || !toggle.checked) return;
+    clearTimeout(idleTimer);
+    stopAudio();
+    stopMic();
+    primeAudio();
+    status('');
+    const task = job = {group,text,controller:new AbortController()};
+    refresh();
+    let answer;
+    try {
+      if (text) {
+        input.value = '';
+        task.message = bubble(text,'mine');
+        answer = quickAnswer(text) || await generate(task);
+      } else if (group==='ai') await loadAI(task);
+      else {
+        await loadVoice(task);
+        useCharacter = true;
+        muted = false;
+      }
+      if (job!==task) return;
+      clearJob(task);
+      if (answer) {
+        lastAnswer = answer;
+        bubble(answer);
+        while (log.children.length>41) log.children[1].remove();
+      }
+      status(task.temporary ? 'Storage is limited. This download may only last for this session.' :
+        !text && group==='ai' ? 'AI is ready. Ask a question.' : '');
+      if (answer || group==='voice') {
+        if (!muted && useCharacter && !voiceWorker) return start('voice');
+        speak(lastAnswer || greetings.textContent);
+      }
+    } catch (error) {
+      if (task!==job) return;
+      ready[group] = false;
+      const what = group==='voice' ? 'voice' : 'AI';
+      abort(error.message==='unsupported' ? 'Local models need a newer browser. Games and math still work.' :
+        error.message==='length' ? 'Try a shorter question.' :
+        'Couldn’t load the local '+what+'. Check your connection or free up memory and retry.');
+    }
+  }
+  function sendMessage() {
+    const text = input.value.trim();
+    if (!text || job) return;
+    const outfit = /\b(?:make|create|design|build|dress up|customize)\b.{0,65}\b(?:avatar|character|pet|drip cat|cat|dog|bunny|robot|bear|outfit)\b|\b(?:change|give|put|wear|dress)\b.{0,48}\b(?:outfit|clothes|hoodie|shirt|shoes|sneakers|hat|jacket|pants|jeans|cap|chain)\b/i;
+    if ($('crew') && outfit.test(text)) {
+      stopAudio();
+      stopMic();
+      input.dispatchEvent(new CustomEvent('crew-request',{detail:text}));
+      input.value = '';
+      return;
+    }
+    start('ai',text);
+  }
+  function open(value) {
+    toggle.checked = value;
+    launch.setAttribute('aria-expanded',String(value));
+    if (!value) { abort(); return; }
+    scroll();
+    refresh();
+  }
+  toggle.addEventListener('change',()=>open(toggle.checked));
+  $('cat-end').onclick = () => {
+    open(false);
+    clearTimeout(idleTimer);
+    releaseAI();
+    releaseVoice();
+    history = [];
+    lastAnswer = input.value = '';
+    log.replaceChildren(greetings);
+  };
+  send.onclick = sendMessage;
+  input.addEventListener('keydown',e=>{
+    if (e.key==='Enter' && !e.isComposing) { e.preventDefault(); sendMessage(); }
+  });
+  for (const el of [launch,$('cat-close'),$('cat-home-start')].filter(Boolean)) {
+    el.addEventListener('keydown',e=>{
+      if (e.key==='Enter' || e.key===' ') {
+        e.preventDefault();
+        open(el===launch ? !toggle.checked : el.id!=='cat-close');
+      }
+    });
+  }
+  cancel.onclick = $('cat-stop').onclick = () => { abort(); input.focus(); };
+  aiButton.onclick = () => start('ai');
+  voiceButton.onclick = () => {
+    if (!useCharacter) return start('voice');
+    stopAudio();
+    releaseVoice();
+    useCharacter = false;
+    muted = false;
+    refresh();
+    speak(lastAnswer || greetings.textContent);
+  };
+  mute.onclick = () => {
+    muted = !muted;
+    refresh();
+    if (muted) { stopAudio(); return; }
+    if (job) return;
+    primeAudio();
+    if (useCharacter && !voiceWorker) return start('voice');
+    speak(lastAnswer || greetings.textContent);
+  };
+  synth?.addEventListener?.('voiceschanged',refresh);
+  window.addEventListener('hashchange',()=>{ if (location.hash && location.hash!=='#home') open(false); });
+  document.addEventListener('keydown',e=>{ if (e.key==='Escape' && toggle.checked && !$('crew')?.open) open(false); });
+  window.addEventListener('pagehide',()=>{ open(false); releaseAI(); releaseVoice(); });
+  // Keep the question field above the on-screen keyboard on mobile browsers.
+  function fitKeyboard() {
+    const vv = window.visualViewport;
+    const inset = vv && vv.scale===1 ? window.innerHeight - vv.height - vv.offsetTop : 0;
+    const active = inset>100;
+    widget.classList.toggle('keyboard',active);
+    if (active) {
+      widget.style.setProperty('--keyboard',inset+'px');
+      widget.style.setProperty('--room',vv.height+'px');
+    }
+    if (toggle.checked) scroll();
+  }
+  window.visualViewport?.addEventListener('resize',fitKeyboard);
+  window.visualViewport?.addEventListener('scroll',fitKeyboard);
+  widget.classList.add('cat-ready');
+  refresh();
+  Promise.all([hasFiles('ai'),hasFiles('voice')]).then(([ai,voice])=>{
+    ready.ai ||= ai;
+    ready.voice ||= voice;
+    if (voice && !job) useCharacter = true;
+    refresh();
+  }).catch(()=>{});
+})();
+</script><script>(()=>{const stage=document.getElementById('drip-stage'),label=document.getElementById('drip-action'),log=document.getElementById('cat-log'),mic=document.getElementById('cat-mic'),note=document.getElementById('cat-note'),toggle=document.getElementById('cat-open');if(!stage||!label||!log||!mic||!note||!toggle)return;let last=null,timer=0,completion=0;const names={idle:'Just chilling',thinking:'Thinking…',typing:'Working on an answer…',listening:'Listening closely…',speaking:'Talking to you…',done:'Answer ready!',error:'Ready to try again'};function set(s){if(stage.dataset.state!==s){stage.dataset.state=s;label.textContent=names[s]||names.idle;}}function sync(){const pending=log.querySelector('.cat-message.thinking');if(!toggle.checked){clearTimeout(timer);clearTimeout(completion);last=null;set('idle');return}if(mic.getAttribute('aria-pressed')==='true'){set('listening');return}if(pending){clearTimeout(completion);if(last!==pending){last=pending;clearTimeout(timer);set('thinking');timer=setTimeout(()=>{if(toggle.checked&&log.querySelector('.cat-message.thinking')===pending&&mic.getAttribute('aria-pressed')!=='true')set('typing')},1000)}else if(!['typing','thinking'].includes(stage.dataset.state))set('thinking');return}if(last){last=null;clearTimeout(timer);const tail=log.lastElementChild;if(tail?.classList.contains('failed')||/retry|could not|disconnected/i.test(note.textContent)){set('error');return}set('done');clearTimeout(completion);completion=setTimeout(()=>{if(stage.dataset.state==='done')set('idle')},2200);return}if(stage.dataset.state==='listening')set('idle');}const mo=new MutationObserver(sync);mo.observe(log,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:['class']});mo.observe(mic,{attributes:true,attributeFilter:['aria-pressed']});mo.observe(note,{childList:true,characterData:true,subtree:true});toggle.addEventListener('change',sync);document.addEventListener('drip-audio',e=>{if(!toggle.checked)return;if(e.detail==='start'){clearTimeout(completion);set('speaking')}else if(stage.dataset.state==='speaking'){set('done');clearTimeout(completion);completion=setTimeout(()=>{if(stage.dataset.state==='done')set('idle')},1800);}});sync();})();</script><script type="module">
 const view=document.getElementById('drip-lab-view'),status=document.getElementById('drip-lab-status'),controls=document.getElementById('drip-lab-clips');if(view&&status&&controls){
 (async()=>{try{
 const T=await import('https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js');
@@ -368,12 +1012,12 @@ cat.style.display=o.cat?'':'none';
 if(!o.cat){const item=document.createElement('div');item.className='crewPet';item.innerHTML=art(o);stage.prepend(item)}
 document.querySelector('.cat-avatar').innerHTML=art(o);
 document.querySelector('.cat-name strong').textContent=stage.querySelector('strong').textContent=name;
-document.querySelector('.cat-name small').textContent='AI chat · Playful boy voice';
+document.querySelector('.cat-name small').textContent='On this device';
 document.querySelector('.chat-open-label').textContent='Chat with '+name;
 el('cat-launch').firstChild.textContent='';
 el('cat-input').placeholder='Ask '+name+'…';
 const hello=el('cat-log').firstElementChild;
-if(hello?.classList.contains('cat-message')&&(!hello.dataset.hello&&hello.textContent.startsWith('Meow! I’m Cat.')||hello.dataset.hello)){hello.dataset.hello='yes';hello.textContent=(o.cat?'Meow! ':'Hi! ')+'I’m '+name+'. Ask me anything.'}
+if(hello?.classList.contains('cat-message')&&(!hello.dataset.hello&&hello.textContent.startsWith('Meow! I’m Cat.')||hello.dataset.hello)){hello.dataset.hello='yes';hello.textContent=(o.cat?'Meow! ':'Hi! ')+'I’m '+name+'. Ask me about a game, try some math, or ask a question.'}
 }
 function size(){nick.style.width=Math.max(6,Array.from(nick.value).length+3)+'ch'}
 function preview(o){el('portrait').innerHTML=art(o);size()}
