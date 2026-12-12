@@ -9,6 +9,7 @@ globalThis.Deno = {env:{get:name=>env[name]}};
 const {handle} = await import('./handler.ts');
 const origin = 'https://ransommccauley.onrender.com';
 const inboxes = {nathan:'one@example.invalid',ransom:'two@example.invalid'};
+const accounts = new Map(), sessions = new Map(), requests = [];
 let sent = [], writes = [], log = [], rejectEmail = false, limited = false;
 globalThis.fetch = async (url, opts) => {
   const payload = JSON.parse(opts.body);
@@ -20,6 +21,22 @@ globalThis.fetch = async (url, opts) => {
     return Response.json({id:'provider-confirmation'});
   }
   assert.equal(opts.headers.get('apikey'),env.SUPABASE_SERVICE_ROLE_KEY);
+  const rpc = url.split('/rpc/ransom_site_')[1];
+  if (['account_start','account_finish','session'].includes(rpc)) {
+    requests.push(payload);
+    const {p_username:user,p_signup:create,p_token_hash:hash,p_verifier:verifier,p_salt:salt} = payload;
+    const key = user?.toLowerCase();
+    const known = accounts.get(key);
+    if (rpc === 'account_start') return Response.json(limited ? {limited:true} :
+      {attempt:crypto.randomUUID(),salt:(!create && known?.salt) || crypto.randomUUID()});
+    if (rpc === 'account_finish') {
+      if (create && !known) accounts.set(key,{user,salt,verifier});
+      else if (create || !known || known.salt !== salt || known.verifier !== verifier) return Response.json({});
+      sessions.set(hash,accounts.get(key).user);
+    }
+    if (payload.p_logout) sessions.delete(hash);
+    return Response.json({username:sessions.get(hash) || null});
+  }
   if (url===env.SUPABASE_URL+'/rest/v1/rpc/ransom_site_feed') return Response.json(log);
   assert.equal(url,env.SUPABASE_URL+'/rest/v1/rpc/ransom_site_write');
   writes.push(payload);
@@ -38,7 +55,8 @@ async function call(path,body,expected=200,source=origin,method=body?'POST':'GET
   assert.equal(response.status,expected);
   if(source===origin) assert.equal(response.headers.get('Access-Control-Allow-Origin'),origin);
   const text = await response.text();
-  assert.doesNotMatch(text,/@|example.invalid|fake-server-only-key|fake-email-key|provider-confirmation|hidden|should not leak/);
+  assert.doesNotMatch(text,/example.invalid|fake-server-only-key|fake-email-key|provider-confirmation|hidden|should not leak/);
+  if (path === 'email') assert.doesNotMatch(text,/@/);
   if(text) return JSON.parse(text);
 }
 test('restrict origin, route, method and preflight',async()=>{
@@ -98,4 +116,47 @@ test('rate limits and mail provider failure never return success',async()=>{
   delete env.ACCOUNT_EMAIL_API_KEY;
   await call('email',{id:id(),message:'Hello!',recipient:'both'},503);
   assert.equal(sent.length,before+1);
+});
+test('username and code only, no email, no duplicate or accidental account, isolated sessions',async()=>{
+  const before = sent.length;
+  const signup = {username:'Blue_Bike',code:'012304'};
+  const first = await call('signup', signup);
+  assert.equal(first.username, signup.username);
+  assert.match(first.token,/^[a-f0-9]{64}$/);
+  const token = first.token;
+  assert.deepEqual(await call('session',{token}),{ok:true,username:signup.username});
+  await call('signup',{...signup,username:'blue_bike'},409);
+  await call('login',{...signup,code:'999111'},401);
+  await call('login',{...signup,username:'Unknown'},401);
+  assert.equal(accounts.size,1);
+  const second = await call('login',{...signup,username:'BLUE_BIKE'});
+  assert.equal(second.username,signup.username);
+  assert.notEqual(second.token,token);
+  const serialized = JSON.stringify(requests);
+  for (const secret of [signup.code,token,second.token,'192.0.2.4']) assert.ok(!serialized.includes(secret));
+  assert.match(accounts.get('blue_bike').verifier,/^[0-9a-f]{64}$/);
+  const post = {id:id(),visitor:id(),username:'Spoofed',token,message:'Love the games!'};
+  assert.equal((await call('chat',post)).alias,'@Blue_Bike');
+  assert.ok(!JSON.stringify(writes).includes(token));
+  await call('logout',{token});
+  assert.equal((await call('session',{token})).username,null);
+  assert.equal((await call('session',{token:second.token})).username,signup.username);
+  await call('chat',{...post,id:id()},401);
+  assert.equal(sent.length,before);
+});
+test('signup and login validate inputs, enforce origin and honor server throttling',async()=>{
+  const valid = {username:'Fox123',code:'secret676'};
+  const before = requests.length;
+  for (const fields of [{username:'x'},{username:'fake.name'},{username:'1234567890'},{username:'a'.repeat(25)},
+                        {code:123456},{code:'12345'},{code:'fox123'},{code:'    88'},{code:'a'.repeat(73)}]) {
+    await call('signup',{...valid,...fields},400);
+  }
+  await call('login',valid,403,'https://other.invalid');
+  await call('login',null,404);
+  assert.equal(requests.length,before);
+  limited=true;
+  await call('signup',valid,429);
+  await call('login',valid,429);
+  assert.equal(requests.length,before+2);
+  limited=false;
 });
