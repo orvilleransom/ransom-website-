@@ -955,14 +955,34 @@ html:has(#crew[open]){overflow:hidden}
 #crew #portrait{max-width:100%}
 #crew #studio #ideaRow{align-items:center}
 @media(max-height:550px){#crew #portrait,#crew #portrait svg,#crew.creating #portrait,#crew.creating #portrait svg,#portrait canvas{height:16dvh}#crew #look{padding:5px 0}#crew #nickname{font-size:16px}}
+#crew nav #accept{width:auto;padding:0 14px;font:700 15px system-ui;white-space:nowrap;border-radius:24px}
+#crew #keep{display:none}
+#crew.creating #keep{display:block;flex:none;background:var(--lime);color:#141414;margin:8px 15px max(10px,env(safe-area-inset-bottom));border-radius:22px;font-weight:700;padding:12px}
+#crew.creating.typing{height:var(--visible-height);top:var(--visible-top);bottom:auto;margin-block:0}
+#crew.creating.typing #look{padding:6px 0 8px}
+#crew.creating.typing #portrait,#crew.creating.typing #portrait svg,#crew.creating.typing #portrait canvas{height:64px}
+#crew.creating.typing #outputs,#crew.creating.typing #keep,#crew.creating.typing #modelNote{display:none}
+#crew.creating.typing #nickname{font-size:16px}
+#crew #studio #backShelf{margin:6px 0}
+#crew #studio,#crew #shelf{min-height:0;scroll-padding-bottom:72px}
+#crew #studio #ideaRow{align-items:stretch}
+#crew #studio #idea{resize:none;line-height:1.3;min-height:62px;max-height:110px;font:16px/1.3 system-ui;color:#fff;border:0;border-radius:16px}
+#crew #studio #tryIt{padding:8px 12px}
+#crew #studio #ideaRow:focus-within #idea{box-shadow:inset 0 0 0 2px var(--lime)}
+#crew #result{min-height:2.6em}
+#crew #look{padding-top:32px}
+#crew.creating #look{padding-top:32px}
+@media(max-width:440px){#crew nav{inset:10px 10px auto}#crew.creating #portrait,#crew.creating #portrait svg,#crew.creating #portrait canvas{height:min(22dvh,185px)}}
+@media(max-height:570px){#crew #look,#crew.creating #look{padding:4px 0;gap:2px}#crew.creating #portrait,#crew.creating #portrait svg,#crew.creating #portrait canvas{height:14dvh}#crew #outputs button{font-size:12px;padding:6px 10px}}
 </style>
-<dialog id="crew" aria-label="Choose a character">
-<nav><button id="discard" aria-label="Cancel">×</button><button id="accept" aria-label="Save character">✓</button></nav>
+<dialog id="crew"  aria-label="Choose a character">
+<nav><button id="discard" aria-label="Cancel">×</button><button id="accept" aria-label="Save character">✓ Save</button></nav>
 <div id="look"><div id="portrait"></div><input id="nickname" aria-label="Character name" maxlength="18" autocomplete="off" spellcheck="false"></div>
 <div id="outputs"><button id="turn">View 3D</button><button id="pngFile">Save PNG</button><button id="glbFile">Save GLB</button></div><small id="modelNote" role="status"></small><div id="shelf"><div id="designActions"><button id="makeNew">＋ Create your own</button><button id="dressUp">Edit &amp; dress up</button></div><h3>Characters</h3><div class="rack" id="friends"></div><h3>Custom</h3><div class="rack" id="customPets"></div></div>
-<div id="studio" hidden><div id="ideaRow"><input id="idea" autocomplete="off" aria-label="Describe your character" placeholder="Describe your character…" maxlength="400"><button id="tryIt">Try it</button></div><div id="result" role="status"></div><div id="identity"><label>Name<input id="profileName" maxlength="18" autocomplete="off" placeholder="Name your character"></label><label>Character<select id="gender"><option>Boy</option><option>Girl</option></select></label><label>Voice<select id="mode"><option>Classic</option><option>Live</option></select><button id="sample">▶ Listen</button></label><small id="sampleNote" role="status">Voice options depend on your device.</small></div>
+<div id="studio" hidden><div id="ideaRow"><textarea rows="2" id="idea" autocomplete="off" aria-label="Describe your character" placeholder="Describe your character…" maxlength="400"></textarea><button id="tryIt">Preview</button></div><div id="result" role="status"></div><div id="identity"><label>Name<input id="profileName" maxlength="18" autocomplete="off" placeholder="Name your character"></label><label>Character<select id="gender"><option>Boy</option><option>Girl</option></select></label><label>Voice<select id="mode"><option>Classic</option><option>Live</option></select><button id="sample">▶ Listen</button></label><small id="sampleNote" role="status">Voice options depend on your device.</small></div>
 <label id="bringLabel">Import a picture<input id="bring" type="file" accept="image/png,image/jpeg,image/webp"></label><button id="removeImage" hidden>Use the wardrobe instead</button>
-<div id="options"><h3>Character</h3><label>Shape<select id="shapePick"></select></label><label>Color<input id="huePick" type="color"></label><label>Style<select id="wearPick"></select></label><h3>Outfit</h3><div id="clothes"></div></div><button id="keep">Add to Custom</button><button id="backShelf">Back to characters</button></div>
+<div id="options"><h3>Character</h3><label>Shape<select id="shapePick"></select></label><label>Color<input id="huePick" type="color"></label><label>Style<select id="wearPick"></select></label><h3>Outfit</h3><div id="clothes"></div></div><button id="backShelf">Back to characters</button></div>
+<button id="keep">Save &amp; use character</button>
 </dialog>
 <script>
 (()=>{
@@ -1160,7 +1180,7 @@ function edit(fresh){
  nick.value=fresh?model.name:draft.names[draft.id]||model.name;
  shelf.hidden=true;editor.hidden=false;dialog.classList.add('creating');editor.scrollTop=0;
  promptBox.dataset.fresh=fresh?'yes':'no';promptBox.dataset.applied=promptBox.value='';feedback.textContent='Try “a girl fox named Ruby in a red jacket.” Use your keyboard mic to dictate.';
- el('keep').textContent=editing?'Update character':'Add to Custom';syncLook()
+ el('keep').textContent=editing?'Save changes':'Save & use character';syncLook()
 }
 shape.onchange=()=>{model.s=shape.selectedIndex;if(model.s===17){model.p=0;model.s=0}else delete model.p;syncLook()};
 wear.onchange=hue.oninput=()=>{model.a=wear.selectedIndex;model.c=hue.value;preview(model)};
@@ -1176,6 +1196,7 @@ const words=[
 const lookup=words.flatMap((group,i)=>group.flatMap((v,n)=>v.split('|').map(w=>({w,i,n,re:new RegExp('^'+w+'$')})))).sort((a,b)=>b.w.length-a.w.length);
 const tokens=new RegExp('\\b('+[...lookup.map(x=>x.w),...Object.keys(palette)].join('|')+')\\b','g');
 function describe(){
+ if(!promptBox.value.trim()){feedback.textContent='Enter a description or use the options below.';return}
  const raw=promptBox.value.trim();promptBox.dataset.applied=promptBox.value;let count=0,color=null,lastPart=null;
  const gender=raw.match(/\b(girl|boy|female|male)\b/i),mode=raw.match(/\b(old|classic|live) voice\b/i);
  if(gender){model.gender=/girl|female/i.test(gender[1])?'Girl':'Boy';count++}
@@ -1184,7 +1205,7 @@ function describe(){
  if(name){nick.value=name[1];count++}
  const input=raw.replace(name?.[0]||'','').toLowerCase().replace(/-/g,' ').replace(/\bdrip cat\b/g,'cat');
  for(const [word] of input.matchAll(tokens)){
-  if(Object.hasOwn(palette,word)){color=palette[word];continue}
+  if(Object.prototype.hasOwnProperty.call(palette,word)){color=palette[word];continue}
   const {i,n}=lookup.find(x=>x.re.test(word));count++;
   if(i===0){
    delete model.photo;delete model.p;
@@ -1202,9 +1223,24 @@ function describe(){
  }
  if(color&&lastPart)model.fit[lastPart+"C"]=color;else if(color){model.c=color;count++}
  feedback.textContent=count?'Built from the available parts. Adjust below or import a picture.':'Try a cat, dog, bunny or robot. Put the color before each piece, like “red hoodie”.';
- syncLook();promptBox.blur();editor.scrollTop=0
+ syncLook();if(document.activeElement===promptBox)promptBox.blur()
 }
-el('tryIt').onclick=describe;
+function sizeForKeyboard(){
+ const v=window.visualViewport;
+ if(!v||!dialog.open)return;
+ dialog.classList.toggle('typing',innerHeight-v.height>90);
+ dialog.style.setProperty('--visible-height',v.height+'px');
+ dialog.style.setProperty('--visible-top',v.offsetTop+'px');
+}
+window.visualViewport?.addEventListener('resize',sizeForKeyboard);
+window.visualViewport?.addEventListener('scroll',sizeForKeyboard);
+dialog.addEventListener('close',()=>dialog.classList.remove('typing'));
+el('tryIt').onclick=()=>{describe();promptBox.blur()};
+promptBox.addEventListener('input',()=>{
+ const dirty=promptBox.value!==promptBox.dataset.applied;
+ feedback.textContent=dirty?'Preview your changes or tap Save to use them.':'Change the description or choose parts below.';
+});
+promptBox.addEventListener('change',()=>{if(promptBox.value.trim()&&promptBox.value!==promptBox.dataset.applied)describe()});
 promptBox.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();describe()}};
 el('dressUp').onclick=()=>edit(false);
 el('makeNew').onclick=()=>edit(true);
@@ -1355,7 +1391,7 @@ function replyWithArt(){
  requested=false;
  const saved=get(current),label=current.names[current.id]||saved.name,log=el('cat-log');
  const box=document.createElement('div'),card=document.createElement('button');
- box.className='cat-message';box.textContent='Here’s '+label+'.';
+ box.className='cat-message';box.textContent=label+' is ready to chat.';
  card.type='button';card.className='crew-card';card.innerHTML=art(saved);
  card.setAttribute('aria-label','View '+label+' in 3D');
  const caption=document.createElement('span');caption.textContent='View in 3D ↗';card.append(caption);
@@ -1369,19 +1405,31 @@ el('cat-input').addEventListener('crew-request',e=>{
  choose.onclick();requested=true;edit(!reuse);promptBox.value=q;describe();
  if(/\b(3d|3-d|model|glb)\b/i.test(q))output('view');
 });
-function keep(){if(promptBox.value.trim()&&promptBox.dataset.applied!==promptBox.value)describe();dialog.classList.remove("creating");
+function keep(){if(promptBox.value.trim()&&promptBox.dataset.applied!==promptBox.value)describe();dialog.classList.remove('creating');
 const id=editing?draft.id:'c'+draft.custom.length;
 draft.custom[Number(id.slice(1))]=model;draft.names[id]=nick.value.trim()||model.name;draft.id=id;
-editor.hidden=true;shelf.hidden=false;draw();shelf.querySelector('[aria-pressed=true]').scrollIntoView({block:'nearest'})
+
 }
-el('keep').onclick=keep;
+el('keep').onclick=()=>el('accept').click();
 el('backShelf').onclick=()=>{editor.hidden=true;shelf.hidden=false;pick(draft.id)};
 nick.oninput=()=>{size();if(editor.hidden)draft.names[draft.id]=nick.value.trim()};
 nick.onkeydown=e=>{if(e.key==='Enter')nick.blur()};
-choose.onclick=()=>{requested=false;draft=JSON.parse(JSON.stringify(current));editor.hidden=true;shelf.hidden=false;draw();dialog.showModal();shelf.scrollTop=0;if(!draft.id.startsWith('f'))shelf.querySelector('[aria-pressed=true]')?.scrollIntoView({block:'center'})};
+choose.onclick=()=>{requested=false;draft=JSON.parse(JSON.stringify(current));editor.hidden=true;shelf.hidden=false;draw();dialog.showModal();sizeForKeyboard();shelf.scrollTop=0;if(!draft.id.startsWith('f'))shelf.querySelector('[aria-pressed=true]')?.scrollIntoView({block:'center'})};
 document.querySelector('.cat-avatar').onclick=choose.onclick;
 el('discard').onclick=()=>dialog.close();
-el('accept').onclick=()=>{if(!editor.hidden)keep();draft.names[draft.id]=nick.value.trim();current=draft;try{localStorage.setItem(key,JSON.stringify(current))}catch{alert('This choice will last until you reload. Browser storage is unavailable.')}show();replyWithArt();dialog.close()};
+el('accept').onclick=()=>{
+ if(!dialog.open)return;
+ const creating=!editor.hidden;
+ if(creating)keep();
+ draft.names[draft.id]=nick.value.trim();
+ current=draft;
+ let persisted=true;
+ try{localStorage.setItem(key,JSON.stringify(current))}catch{persisted=false}
+ show();
+ if(creating)requested=true;
+ replyWithArt();dialog.close();
+ if(!persisted)alert('This character is active for this visit. Your browser could not save it. Check storage or try a smaller picture.')
+};
 show()
 })();
 </script>
