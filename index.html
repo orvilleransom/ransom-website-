@@ -31,7 +31,7 @@ nav a{display:inline-flex;align-items:center;justify-content:center;min-height:4
 #cat-widget .cat-form input::placeholder{color:#a8a8a8;opacity:1}
 #cat-widget .cat-form button{background:transparent;color:#f5f5f5;border:0;border-radius:50%;display:grid;place-items:center;width:44px;height:44px;padding:0;flex:none;touch-action:manipulation}
 #cat-widget .cat-form button:hover{background:#333}#cat-widget #cat-mic[aria-pressed=true]{background:#804040}
-#cat-widget .cat-quick{order:2;display:flex!important;justify-content:space-between;flex:none;padding:0 15px;gap:8px}
+#cat-widget .cat-quick{flex-wrap:wrap;order:2;display:flex!important;justify-content:space-between;flex:none;padding:0 15px;gap:8px}
 #cat-widget .cat-quick button{min-height:32px!important;border:0;color:#b7b7b7;background:transparent;padding:2px 4px;font-size:12px}#cat-widget #cat-end{color:#e6a7a7}
 #cat-widget .cat-status{order:1;color:#b4b4b4;min-height:0;padding:3px 16px 0;font-size:11px;margin:0;overflow-wrap:anywhere}
 #cat-widget .cat-load{order:1;background:#292929;border:1px solid #454545;color:#eee;padding:10px;margin:4px 16px;max-height:110px;overflow:auto}#cat-widget .cat-load small{color:#bbb}#cat-widget .cat-load button{background:#454545;color:#fff}
@@ -40,6 +40,9 @@ nav a{display:inline-flex;align-items:center;justify-content:center;min-height:4
 #cat-widget .cat-launch,#cat-widget #cat-open:checked~#cat-launch{background:#242424;color:#fff;box-shadow:0 8px 24px #0003}
 @media(max-height:500px){#cat-widget.local-cat .cat-window{bottom:8px;max-height:calc(100dvh - 16px);height:auto}#cat-widget .cat-log{max-height:32vh;flex:0 1 auto}#cat-widget .cat-head{padding:6px 12px}#cat-widget .cat-load{max-height:65px}#cat-widget #cat-privacy{display:none}}
 </style><style>
+#cat-widget #cat-talk[aria-pressed=true]{background:#713737;color:#fff;border-radius:9px;padding:4px 8px}
+#cat-widget #cat-mic-setup{order:1;padding:10px 14px;margin:4px 12px;background:#292929;border:1px solid #555;border-radius:12px;font-size:12px}
+#cat-widget #cat-mic-setup p{margin:0 0 8px}#cat-widget #cat-mic-setup button{padding:9px 12px;border-radius:9px;border:1px solid #777;background:#333;color:#fff;margin-right:6px}
 #cat-widget #cat-permission[hidden],#cat-widget [hidden]{display:none!important}
 #cat-widget #cat-permission{order:1;padding:10px 14px;margin:4px 12px;background:#2b2b2b;border:1px solid #444;border-radius:12px;color:#ddd;font-size:12px;line-height:1.4}
 #cat-widget #cat-permission p{margin:0 0 8px}#cat-widget #cat-permission button{border:1px solid #555;background:#333;color:#fff;padding:8px 12px;border-radius:9px;margin-right:5px;cursor:pointer}
@@ -400,8 +403,14 @@ nav a,.card,.game,.panel,.empty{background:var(--white)}nav a{background:transpa
   <button id="cat-ai" type="button">Get AI</button>
   <button id="cat-voice" type="button">Get Cat voice</button>
   <button id="cat-stop" type="button" hidden>Cancel</button>
+  <button id="cat-talk" aria-pressed="false" type="button">Voice chat</button>
   <button id="cat-end" type="button">End chat</button>
 </div><div aria-label="Message Cat" class="cat-form" role="group"><button aria-label="Use microphone" aria-pressed="false" id="cat-mic" title="Use microphone" type="button"><svg aria-hidden="true" fill="none" height="24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" viewbox="0 0 24 24" width="24"><rect height="13" rx="3" width="6" x="9" y="2"></rect><path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3M9 22h6"></path></svg></button><input aria-label="Type a message" autocomplete="off" id="cat-input" spellcheck="false" autocorrect="off" enterkeyhint="send" maxlength="500" placeholder="Ask Cat anything…" type="text"/><button aria-label="Send message" id="cat-send" title="Send message" type="button"><svg aria-hidden="true" fill="none" height="25" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" viewbox="0 0 24 24" width="25"><path d="m22 2-7 20-4-9-9-4 20-7ZM22 2 11 13"></path></svg></button></div>
+<div id="cat-mic-setup" hidden>
+  <p>Enable speech on this device. The first download is about 80 MB. Your microphone audio stays here.</p>
+  <button id="cat-mic-download" type="button">Enable microphone</button>
+  <button id="cat-mic-cancel" type="button">Cancel</button>
+</div>
 <p class="cat-status" id="cat-note" role="status"></p>
 <p class="cat-note" id="cat-script-warning">Open the site with JavaScript enabled to chat.</p>
 <p class="cat-note" id="cat-privacy">AI chat runs on your device and can make mistakes.</p></div></aside></div></section></main><footer><div class="wrap foot"><span>© <span id="year">2026</span> Ransom McCauley</span><span>Game developer &amp; creator</span></div></footer>
@@ -475,6 +484,191 @@ nav a,.card,.game,.panel,.empty{background:var(--white)}nav a{background:transpa
 <p>Both can make mistakes. Check important facts. No subscription or API key needed.</p></div>
 </dialog>
 
+<script id="ransom-microphone-runtime">
+// Local microphone runtime. Keep audio on this device, including on Safari.
+function createRansomMicrophone({context, status, changed, setup, transcript, failed}) {
+  let serial=0, active=null, worker=null, loaded=false, loading=null, pending=null, retired;
+  const isCurrent = run => active===run;
+  function release(run) {
+    clearTimeout(run?.timer);
+    if (run?.processor) { run.processor.onaudioprocess=null; run.processor.disconnect(); }
+    run?.source?.disconnect(); run?.gain?.disconnect();
+    run?.stream?.getTracks().forEach(track=>track.stop());
+    try { run?.native?.abort(); } catch {}
+  }
+  function stop() {
+    const run=active; active=null; serial++; release(run); changed();
+    if (pending) { pending.reject(new Error('cancelled')); pending=null; worker?.terminate();worker=null;loaded=false; }
+    clearTimeout(retired);
+    retired=setTimeout(dispose,180000);
+  }
+  function dispose() {
+    stop(); clearTimeout(retired);
+    worker?.terminate(); worker=null; loaded=false;
+    if (loading) { loading.reject(new Error('cancelled')); loading=null; }
+  }
+  function fail(run, message) {
+    if (!isCurrent(run)) return;
+    stop(); failed(message);
+  }
+  function deliver(run, text) {
+    if (!isCurrent(run)) return;
+    text=text.trim(); stop();
+    if (!text) return failed('I didn’t catch that. Tap the microphone and try again.');
+    transcript(text);
+  }
+  async function speechWorker() {
+    try {
+      const {pipeline,env}=await import('https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.8.1/dist/transformers.min.js');
+      env.allowLocalModels=false;
+      env.backends.onnx.wasm.numThreads=1;
+      const recognizer=await pipeline('automatic-speech-recognition','onnx-community/whisper-tiny.en',{
+        revision:'794207fec2761281fe63a23a94b7e9f53a4efbc1',device:'wasm',dtype:'q8',
+        progress_callback:p=>{ if(p.status==='progress') self.postMessage({progress:Math.round(p.progress||0)}); }
+      });
+      self.onmessage=async({data})=>{
+        try {
+          const result=await recognizer(data.pcm,{max_new_tokens:96,do_sample:false});
+          self.postMessage({id:data.id,text:result.text});
+        } catch { self.postMessage({id:data.id,error:true}); }
+      };
+      self.postMessage({ready:true});
+    } catch { self.postMessage({error:true}); }
+  }
+  function load() {
+    clearTimeout(retired);
+    if (loaded) return Promise.resolve();
+    if (loading) return loading.promise;
+    const url=URL.createObjectURL(new Blob(['('+speechWorker.toString()+')()'],{type:'text/javascript'}));
+    const w=worker=new Worker(url,{type:'module'}); URL.revokeObjectURL(url);
+    const promise=new Promise((resolve,reject)=>{
+      const timer=setTimeout(()=>finish(new Error('download-timeout')),240000);
+      const finish=error=>{
+        clearTimeout(timer); loading=null;
+        if (error) { w.terminate(); if(worker===w)worker=null; loaded=false; reject(error); }
+        else { loaded=true; resolve(); }
+      };
+      loading={resolve:()=>finish(),reject:finish};
+      w.onerror=()=>{
+        if(worker!==w)return;
+        if(loading)loading.reject(new Error('speech-model'));
+        else if(pending){pending.reject(new Error('speech-model'));pending=null;}
+      };
+      w.onmessage=({data})=>{
+        if(worker!==w)return;
+        if(data.ready){loading?.resolve();return;}
+        if(data.progress!==undefined){status('Downloading speech files · '+data.progress+'%');return;}
+        if(data.id!==undefined){
+          if(pending?.id!==data.id)return;
+          const task=pending;pending=null;
+          data.error?task.reject(new Error('transcription')):task.resolve(data.text||'');return;
+        }
+        if(data.error)loading?.reject(new Error('speech-model'));
+      };
+    });
+    loading.promise=promise; return promise;
+  }
+  function resample(chunks, size, rate) {
+    const input=new Float32Array(size);let offset=0;
+    for(const chunk of chunks){input.set(chunk,offset);offset+=chunk.length;}
+    if(rate===16000)return input;
+    const ratio=rate/16000, output=new Float32Array(Math.floor(size/ratio));
+    // Average each source interval to avoid simply discarding high-rate samples.
+    for(let i=0;i<output.length;i++){
+      const begin=Math.floor(i*ratio),end=Math.min(size,Math.max(begin+1,Math.floor((i+1)*ratio)));
+      let sum=0;for(let j=begin;j<end;j++)sum+=input[j];output[i]=sum/(end-begin);
+    }
+    return output;
+  }
+  async function transcribe(run) {
+    if(!isCurrent(run)||run.phase!=='listening')return;
+    run.phase='transcribing';release(run);changed();status('Hearing your words…');
+    const pcm=resample(run.chunks,run.size,run.rate);
+    run.chunks=[];
+    try{
+      const text=await new Promise((resolve,reject)=>{
+        pending={id:run.id,resolve,reject};
+        run.timer=setTimeout(()=>{
+          if(pending?.id===run.id){pending=null;reject(new Error('timeout'));}
+        },45000);
+        worker.postMessage({id:run.id,pcm},[pcm.buffer]);
+      });
+      deliver(run,text);
+    }catch{fail(run,'Couldn’t understand that. Tap the microphone to try again.');}
+  }
+  async function local(run) {
+    if(!isCurrent(run))return;
+    if(!loaded){stop();setup();return;}
+    if(!navigator.mediaDevices?.getUserMedia)return fail(run,'Microphone access needs a secure browser. Open this site in Safari or Chrome.');
+    status('Allow microphone access to speak.');
+    try{
+      const stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true},video:false});
+      if(!isCurrent(run)){stream.getTracks().forEach(t=>t.stop());return;}
+      run.stream=stream;
+      const ctx=context();
+      if(!ctx)throw new Error('audio-context');
+      if(ctx.state==='suspended')await ctx.resume();
+      if(!isCurrent(run))return;
+      if(ctx.state!=='running')throw new Error('audio-context');
+      run.rate=ctx.sampleRate;run.chunks=[];run.size=0;run.pre=[];run.voiced=0;run.silence=0;run.wait=0;
+      run.source=ctx.createMediaStreamSource(stream);
+      // ScriptProcessor also works in older iOS browsers without AudioWorklet support.
+      run.processor=ctx.createScriptProcessor(2048,1,1);run.gain=ctx.createGain();run.gain.gain.value=0;
+      run.source.connect(run.processor);run.processor.connect(run.gain);run.gain.connect(ctx.destination);
+      run.processor.onaudioprocess=e=>{
+        if(!isCurrent(run)||run.phase!=='listening')return;
+        const samples=e.inputBuffer.getChannelData(0),chunk=new Float32Array(samples),seconds=chunk.length/run.rate;
+        let energy=0;for(const sample of chunk)energy+=sample*sample;
+        const loud=Math.sqrt(energy/chunk.length)>.012;
+        run.wait+=seconds;
+        if(!run.started){
+          run.pre.push(chunk);if(run.pre.length>Math.ceil(run.rate*.3/chunk.length))run.pre.shift();
+          if(loud){run.started=true;run.chunks=run.pre;run.pre=[];run.size=run.chunks.reduce((n,c)=>n+c.length,0);run.voiced=seconds;}
+          else if(run.wait>20)fail(run,'Voice chat paused because I didn’t hear anything. Tap the microphone to try again.');
+          return;
+        }
+        run.chunks.push(chunk);run.size+=chunk.length;
+        run.silence=loud?0:run.silence+seconds;if(loud)run.voiced+=seconds;
+        if(run.silence>1.25||run.size/run.rate>=20){
+          if(run.voiced<.18){run.started=false;run.chunks=[];run.size=0;run.voiced=0;run.silence=0;}
+          else transcribe(run);
+        }
+      };
+      stream.getAudioTracks().forEach(track=>track.onended=()=>fail(run,'The microphone disconnected. Tap the microphone to reconnect.'));
+      run.phase='listening';changed();status('Listening… Speak, then pause when you’re done.');
+    }catch(error){
+      fail(run,error.name==='NotAllowedError'?'Microphone access is blocked. Allow it in this site’s browser settings, then tap the microphone again.':error.name==='NotFoundError'?'No microphone was found. Connect a microphone and try again.':'Couldn’t start the microphone. Open the site in Safari or Chrome and try again.');
+    }
+  }
+  async function start() {
+    stop();clearTimeout(retired);
+    const run=active={id:++serial,phase:'starting'};changed();status('Starting microphone…');
+    const R=window.SpeechRecognition||window.webkitSpeechRecognition;
+    try{
+      if(!R||!('processLocally' in R.prototype)||!R.available)return local(run);
+      let timer;
+      const available=await Promise.race([R.available({langs:['en-US'],processLocally:true}),new Promise(resolve=>timer=setTimeout(()=>resolve('unavailable'),2500))]).finally(()=>clearTimeout(timer));
+      if(!isCurrent(run))return;
+      if(available!=='available')return local(run);
+      const r=run.native=new R();r.lang='en-US';r.processLocally=true;r.continuous=false;r.interimResults=true;
+      if(r.processLocally!==true)return local(run);
+      r.onstart=()=>{if(isCurrent(run)){run.phase='listening';changed();status('Listening… Speak, then pause when you’re done.');}};
+      r.onresult=e=>{
+        if(!isCurrent(run))return;
+        let text='';for(let i=0;i<e.results.length;i++)if(e.results[i].isFinal)text+=e.results[i][0].transcript+' ';
+        if(text.trim())deliver(run,text);
+      };
+      r.onerror=e=>{
+        if(e.error==='aborted')return;
+        fail(run,e.error==='not-allowed'||e.error==='service-not-allowed'?'Microphone access is blocked. Allow it in this site’s browser settings and try again.':'I didn’t catch that. Tap the microphone to try again.');
+      };
+      r.onend=()=>fail(run,'I didn’t catch that. Tap the microphone to try again.');
+      r.start();run.timer=setTimeout(()=>fail(run,'Microphone timed out. Tap it to try again.'),30000);
+    }catch{if(isCurrent(run))local(run);}
+  }
+  return {start,stop,load,dispose,get active(){return !!active;},get phase(){return active?.phase||'idle';}};
+}
+</script>
 <script>
 (() => {
   'use strict';
@@ -488,7 +682,7 @@ nav a,.card,.game,.panel,.empty{background:var(--white)}nav a{background:transpa
   const scroll = () => { log.scrollTop = log.scrollHeight; };
   const greetings = log.firstElementChild;
   let job = null, model = null, history = [], idleTimer;
-  let voiceWorker = null, audio = null, speaking = null, recognition = null;
+  let voiceWorker = null, audio = null, speaking = null;
   let muted = false, useCharacter = false, lastAnswer = '';
   const ready = {ai:false, voice:false};
 
@@ -932,14 +1126,16 @@ nav a,.card,.game,.panel,.empty{background:var(--white)}nav a{background:transpa
     if (current.generating) releaseVoice();
     for (const node of current.nodes) { try { node.stop(); } catch {} }
     dispatch('end');
+    current.resolve?.(false);
   }
   function speak(text) {
     stopAudio();
-    if (muted || !toggle.checked || !text) return;
+    if (muted || !toggle.checked || !text) return Promise.resolve(false);
     const voice = deviceVoice();
-    if (!voice && !(useCharacter && voiceWorker && audio)) return;
-    const current = speaking = {nodes:new Set()};
-    const done = () => { if (speaking===current) stopAudio(); };
+    if (!voice && !(useCharacter && voiceWorker && audio)) return Promise.resolve(false);
+    let resolve;const completion=new Promise(done=>resolve=done);
+    const current = speaking = {nodes:new Set(),resolve};
+    const done = () => { if (speaking===current) {current.resolve=null;stopAudio();resolve(true);} };
     const failed = () => {
       if (speaking!==current) return;
       stopAudio();
@@ -985,56 +1181,80 @@ nav a,.card,.game,.panel,.empty{background:var(--white)}nav a{background:transpa
         synth.speak(utterance);
       } else done();
     } catch { failed(); }
+    return completion;
   }
 
-  // Never start dictation unless the browser supports and enforces on-device recognition.
-  function stopMic() {
-    const active = recognition;
-    recognition = null;
-    try { active?.abort(); } catch {}
+  // MICROPHONE INTEGRATION START
+  const talkButton=$('cat-talk'), micSetup=$('cat-mic-setup');
+  let conversation=false, voiceTurn=0, micLoading=false, microphone;
+  function unlockSpeech() {
+    primeAudio();
+    // Unlock speech output during the user's tap, before any async model work.
+    if(synth && !speaking){try{const u=new SpeechSynthesisUtterance('');u.volume=0;synth.speak(u);}catch{}}
+  }
+  function stopMic(keepConversation=false) {
+    if(!keepConversation){conversation=false;voiceTurn++;}
+    microphone?.stop();
+    if(!keepConversation){
+      micSetup.hidden=true;
+      if(micLoading){micLoading=false;microphone?.dispose();}
+      $('cat-mic-download').disabled=false;
+    }
     refresh();
   }
-  mic.onclick = async () => {
-    if (recognition) { stopMic(); status(''); return; }
-    if (job) return;
-    stopAudio();
-    const R = window.SpeechRecognition || window.webkitSpeechRecognition;
-    const unavailable = 'Local dictation isn’t available here. Type your question instead.';
-    try {
-      if (!R || !('processLocally' in R.prototype)) return status(unavailable);
-      const r = recognition = new R();
-      r.lang = 'en-US';
-      r.processLocally = true;
-      if (r.processLocally!==true) throw new Error();
-      if (R.available) {
-        const state = await R.available({langs:[r.lang],processLocally:true});
-        if (recognition!==r) return;
-        if (state!=='available') {
-          stopMic();
-          status(state==='downloadable' ? 'Install English dictation in your browser to use the mic offline.' : unavailable);
-          return;
-        }
-      }
-      r.onresult = e => {
-        if (recognition!==r) return;
-        input.value = e.results[0][0].transcript.slice(0,input.maxLength);
-        status('Review your question and tap Send.');
-      };
-      r.onerror = () => { if (recognition===r) status('Couldn’t hear you. Try again or type.'); };
-      r.onend = () => {
-        if (recognition!==r) return;
-        recognition = null;
-        if ($('cat-note').textContent==='Listening…') status('');
-        refresh();
-      };
-      r.start();
-      status('Listening…');
-      refresh();
-    } catch {
-      stopMic();
-      status(unavailable);
+  function voiceFailure(message){stopMic();status(message);}
+  async function beginListening(){
+    if(!toggle.checked||job||document.hidden)return;
+    await microphone.start();
+  }
+  async function receiveSpeech(text){
+    input.value=text.slice(0,input.maxLength);
+    if(!conversation){status('Review your question and tap Send.');return;}
+    const turn=voiceTurn;
+    status('Thinking…');
+    await sendMessage(true);
+    if(conversation&&turn===voiceTurn&&!job&&!speaking&&toggle.checked&&!document.hidden){
+      // Let the last playback samples drain before opening the microphone again.
+      await new Promise(resolve=>setTimeout(resolve,350));
+      if(conversation&&turn===voiceTurn)beginListening();
+    }
+  }
+  microphone=createRansomMicrophone({
+    context:()=>audio,status,changed:()=>refresh(),transcript:receiveSpeech,failed:voiceFailure,
+    setup:()=>{micSetup.hidden=false;status('Enable the microphone once to start speaking.');refresh();}
+  });
+  mic.onclick=()=>{
+    if(microphone.active||micLoading||!micSetup.hidden){stopMic();status('Microphone stopped.');return;}
+    if(job){if(conversation)abort('Voice chat ended.');return;}
+    stopMic();stopAudio();unlockSpeech();beginListening();
+  };
+  talkButton.onclick=async()=>{
+    if(conversation){abort('Voice chat ended.');return;}
+    if(job)return;
+    stopMic();stopAudio();unlockSpeech();muted=false;
+    conversation=true;const turn=voiceTurn;refresh();
+    if(!deviceVoice()&&!(useCharacter&&voiceWorker)){
+      await start('voice','',true);
+      if(!conversation||turn!==voiceTurn)return;
+    }
+    beginListening();
+  };
+  $('cat-mic-download').onclick=async()=>{
+    const turn=voiceTurn;micLoading=true;micSetup.hidden=true;
+    $('cat-mic-download').disabled=true;unlockSpeech();refresh();status('Getting speech ready… You can cancel with the microphone button.');
+    try{
+      await microphone.load();
+      if(turn!==voiceTurn)return;
+      micLoading=false;$('cat-mic-download').disabled=false;refresh();beginListening();
+    }catch{
+      if(turn===voiceTurn)voiceFailure('Couldn’t download speech. Check your connection and tap the microphone to retry.');
     }
   };
+  $('cat-mic-cancel').onclick=()=>{stopMic();status('Microphone setup cancelled.');};
+  document.addEventListener('visibilitychange',()=>{
+    if(document.hidden&&(conversation||microphone.active||micLoading)){abort('Voice chat paused. Tap Voice chat to continue.');microphone.dispose();}
+  });
+  // MICROPHONE INTEGRATION END
 
   // Small, deterministic answers remain available without either download.
   let mathValue=null,quiz=null,jokeIndex=0;
@@ -1138,7 +1358,11 @@ nav a,.card,.game,.panel,.empty{background:var(--white)}nav a{background:transpa
   function refresh() {
     const native = !!deviceVoice();
     const sound = native || useCharacter;
-    send.disabled = mic.disabled = !!job;
+    send.disabled = !!job || micLoading;
+    mic.disabled = !!job && !conversation;
+    talkButton.disabled=!!job&&!conversation;
+    talkButton.textContent=conversation?'Stop voice chat':'Voice chat';
+    talkButton.setAttribute('aria-pressed',String(conversation));
     input.readOnly = !!job;
     mute.hidden = !sound || job?.group==='voice';
     $('cat-stop').textContent = job?.pending ? 'Stop' : 'Cancel';
@@ -1152,8 +1376,8 @@ nav a,.card,.game,.panel,.empty{background:var(--white)}nav a{background:transpa
     voiceButton.textContent = useCharacter ? 'Device voice' : ready.voice ? 'Neural voice' : 'Get voice';
     aiButton.hidden = !!job || ready.ai;
     $('cat-stop').hidden = !job;
-    mic.setAttribute('aria-pressed',String(!!recognition));
-    mic.title = recognition ? 'Stop dictation' : 'Use on-device dictation';
+    mic.setAttribute('aria-pressed',String(microphone?.phase==='listening'));
+    mic.title = microphone?.active||micLoading ? 'Stop microphone' : 'Use microphone';
     mic.setAttribute('aria-label',mic.title);
   }
   function watch(task,ms) {
@@ -1184,11 +1408,11 @@ nav a,.card,.game,.panel,.empty{background:var(--white)}nav a{background:transpa
     stopMic();
     status(reason);
   }
-  async function start(group,text='') {
+  async function start(group,text='',keepConversation=false) {
     if (job || !toggle.checked) return;
     clearTimeout(idleTimer);
     stopAudio();
-    stopMic();
+    stopMic(keepConversation);
     primeAudio();
     status('');
     const task = job = {group,text,controller:new AbortController()};
@@ -1216,8 +1440,9 @@ nav a,.card,.game,.panel,.empty{background:var(--white)}nav a{background:transpa
       status(task.temporary ? 'Storage is limited. This download may only last for this session.' :
         !text && group==='ai' ? 'AI is ready. Ask a question.' : '');
       if (answer || group==='voice') {
-        if (!muted && useCharacter && !voiceWorker) return start('voice');
-        speak(lastAnswer || greetings.textContent);
+        if (!muted && useCharacter && !voiceWorker) return start('voice','',keepConversation);
+        if(conversation)status(name()+' is speaking…');
+        if(!await speak(lastAnswer || greetings.textContent) && conversation)voiceFailure('Tap Replay to hear the answer, then start Voice chat again.');
       }
     } catch (error) {
       if (task!==job) return;
@@ -1493,7 +1718,7 @@ function depthWorker(){
   }
   $('instantArt').onclick=instant;
 
-  function sendMessage() {
+  function sendMessage(fromVoice=false) {
     const text = input.value.trim();
     if (!text || job) return;
     const outfit = /\b(?:make|create|design|build|dress up|customize)\b.{0,65}\b(?:avatar|character|pet|drip cat|cat|dog|bunny|robot|bear|outfit)\b|\b(?:change|give|put|wear|dress)\b.{0,48}\b(?:outfit|clothes|hoodie|shirt|shoes|sneakers|hat|jacket|pants|jeans|cap|chain)\b/i;
@@ -1513,12 +1738,12 @@ function depthWorker(){
       input.value = '';
       return;
     }
-    start('ai',text);
+    return start('ai',text,fromVoice===true);
   }
   function open(value) {
     toggle.checked = value;
     launch.setAttribute('aria-expanded',String(value));
-    if (!value) { abort(); return; }
+    if (!value) { abort(); microphone.dispose(); return; }
     scroll();
     refresh();
   }
@@ -1559,7 +1784,7 @@ function depthWorker(){
   mute.onclick = () => {
     muted = !muted;
     refresh();
-    if (muted) { stopAudio(); return; }
+    if (muted) { stopMic(); stopAudio(); return; }
     if (job) return;
     primeAudio();
     if (useCharacter && !voiceWorker) return start('voice');

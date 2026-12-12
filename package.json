@@ -1,0 +1,11 @@
+{
+  "name": "ransom-portfolio-checks",
+  "private": true,
+  "scripts": {
+    "test": "node --test server/handler.test.mjs tests/voice.test.mjs"
+  },
+  "devDependencies": {
+    "jsdom": "26.1.0"
+  },
+  "type": "module"
+}
