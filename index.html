@@ -175,10 +175,85 @@ nav a,.card,.game,.panel,.empty{background:var(--white)}nav a{background:transpa
 @media(max-width:700px){#cat-widget #cat-launch-mascot{width:118px;height:99px;right:8px}}
 @media(max-height:420px){#cat-widget #cat-launch-mascot{width:83px;height:70px}}
 @media(prefers-reduced-motion:reduce){#cat-widget #cat-launch-mascot *{animation:none!important}}
+</style><style>
+.nav{gap:16px}
+.nav nav{margin-left:auto}
+#account-bar{display:flex;align-items:center;gap:6px;min-width:0}
+#account-bar button{min-height:42px;padding:8px 14px;white-space:nowrap}
+#account-bar #account-login{border:0;background:none}
+#account-login:hover,#account-switch:hover,#show-code:hover{color:#ff8986}
+#account-bar #account-profile{min-width:0;max-width:175px;border-color:#683232;padding-inline:12px}
+#account-profile span{overflow:hidden;text-overflow:ellipsis}
+#account-profile svg{flex:none;color:#ff7370}
+#account-box{background:radial-gradient(ellipse at top right,#320d0d,transparent 55%),var(--white);color:var(--ink);width:min(415px,calc(100% - 24px));max-height:calc(100dvh - 24px);padding:clamp(20px,5vw,30px);border:1px solid #483636;border-radius:20px;box-shadow:0 18px 80px #0009;overscroll-behavior:contain}
+#account-box::backdrop{background:#000b;backdrop-filter:blur(5px)}
+#account-box button{cursor:pointer;min-height:42px}
+#account-box button:disabled{opacity:.6;cursor:wait}
+#account-box h2{margin:0 34px 20px 0;font-size:1.75rem;overflow-wrap:anywhere}
+#account-close{position:absolute;right:12px;top:12px;width:42px;border:none;background:none;color:var(--muted);font:26px/1 system-ui;border-radius:50%}
+#account-close:hover{background:#ffffff12;color:white}
+#account-box input{border-color:#545050;margin:0;font-size:1rem;padding:10px 12px}
+#account-box .note{margin:6px 0 17px;line-height:1.45}
+.code-field{position:relative}
+#account-box #account-code{padding-right:74px}
+#show-code,#account-switch{border:0;background:none;font-size:.9rem;font-weight:700;color:#ff7471}
+#show-code{position:absolute;right:4px;top:0;bottom:0;padding:0 10px}
+#account-box .btn{width:100%;font-size:1rem;margin-top:6px}
+#account-switch{display:block;margin:8px auto -8px}
+#account-box .form-status{line-height:1.45}
+#use-username{display:flex;gap:8px;align-items:center;overflow-wrap:anywhere;margin:0 0 12px}
+#use-username input{width:18px;height:18px;flex:none;accent-color:#dc1010;margin:0}
+@media(max-width:970px){
+  .wrap.nav{display:flex;flex-wrap:wrap;gap:8px;padding:9px 0}
+  .nav .brand{margin:0}
+  .nav nav{order:3;width:100%;justify-content:center}
+  #account-bar{max-width:45%}
+  main>.page{scroll-margin-top:125px}
+}
+@media(max-width:600px){
+  .nav .brand{font-size:.9rem;gap:6px}
+  .nav .mark{width:32px}
+  #account-bar{gap:0;max-width:calc(100% - 178px)}
+  #account-bar button{font-size:.85rem;padding:6px 9px}
+  main>.page{scroll-margin-top:166px}
+}
+@media(max-width:375px){
+  .nav .mark{display:none}
+  #account-bar{max-width:calc(100% - 140px)}
+}
 </style></head><body>
 <header><div class="wrap nav"><a class="brand" href="#home"><svg class="mark" aria-hidden="true" viewBox="0 0 150 100" fill="#ff2525"><path transform="translate(0)" d="M0 16Q17 11 28 0Q41 11 60 15L57 21V43L44 53L57 82L65 89Q51 92 44 100L27 58H23V84L30 90Q17 94 11 100L0 90L5 83V54L1 50L5 45V22ZM23 17V44L39 38V24Z"/>
 <path transform="translate(70)" d="M0 14L17 0L39 38L61 0L78 14L73 21V82L79 89L64 100L50 89L56 82V37L39 68L22 37V82L28 89L13 100L0 89L5 82V21Z"/>
-</svg>Ransom McCauley</a><nav aria-label="Main navigation"><a href="#home">Home</a><a href="#about">About</a><a href="#projects">Projects</a><a href="#videos">Videos</a><a href="#channels">Socials</a><a href="#contact">Contact</a></nav></div></header>
+</svg>Ransom McCauley</a><nav aria-label="Main navigation"><a href="#home">Home</a><a href="#about">About</a><a href="#projects">Projects</a><a href="#videos">Videos</a><a href="#channels">Socials</a><a href="#contact">Contact</a></nav>
+<div id="account-bar" aria-live="polite" hidden>
+  <button id="account-login" class="btn secondary" aria-haspopup="dialog">Log in</button>
+  <button id="account-signup" class="btn" aria-haspopup="dialog">Sign up</button>
+  <button id="account-profile" class="btn secondary" aria-haspopup="dialog" hidden>
+    <svg viewBox="0 0 24 24" aria-hidden="true" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>
+    <span id="account-name"></span>
+  </button>
+</div>
+</div></header>
+<dialog id="account-box" aria-labelledby="account-title">
+  <button id="account-close" type="button" aria-label="Close account">×</button>
+  <p class="eyebrow" id="account-label">Ransom McCauley</p>
+  <h2 id="account-title">Create your account</h2>
+  <form id="account-form" method="post">
+    <label for="account-user">Username</label>
+    <input id="account-user" name="username" required autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="24" aria-describedby="account-user-help"/>
+    <p id="account-user-help" class="muted note">Use 3–24 letters, numbers or underscores. Pick a nickname and keep your real name private.</p>
+    <label for="account-code">Secret code</label>
+    <div class="code-field">
+      <input id="account-code" name="code" type="password" required minlength="6" maxlength="72" autocomplete="new-password" autocapitalize="none" autocorrect="off" spellcheck="false" aria-describedby="account-code-help"/>
+      <button id="show-code" type="button" aria-controls="account-code">Show</button>
+    </div>
+    <p id="account-code-help" class="muted note">Use at least 6 characters. Save your code somewhere safe. There’s no email reset.</p>
+    <button type="submit" class="btn" id="account-submit">Create account &amp; log in</button>
+    <button type="button" id="account-switch">Already signed up? Log in</button>
+  </form>
+  <button type="button" id="account-logout" class="btn secondary" hidden>Log out</button>
+  <p class="form-status" id="account-status" role="status"></p>
+</dialog>
 <main class="wrap" id="main">
 <section class="page" id="about"><div class="page-head"><p class="eyebrow">About</p><h1>A little about me.</h1><p class="lead">I'm Ransom McCauley. I'm mostly a game developer, and I enjoy making games, coming up with new ideas, and creating things people can play.</p></div><div class="two"><article class="panel"><h2>What I make</h2><p class="muted">Arcade games, racing games, creative worlds and other interactive projects. I also like sharing gameplay and showing how games work.</p><a class="textlink" href="#projects">Explore my projects →</a></article><article class="panel"><h2>What I'm working on</h2><p class="muted">New games, updates and gameplay videos. This portfolio will grow as I add new projects.</p><a class="textlink" href="#videos">Watch my videos →</a></article></div></section>
 <section class="page" id="projects"><div class="page-head"><p class="eyebrow">Portfolio</p><h1>My projects.</h1><p class="lead">Games, websites and creative worlds, all organized in one place.</p></div><div class="grid" id="project-grid"><article class="card"><div aria-hidden="true" class="cover"><span>CS</span></div><div class="content"><div class="tag">Arcade / games</div><h3>Chop Swag</h3><p>A collection of racing, adventure, multiplayer and arcade games.</p><a class="textlink" href="https://chopswag.com/">Play Chop Swag<svg width="13" height="13" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 13L13 3M4 3H13V12" fill="none" stroke="currentColor" stroke-width="2"/></svg></a></div></article><article class="card"><div aria-hidden="true" class="cover yarn"><span>🧶</span></div><div class="content"><div class="tag">Creative world / animation</div><h3>Yarn Village</h3><p>A cozy world of yarn characters, stories and adventures.</p><a class="textlink" href="#channels">See social channels →</a></div></article><article class="card"><div aria-hidden="true" class="cover trick"><span>♠ ♥</span></div><div class="content"><div class="tag">Card games / strategy</div><h3>Last Trick</h3><p>Hearts, Euchre, daily puzzles and card strategy.</p><a class="textlink" href="https://lasttrick.com/">Play Last Trick<svg width="13" height="13" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 13L13 3M4 3H13V12" fill="none" stroke="currentColor" stroke-width="2"/></svg></a></div></article></div><div class="subsection"><div class="section-head"><h2>Games on Chop Swag</h2><a class="textlink" href="https://chopswag.com/" rel="noopener" target="_blank">Open the arcade<svg width="13" height="13" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 13L13 3M4 3H13V12" fill="none" stroke="currentColor" stroke-width="2"/></svg></a></div><p class="muted">A selection of games and projects. Links open the arcade, where you can choose a game.</p><div class="game-list" id="game-list"><a aria-label="Daredevil Race — open Chop Swag arcade" class="game" href="https://chopswag.com/"><span aria-hidden="true" class="game-icon">🏁</span><span><b>Daredevil Race</b><small>Racing</small></span><span class="arr">↗</span></a><a aria-label="Sneak Attack — open Chop Swag arcade" class="game" href="https://chopswag.com/"><span aria-hidden="true" class="game-icon">🎮</span><span><b>Sneak Attack</b><small>Battle royale</small></span><span class="arr">↗</span></a><a aria-label="Animal Kingdom — open Chop Swag arcade" class="game" href="https://chopswag.com/"><span aria-hidden="true" class="game-icon">🐾</span><span><b>Animal Kingdom</b><small>Exploration</small></span><span class="arr">↗</span></a><a aria-label="The Goos — open Chop Swag arcade" class="game" href="https://chopswag.com/"><span aria-hidden="true" class="game-icon">🟣</span><span><b>The Goos</b><small>Arcade</small></span><span class="arr">↗</span></a><a aria-label="Twisty — open Chop Swag arcade" class="game" href="https://chopswag.com/"><span aria-hidden="true" class="game-icon">🎵</span><span><b>Twisty</b><small>Rhythm / levels</small></span><span class="arr">↗</span></a><a aria-label="Recorder Jam — open Chop Swag arcade" class="game" href="https://chopswag.com/"><span aria-hidden="true" class="game-icon">🎶</span><span><b>Recorder Jam</b><small>Music</small></span><span class="arr">↗</span></a><a aria-label="Dinosaur Survivor — open Chop Swag arcade" class="game" href="https://chopswag.com/"><span aria-hidden="true" class="game-icon">🦕</span><span><b>Dinosaur Survivor</b><small>Survival</small></span><span class="arr">↗</span></a><a aria-label="Big Family Big House — open Chop Swag arcade" class="game" href="https://chopswag.com/"><span aria-hidden="true" class="game-icon">🏠</span><span><b>Big Family Big House</b><small>Creative play</small></span><span class="arr">↗</span></a><a aria-label="Backgammon — open Chop Swag arcade" class="game" href="https://chopswag.com/"><span aria-hidden="true" class="game-icon">🎲</span><span><b>Backgammon</b><small>Board game</small></span><span class="arr">↗</span></a><a aria-label="Walkie-Talkie — open Chop Swag arcade" class="game" href="https://chopswag.com/"><span aria-hidden="true" class="game-icon">📻</span><span><b>Walkie-Talkie</b><small>Social game</small></span><span class="arr">↗</span></a></div><p class="muted note">More games can be added here as the portfolio grows.</p></div><article id="drip-lab" class="panel" style="margin-top:24px"><div class="section-head"><h2>Drip Cat — 3D animation studio</h2></div><p class="muted">Rotate, zoom, and try Cat's six motions.</p><div id="drip-lab-view" style="height:420px;max-height:70vh;position:relative;overflow:hidden;border-radius:18px;background:radial-gradient(ellipse at 50% 35%,#65131a,#141214 80%);touch-action:none"><p id="drip-lab-status" style="position:absolute;top:12px;left:14px;color:white;z-index:1;margin:0;font-size:13px">Loading 3D viewer…</p></div><div id="drip-lab-clips" style="display:flex;flex-wrap:wrap;gap:8px;margin-top:14px"><button type="button" class="btn secondary" data-clip="Idle" aria-pressed="true" style="font:inherit;cursor:pointer">Idle</button><button type="button" class="btn secondary" data-clip="Thinking" aria-pressed="false" style="font:inherit;cursor:pointer">Thinking</button><button type="button" class="btn secondary" data-clip="Typing" aria-pressed="false" style="font:inherit;cursor:pointer">Typing</button><button type="button" class="btn secondary" data-clip="Listening" aria-pressed="false" style="font:inherit;cursor:pointer">Listening</button><button type="button" class="btn secondary" data-clip="Talking" aria-pressed="false" style="font:inherit;cursor:pointer">Talking</button><button type="button" class="btn secondary" data-clip="Celebrating" aria-pressed="false" style="font:inherit;cursor:pointer">Celebrating</button></div><p class="muted note">Drag to rotate. Pinch or scroll to zoom. This browser version recreates the original model's geometry and poses.</p></article></section>
@@ -233,6 +308,7 @@ nav a,.card,.game,.panel,.empty{background:var(--white)}nav a{background:transpa
         <p class="muted note"><strong>Public chat.</strong> Anyone can read and join in. Be kind. Keep names, links and contact details out of chat.</p>
         <div id="group-feed" role="log" aria-label="Group messages" aria-relevant="additions"></div>
         <p id="chat-connection" class="note" role="status"></p>
+        <label id="use-username" hidden><input type="checkbox" id="chat-show-name" autocomplete="off"/><span></span></label>
         <label for="public-message">Message everyone</label>
         <div class="chat-compose">
           <input id="public-message" maxlength="300" required placeholder="Join the conversation…"/>
@@ -2428,6 +2504,7 @@ show()
       if (!response.ok || data.ok !== true) {
         const error = new Error(data.error || 'Please try again in a moment.');
         error.userMessage = true;
+        error.status = response.status;
         throw error;
       }
       return data;
@@ -2441,6 +2518,129 @@ show()
     note.classList.toggle('error', error);
     note.textContent = message;
   }
+
+  const box = byId('account-box'), form = byId('account-form');
+  const login = byId('account-login'), signup = byId('account-signup'), profile = byId('account-profile');
+  const username = byId('account-user'), code = byId('account-code'), show = byId('show-code');
+  const submit = byId('account-submit'), change = byId('account-switch'), logout = byId('account-logout');
+  const share = byId('chat-show-name'), chatName = byId('use-username');
+  const sessionKey = 'rm-session-v1';
+  let token = '', name = '', creating = false, generation = 0;
+
+  function savedToken() {
+    try { return localStorage.getItem(sessionKey) || ''; } catch { return ''; }
+  }
+
+  function setAccount(value, handle) {
+    token = value;
+    name = handle;
+    login.hidden = signup.hidden = !!name;
+    profile.hidden = chatName.hidden = !name;
+    byId('account-name').textContent = name;
+    profile.title = name ? 'Logged in as ' + name : '';
+    share.checked = false;
+    chatName.querySelector('span').textContent = name ? 'Show @' + name + ' on my public posts' : '';
+    byId('account-bar').hidden = false;
+  }
+
+  function forget(value) {
+    if (savedToken() === value) {
+      try { localStorage.removeItem(sessionKey); } catch {}
+    }
+    setAccount('', '');
+  }
+
+  async function restore() {
+    const ticket = ++generation;
+    const value = savedToken();
+    if (!value) return setAccount('', '');
+    try {
+      const result = await request('session',{token:value});
+      if (ticket !== generation) return;
+      if (result.username) setAccount(value,result.username);
+      else forget(value);
+    } catch {
+      // A temporary outage shouldn't erase a valid session.
+      if (ticket === generation) setAccount('', '');
+    }
+  }
+  window.addEventListener('storage', event => {
+    if (event.key !== sessionKey && event.key !== null) return;
+    box.close();
+    setAccount('', '');
+    restore();
+  });
+  window.addEventListener('pageshow', event => { if (event.persisted) restore(); });
+  window.addEventListener('online', () => { if (!name && !box.open) restore(); });
+  restore();
+
+  function reveal(visible) {
+    code.type = visible ? 'text' : 'password';
+    show.textContent = visible ? 'Hide' : 'Show';
+  }
+  function mode(create) {
+    creating = create;
+    reveal(false);
+    status(box,'');
+    byId('account-label').textContent = name ? 'Logged in as' : 'Ransom McCauley';
+    byId('account-title').textContent = name || (create ? 'Create your account' : 'Welcome back');
+    form.hidden = !!name;
+    logout.hidden = !name;
+    code.autocomplete = create ? 'new-password' : 'current-password';
+    byId('account-user-help').hidden = byId('account-code-help').hidden = !create;
+    username.style.marginBottom = create ? '' : '18px';
+    code.parentElement.style.marginBottom = create ? '' : '18px';
+    submit.textContent = create ? 'Create account & log in' : 'Log in';
+    change.textContent = create ? 'Already signed up? Log in' : 'New here? Create an account';
+    if (!box.open) box.showModal();
+    (name ? logout : username).focus();
+  }
+  signup.onclick = () => mode(true);
+  login.onclick = profile.onclick = () => mode(false);
+  change.onclick = () => mode(!creating);
+  show.onclick = () => reveal(code.type === 'password');
+  byId('account-close').onclick = () => box.close();
+  box.addEventListener('close', () => { form.reset(); reveal(false); });
+  form.oninput = () => status(box,'');
+  form.onsubmit = async event => {
+    event.preventDefault();
+    if (name || submit.disabled || !box.open) return;
+    const handle = username.value.trim();
+    if (!/^[A-Za-z0-9_]{3,24}$/.test(handle)) {
+      status(box,'Use 3–24 letters, numbers or underscores for your username.',true);
+      username.focus();
+      return;
+    }
+    const ticket = ++generation;
+    const payload = {username:handle,code:code.value};
+    for (const item of form.elements) item.disabled = true;
+    status(box, creating ? 'Creating your account…' : 'Logging in…');
+    try {
+      const result = await request(creating ? 'signup' : 'login',payload);
+      if (ticket !== generation) return;
+      try { localStorage.setItem(sessionKey,result.token); } catch {}
+      setAccount(result.token,result.username);
+      code.value = '';
+      box.close();
+      profile.focus({preventScroll:true});
+    } catch (e) {
+      if (ticket !== generation) return;
+      status(box, e.userMessage ? e.message : 'Couldn’t connect. Check your connection and try again.',true);
+      if (e.status === 401) code.value = '';
+    } finally {
+      for (const item of form.elements) item.disabled = false;
+    }
+  };
+  logout.onclick = async () => {
+    const value = token;
+    ++generation;
+    forget(value);
+    box.close();
+    login.focus({preventScroll:true});
+    try { await request('logout',{token:value}); } catch {
+      // This browser has already discarded its credential.
+    }
+  };
 
   function add(parent, tag, text, css) {
     const node = document.createElement(tag);
@@ -2545,7 +2745,8 @@ show()
       status(form, form === mail ? 'Sending email…' : 'Posting…');
       try {
         const result = await request(path,data);
-        form.reset();
+        if (form === chat) field.value = '';
+        else form.reset();
         id = crypto.randomUUID();
         if (form === mail) {
           const to = {both:'Nathan and Ransom',nathan:'Nathan',ransom:'Ransom'};
@@ -2555,6 +2756,7 @@ show()
           refresh(true);
         }
       } catch (e) {
+        if (form === chat && e.status === 401 && data.token === token) forget(token);
         status(form, e.userMessage ? e.message : 'Couldn’t confirm delivery. Your message is still here. Try again.',true);
       } finally {
         for (const input of form.elements) input.disabled = false;
@@ -2565,7 +2767,7 @@ show()
   bind(mail,'email',byId('email-message'),() => ({
     recipient:mail.elements.recipient.value, subject:byId('email-subject').value.trim()
   }));
-  bind(chat,'chat',byId('public-message'),() => ({visitor}));
+  bind(chat,'chat',byId('public-message'),() => ({visitor,token:share.checked ? token : undefined}));
 })();
 </script>
 </body></html>

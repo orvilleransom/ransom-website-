@@ -1,4 +1,4 @@
-// The site and chat use separate requests. Email text never enters the database.
+// Email text and raw login codes never enter the database.
 const env = (key: string) => Deno.env.get(key) || '';
 const base = env('SUPABASE_URL');
 const key = JSON.parse(env('SUPABASE_SECRET_KEYS') || '{}').default || env('SUPABASE_SERVICE_ROLE_KEY');
@@ -26,6 +26,58 @@ async function rpc(name: string, body: object) {
     {method:'POST', headers, body:JSON.stringify(body), signal:AbortSignal.timeout(6000)});
   if (!res.ok) throw new Error('Storage unavailable');
   return res.json();
+}
+
+const hex = (bytes: Uint8Array) => Array.from(bytes, b => b.toString(16).padStart(2,'0')).join('');
+
+async function verifier(code: string, salt: string) {
+  const password = await crypto.subtle.importKey('raw',encoder.encode(code),'PBKDF2',false,['deriveBits']);
+  const bits = await crypto.subtle.deriveBits({
+    name:'PBKDF2', hash:'SHA-256', iterations:600000, salt:encoder.encode(salt)
+  },password,256);
+  return hex(new Uint8Array(bits));
+}
+
+async function tokenHash(token: string) {
+  return hex(new Uint8Array(await crypto.subtle.digest('SHA-256',encoder.encode(token))));
+}
+
+async function sessionName(token: unknown, logout = false): Promise<string | null> {
+  if (typeof token !== 'string' || !/^[0-9a-f]{64}$/.test(token)) return null;
+  const result = await rpc('session',{p_token_hash:await tokenHash(token), p_logout:logout});
+  return result.username || null;
+}
+
+type Respond = (data: object, status?: number) => Response;
+
+async function enterAccount(data: Record<string,unknown>, signup: boolean, ip: string, respond: Respond) {
+  const username = typeof data.username === 'string' ? data.username.trim() : '';
+  if (!/^[a-zA-Z0-9_]{3,24}$/.test(username)) {
+    return respond({error:'Use 3–24 letters, numbers or underscores for your username.'},400);
+  }
+  if (signup && (filter(username.replaceAll('_',' ')) || filter(username.replaceAll('_','')))) {
+    return respond({error:'Try a different nickname. Leave out personal details.'},400);
+  }
+  const code = data.code;
+  if (typeof code !== 'string' || code.length < 6 || code.length > 72 || code.trim() !== code ||
+      code.toLowerCase() === username.toLowerCase()) {
+    return respond({error:'Use a secret code of 6–72 characters, different from your username, with no spaces at the ends.'},400);
+  }
+  const identity = {p_signup:signup,p_username:username};
+  const start = await rpc('account_start',{
+    ...identity, p_client:await fingerprint('account-ip/'+ip),
+    p_name_hash:await fingerprint('account-name/'+username.toLowerCase())
+  });
+  if (start.limited) return respond({error:'Too many tries. Wait a while before trying again.'},429);
+  const token = hex(crypto.getRandomValues(new Uint8Array(32)));
+  const result = await rpc('account_finish',{
+    ...identity, p_attempt:start.attempt, p_salt:start.salt,
+    p_verifier:await verifier(code,start.salt), p_token_hash:await tokenHash(token)
+  });
+  if (!result.username) return signup
+    ? respond({error:'That username is taken. Try another or log in.'},409)
+    : respond({error:'The username or code didn’t match. Try again.'},401);
+  return respond({username:result.username,token});
 }
 
 function filter(text: string) {
@@ -74,10 +126,17 @@ export async function handle(req: Request) {
       const rows = await rpc('feed',{});
       return respond({messages:rows.map(({id,alias,message,created_at}: Record<string,string>) => ({id,alias,message,created_at}))});
     }
-    if (req.method!=='POST' || !['email','chat','report'].includes(route)) return respond({},404);
+    const account = ['signup','login','session','logout'].includes(route);
+    if (req.method!=='POST' || (!account && !['email','chat','report'].includes(route))) return respond({},404);
     const data = await readBody(req);
-    if (!data || typeof data.id!=='string' || !uuid.test(data.id)) return invalid();
+    if (!data || typeof data !== 'object') return invalid('Check your details and try again.');
     const ip = req.headers.get('cf-connecting-ip') || req.headers.get('x-forwarded-for')?.split(',')[0].trim() || 'shared';
+    if (route==='session' || route==='logout') {
+      const username = await sessionName(data.token,route==='logout');
+      return respond({username});
+    }
+    if (account) return await enterAccount(data,route==='signup',ip,respond);
+    if (typeof data.id!=='string' || !uuid.test(data.id)) return invalid();
     const client = await fingerprint('limit/'+new Date().toISOString().slice(0,10)+'/'+ip);
     const email = route === 'email';
     const report = route === 'report';
@@ -94,7 +153,16 @@ export async function handle(req: Request) {
       const reason = filter(subject+' '+message);
       if (reason) return invalid(reason);
     }
-    const alias = route==='chat' ? nickname(await fingerprint('alias/'+data.visitor)) : '';
+    let alias = '';
+    if (route==='chat') {
+      if (data.token !== undefined) {
+        const username = await sessionName(data.token);
+        if (!username) return respond({error:'Please log in again to post with your username.'},401);
+        alias = '@'+username;
+      } else {
+        alias = nickname(await fingerprint('alias/'+data.visitor));
+      }
+    }
     const stamp = await rpc('write',{
       p_kind:route, p_id:data.id, p_client:client,
       p_alias:alias, p_message:route==='chat' ? message : '',
@@ -115,6 +183,9 @@ export async function handle(req: Request) {
     if (!res.ok || !(await res.json()).id) return unavailable();
     return respond({});
   } catch {
+    if (['signup','login','session','logout'].includes(route)) {
+      return respond({error:'Couldn’t reach your account. Please try again.'},503);
+    }
     return unavailable();
   }
 }

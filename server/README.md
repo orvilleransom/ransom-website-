@@ -1,6 +1,14 @@
-# Contact and group chat
+# Ransom’s site accounts, contact and group chat
 
-Render copies only `index.html` to the published site. The Contact section sends JSON to the separate Supabase Edge Function named `ransom-contact`. It sends no requests until someone chooses Group chat or submits the email form.
+Render copies only `index.html` to the published site. Account and Contact actions send JSON to the Supabase Edge Function named `ransom-contact`. A saved session is checked when the page loads. Guest browsing does not require a session.
+
+## Accounts
+
+Apply `accounts.sql` after `contact.sql`, then deploy the updated function before publishing the HTML. This uses only the private `ransom_site` schema and service-only RPCs. These accounts do not log in to Chop Swag. They have no email address, email approval or password recovery.
+
+Signup reserves a case-insensitive username and signs in atomically. A returning login never creates an account. The function rate-limits attempts before deriving a PBKDF2-SHA256 verifier with a random salt and 600,000 iterations. The browser stores an opaque 30-day session token in local storage. The database stores its SHA-256 digest. Logging out revokes that session only. Protect the page against script injection since scripts on the site can access the token. Keep credentials and request bodies out of logs.
+
+Public chat uses a generated alias by default. A signed-in visitor may opt in to showing their username for the current page. The function derives that name from a valid session on each post. It rejects expired tokens and ignores user-supplied aliases.
 
 ## Server setup
 
@@ -15,4 +23,4 @@ Email uses a plain-text message with an optional subject. The server sends it th
 
 ## Tests
 
-Run `node --experimental-strip-types --test server/handler.test.mjs` with Node 24. The tests use simulated email delivery and storage. No live keys or addresses are needed.
+Run `node --experimental-strip-types --test server/handler.test.mjs` with Node 24. The tests use simulated email delivery and storage. No live keys or addresses are needed. After applying the SQL, run `accounts.test.sql` as database owner to check grants, username uniqueness, login limits, expiry and logout. It rolls back all test records.
