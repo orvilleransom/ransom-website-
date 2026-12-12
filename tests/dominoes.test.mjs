@@ -126,3 +126,28 @@ test('the landing pulse propagates and settles on the next stones',()=>{
   assert.ok(impact(p,fx,555)[1]<0);
   assert.equal(impact(p,fx,1800)[1],0);
 });
+
+test('a direct link waits for layout and initializes only one table',()=>{
+  const code=html.split('<script id="domino-runtime">')[1].split('</script>')[0];
+  const start=code.slice(code.indexOf('function navigate()'),code.lastIndexOf('})();'));
+  const handlers={},frames=[];
+  const host={clientWidth:0,clientHeight:0,shadowRoot:{replaceChildren(){}}};
+  const listen=(name,fn)=>{handlers[name]=fn;};
+  let builds=0,exits=0;
+  const location={hash:'#dominoes'};
+  runInNewContext('let stop;'+start,{
+    host,location,window:{addEventListener:listen},requestAnimationFrame:fn=>frames.push(fn),
+    document:{readyState:'loading',addEventListener:listen,getElementById:()=>({content:{cloneNode(){}}})},
+    build(){builds++;return ()=>exits++;}
+  });
+  assert.equal(builds,0);
+  handlers.DOMContentLoaded();
+  assert.equal(builds,0);
+  host.clientWidth=390;host.clientHeight=844;
+  handlers.pageshow();
+  frames.shift()();
+  assert.equal(builds,1);
+  location.hash='#channels';handlers.hashchange();
+  assert.equal(exits,1);
+  assert.equal(layout(390,844,deal(0),0).targets.length,0);
+});
