@@ -1,0 +1,12 @@
+services:
+  - type: web
+    name: ransommccauley
+    runtime: static
+    repo: https://github.com/orvilleransom/ransom-website-
+    branch: main
+    buildCommand: mkdir -p dist && cp index.html dist/index.html
+    staticPublishPath: dist
+    autoDeployTrigger: commit
+    renderSubdomainPolicy: enabled
+    domains:
+      - ransommccauley.com
