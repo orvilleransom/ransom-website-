@@ -1084,12 +1084,25 @@ html:has(#crew[open]){overflow:hidden}
 #crew.creating #look{padding-top:32px}
 @media(max-width:440px){#crew nav{inset:10px 10px auto}#crew.creating #portrait,#crew.creating #portrait svg,#crew.creating #portrait canvas{height:min(22dvh,185px)}}
 @media(max-height:570px){#crew #look,#crew.creating #look{padding:4px 0;gap:2px}#crew.creating #portrait,#crew.creating #portrait svg,#crew.creating #portrait canvas{height:14dvh}#crew #outputs button{font-size:12px;padding:6px 10px}}
+#crew #studio #revise,#crew #previewInfo,#crew #choices[hidden]{display:none}
+#crew.resultReady #studio :is(#identity,#options,#ideaRow,#bringLabel,#removeImage,#backShelf){display:none}
+#crew.resultReady #studio #revise{display:block;margin:10px 0 0}
+#crew.resultReady #previewInfo{display:block;font-weight:700;font-size:18px;text-align:center;margin-top:14px}
+#crew.resultReady #result{text-align:center;min-height:0;color:#d2d2d2;font-size:14px;margin:6px 0}
+#crew.resultReady #studio{padding-bottom:0}
+#crew.resultReady #look{flex:1 1 auto;min-height:0;align-content:center;gap:8px;background:radial-gradient(ellipse closest-side,#424548,transparent)}
+#crew.resultReady #portrait,#crew.resultReady #portrait svg,#crew.resultReady #portrait canvas{height:min(44dvh,365px);width:min(80vw,360px)}
+#crew #studio #choices button{margin:5px 0;padding:9px}
+#crew #studio #tryIt{touch-action:manipulation;min-width:72px}
+@media(max-height:580px){#crew.resultReady #portrait,#crew.resultReady #portrait svg,#crew.resultReady #portrait canvas{height:28dvh}#crew.resultReady #look{padding:3px}#crew.resultReady #previewInfo{margin-top:2px}}
 </style>
 <dialog id="crew"  aria-label="Choose a character">
 <nav><button id="discard" aria-label="Cancel">×</button><button id="accept" aria-label="Save character">✓ Save</button></nav>
 <div id="look"><div id="portrait"></div><input id="nickname" aria-label="Character name" maxlength="18" autocomplete="off" spellcheck="false"></div>
 <div id="outputs"><button id="turn">View 3D</button><button id="pngFile">Save PNG</button><button id="glbFile">Save GLB</button></div><small id="modelNote" role="status"></small><div id="shelf"><div id="designActions"><button id="makeNew">＋ Create your own</button><button id="dressUp">Edit &amp; dress up</button></div><h3>Characters</h3><div class="rack" id="friends"></div><h3>Custom</h3><div class="rack" id="customPets"></div></div>
-<div id="studio" hidden><div id="ideaRow"><textarea rows="2" id="idea" autocomplete="off" aria-label="Describe your character" placeholder="Describe your character…" maxlength="400"></textarea><button id="tryIt">Preview</button></div><div id="result" role="status"></div><div id="identity"><label>Name<input id="profileName" maxlength="18" autocomplete="off" placeholder="Name your character"></label><label>Character<select id="gender"><option>Boy</option><option>Girl</option></select></label><label>Voice<select id="mode"><option>Classic</option><option>Live</option></select><button id="sample">▶ Listen</button></label><small id="sampleNote" role="status">Voice options depend on your device.</small></div>
+<div id="studio" hidden><div id="ideaRow"><textarea rows="2" id="idea" autocomplete="off" aria-label="Describe your character" placeholder="Describe your character…" maxlength="400"></textarea><button id="tryIt">Try it</button></div><div id="previewInfo"></div><div id="result" role="status"></div>
+<div id="choices" hidden><button>Blue dragon in a red jacket</button><button>Pink bunny with headphones</button><button>Black cat with a gold chain</button></div>
+<button id="revise">Keep editing</button><div id="identity"><label>Name<input id="profileName" maxlength="18" autocomplete="off" placeholder="Name your character"></label><label>Character<select id="gender"><option>Boy</option><option>Girl</option></select></label><label>Voice<select id="mode"><option>Classic</option><option>Live</option></select><button id="sample">▶ Listen</button></label><small id="sampleNote" role="status">Voice options depend on your device.</small></div>
 <label id="bringLabel">Import a picture<input id="bring" type="file" accept="image/png,image/jpeg,image/webp"></label><button id="removeImage" hidden>Use the wardrobe instead</button>
 <div id="options"><h3>Character</h3><label>Shape<select id="shapePick"></select></label><label>Color<input id="huePick" type="color"></label><label>Style<select id="wearPick"></select></label><h3>Outfit</h3><div id="clothes"></div></div><button id="backShelf">Back to characters</button></div>
 <button id="keep">Save &amp; use character</button>
@@ -1282,6 +1295,7 @@ function syncLook(){
  preview(model)
 }
 function edit(fresh){
+ continueEditing();el('choices').hidden=true;
  editing=!fresh&&draft.id.startsWith('c');
  const base=fresh?pets[0]:get(draft);
  model=base.cat?{s:11,a:3,c:'#ff982d',name:fresh?'Buddy':'Drip Cat'}:{s:0,a:1,...base};
@@ -1307,7 +1321,7 @@ const lookup=words.flatMap((group,i)=>group.flatMap((v,n)=>v.split('|').map(w=>(
 const tokens=new RegExp('\\b('+[...lookup.map(x=>x.w),...Object.keys(palette)].join('|')+')\\b','g');
 function describe(){
  if(!promptBox.value.trim()){feedback.textContent='Enter a description or use the options below.';return}
- const raw=promptBox.value.trim();promptBox.dataset.applied=promptBox.value;let count=0,color=null,lastPart=null;
+ const raw=promptBox.value.trim();let count=0,color=null,lastPart=null;
  const gender=raw.match(/\b(girl|boy|female|male)\b/i),mode=raw.match(/\b(old|classic|live) voice\b/i);
  if(gender){model.gender=/girl|female/i.test(gender[1])?'Girl':'Boy';count++}
  if(mode){model.voice=/live/i.test(mode[1])?'Live':'Classic';count++}
@@ -1333,7 +1347,7 @@ function describe(){
  }
  if(color&&lastPart)model.fit[lastPart+"C"]=color;else if(color){model.c=color;count++}
  feedback.textContent=count?'Built from the available parts. Adjust below or import a picture.':'Try a cat, dog, bunny or robot. Put the color before each piece, like “red hoodie”.';
- syncLook();if(document.activeElement===promptBox)promptBox.blur()
+ syncLook();promptBox.dataset.applied=promptBox.value;if(document.activeElement===promptBox)promptBox.blur()
 }
 function sizeForKeyboard(){
  const v=window.visualViewport;
@@ -1345,13 +1359,63 @@ function sizeForKeyboard(){
 window.visualViewport?.addEventListener('resize',sizeForKeyboard);
 window.visualViewport?.addEventListener('scroll',sizeForKeyboard);
 dialog.addEventListener('close',()=>dialog.classList.remove('typing'));
-el('tryIt').onclick=()=>{describe();promptBox.blur()};
+function finishPreview(){
+ const raw=promptBox.value.trim();
+ promptBox.blur();
+ editor.scrollTop=0;
+ el('choices').hidden=true;
+ dialog.classList.remove('resultReady');
+ try{
+  if(!raw){
+   feedback.textContent='Describe your character first, or tap an example below.';
+   el('choices').hidden=false;
+   return
+  }
+  const matches=[...raw.toLowerCase().replace(/-/g,' ').matchAll(tokens)];
+  const known=matches.some(([word])=>lookup.some(part=>part.i===0&&part.re.test(word)));
+  if(promptBox.dataset.applied!==promptBox.value)describe();
+  const isNamed=/\b(named|called|name is|name him|name her|name it)\b/i.test(raw);
+  const profile=/\b(girl|boy|female|male|classic voice|live voice|old voice)\b/i.test(raw);
+  if(!matches.length&&!isNamed&&!profile){
+   feedback.textContent='I couldn’t match “'+raw.slice(0,50)+'” to a character or outfit. Try a suggestion below, choose a shape or import a picture.';
+   el('choices').hidden=false;
+   return
+  }
+  const who=model.p!=null?'Robot':bodyNames[model.s];
+  const outfit=wardrobe.top[model.fit.top];
+  const labels=[who,outfit,model.gender,model.voice+' voice'];
+  feedback.textContent=labels.join(' · ');
+  el('previewInfo').textContent=known?'Your preview':('Using your current '+who.toLowerCase());
+  dialog.classList.add('resultReady');
+  if(!matchMedia('(prefers-reduced-motion: reduce)').matches)picture.animate?.([{opacity:.4,transform:'scale(.88)'},{opacity:1,transform:'scale(1)'}],{duration:240});
+ }catch(e){
+  dialog.classList.remove('resultReady');promptBox.dataset.applied='';
+  feedback.textContent='The preview didn’t load. Try a suggestion below or choose a shape.';
+  el('choices').hidden=false;
+  console.error(e)
+ }
+}
+function continueEditing(){
+ dialog.classList.remove('resultReady');
+ editor.scrollTop=0;
+}
+el('revise').onclick=continueEditing;
+el('tryIt').addEventListener('pointerdown',e=>{if(e.isPrimary&&e.button===0)e.preventDefault()});
+el('tryIt').onclick=finishPreview;
+el('choices').onclick=e=>{
+ if(e.target.tagName!=='BUTTON')return;
+ promptBox.value=e.target.textContent;
+ finishPreview()
+};
+dialog.addEventListener('close',continueEditing);
+
 promptBox.addEventListener('input',()=>{
+ el('choices').hidden=true;
  const dirty=promptBox.value!==promptBox.dataset.applied;
  feedback.textContent=dirty?'Preview your changes or tap Save to use them.':'Change the description or choose parts below.';
 });
-promptBox.addEventListener('change',()=>{if(promptBox.value.trim()&&promptBox.value!==promptBox.dataset.applied)describe()});
-promptBox.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();describe()}};
+
+promptBox.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();finishPreview()}};
 el('dressUp').onclick=()=>edit(false);
 el('makeNew').onclick=()=>edit(true);
 el('backShelf').addEventListener('click',()=>dialog.classList.remove('creating'));
@@ -1521,7 +1585,7 @@ draft.custom[Number(id.slice(1))]=model;draft.names[id]=nick.value.trim()||model
 
 }
 el('keep').onclick=()=>el('accept').click();
-el('backShelf').onclick=()=>{editor.hidden=true;shelf.hidden=false;pick(draft.id)};
+el('backShelf').onclick=()=>{continueEditing();editor.hidden=true;shelf.hidden=false;pick(draft.id)};
 nick.oninput=()=>{size();if(editor.hidden)draft.names[draft.id]=nick.value.trim()};
 nick.onkeydown=e=>{if(e.key==='Enter')nick.blur()};
 choose.onclick=()=>{requested=false;draft=JSON.parse(JSON.stringify(current));editor.hidden=true;shelf.hidden=false;draw();dialog.showModal();sizeForKeyboard();shelf.scrollTop=0;if(!draft.id.startsWith('f'))shelf.querySelector('[aria-pressed=true]')?.scrollIntoView({block:'center'})};
