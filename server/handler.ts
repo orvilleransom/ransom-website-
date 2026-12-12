@@ -2,7 +2,7 @@
 const env = (key: string) => Deno.env.get(key) || '';
 const base = env('SUPABASE_URL');
 const key = JSON.parse(env('SUPABASE_SECRET_KEYS') || '{}').default || env('SUPABASE_SERVICE_ROLE_KEY');
-const origins = new Set(['https://ransommccauley.onrender.com']);
+const origins = new Set(['https://ransommccauley.onrender.com','https://ransommccauley.com','https://www.ransommccauley.com']);
 const uuid = /^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i;
 const encoder = new TextEncoder();
 const signingKey = crypto.subtle.importKey('raw', encoder.encode(key), {name:'HMAC', hash:'SHA-256'}, false, ['sign']);
@@ -30,54 +30,56 @@ async function rpc(name: string, body: object) {
 
 const hex = (bytes: Uint8Array) => Array.from(bytes, b => b.toString(16).padStart(2,'0')).join('');
 
-async function verifier(code: string, salt: string) {
-  const password = await crypto.subtle.importKey('raw',encoder.encode(code),'PBKDF2',false,['deriveBits']);
-  const bits = await crypto.subtle.deriveBits({
-    name:'PBKDF2', hash:'SHA-256', iterations:600000, salt:encoder.encode(salt)
-  },password,256);
-  return hex(new Uint8Array(bits));
-}
-
 async function tokenHash(token: string) {
   return hex(new Uint8Array(await crypto.subtle.digest('SHA-256',encoder.encode(token))));
 }
 
 async function sessionName(token: unknown, logout = false): Promise<string | null> {
   if (typeof token !== 'string' || !/^[0-9a-f]{64}$/.test(token)) return null;
-  const result = await rpc('session',{p_token_hash:await tokenHash(token), p_logout:logout});
+  const result = await rpc('chop_session',{p_token_hash:await tokenHash(token), p_logout:logout});
   return result.username || null;
 }
 
 type Respond = (data: object, status?: number) => Response;
 
-async function enterAccount(data: Record<string,unknown>, signup: boolean, ip: string, respond: Respond) {
-  const username = typeof data.username === 'string' ? data.username.trim() : '';
-  if (!/^[a-zA-Z0-9_]{3,24}$/.test(username)) {
-    return respond({error:'Use 3–24 letters, numbers or underscores for your username.'},400);
-  }
-  if (signup && (filter(username.replaceAll('_',' ')) || filter(username.replaceAll('_','')))) {
-    return respond({error:'Try a different nickname. Leave out personal details.'},400);
-  }
+async function enterAccount(data: Record<string,unknown>, ip: string, respond: Respond) {
+  const username = typeof data.username === 'string' ? data.username.trim().toLowerCase() : '';
   const code = data.code;
-  if (typeof code !== 'string' || code.length < 6 || code.length > 72 || code.trim() !== code ||
-      code.toLowerCase() === username.toLowerCase()) {
-    return respond({error:'Use a secret code of 6–72 characters, different from your username, with no spaces at the ends.'},400);
-  }
-  const identity = {p_signup:signup,p_username:username};
-  const start = await rpc('account_start',{
-    ...identity, p_client:await fingerprint('account-ip/'+ip),
-    p_name_hash:await fingerprint('account-name/'+username.toLowerCase())
+  const denied = () => respond({error:'Check your Chop Swag username and code. Finish registration on Chop Swag first.'},401);
+  if (!/^[a-z0-9_]{3,24}$/.test(username) || typeof code !== 'string' ||
+      [...code].length < 4 || encoder.encode(code).length > 72) return denied();
+  // Use the same per-IP and per-name buckets as arcade-accounts/core.js.
+  const account = await rpc('chop_start',{
+    p_username:username, p_ip_hash:await tokenHash('ip:'+ip), p_name_hash:await tokenHash('login:'+username)
   });
-  if (start.limited) return respond({error:'Too many tries. Wait a while before trying again.'},429);
+  if (account.limited) return respond({error:'Too many attempts. Please try again later.'},429);
+  if (!account.email || !account.id) return denied();
+
+  // Match Chop Swag's arcade-accounts/credentials.js v1 derivation exactly.
+  const pepper = env('ACCOUNT_CODE_PEPPER');
+  const anon = env('SUPABASE_ANON_KEY');
+  if (pepper.length<32 || !anon) throw new Error('Account service unavailable');
+  const secret = await crypto.subtle.importKey('raw',encoder.encode(pepper),{name:'HMAC',hash:'SHA-256'},false,['sign']);
+  const input = encoder.encode(JSON.stringify(['arcade-code-v1',account.email,code]));
+  const password = 'Aa1!'+hex(new Uint8Array(await crypto.subtle.sign('HMAC',secret,input)));
+  const res = await fetch(base+'/auth/v1/token?grant_type=password',{
+    method:'POST',headers:{apikey:anon,'Content-Type':'application/json'},
+    body:JSON.stringify({email:account.email,password}),signal:AbortSignal.timeout(8000)
+  });
+  if (res.status===429) return respond({error:'Too many attempts. Please try again later.'},429);
+  if ([400,401,403,422].includes(res.status)) return denied();
+  if (!res.ok) throw new Error('Login unavailable');
+  // Only read the token from the Auth server's own response, never from the caller.
+  const auth = await res.json();
+  if (auth.user?.id!==account.id || !auth.access_token) return denied();
+  const part = auth.access_token.split('.')[1].replace(/-/g,'+').replace(/_/g,'/');
+  const claims = JSON.parse(atob(part));
+  if (claims.sub!==account.id || !uuid.test(claims.session_id)) return denied();
   const token = hex(crypto.getRandomValues(new Uint8Array(32)));
-  const result = await rpc('account_finish',{
-    ...identity, p_attempt:start.attempt, p_salt:start.salt,
-    p_verifier:await verifier(code,start.salt), p_token_hash:await tokenHash(token)
-  });
-  if (!result.username) return signup
-    ? respond({error:'That username is taken. Try another or log in.'},409)
-    : respond({error:'The username or code didn’t match. Try again.'},401);
-  return respond({username:result.username,token});
+  const result = await rpc('chop_session',{p_token_hash:await tokenHash(token),p_logout:false,
+    p_session_id:claims.session_id,p_user_id:account.id});
+  if (result.username!==username) return denied();
+  return respond({username,token});
 }
 
 function filter(text: string) {
@@ -130,12 +132,13 @@ export async function handle(req: Request) {
     if (req.method!=='POST' || (!account && !['email','chat','report'].includes(route))) return respond({},404);
     const data = await readBody(req);
     if (!data || typeof data !== 'object') return invalid('Check your details and try again.');
-    const ip = req.headers.get('cf-connecting-ip') || req.headers.get('x-forwarded-for')?.split(',')[0].trim() || 'shared';
+    const ip = req.headers.get('cf-connecting-ip') || req.headers.get('x-forwarded-for')?.split(',').at(-1)?.trim() || 'unknown';
     if (route==='session' || route==='logout') {
       const username = await sessionName(data.token,route==='logout');
       return respond({username});
     }
-    if (account) return await enterAccount(data,route==='signup',ip,respond);
+    if (route==='signup') return respond({error:'Create your account at chopswag.com, then log in here.'},410);
+    if (account) return await enterAccount(data,ip,respond);
     if (typeof data.id!=='string' || !uuid.test(data.id)) return invalid();
     const client = await fingerprint('limit/'+new Date().toISOString().slice(0,10)+'/'+ip);
     const email = route === 'email';
@@ -158,6 +161,9 @@ export async function handle(req: Request) {
       if (data.token !== undefined) {
         const username = await sessionName(data.token);
         if (!username) return respond({error:'Please log in again to post with your username.'},401);
+        if (filter(username.replaceAll('_',' ')) || filter(username.replaceAll('_',''))) {
+          return invalid('Uncheck the username option to post with a nickname.');
+        }
         alias = '@'+username;
       } else {
         alias = nickname(await fingerprint('alias/'+data.visitor));

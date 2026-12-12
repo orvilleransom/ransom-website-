@@ -266,19 +266,24 @@ main>#star-putt:target{position:fixed;inset:0;height:100dvh;z-index:1000;padding
   <button id="account-close" type="button" aria-label="Close account">×</button>
   <p class="eyebrow" id="account-label">Ransom McCauley</p>
   <h2 id="account-title">Create your account</h2>
+  <div id="chop-signup" hidden>
+    <p class="note">Choose <strong>New account</strong> on Chop Swag. After email approval, finish registering there.</p>
+    <a class="btn" href="https://chopswag.com/account.html" target="_blank" rel="noopener noreferrer">Open Chop Swag ↗︎</a>
+    <p class="note">Come back here and log in with the same username and secret code.</p>
+  </div>
   <form id="account-form" method="post">
     <label for="account-user">Username</label>
     <input id="account-user" name="username" required autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="24" aria-describedby="account-user-help"/>
-    <p id="account-user-help" class="muted note">Use 3–24 letters, numbers or underscores. Pick a nickname and keep your real name private.</p>
+    <p id="account-user-help" class="muted note">Use the username you registered on Chop Swag.</p>
     <label for="account-code">Secret code</label>
     <div class="code-field">
-      <input id="account-code" name="code" type="password" required minlength="6" maxlength="72" autocomplete="new-password" autocapitalize="none" autocorrect="off" spellcheck="false" aria-describedby="account-code-help"/>
+      <input id="account-code" name="code" type="password" required minlength="4" maxlength="72" autocomplete="current-password" autocapitalize="none" autocorrect="off" spellcheck="false" aria-describedby="account-code-help"/>
       <button id="show-code" type="button" aria-controls="account-code">Show</button>
     </div>
-    <p id="account-code-help" class="muted note">Use at least 6 characters. Save your code somewhere safe. There’s no email reset.</p>
-    <button type="submit" class="btn" id="account-submit">Create account &amp; log in</button>
-    <button type="button" id="account-switch">Already signed up? Log in</button>
+    <p id="account-code-help" class="muted note">Enter your Chop Swag secret code.</p>
+    <button type="submit" class="btn" id="account-submit">Log in</button>
   </form>
+  <button type="button" id="account-switch">Already signed up? Log in</button>
   <button type="button" id="account-logout" class="btn secondary" hidden>Log out</button>
   <p class="form-status" id="account-status" role="status"></p>
 </dialog>
@@ -7010,29 +7015,27 @@ show()
     creating = create;
     reveal(false);
     status(box,'');
-    byId('account-label').textContent = name ? 'Logged in as' : 'Ransom McCauley';
-    byId('account-title').textContent = name || (create ? 'Create your account' : 'Welcome back');
-    form.hidden = !!name;
+    byId('account-label').textContent = name ? 'Chop Swag · Logged in as' : 'Chop Swag account';
+    byId('account-title').textContent = name || (create ? 'Sign up' : 'Log in');
+    form.hidden = !!name || create;
+    byId('chop-signup').hidden = !!name || !create;
+    change.hidden = !!name;
     logout.hidden = !name;
-    code.autocomplete = create ? 'new-password' : 'current-password';
-    byId('account-user-help').hidden = byId('account-code-help').hidden = !create;
-    username.style.marginBottom = create ? '' : '18px';
-    code.parentElement.style.marginBottom = create ? '' : '18px';
-    submit.textContent = create ? 'Create account & log in' : 'Log in';
-    change.textContent = create ? 'Already signed up? Log in' : 'New here? Create an account';
+    code.value = '';
+    change.textContent = create ? 'Already signed up? Log in' : 'New here? Sign up on Chop Swag';
     if (!box.open) box.showModal();
-    (name ? logout : username).focus();
+    (name ? logout : create ? byId('chop-signup').querySelector('a') : username).focus();
   }
   signup.onclick = () => mode(true);
   login.onclick = profile.onclick = () => mode(false);
-  change.onclick = () => mode(!creating);
+  change.onclick = () => { if (!submit.disabled) mode(!creating); };
   show.onclick = () => reveal(code.type === 'password');
   byId('account-close').onclick = () => box.close();
   box.addEventListener('close', () => { form.reset(); reveal(false); });
   form.oninput = () => status(box,'');
   form.onsubmit = async event => {
     event.preventDefault();
-    if (name || submit.disabled || !box.open) return;
+    if (name || creating || submit.disabled || !box.open) return;
     const handle = username.value.trim();
     if (!/^[A-Za-z0-9_]{3,24}$/.test(handle)) {
       status(box,'Use 3–24 letters, numbers or underscores for your username.',true);
@@ -7042,9 +7045,9 @@ show()
     const ticket = ++generation;
     const payload = {username:handle,code:code.value};
     for (const item of form.elements) item.disabled = true;
-    status(box, creating ? 'Creating your account…' : 'Logging in…');
+    status(box, 'Logging in…');
     try {
-      const result = await request(creating ? 'signup' : 'login',payload);
+      const result = await request('login',payload);
       if (ticket !== generation) return;
       try { localStorage.setItem(sessionKey,result.token); } catch {}
       setAccount(result.token,result.username);
