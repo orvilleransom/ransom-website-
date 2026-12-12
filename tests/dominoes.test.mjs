@@ -5,8 +5,8 @@ import assert from 'node:assert/strict';
 
 const html=readFileSync(new URL('../index.html',import.meta.url),'utf8');
 const source=html.split('// DOMINO RULES')[1].split('// The horizon')[0];
-const {set,id,deal,valid,options,place,draw,choose,ends,layout,pips,impact}=runInNewContext(
-  source+';({set,id,deal,valid,options,place,draw,choose,ends,layout,pips,impact})',
+const {set,id,deal,trainDeal,valid,options,place,draw,choose,ends,layout,pips,impact}=runInNewContext(
+  source+';({set,id,deal,trainDeal,valid,options,place,draw,choose,ends,layout,pips,impact})',
   {matchMedia:()=>({matches:false})}
 );
 function rng(n) {
@@ -150,4 +150,107 @@ test('a direct link waits for layout and initializes only one table',()=>{
   location.hash='#channels';handlers.hashchange();
   assert.equal(exits,1);
   assert.equal(layout(390,844,deal(0),0).targets.length,0);
+});
+
+test('Mexican Train opens only the right tracks, covers doubles and closes a personal train',()=>{
+  const g=trainDeal();
+  g.hands=[[[4,6],[4,4],[1,4],[3,6]],[[2,6],[2,4],[0,3]]];
+  assert.deepEqual(Array.from(options(g),m=>m.side),[0,0,2,2]);
+  assert.ok(!place(g,{i:0,side:1}));
+  assert.ok(place(g,{i:0,side:0}));
+  assert.equal(ends(g).join(','),'4,6,6');
+  assert.ok(place(g,{i:0,side:2}));
+  g.marked[0]=true;
+  assert.ok(place(g,{i:0,side:0}));
+  assert.equal(g.marked[0],false);
+  assert.equal(g.turn,0);
+  assert.equal(g.cover,0);
+  assert.equal(ends(g).join(','),'4,6,2');
+  assert.deepEqual(Array.from(options(g),m=>m.side),[0]);
+  assert.ok(!place(g,{i:1,side:1}));
+  assert.ok(place(g,{i:0,side:0}));
+  assert.equal(g.cover,-1);
+  assert.equal(g.turn,1);
+});
+
+test('one draw per turn, a forced cover after a miss, and both players score leftover pips once',()=>{
+  const g=trainDeal(6,[10,17]);
+  g.hands=[[[1,1]],[[4,5],[3,6]]];
+  g.tracks[0]=[[6,4],[4,4]];
+  g.cover=0;
+  g.bag=[[2,3]];
+  assert.ok(draw(g));
+  assert.equal(g.turn,1);
+  assert.ok(g.marked[0]);
+  assert.equal(g.cover,0);
+  assert.equal(options(g).length,1);
+  assert.ok(place(g,{i:0,side:0}));
+  assert.ok(g.marked[0]);
+  assert.equal(g.cover,-1);
+  assert.ok(draw(g));
+  assert.ok(place(g,{i:0,side:1}));
+  assert.equal(g.result.winner,1);
+  assert.equal(g.totals.join(','),'17,17');
+  assert.equal(draw(g),false);
+  assert.deepEqual(Array.from(g.totals),[17,17]);
+
+  const matching=trainDeal();
+  matching.hands=[[[0,1]],[[1,2]]];
+  matching.bag=[[5,6]];
+  assert.ok(draw(matching));
+  assert.equal(matching.turn,0);
+  assert.ok(!matching.marked[0]);
+  assert.equal(draw(matching),false);
+  assert.equal(options(matching).length,2);
+});
+
+test('a newly opened train can prevent a false block, then a true block scores both hands',()=>{
+  const g=trainDeal();
+  g.bag=[];
+  g.tracks[1]=[[6,3]];
+  g.hands=[[[1,3],[2,2]],[[4,4]]];
+  assert.ok(draw(g));
+  assert.ok(draw(g));
+  assert.ok(!g.result);
+  assert.ok(place(g,{i:0,side:1}));
+  assert.ok(draw(g));
+  assert.ok(draw(g));
+  assert.ok(g.result.blocked);
+  assert.equal(g.totals.join(','),'4,8');
+  assert.equal(g.result.winner,0);
+});
+
+test('Mexican Train conserves all 28 stones and scores all seven rounds across seeded matches',()=>{
+  for(let seed=1;seed<=20;seed++) {
+    const rand=rng(seed*77);
+    let totals=[0,0];
+    for(let engine=6;engine>=0;engine--) {
+      const g=trainDeal(engine,totals,rand);
+      assert.ok(valid(g));
+      assert.equal(g.bag.length,13);
+      assert.equal(g.line[0].join(','),engine+','+engine);
+      for(let k=0;!g.result;k++) {
+        assert.ok(k<100);
+        const before=JSON.stringify(g);
+        const m=choose(g,seed<=3 && !!g.turn,rand);
+        assert.equal(JSON.stringify(g),before,'planning must not play any moves');
+        assert.ok(m?place(g,m):draw(g));
+        assert.ok(valid(g));
+        if(k%4===0) {
+          const l=layout(390,844,g,0);
+          assert.equal(l.targets.length,3);
+          assert.ok(l.board.every(p=>p.x-p.s*.5>0 && p.x<390 && p.y>l.top && p.y<l.hint));
+          assert.equal(l.board.length+l.rails.reduce((a,t)=>a+t.hidden,0),1+g.tracks.flat().length);
+        }
+      }
+      totals=totals.map((n,i)=>n+pips(g.hands[i]));
+      assert.equal(g.totals.join(','),totals.join(','));
+      assert.ok(valid(JSON.parse(JSON.stringify(g))));
+    }
+  }
+});
+
+test('train saves reject malformed tracks, markers, scores and cover targets',()=>{
+  for(const data of [{marked:[]},{totals:[0,-1]},{cover:0},{tracks:[[],null,[]]},{line:[[6,5]]}])
+    assert.equal(valid({...trainDeal(),...data}),false);
 });
