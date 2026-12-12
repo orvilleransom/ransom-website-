@@ -7,6 +7,8 @@ const pack=b=>({...b,left:b.left===Infinity?-1:b.left});
 const alive=p=>p.ball&&!p.ball.sunk&&p.ball.left!==0&&!p.pass;
 // Guest ranks use five tiers. A team always has two human seats and two server-run opponents.
 const tier=n=>Number.isInteger(n)&&n>=0&&n<=4?n:0;
+// Players share a cosmetic index only. No balance or inventory is sent to the room.
+const designIndex=value=>Number.isInteger(value)&&value>=0&&value<36?value:0;
 const team=r=>r.mode==='team';
 const race=r=>r.mode==='race';
 const roster=r=>[...r.players,...(r.bots||[])];
@@ -16,7 +18,9 @@ function pairBots(r,reroll=false){
   const rank=Math.round(r.players.reduce((sum,p)=>sum+p.rank,0)/r.players.length);
   if(reroll||!r.bots){
     const skins=[3,4,5,6,7,8,9,10];
+    const designs=Array.from({length:35},(_,i)=>i+1);
     r.bots=[2,3].map(seat=>({seat,cpu:true,ready:true,ball:null,
+      design:designs.splice(Math.floor(Math.random()*designs.length),1)[0],
       skin:skins.splice(Math.floor(Math.random()*skins.length),1)[0]}));
   }
   for(const p of r.bots)p.rank=rank;
@@ -152,7 +156,7 @@ export function roomService(physics,store,clock=Date.now){
       if(!['classic','team','race'].includes(mode)||mode==='team'&&d.size!==2)return fail('Team Play needs two players.');
       const options={};
       for(const name of ['exact','stars','rainbow','extra'])options[name]=d.options?.[name]!==false;
-      const host=makePlayer(0,key,now);host.rank=tier(d.rank);
+      const host=makePlayer(0,key,now);host.rank=tier(d.rank);host.design=designIndex(d.design);
       for(let attempt=0;attempt<5;attempt++){
         const code=String(100000+crypto.getRandomValues(new Uint32Array(1))[0]%900000);
         const room={code,mode,seq:1,phase:'lobby',size:d.size,level:d.level,options,host:0,turn:null,deadline:0,
@@ -192,7 +196,7 @@ export function roomService(physics,store,clock=Date.now){
       if(!me){
         if(r.phase!=='lobby'||r.players.length>=r.size)return fail('This room is full or already playing.',409);
         me=makePlayer([0,1,2].find(i=>!r.players.some(p=>p.seat===i)),key,now);
-        me.rank=tier(d.rank);
+        me.rank=tier(d.rank);me.design=designIndex(d.design);
         for(const p of r.players)p.ready=false;
         r.players.push(me);r.players.sort((a,b)=>a.seat-b.seat);pairBots(r);changed=true;
       }
@@ -204,6 +208,7 @@ export function roomService(physics,store,clock=Date.now){
           if(me.ready!==d.ready){
             me.ready=d.ready;changed=true;
             if(d.rank!==undefined)me.rank=tier(d.rank);
+            if(d.design!==undefined)me.design=designIndex(d.design);
             pairBots(r);
           }
           if(r.players.every(p=>p.ready)){

@@ -219,3 +219,22 @@ test('a race can tie, expire or end with no finishers',async()=>{
   for(let i=0;i<5;i++){c.advance(20000);await c.request(1,'sync');await c.request(2,'sync')}
   assert.equal((await c.request(1,'sync')).phase,'results');
 });
+
+test('ball choices are shared in the room, validated and retained on rejoin and during shots',async()=>{
+  const {request}=setup();
+  const first=await request(1,'create',{mode:'team',level:1,size:2,rank:2,design:35});
+  assert.equal(first.players[0].design,35);
+  assert.ok(first.bots.every(p=>p.design>0&&p.design<36));
+  assert.notEqual(first.bots[0].design,first.bots[1].design);
+  const joined=await request(2,'join',{design:99});
+  assert.equal(joined.players[1].design,0);
+  await request(2,'ready',{ready:true,design:11});
+  await request(1,'ready',{ready:true,design:35});
+  const state=await request(1,'join',{design:5});
+  assert.deepEqual(state.players.map(p=>p.design),[35,11]);
+  const shot=await request(1,'putt',{x:580,y:0,design:1});
+  assert.equal(shot.players[0].design,35);
+  assert.equal(shot.players[0].ball.score,3);
+  assert.equal(shot.players[0].ball.sunk,true);
+  assert.doesNotMatch(JSON.stringify(shot),/balance|owned/);
+});

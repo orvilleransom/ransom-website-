@@ -125,3 +125,65 @@ test('exact aim is deterministic and the alternative varies direction and power 
   const full=releasedShot({x:MAX,y:0},false,()=>1);
   assert.ok(Math.hypot(full.x,full.y)<=MAX+.001);
 });
+
+const catalog=runInNewContext(page.split('// STAR PUTT COLLECTION')[1].split('// END STAR PUTT COLLECTION')[0]+
+  ';({designs,tiers,prices,newCollection,readCollection,equip,creditMatch})');
+test('36 original designs from the supplied sheet use the given order and increasing prices',()=>{
+  const {designs,tiers,prices}=catalog;
+  assert.equal(designs.length,36);assert.equal(new Set(designs).size,36);
+  assert.equal(tiers.length,6);assert.equal(prices.length,designs.length);
+  assert.equal(designs[0],'Classic White');assert.equal(prices[0],0);
+  assert.equal(designs[1],'Wildfire');assert.equal(prices[1],100);
+  assert.equal(designs[35],'Neon Hive');assert.equal(prices[35],5000);
+  assert.ok(prices.every((p,i)=>!i||p>prices[i-1]));
+  const sheet=page.match(/id="ball-sheet"[^>]+base64,([A-Za-z0-9+/=]+)/);
+  assert.ok(sheet);
+  const webp=Buffer.from(sheet[1],'base64');
+  assert.equal(webp.subarray(8,12).toString(),'WEBP');
+  assert.equal(webp.readUInt16LE(26)&16383,1254);
+  assert.equal(webp.readUInt16LE(28)&16383,1254);
+});
+test('credit existing best scores once, preserve rank and require enough balance to buy',()=>{
+  const {readCollection,equip}=catalog;
+  const old={best:{1:13,2:3},onlineBest:{2:13}};
+  const state=readCollection(null,old);
+  assert.equal(state.balance,29);
+  for(const id of [-1,1,35,36,0.5,'1'])assert.equal(equip(state,id),false);
+  assert.equal(state.owned.length,1);assert.equal(state.equipped,0);
+  state.balance+=71;
+  assert.ok(equip(state,1));assert.equal(state.balance,0);
+  const next=readCollection(JSON.stringify(state),old);
+  assert.equal(next.balance,0);assert.equal(next.equipped,1);
+  assert.ok(equip(next,0));assert.ok(equip(next,1));
+  assert.equal(next.balance,0);assert.equal(next.owned.length,2);
+  assert.equal(old.best[1],13);assert.equal(old.onlineBest[2],13);
+});
+test('every design can be bought once and freely re-equipped in any order',()=>{
+  const {newCollection,equip,prices}=catalog;
+  const state=newCollection({});
+  state.balance=prices.reduce((a,b)=>a+b,0);
+  for(let i=35;i>=0;i--){
+    const old=state.balance;
+    assert.ok(equip(state,i));assert.equal(state.balance,old-prices[i]);
+    assert.ok(equip(state,i));assert.equal(state.balance,old-prices[i]);
+  }
+  assert.equal(state.balance,0);assert.equal(state.owned.length,36);
+  assert.ok(equip(state,35));assert.equal(state.equipped,35);
+});
+test('only your own stars pay out, with no duplicates after a sync or reload',()=>{
+  const {creditMatch,newCollection,readCollection}=catalog;
+  let state=newCollection({});
+  const room={code:'123456',match:1,startAt:99221,me:1,players:[
+    {seat:0,ball:{score:13}},{seat:1,ball:{score:0}}]};
+  assert.equal(creditMatch(state,room),0);
+  room.players[1].ball.score=3;
+  assert.equal(creditMatch(state,room),3);
+  state=readCollection(JSON.stringify(state),{});
+  assert.equal(creditMatch(state,room),0);
+  room.players[1].ball.score=13;
+  assert.equal(creditMatch(state,room),10);
+  assert.equal(state.balance,13);
+  room.match++;room.startAt+=1000;
+  assert.equal(creditMatch(state,room),13);
+  assert.equal(state.balance,26);
+});
