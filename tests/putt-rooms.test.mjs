@@ -2,10 +2,10 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {runInNewContext} from 'node:vm';
-import {roomService} from '../server/putt-rooms.mjs';
+import {roomService,planPutt} from '../server/putt-rooms.mjs';
 const page=readFileSync(new URL('../index.html',import.meta.url),'utf8');
 const engine=page.split('// STAR PUTT ENGINE')[1].split('// Draw static scenery')[0];
-const physics=runInNewContext(engine+';({course,round,advance,strike,MAX,releasedShot})');
+const physics=runInNewContext(engine+';({course,round,advance,strike,MAX,releasedShot,seeded})');
 const origin='https://ransommccauley.com';
 function setup(){
   let row=null,now=Date.now(),revision=0;
@@ -19,7 +19,7 @@ function setup(){
   let code='',snapshot;
   const request=async (id,action,extra={},status=200)=>{
     const secret=String(id).repeat(64);
-    const body={code,secret,action,seq:snapshot?.seq,match:snapshot?.match,...extra};
+    const body={v:2,code,secret,action,seq:snapshot?.seq,match:snapshot?.match,...extra};
     const res=await handle(new Request('https://project.invalid',{method:'POST',headers:{origin,'Content-Type':'application/json'},body:JSON.stringify(body)}));
     const data=await res.json();
     assert.equal(res.status,status,action+' '+data.error);
@@ -104,4 +104,118 @@ test('room settings and shot limits apply to both golfers. Only the custom domai
   const end=await request(1,'sync');
   assert.equal(end.phase,'results');
   assert.ok(end.players.every(p=>!p.ball.stars&&p.ball.left===0&&p.ball.hits===3));
+});
+
+test('team opponents average both ranks, take alternating turns and cannot be played by a guest',async()=>{
+  const {advance,request}=setup();
+  await request(1,'create',{mode:'team',level:1,size:3},400);
+  await request(1,'create',{mode:'team',level:1,size:2,rank:1});
+  await request(2,'join',{v:1},409);
+  const paired=await request(2,'join',{rank:3});
+  assert.equal(paired.teamRank,2);
+  assert.deepEqual(paired.bots.map(p=>p.rank),[2,2]);
+  assert.notEqual(paired.bots[0].skin,paired.bots[1].skin);
+  await request(3,'join',{},409);
+  await request(1,'ready',{ready:true});
+  await request(2,'ready',{ready:true});
+  const first=await request(1,'putt',{x:580,y:0});
+  assert.equal(first.turn,2);
+  assert.equal((await request(2,'putt',{x:580,y:0})).seq,first.seq);
+  advance(2500);
+  const [one,two]=await Promise.all([request(1,'sync'),request(2,'sync')]);
+  assert.deepEqual(one.bots,two.bots);
+  assert.equal(one.bots[0].ball.hits,1);
+  assert.equal(one.turn,1);
+  let state=await request(2,'putt',{x:580,y:0});
+  assert.equal(state.turn,3);
+  for(let i=0;i<16&&state.phase==='playing';i++){
+    advance(2500);state=await request(1,'sync');
+  }
+  assert.equal(state.phase,'results');
+  assert.equal(state.teams.friends.finished,2);
+  assert.equal(state.teams.friends.points,6);
+  assert.ok(['tie','friends'].includes(state.teams.winner));
+  assert.ok(state.bots.every(p=>p.ball.hits>0));
+  const again=await request(1,'again');
+  assert.equal(again.mode,'team');assert.ok(again.bots.every(p=>!p.ball));
+  await request(1,'ready',{ready:true,rank:3});
+  const replay=await request(2,'ready',{ready:true,rank:4});
+  assert.equal(replay.teamRank,4);
+  await request(2,'leave');
+  assert.equal((await request(1,'sync')).phase,'closed');
+});
+test('CPU plans legal shots across all courses and gets more accurate as the team improves',()=>{
+  const counts=[];
+  for(const rank of [0,4]){
+    const rng=physics.seeded(5123);
+    let finished=0,shots=0;
+    for(let i=1;i<=100;i++){
+      const c=physics.course(i),ball=physics.round(c),cpu={ball,rank};
+      while(!ball.sunk&&ball.left&&ball.hits<30){
+        const {x,y}=planPutt(physics,c,cpu,rng);
+        assert.ok(Math.hypot(x,y)<=physics.MAX+.001);
+        assert.ok(physics.strike(ball,x,y));
+        while(ball.vx||ball.vy)physics.advance(c,ball);
+      }
+      if(ball.sunk)finished++;
+      shots+=ball.hits;
+    }
+    counts.push({finished,shots});
+  }
+  assert.ok(counts[0].finished>40&&counts[1].finished>95);
+  assert.ok(counts[1].finished>counts[0].finished&&counts[1].shots<counts[0].shots);
+});
+async function startRace(size=2){
+  const api=setup(),{request}=api;
+  await request(1,'create',{mode:'race',size,level:1});
+  for(let i=2;i<=size;i++)await request(i,'join');
+  let r;
+  for(let i=1;i<=size;i++)r=await request(i,'ready',{ready:true});
+  assert.equal(r.startAt-r.serverTime,5000);assert.equal(r.turn,null);
+  return {...api,initial:r};
+}
+test('race is simultaneous with a shared start and separate stroke counters for retries',async()=>{
+  const {advance,request,initial}=await startRace(3);
+  const shot={x:250,y:0,hits:0,seq:initial.seq};
+  assert.equal((await request(1,'putt',shot)).players[0].ball.hits,0);
+  advance(5000);
+  await Promise.all([request(1,'putt',shot),request(2,'putt',shot)]);
+  const three=await request(3,'putt',shot);
+  assert.deepEqual(three.players.map(p=>p.ball.hits),[1,1,1]);
+  assert.equal((await request(2,'putt',{...shot,hits:1})).seq,three.seq);
+  advance(1700);
+  assert.equal((await request(2,'putt',shot)).seq,three.seq);
+  await request(2,'putt',{x:332,y:0,hits:1});
+  advance(1400);
+  const end=await request(1,'sync');
+  assert.equal(end.phase,'results');assert.deepEqual(end.winners,[1]);
+  assert.equal((await request(1,'putt',{x:332,y:0,hits:1})).players[0].ball.hits,1);
+  const next=await request(1,'next');
+  assert.equal(next.mode,'race');assert.equal(next.winners,undefined);assert.equal(next.startAt,undefined);
+  assert.ok(next.players.every(p=>!p.motion&&!p.stopAt));
+});
+test('race winner is decided by cup arrival, even when a longer shot was submitted first',async()=>{
+  const {request,advance}=await startRace();
+  advance(5000);await request(2,'putt',{hits:0,x:530,y:0});
+  advance(1700);const long=await request(1,'putt',{hits:0,x:580,y:0});
+  assert.equal(long.phase,'playing');
+  advance(100);const short=await request(2,'putt',{hits:1,x:51,y:0});
+  assert.ok(short.players[1].stopAt<short.players[0].stopAt);
+  advance(500);
+  const end=await request(1,'sync');
+  assert.deepEqual(end.winners,[1]);
+  assert.ok(end.finishTime>1800&&end.finishTime<2300);
+});
+test('a race can tie, expire or end with no finishers',async()=>{
+  const a=await startRace();
+  a.advance(5300);
+  for(const i of [1,2])await a.request(i,'putt',{hits:0,x:580,y:0});
+  a.advance(1500);assert.deepEqual((await a.request(1,'sync')).winners,[0,1]);
+  const b=await startRace();
+  b.advance(6000);
+  for(const i of [1,2])await b.request(i,'pass',{hits:0});
+  assert.deepEqual((await b.request(2,'sync')).winners,[]);
+  const c=await startRace();
+  for(let i=0;i<5;i++){c.advance(20000);await c.request(1,'sync');await c.request(2,'sync')}
+  assert.equal((await c.request(1,'sync')).phase,'results');
 });
