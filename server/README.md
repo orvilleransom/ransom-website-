@@ -30,3 +30,11 @@ Run `node --experimental-strip-types --test server/handler.test.mjs` with Node 2
 Apply `domino-rooms.sql` once in the same project as Star Putt. Run `node server/domino-bundle.mjs` and deploy its output as `index.ts` in the `domino-rooms` Edge Function. Redeploy whenever the shared Domino rules change. Guest access uses a six-digit room invitation and a per-tab seat secret, with JWT verification off. The database RPC only accepts the service role. The browser receives its own hand, the public table and counts. Both players must request the next deal.
 
 The function accepts the production site origin. Each player can resume in the same tab for three minutes after their last heartbeat. Leaving closes both seats. Inactive room data expires after 15 minutes and a scheduled cleanup runs every ten minutes. The room never stores account details. Run `npm test` for the server and rules tests.
+
+## Full songs in Drip Cat
+
+Deploy `suno-index.ts` as the entry point with `suno.ts` in the separate Supabase function named `ransom-suno`. Its own authentication uses a public OAuth client with PKCE, so gateway JWT verification is off for this function. The registered redirect is exactly https://ransommccauley.com/. Keep the public client ID in sync in `index.html` and `suno.ts`. If changing domains, register a new redirect with the provider and update the exact origin in both places.
+
+An encrypted session stays in page memory for at most 30 minutes. Only creation and progress checks for the returned clips go through MCP. Never log request bodies or send authentication tickets to the chat database. A request uses the visitor’s own credits. The bridge makes no purchases, downloads or public posts. Songs remain hosted by Suno. Local song records and conversation references stay in this browser, separated by site username. Guests on a shared browser use the same guest space.
+
+Run `npm test` with Node 24. The music connection tests mock the provider and spend no credits.
