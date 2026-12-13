@@ -4,8 +4,11 @@ import {readFileSync} from 'node:fs';
 import {JSDOM} from 'jsdom';
 
 const html=readFileSync(new URL('../index.html',import.meta.url),'utf8');
-const runtime=[...html.matchAll(/<script>([\\s\\S]*?)<\\/script>/g)]
-  .find(match=>match[1].includes('secret-santa-rooms'))?.[1];
+const marker="const api='https://ctixeuwreaafpzqibjtt.supabase.co/functions/v1/secret-santa-rooms'";
+const markerAt=html.indexOf(marker);
+const runtimeStart=html.lastIndexOf('<script>',markerAt);
+const runtimeEnd=html.indexOf('</script>',markerAt);
+const runtime=runtimeStart>=0&&runtimeEnd>runtimeStart?html.slice(runtimeStart+8,runtimeEnd):'';
 
 function openInvite(url){
   const dom=new JSDOM(`
@@ -32,8 +35,8 @@ function openInvite(url){
 }
 
 test('Ransom Games list links directly to the Secret Santa page',()=>{
-  assert.match(html,/href="#secret-santa"[^>]*aria-label="Play Secret Santa"/);
-  assert.match(html,/<section class="page" id="secret-santa">/);
+  assert.ok(html.includes('<a aria-label="Play Secret Santa" class="game" href="#secret-santa">'));
+  assert.ok(html.includes('<section class="page" id="secret-santa">'));
   assert.ok(runtime,'Secret Santa browser runtime is included in the one-file site');
 });
 
