@@ -42,3 +42,7 @@ Remembering a connection is opt-in on trusted browsers. This requests offline ac
 Only creation and progress checks for the returned clips go through MCP. Never log request bodies or send authentication tickets to the chat database. A request uses the connected account’s credits. The bridge makes no purchases, downloads or public posts. Songs remain hosted by Suno. Local song records and conversation references stay in this browser, separated by site username. Guests on a shared browser use the same guest space.
 
 Run `npm test` with Node 24. The music connection tests mock the provider and spend no credits.
+
+## Secret Santa multiplayer
+
+Apply `secret-santa-rooms.sql` in the same Supabase project after `contact.sql` has created the private `ransom_site` schema. Run `node server/secret-santa-bundle.mjs` and deploy its output as the `secret-santa-rooms` Edge Function with gateway JWT verification off. The function uses the existing `SUPABASE_URL` and service-role secret. It accepts only `https://ransommccauley.com` as its browser origin. Room state expires after 20 minutes and contains hashed per-tab seat keys, player display names, assignments and guesses. The browser never receives another player's gift choice or the giver mapping before the reveal. Rooms support three or four players. Run `node --test tests/secret-santa-rooms.test.mjs` to test the room flow without live credentials.
