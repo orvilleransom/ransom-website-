@@ -103,3 +103,53 @@ test('switching to a hidden tab stops capture and cancels voice chat',async t=>{
  assert.equal(a.instances[0].aborted,true);assert.equal(a.$('cat-talk').getAttribute('aria-pressed'),'false');
  assert.match(a.$('cat-note').textContent,/paused/);
 });
+
+// These exercise the same local chat runtime as voice dictation, with no model download.
+test('Images exposes the template and trend galleries and filters across them',t=>{
+ const {$,w}=app(t);
+ $('dcImages').click();
+ assert.equal($('dcCards').children.length,16);
+ const labels=()=>Array.from($('dcCards').children,b=>b.textContent);
+ assert.ok(labels().includes('Interior design'));
+ $('dcTabs').children[1].click();
+ assert.equal(new Set(labels()).size,42);
+ for(const style of ['Anime','Blueprint poster','Underwater','3D toy','Anime reaction GIF','16-bit arcade'])assert.ok(labels().includes(style));
+ $('dcFilter').value='blueprints';$('dcFilter').dispatchEvent(new w.Event('input'));
+ assert.deepEqual(labels(),['Blueprint poster']);
+ $('dcCards').firstChild.click();
+ assert.equal($('dcStyle').textContent,'Blueprint poster');
+ assert.equal($('dcEditor').hidden,false);
+ $('dcExit').click();
+ $('cat-input').value='Draw an anime cat';$('cat-send').click();
+ assert.equal($('dcStyle').textContent,'Anime');
+ assert.equal($('artPrompt').value,'Draw an anime cat');
+});
+test('saved preferences follow new chats and can be forgotten, and search reads full turns',async t=>{
+ const {$,w}=app(t);
+ const ask=async text=>{$('cat-input').value=text;$('cat-send').click();await tick()};
+ await ask('Remember that my favorite color is violet');
+ await ask('11 times 7');
+ $('dcNew').click();assert.doesNotMatch($('cat-log').textContent,/violet/);
+ await ask('What is my favorite color?');
+ assert.match($('cat-log').textContent,/violet/);
+ assert.equal($('dcList').children.length,2);
+ $('dcFind').value='77';$('dcFind').dispatchEvent(new w.Event('input'));
+ assert.equal($('dcList').children.length,1);
+ $('dcList').querySelector('button').click();
+ assert.match($('cat-log').textContent,/11 times 7/);
+ $('dcMemory').click();$('dcNotes').querySelector('button:last-child').click();$('dcNew').click();
+ await ask('What do you remember?');
+ assert.match($('cat-log').textContent,/No saved notes/);
+});
+test('direct images link and blocked storage still allow temporary chats',async t=>{
+ const {$,w}=app(t);
+ w.location.hash='#images';await tick();
+ assert.equal($('abilities').open,true);$('dcExit').click();
+ const change=async user=>{w.document.dispatchEvent(new w.CustomEvent('drip-account',{detail:user}));await tick()};
+ await change('One');assert.match($('dcWarning').textContent,/Storage unavailable/);
+ $('cat-input').value='Remember that I like otters';$('cat-send').click();await tick();
+ assert.match($('cat-log').textContent,/otters/);
+ await change('Two');
+ assert.doesNotMatch($('cat-log').textContent,/otters/);assert.doesNotMatch($('dcList').textContent,/otters/);
+ $('dcMemory').click();assert.doesNotMatch($('dcNotes').textContent,/otters/);
+});
