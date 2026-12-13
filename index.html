@@ -6603,6 +6603,10 @@ navigate()
  <p>Say “Remember that I like blue bikes” or save a note here. Ask “What did I say about bikes?” to search past chats in this space. You can also say “Forget my favorite color.” Keep private details out.</p>
  <form id="dcNoteForm" class="dcLine"><input id="dcNote" maxlength="280" required placeholder="What should I remember?" aria-label="New memory"><button class="dcPrimary">Save</button></form>
  <div id="dcNotes"></div>
+ <h3>Image models</h3>
+ <p>Downloads are shared across accounts in this browser. You can remove a model and keep your chats, photos and videos.</p>
+ <button id="dcCheckModels">Check downloads</button>
+ <div id="dcModelFiles" role="status"></div>
  <h3>Manage this space</h3>
  <div class="dcButtons"><button id="dcBackup">Download chats &amp; notes</button><button id="dcClear">Clear this space</button></div>
 </div>
@@ -6614,7 +6618,9 @@ navigate()
   <p>Try “a fox on a beach” for a day-to-night story. Or write one scene per line. The instant illustrator draws animals and scenery.</p>
   <textarea rows="3" maxlength="500" id="dcScenes" aria-label="Describe video scenes" placeholder="A fox on a beach&#10;A fox in the snowy mountains&#10;A fox under the stars"></textarea>
   <button id="dcStoryboard">Draw scenes</button>
-  <p>For new subjects, generate AI stills from your description and animate them together. Replaces the selection. About 1.8 GB the first time. Use a computer with Wi-Fi.</p>
+  <label>AI scene model<select id="dcSceneModel"></select></label>
+  <p id="dcSceneInfo"></p>
+  <p>Generates one picture per scene and replaces the selection. Use Wi-Fi for the first download. Your descriptions stay on this device.</p>
   <button id="dcSceneAI">Use local AI for scenes</button>
  </details>
  <form id="dcMovieForm">
@@ -6749,8 +6755,8 @@ body:has(#cat-open:checked){overflow:hidden}
 #cat-window .dcPane h2{font:700 30px system-ui;letter-spacing:-.7px;text-transform:none;margin:10px 0}
 #cat-window .dcPane h3{font:650 20px system-ui;margin:26px 0 10px}
 #cat-window .dcPane p,#dcViewer p,#abilities #dcOriginal p{font:15px/1.55 system-ui;color:#c0c0c7;overflow-wrap:anywhere;margin:8px 0 16px}
-#dcNotes .dcLine{border-bottom:1px solid var(--dc-edge);padding:10px 0}
-#dcNotes span{flex:1;overflow-wrap:anywhere}
+#dcNotes .dcLine,#dcModelFiles .dcLine{border-bottom:1px solid var(--dc-edge);padding:10px 0}
+#dcNotes span,#dcModelFiles span{flex:1;overflow-wrap:anywhere}
 #dcRecall{width:20px;height:20px;accent-color:#ff4952}
 #dcLoading{position:fixed;inset:0;background:#101012;display:grid;place-items:center;z-index:10;color:white}
 #dcSide .dcSearch input::placeholder,#abilities #dcFilter::placeholder{color:#bdbdc7;opacity:1}
@@ -6817,7 +6823,34 @@ body:has(#cat-open:checked){overflow:hidden}
 #abilities #artActions button{flex:1;min-width:95px}
 #abilities #artMsg{min-height:0}
 #abilities #artMsg:empty{display:none}
+#abilities #dcLoadBar{width:100%;height:8px;accent-color:#c3eb0a;margin:0 0 12px}
 #abilities #artOptions .box{margin:10px 0}
+#abilities #dcAiBox{background:none;padding:0}
+#abilities #dcModelChoices{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(6px,2vw,12px);margin:0;padding:0;border:none;min-width:0}
+#abilities #dcModelChoices label{position:relative;cursor:pointer;border-radius:16px;background:#252528;min-width:0;margin:0;padding:4px 4px 10px;text-align:center;color:#f4f4f4;border:2px solid transparent}
+#abilities #dcModelChoices label:has(input:checked){border-color:#c3eb0a;background:#2e3420}
+#abilities #dcModelChoices label:has(input:focus-visible){outline:2px solid white;outline-offset:2px}
+#abilities #dcModelChoices input{position:absolute;top:5px;right:5px;width:18px;height:18px;margin:0;cursor:pointer;box-shadow:0 1px 4px #0006;border-radius:50%}
+#abilities #dcModelChoices img{display:block;width:100%;aspect-ratio:1;object-fit:cover;border-radius:10px}
+#abilities #dcModelChoices strong{display:block;font:650 15px system-ui;letter-spacing:0;margin:8px 0 1px}
+#abilities #dcModelChoices small{display:block;font:500 clamp(11px,3.2vw,13px)/1.45 system-ui;letter-spacing:0;color:#d8d8dd;overflow-wrap:anywhere}
+#abilities #dcModelChoices input:checked~strong{color:#d6f67b}
+#abilities #dcAiBox p{line-height:1.4}
+#abilities #dcModelInfo{min-height:2.8em}
+.dcCredit{display:block;margin-top:6px;font:500 13px/1.5 system-ui;color:#eee}
+.dcCredit a{color:inherit;text-decoration:underline;text-underline-offset:2px}
+#abilities #artConfirm{padding:10px 14px 14px;border-radius:16px;background:#252528}
+#abilities #artConfirm button{width:100%}
+#abilities #dcAiBox:has(#artConfirm:not([hidden])) #localArt{display:none}
+#abilities #artConfirm .bar{flex-wrap:nowrap}
+#abilities #artConfirm #dcModelCancel{width:auto;white-space:nowrap}
+#abilities #dcEditor:not(.withPhoto) #dcInstant{display:grid;grid-template-columns:1fr auto;gap:0 10px;align-items:center;margin-bottom:18px}
+#abilities #dcEditor:not(.withPhoto) #dcInstant h3{font-size:16px;margin:0}
+#abilities #dcEditor:not(.withPhoto) #dcInstant p{margin:4px 0 0;line-height:1.35;font-size:13px}
+#abilities #dcEditor:not(.withPhoto) #instantArt{grid-row:1/3;grid-column:2;background:#414147;color:#fff}
+#abilities #dcEditor:not(.withPhoto) #artPrompt{min-height:70px}
+#dcFromText #dcSceneModel{display:block;margin:8px 0 10px;box-sizing:border-box}
+#dcSceneAI{margin-top:4px}
 #abilities .bright{background:#e93139;color:#fff}
 .dcGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(178px,1fr));gap:15px}
 .dcGrid p{grid-column:1/-1}
@@ -6910,6 +6943,7 @@ body:has(#cat-open:checked){overflow:hidden}
 <h3 id="dcHeading">What should I draw?</h3>
 <textarea id="artPrompt" aria-label="Picture description" maxlength="450" placeholder="A red fox exploring a snowy forest at sunset"></textarea>
 <p id="artMsg" role="status"></p>
+<progress id="dcLoadBar" hidden max="100" aria-label="Image model progress"></progress>
 <canvas width="512" height="512" id="artImage" hidden></canvas>
 <div id="dcCompare" hidden>
 <label id="dcStrength">Style strength · <output id="dcPower">80%</output><input id="dcIntensity" type="range" min="0" max="100" value="80"></label>
@@ -6917,10 +6951,20 @@ body:has(#cat-open:checked){overflow:hidden}
 </div>
 <img id="dcGif" alt="Animated reaction" hidden><div id="artActions" hidden class="bar"><button id="dcToVideo">Add to video</button><button id="artSave">Save PNG</button><button id="artAgain">Remix</button><button id="artUse" class="bright">Use in chat</button><button style="width:100%" id="artAvatar">Make this my avatar</button><button style="width:100%" id="artToModel">Make 3D</button></div>
 <div id="artOptions">
-<div class="box"><h3 id="dcInstantName">Instant illustration</h3><p id="dcExplain">Build a scene with characters, mountains, trees, snow, stars or a beach. No download.</p><button id="instantArt" class="bright">Draw now</button></div>
-<div class="box" id="dcAiBox"><h3>AI picture</h3><p>Draw from a full description with SDXS. About 1.8 GB on first use. Best on a computer with plenty of memory. Older phones may run out of memory. Results can be unpredictable.</p><button id="localArt">Use local image AI</button></div>
+<div class="box" id="dcInstant"><h3 id="dcInstantName">Instant illustration</h3><p id="dcExplain">Build a scene with characters, mountains, trees, snow, stars or a beach. No download.</p><button id="instantArt" class="bright">Draw now</button></div>
+<div class="box" id="dcAiBox">
+ <h3 id="dcModelHeading">Choose an image model</h3>
+ <div id="dcModelChoices" role="radiogroup" aria-labelledby="dcModelHeading" aria-describedby="dcModelInfo"></div>
+ <p id="dcModelInfo" aria-live="polite"></p>
+ <button id="localArt" class="bright">Use local image AI</button>
+ <div id="artConfirm" hidden>
+  <template id="dcTurboCredit"><span class="dcCredit">Powered by Stability AI · <a href="https://huggingface.co/stabilityai/sd-turbo/resolve/b261bac6fd2cf515557d5d0707481eafa0485ec2/LICENSE.md?download=true" target="_blank" rel="noopener noreferrer">License</a> · <a href="data:text/plain;charset=utf-8,SD-Turbo%0AThis%20Stability%20AI%20Model%20is%20licensed%20under%20the%20Stability%20AI%20Community%20License%2C%20Copyright%20%C2%A9%20Stability%20AI%20Ltd.%20All%20Rights%20Reserved%0Ahttps%3A//huggingface.co/stabilityai/sd-turbo/resolve/b261bac6fd2cf515557d5d0707481eafa0485ec2/LICENSE.md%3Fdownload%3Dtrue%0A%0APreview%20decoder%20%C2%B7%20TAESD%0ACopyright%20%28c%29%202023%20Ollin%20Boer%20Bohan%0Ahttps%3A//github.com/madebyollin/taesd/blob/main/LICENSE%0A" download="Notice.txt">Notice</a></span></template>
+  <p id="dcModelSize"></p>
+  <p>Use Wi-Fi. Files come from Hugging Face and jsDelivr. Your description stays on this device. Your browser may download the files again if it clears its cache.</p>
+  <div class="bar"><button id="dcModelCancel">Not now</button><button id="artGo" class="bright">Load model &amp; draw</button></div>
+ </div>
 </div>
-<div id="artConfirm" hidden><p>Use Wi-Fi. Model files come from Hugging Face and jsDelivr. Your description stays on this device. Your browser may need to download the files again if storage runs low.</p><button id="artGo" class="bright">Load model &amp; draw</button></div>
+</div>
 <button id="artStop" hidden>Cancel</button></div>
 </div>
 <div id="talkTab" hidden>
@@ -7916,7 +7960,7 @@ function createRansomMicrophone({context, status, changed, setup, transcript, fa
     }
   }
   const artPrompt=$('artPrompt'),imageCanvas=$('artImage'),artMsg=$('artMsg');
-  let painter=null,artKind='',artTitle='',artStyle='Storybook',paintID=0,artTimer;
+  let painter=null,artKind='',artTitle='',artStyle='Storybook',paintID=0;
   // One on-device workspace per verified username, plus a shared guest space.
   const dcIcons={
     new:'M12 5v14M5 12h14',menu:'M3 6h18M3 12h13M3 18h18',
@@ -8394,7 +8438,7 @@ function createRansomMicrophone({context, status, changed, setup, transcript, fa
     artPrompt.placeholder=photo?'Optional caption':'A red fox exploring a snowy forest at sunset';
     $('dcAiBox').hidden=!!photo;$('instantArt').textContent=photo?'Apply style':'Draw now';
     $('dcInstantName').textContent=photo?'Photo effect':'Instant illustration';
-    $('dcExplain').textContent=photo?'Applies a local filter or layout. Some styles look different from the AI examples.':'Quick scene with animals, mountains, trees or a beach. For other subjects, use image AI.';
+    $('dcExplain').textContent=photo?'Applies a local filter or layout. Some styles look different from the AI examples.':'Animals and landscapes. No download.';
     artPrompt.oninput();
     if(photo){
       $('dcCutSource').src=photo.src;
@@ -8413,10 +8457,11 @@ function createRansomMicrophone({context, status, changed, setup, transcript, fa
     artPrompt.oninput()
   }
   function openImages(){
-    if(job||recording)return;
+    if(job||recording||painter||photoJob)return;
     resetImages();browse('templates')
   }
   function startPicture(q){
+    if(painter)return;
     if(!q)return openImages();
     const item=latestPhoto();
     if(item&&/\b(this|it|him|her|that|my (?:photo|picture|image)|attached)\b/i.test(q.replace(/\bmake it look like\b/i,'it'))){
@@ -8430,7 +8475,7 @@ function createRansomMicrophone({context, status, changed, setup, transcript, fa
   $('dcBack').onclick=()=>{if($('dcGallery').hidden){stopPainter();browse(gallery)}else closeStudio()};
   $('dcTabs').onclick=e=>{if(e.target.dataset.gallery)browse(e.target.dataset.gallery)};
   $('dcFilter').oninput=showCards;
-  $('dcStyle').onclick=()=>browse('trending');
+  $('dcStyle').onclick=()=>{stopPainter();browse('trending')};
   $('dcFree').onclick=()=>editStyle(56);
   $('dcDrop').onclick=()=>{resetImages();showCards()};
   $('dcRemove').onclick=()=>{resetImages();editStyle(styleIndex)};
@@ -8842,26 +8887,19 @@ function createRansomMicrophone({context, status, changed, setup, transcript, fa
     if(!safePicture(prompt)){progress.textContent='Please describe family-friendly scenes.';return}
     const lines=prompt.split(/\n+|\s+then\s+/i).map(x=>x.trim()).filter(Boolean);
     if(!lines.length||lines.length>12){progress.textContent='Use up to 12 scenes at a time.';return}
-    if(useAI&&navigator.deviceMemory&&navigator.deviceMemory<4){
-      progress.textContent='This browser reports limited memory. Try Draw scenes or use a larger device.';return
-    }
+    const modelKey=$('dcSceneModel').value;
     const ideas=lines.length===1?[lines[0],lines[0]+' at sunset',lines[0]+' under the stars']:lines;
     const version=++drawingScenes,s=space,added=[];
     const r=recording={controller:new AbortController()};
     const active=()=>recording===r&&version===drawingScenes&&space===s;
     movieBusy(true);film.width=film.height=512;film.hidden=true;
     try{
-      if(useAI){
-        const storage=await navigator.storage?.estimate?.().catch(()=>null);
-        if(!active())return;
-        if(storage&&storage.quota<2000000000)throw Error('storage');
-      }
       for(const idea of ideas){
         const note=text=>{if(active())progress.textContent='Scene '+(added.length+1)+' of '+ideas.length+' · '+text};
         note(useAI?'Preparing local AI…':'Drawing…');
         let canvas;
         if(useAI){
-          canvas=await drawCharacter({text:idea,style:styles[styleFor(idea)??56][1],signal:r.controller.signal,notify:note,scene:true});
+          canvas=await drawCharacter({text:idea,style:styles[styleFor(idea)??56][1],signal:r.controller.signal,notify:note,scene:true,modelKey});
           if(!active())return;
           film.getContext('2d').drawImage(canvas,0,0);film.hidden=false
         }else{
@@ -8872,7 +8910,7 @@ function createRansomMicrophone({context, status, changed, setup, transcript, fa
         }
         const blob=await blobOf(canvas);
         if(!active())return;
-        added.push(saveMedia('art',idea,blob,canvas).id)
+        added.push(saveMedia('art',useAI?imageModels[modelKey].name+' · '+idea:idea,blob,canvas).id)
       }
       if(useAI)selected=added;
       else selected.push(...added);
@@ -8882,7 +8920,7 @@ function createRansomMicrophone({context, status, changed, setup, transcript, fa
     }catch(e){
       if(!active())return;
       cancelMovie();$('dcFromText').open=true;
-      progress.textContent=useAI?'Scene AI needs Wi-Fi and about 2 GB of free browser space. Try Draw scenes for instant illustrations.':'Could not draw all scenes. Try a shorter description.'
+      progress.textContent=useAI?(e.message||'Scene AI could not run.')+' Try Draw scenes for instant illustrations.':'Could not draw all scenes. Try a shorter description.'
     }
   }
   $('dcStoryboard').onclick=()=>buildScenes();
@@ -9404,9 +9442,9 @@ function createRansomMicrophone({context, status, changed, setup, transcript, fa
     g.restore()
   }
   async function finishArt(kind){
-    clearTimeout(artTimer);artKind=kind;
+    artKind=kind;
     const id=++paintID,index=styleIndex,s=space;
-    artTitle=(kind==='cut'?(backdrop.value==='clear'?'Cutout':backdrop.selectedOptions[0].textContent):kind==='transfer'?(customStyle?'Custom style':artStyle)+' · AI':artStyle)+(artPrompt.value.trim()?' · '+artPrompt.value.trim():'');
+    artTitle=(kind==='ai'?imageModels[imageChoice].name+' · ':'')+(kind==='cut'?(backdrop.value==='clear'?'Cutout':backdrop.selectedOptions[0].textContent):kind==='transfer'?(customStyle?'Custom style':artStyle)+' · AI':artStyle)+(artPrompt.value.trim()?' · '+artPrompt.value.trim():'');
     try{
       if(!['ai','transfer','cut'].includes(kind))styleCanvas(imageCanvas,index,kind==='photo'||[0,9,10,13,14,51].includes(index)?artPrompt.value:'');
       const gif=index===16&&kind!=='cut'&&kind!=='transfer';
@@ -9417,7 +9455,7 @@ function createRansomMicrophone({context, status, changed, setup, transcript, fa
       $('dcGif').hidden=!gif;imageCanvas.hidden=gif;
       $('artSave').textContent=gif?'Save GIF':'Save PNG';
       busyArt(false);
-      artMsg.textContent=(kind==='cut'?(backdrop.value==='clear'?'Cutout':'New background'):kind==='transfer'?'AI style':kind==='ai'?'AI picture':kind==='photo'?'Photo effect':'Instant illustration')+(space.db?' · Saved in My images':' · Available for this visit');
+      artMsg.textContent=(kind==='cut'?(backdrop.value==='clear'?'Cutout':'New background'):kind==='transfer'?'AI style':kind==='ai'?imageModels[imageChoice].name:kind==='photo'?'Photo effect':'Instant illustration')+(space.db?' · Saved in My images':' · Available for this visit');
       $('artActions').scrollIntoView({block:'nearest'})
     }catch{if(id===paintID){stopPainter();artMsg.textContent='Could not finish. Try a smaller photo or free up space.'}}
   }
@@ -9429,12 +9467,15 @@ function createRansomMicrophone({context, status, changed, setup, transcript, fa
   function busyArt(flag){
    $('artOptions').hidden=flag||!!draft;$('artStop').hidden=!flag;$('artConfirm').hidden=true;
    artPrompt.readOnly=flag;
+   $('dcLoadBar').hidden=!flag||!painter;
+   $('dcLoadBar').removeAttribute('value');
+   for(const radio of $('dcModelChoices').querySelectorAll('input'))radio.disabled=flag;
    for(const b of [$('dcPick'),$('dcStyle'),$('dcRemove'),$('dcReferencePick'),$('dcReferenceReset'),$('dcUploadBack'),backdrop,...photoModes.children])b.disabled=flag;
    for(const b of studio.querySelectorAll('[data-tool]'))b.disabled=flag;
    $('artActions').hidden=flag||!resultItem
   }
   function stopPainter(){
-   photoJob?.abort();photoJob=null;clearTimeout(artTimer);paintID++;painter?.terminate();painter=null;busyArt(false)
+   photoJob?.abort();photoJob=null;paintID++;painter?.abort();painter=null;releaseIdleImage();busyArt(false)
   }
   function closeStudio(){
     if(!studio.open)return;
@@ -9452,20 +9493,130 @@ function createRansomMicrophone({context, status, changed, setup, transcript, fa
    if(!safePicture(artPrompt.value)){artMsg.textContent='Please describe a family-friendly picture.';return false}
    return true
   }
-  async function imageWorker(){
+  // Keep the tested files and decode settings together for all three entry points.
+  const imageModels={
+    sdxs:{name:'SDXS',label:'Fast',gb:1.8,ram:4,description:'Quick sketches and simple scenes. The smallest download.',
+      repo:'IDKiro/sdxs-512-dreamshaper',revision:'76f720262bb051da75666b22c902a78c8e16c763'},
+    turbo:{name:'SD-Turbo',label:'Detailed',gb:2.6,ram:4,description:'Try portraits, colorful illustrations and textured details. Uses fast preview mode.',
+      repo:'stabilityai/sd-turbo',revision:'b261bac6fd2cf515557d5d0707481eafa0485ec2',
+      options:{decoder:{hub:'madebyollin/taesd',revision:'614f76814bbe30edbe2e627ace1c2234c81a2c0e'}}},
+    sana:{name:'SANA-Sprint',label:'Studio',gb:7.7,ram:8,description:'Use a computer with at least 8 GB of memory. Each picture can take several minutes.',
+      repo:'Efficient-Large-Model/Sana_Sprint_0.6B_1024px_diffusers',revision:'aa76e7f4f4928f378716b6716a2130fba3caf5b1',options:{textQuant:'q4'}}
+  };
+  const imageSamples={
+   sdxs:'data:image/webp;base64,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',
+   turbo:'data:image/webp;base64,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',
+   sana:'data:image/webp;base64,UklGRqAQAABXRUJQVlA4IJQQAABwTQCdASrIAMgAPnU2lkgkoyIhKDO6uJAOiUDjyet/ykDk4R98h+DvxvxPzmh++YX3d/Mf01f2T1E+f75kPNY9OH939ED/Addb6GHTE+UdWWel36FLhOS+1Ii7ILugcSNSA1gVeeHeIDSKEcJqU6PB/rVFAcYyWzkcTgkOcSP7ZmLoZQnJYZsF9rMov9bCaa67bQUA6NyJ1yuJ1VFg1boGgpVCETtOHjmLl4sBJLxp9EPlY8xvxLiNE8MBsP62kZW7K2g/lo530YFDa8d5U2sM69tep4Y42G8O2UB92AzqHD9Ar4CP+MlTWRtmzphGFmaukn74R6sU8f3HHKOFS5JwhdFEjAURUI7BCRoPNDjeFqdW7vTOkqxC+ghu3C0ycKW1xHDzitDkhthDTL/7eJ1q7Mv7tf18JF+f/9YocyeXu/xlgrdbgDXtdcHx8XJFmuRykDHe5TioRzgO0CNZ0983zDz8xNd3Jrv2UKYU0XZbm3TaIlxEDWtdAwNfC9F2YKjcWBVLd+9SRRWLIRWF/zjVzCxBK9lDL9m9RXJTXDoDpCMI8ZD4Z54+0ZfmM4cH70Fq8sYG03McGnk5LRhIa3t2/ko+fn0FH0lSQrTaysPvAX1qeZ6WtsHxtZSuuHpeY2RRV8jsS8M7XcIrB6W54APspfYlXP1dibzII6akeL5Oo4D3JPKYXdEYnby789LJBB9265h+EI1nD6sfkqeunNVflfS4P483ikhfqo/PcxEtHCVAZZFzyPJeLFtll607sAwjULE0iS+uIql/nUuTDWbsjtqulo04i0m52RnjXurUxKAYMyQROql7MySZLBYH8qQeWOuAAP71qbEKhnQAEsvnQcDfO20BUwspfbOJ4uE3eie8ydbJh6N4IZQt54RC5RFqinrTXB3kuMS1BAm1uUTDlQVFOcAZJNtJaraugTnNp3AYHEmy/Be/EWJgT7joIEd+cyIQEeXgtY1jm6P6oTz7ypFh1L2pfJ6epmOtgCGJDiJQDep8DysahCjdQYQGcjt+FTT9h9QJrSfFxFP+9zJemKJJLKf7oeoJKYzeQpK4BqH3bGGACpjsJyUJT6laCQWF+J8Fa/PzuC6H562gROmKFxhkEMMvJGWvEqyJh+EqzO/TnNIFndw3Ogi1m3XeFZFGtEgsiXddzGpVCcb4ceWYTbVzx+WHRZBNWO6MfYslgVI24/DbeUzCsNkM0i2O7CzWUBCk9c3g2BlAYgte1aSTScyysyCt+OEDKZmTyro7/6baTrAOrn0gyXJJrIC2q8bIJFJbZ3Ly+icIcZOjvz5GhTNpObaiYIHCVmHVp5r7N/oBzZ83rZa8BkpQlCQOagafIPTkRhwQZDhtvpgtJYALiBGR6Nk3/F1h5YeMeYws7mQ93P6I7zuewy0tQs3SJUSx8R315cpORF7zcsPokdSX0hE4tfwsXFhC3Pn3WkjRdonlFWjzd7hf/didViD41snUY3UgVar2vHPxJujUk7n8nbAK5JN19B/sAjFEUnysCuT4QAg0Ww1SioIyehCwW+7IkETxjo9aBrLtbB02thEuVwsI0795o4M8djQ/JkgdkF1D27gLHCI2zEq9zgczLNiFNsclHC2MyHMRm76wHncaeDol+xv0e+8YfMByYZq7m7gMlC/UhMHoCmH7IZXYSQgQhZmHsKNlwmNtOdKEH57/P2yL30Q1QpnBOhqVxnqlxYu8SQxZWy1p0VVZCpvLXz2BdmhBzNY/9VaXbAvlo6XdoGPOxS5DLMgtC8AgynYPKqBpITRW+FLdKK70gfCuTsBJTd7xROwb5xu3WzO8DwXW+sWL7pHvjBDdf/rj8g7V5DQnYf8Gn42keF8YoYyq3f6xWO5HwY9MZir9KjnZuX6ovTFfZvL/OosQnXMn+iY9n6wmDsadOrd3a+AjzVHiCxPbqkWKDTLPAiny+9cfJ/J/P08udIOZwKFLhV/X/99d6tB3egbWfTZDpzFGfbF+dlVIfh7LvEimqYPvAK9u80pwDvVfGpSFtrm63dUhfvo9UTG35cVM4wrJoflPb+/v9XAV4KO9c/zSzlaAdVrpRbzgS8IoqB0//Ozz+zWtgoS7+8v/41nLpjXwI7eG5X073tvKbpb1jbxvsF/sLEF1qz2RVPTBMd3P2mJq70yXkNwDVuIxoH9LIII8UehjR/oko/S59AY9iVNnQYv5BS40jNuvGhx7BSyvTS2uWSeQSDFjthmPFTSxK4K0H3+6YMEoWSBb8vxIQR1cNz/bOkmfiGKdX1qKsEglqZNDp6ZaFlIU4u3AvHYsrXaVYJSR3rxdEYuxYwliXGV+WNLUhX9JXlE+seoYKbpVmhNp6WQB5O8juja8Ti3bTtjzdytpKlZsVLafHc3CCQVlpxOCM8R4jbrlo6lstdK5awW8PKqLRaAIaTCb2OvTd+i5WbIQjaYkteJ8CPaIOvmSe3GAR4/pX1g4iP2ry7cJguhWOIFVbg1G5D7zS3L9IWakD586oprdomYl6xLlWpBJJgjIIKPsTTUug2uqiYNqpwU8aKh0gZpNoUjqosqwlTcTIedleDy1Beb/E7bfbSMEfKBmHETM28ncKOdz0+fNCMV3qMQloVsZnw9GzbsyKQxY48jo0cHO97D4vzbAu2tIaXqJK0uyL2SG0RwIHN9s1p12RMsbRXeXdvHD8Dl95Sby1QMmjXQkP/IWGTcz4XUFeJedgLUzkFPi9pG+HhPO4ox+Rf3TAAmb8IqVAJFrHEiogXarnUcGGOjLBcBDPorTOcI6eZOfwFmrPVwk7ZwyWDKCAhitkZh7IZGLOMnue9cJlhrJ7iBZrDqhP2ClxNBOIspsiXruGcFIXLHVai5fexHqa0w0czoX9nLTm20wjxjaivAU85B7yxbl9/NWrbx1w30hgLjP/uVejD3Af5eLBsxGLyoZ1auH0vJGYCzzmO4RC0e4wO8veKCy/S7+8aiN9UZQ9ywwxjdZbJHui/Wd8MUQtd3ao0R2yEetRwkhxrmiZKwEY2gd44ccHf9vzD+v75fN6fcq6OrumQijrd/kZHMoYtWcT0Y9cM8EqErPmGa/sKLwz84Cpi8tzBpVibWHgf+fH2o7Ssbx3RkaDy4qcFGux4iKJPpVA0ge9znGJxRoHRhd/Am2XaUaVP9KyhG4QQk//1N4+J9uv/hBK7V9CR/+a4+SKM1ztRfzWmmUj2T8TIj2orieaMEKFIFYrubSkkkh+ionjQ3hs/zNTyG0h5PFNyZZkBIo9hrmvXynaNhcpIXJtW4BcRc9p8uSo3p4/Q7ZDKO4mYzgTxwvNnIEWxQoNROZgWTWnFbyz6HcXu+zWtmk91FWqCpptzqK+hCIpSZkPlIRxKnlIYqPPISdiNLLWlD96VZFK9HyG9GnC2AhuJTPP5phulYOBxMZwCtuGsQijwzGdqqkWqMHteradRuAFsZjB6sGGo9PEM/gTAouhNSVjLbIt3Iz1mSUjd9amJRyEWqYsfxd+LEzceo3adTaUlvW23EfnzbPO6grtAyBJrvDEii411U49yLSZFABaXRAzUyJv3rVK06Fj12fZyaSOR+FYlc5O3qWPhtARG1MU8sRxsTda4ekkGqCUlzGpvyS45bnp7Ls5Ak5LAUtcgvCCEi4AdKwlsHkJniFn+BRsHAiqcQH7eauqjIjRyIuH7ww0qg+etERdDa2IEgDTzpOVA7tZF1iTvNokKuVqaSnzn1yNcnKu6+xgUz24C/e38Uw95SAAYMxhuC5T8UFnQe9tnYHINb+yokIoVpMqFl6azKd/+ns2/aA2QQPKSgZ7+fooGw7fg3rkYUFo3yD3hJ/aj7vTEF5poBXiIhYErsz1AUPLCtb0sr61/8lhjDwMNHxDgVGR2esBUU7fXP/bnosJmFPeAyTdT7t8eHBmMLtciAE2fn9+hyjbHZgApamDYhaS8gnj80G1wNjwZjzVfXmSTu/GCh/Ko9Qr2yvx20zCS0+n/kZRaUYisa92D49ZOukwVpC/mEd2tbibip+mxbt7EoFzhmV2r8AyX92pWec1ugZyBE2f0zR1yDAzj/cLcwiMsT/Dcl2RA1Qx92QM3vVSMy+xwstcq+LTOzqcUmjiV8cfFSxjWp0f0Pn21fKjwcz/VeQCe845AbJEDjB6fmFrhSG2GXK0mfHWeHNv4JW6ZY6n6BLwLKt0NFMgjYEHCMYI2f8XMX2VzpNvi5N39gnS1Pa1b8AYAssPOLQNbgM/ViVsldYzsNQ71PNqMLhko8GW8MemBJq8TEPbZu2GxqJsQItZu1ofcBt6iFEVuDFlJGiKUjzCmoHozVjHroEYzD4pxpdgoJArjlFTOadCuvc5DejGxkWsSB2q6RT9/FTuk7e64qeBRrkA67530Y1CRJzylzZz7kYcCTOIqSd4BBFhvx142ZXcwZxzwiX0jupJnGz/f0fuI3tPe6u7EvADPQRvz6RdEaK1PXVw2fa+Dkm9CTC7RLZPN+Y2b9arMhG67exIoY58nnfUs516bYC/beTlzwhpZehzLZUgl8xqXYzuNSwyeU7PO3wLlWfnItQK8rHBn0R8a17d8gemOpIeWTv8NbrDlTe705oQNJv7dpIDY/sanupKf8hzRaZexvqHHjANyGIpHBRKJbyyD+V4JIW6zzuJ/tNh/lfyKODYOkAWG5irh9z8NhNfN3FzckmImrSClOvHXiaNN/bSVZ98pLuk+3B+jmaIpSakVIzbEuH/HIXu6b8SZ88uT1HJDXufmofmWeRBInevZIm+/7Y1E8COhpsGqBLiqJFIxRXrj0maVJ1DKtINLJwveZgS1odNe42Yar6I1GKp2tISpcE23XJhLlHvzWYIShRELbUQAyMLVKSefAYRAEO5Z/vuGQZZLx0dAgz5HteUWaLKf6EBl2O2DuzjK3E/XnEtJhmGRVvgDhImbvH5Szb7MCk5PGBtmzFO42YUUgBwN9Bvw89AVjtcjVpAokYx4w4ch9TCKIZpWZnOaD1xe9VP0gydomX7wfQjcOnNw5TM6Gb8Vz20G4KrP9Cur149LuhNKejXjzhQ1hwC2y51+RS5+pgynmc44LsVQNaUnRTjhG3Yu8Kcf1KpGdztpkUUkIIfiAf7Fna0OIj3kgaC1jBth5r7AgDcsEVcy2iUcr7LQgnKPUIwOU8IUBiHEpqZGOoq2n5jA7CQ8oar6BuT2Ln5+Wf6cAiE4A9QoZW0wnuGTaU49DqyMUGlFscIo6hXFCVjakBAAQUlP7KbTTuQDojwsMw1xw+WRf4cYNi9ReGWDNBcxSQ/wMSX6FAy4bbbVdRuHolbZYwh1deheUxPwP9wigzIzN57pjnSg1/oaFAa3JnP0LV17UExhguyGjvjHeUfer95me8Q6zAjeugW7dF/JNKZxpvVUg+OevGiOAOBHtdjzl/12mraB1LnbKFteYx7SiYY69vaaJNKSZoYAuiuHROaFSO3PQCGWPLoRKW0z5mf3LwGTNR/i4vkJMp2z+eSAltIlc4eUbMubmziw8IJUSDcLSQPPDobkYw9zPYSPwwNpmEzF+KlWcZy/MatigXsclt4iE8cSdB7AWOYT5VUbkEpy5vDMukuoPDsrnGUPS9HjB8Q/WnP7WXRvWJRTp70LeHmFeCct6LwlMcIZsdwEGtpznWr7f38IyRGPChe7MbkUMMz+Oab+9TiyNARawAAA=='
+  };
+  let imageChoice='sdxs';
+  const scenePicker=$('dcSceneModel');
+  for(const [key,spec] of Object.entries(imageModels)){
+    const label=document.createElement('label'),radio=document.createElement('input'),sample=new Image();
+    radio.type='radio';radio.name='dcImageModel';radio.value=key;radio.checked=key===imageChoice;
+    sample.src=imageSamples[key];sample.alt='';sample.width=sample.height=200;sample.style.height='auto';
+    label.append(radio,sample);
+    for(const text of [spec.label,spec.name,spec.gb+' GB']){
+      const part=document.createElement(text===spec.label?'strong':'small');
+      part.textContent=text;label.append(part)
+    }
+    $('dcModelChoices').append(label);
+    radio.onchange=()=>{
+      if(!radio.checked||radio.disabled)return;
+      imageChoice=key;stopPainter();artPrompt.oninput();updateImageChoice()
+    };
+    const option=new Option(spec.name+' · '+spec.gb+' GB',key);
+    option.dataset.details=spec.description;scenePicker.add(option)
+  }
+  function updateImageChoice(){
+    const spec=imageModels[imageChoice];
+    $('dcModelInfo').textContent=spec.description;
+    $('localArt').textContent='Draw with '+spec.name;
+    $('dcModelSize').textContent=spec.name+' needs about '+spec.gb+' GB on first use.';
+    if(imageChoice==='turbo')$('dcModelSize').append($('dcTurboCredit').content.cloneNode(true));
+    $('artGo').textContent='Load '+spec.name+' & draw'
+  }
+  scenePicker.onchange=()=>{
+    const spec=imageModels[scenePicker.value];
+    $('dcSceneInfo').textContent=spec.description;
+    if(scenePicker.value==='turbo')$('dcSceneInfo').append($('dcTurboCredit').content.cloneNode(true));
+    $('dcSceneAI').textContent='Draw scenes with '+spec.name
+  };
+  updateImageChoice();scenePicker.onchange();
+  const modelFiles=$('dcModelFiles'),checkFiles=$('dcCheckModels');
+  const modelCache=()=>import('https://cdn.jsdelivr.net/npm/webslm@0.20.0/dist/index.js');
+  function filesFor(spec){
+    const files=new Map([[spec.repo,spec.revision]]);
+    const decoder=spec.options?.decoder;
+    if(decoder)files.set(decoder.hub,decoder.revision);
+    return files
+  }
+  // Only inspect the model cache when a fresh download might not fit.
+  async function checkImageSpace(spec){
+    const storage=await navigator.storage?.estimate?.().catch(()=>null);
+    if(!storage?.quota)return;
+    const target=spec.gb*1e9,free=storage.quota-(storage.usage||0);
+    if(free>=target)return;
+    let saved=0;
+    if(storage.usage){
+      const downloads=await modelCache().then(cache=>cache.listCachedModels()).catch(()=>null);
+      if(!downloads)throw Error('Could not check saved image models. Check your connection and try again.');
+      let complete=true;
+      for(const [repo,sha] of filesFor(spec)){
+        const revision=downloads.find(f=>f.repo===repo)?.revisions.find(r=>r.sha===sha);
+        saved+=revision?.sizeBytes||0;
+        if(!revision?.complete)complete=false
+      }
+      if(complete)return
+    }
+    if(free+saved<target)throw Error(spec.name+' needs about '+spec.gb+' GB of browser storage. Remove unused models in Memory & storage or try a smaller model.')
+  }
+  let checkingFiles=false;
+  async function manageImageFiles(remove){
+    if(checkingFiles)return;
+    if(maker?.busy){modelFiles.textContent='Finish your current drawing first.';return}
+    if(remove&&!confirm('Remove '+remove.name+' files for everyone in this browser? You can download them again. Your pictures will stay.'))return;
+    checkingFiles=checkFiles.disabled=true;
+    modelFiles.textContent=remove?'Removing files…':'Checking this browser…';
+    if(remove)releaseIdleImage();
+    try{
+      const cache=await modelCache();
+      if(remove){
+        for(const repo of filesFor(remove).keys())await cache.deleteCachedModel(repo);
+        if(remove===imageModels.sdxs)document.dispatchEvent(new Event('forget-artist'))
+      }
+      const downloads=await cache.listCachedModels();
+      modelFiles.replaceChildren();
+      for(const spec of Object.values(imageModels)){
+        const repos=filesFor(spec);
+        const bytes=downloads.reduce((n,f)=>n+(repos.has(f.repo)?f.sizeBytes:0),0);
+        if(!bytes)continue;
+        const row=document.createElement('div'),label=document.createElement('span');
+        row.className='dcLine';
+        label.textContent=spec.name+' · '+(bytes>=1e9?(bytes/1e9).toFixed(2)+' GB':Math.ceil(bytes/1e6)+' MB');
+        const button=dcButton('Remove',()=>manageImageFiles(spec));
+        button.setAttribute('aria-label','Remove '+spec.name+' downloads');
+        row.append(label,button);modelFiles.append(row)
+      }
+      if(!modelFiles.childElementCount)modelFiles.textContent='No image models saved here.'
+    }catch{modelFiles.textContent='Could not manage image downloads. Check your connection and try again.'}
+    finally{checkingFiles=checkFiles.disabled=false}
+  }
+  checkFiles.onclick=()=>manageImageFiles();
+  async function imageWorker({repo,revision,options,name}){
     const lib=await import('https://cdn.jsdelivr.net/npm/webslm@0.20.0/dist/image.js');
     let last=0;
-    const model=await lib.loadImageModel('IDKiro/sdxs-512-dreamshaper',{
-     worker:false,revision:'76f720262bb051da75666b22c902a78c8e16c763',device:'cpu',quant:'q8',
+    const model=await lib.loadImageModel(repo,{
+     worker:false,revision,device:'cpu',quant:'q8',...options,
      onProgress:p=>{
       if(Date.now()-last<250)return;last=Date.now();
-      const pct=p.overallTotalBytes?' · '+Math.floor(100*p.overallLoadedBytes/p.overallTotalBytes)+'%':'';
-      postMessage({note:(p.phase==='download'?'Getting model files':p.phase==='resolve'?'Checking the cache':'Preparing image AI')+pct})
+      const percent=p.overallTotalBytes?Math.min(100,Math.floor(100*p.overallLoadedBytes/p.overallTotalBytes)):null;
+      const pct=percent===null?'':' · '+percent+'%';
+      postMessage({percent,note:name+' · '+(p.phase==='download'?'Getting model files':p.phase==='resolve'?'Checking the cache':'Preparing image AI')+pct})
      }
     });
     self.onmessage=async e=>{
      try{
-      postMessage({note:'Painting the picture… This can take a few minutes.'});
+      postMessage({note:name+' is drawing… This can take a few minutes.'});
       const img=await model.generate(e.data,{size:512,seed:crypto.getRandomValues(new Uint32Array(1))[0]});
       postMessage({pixels:img.data},[img.data.buffer])
      }catch(err){postMessage({error:true})}
@@ -9489,9 +9640,60 @@ function depthWorker(){
  }
 }
   // Keep model weights off the page thread. A warm engine can draw another version.
-  let maker=null,makerReady=false,retire;
-  function dropMaker(){
-   clearTimeout(retire);maker?.terminate();maker=null;makerReady=false
+  let maker=null,retire;
+  function releaseIdleImage(){
+    if(maker&&!maker.busy){clearTimeout(retire);maker.worker.terminate();maker=null}
+  }
+  async function renderLocal(key,prompt,signal,notify){
+    const spec=Object.hasOwn(imageModels,key)&&imageModels[key];
+    if(!spec)throw Error('Choose an image model.');
+    if(navigator.deviceMemory&&navigator.deviceMemory<spec.ram)throw Error(spec.name+' needs more memory. Try a computer with at least '+spec.ram+' GB of memory.');
+    if(!(maker?.ready&&maker.key===key))await checkImageSpace(spec);
+    if(signal.aborted)throw Error('Stopped.');
+    if(checkingFiles)throw Error('Please wait for the download check to finish.');
+    if(maker?.busy)throw Error('Finish the current picture first.');
+    modelFiles.replaceChildren();
+    clearTimeout(retire);
+    if(maker?.key!==key)releaseIdleImage();
+    releaseAI();releaseVoice();stopAudio();stopMic();
+    if(!maker){
+      const {repo,revision,options,name}=spec;
+      const code='('+imageWorker.toString()+')('+JSON.stringify({repo,revision,options,name})+').catch(()=>postMessage({error:true}))';
+      const link=objectURL(code,'text/javascript');
+      try{maker={worker:new Worker(link,{type:'module'}),key,ready:false}}finally{URL.revokeObjectURL(link)}
+    }
+    const engine=maker,w=engine.worker;
+    engine.busy=true;
+    return new Promise((resolve,reject)=>{
+      const cancel=()=>finish(Error('Stopped.'));
+      const fail=()=>finish(Error(spec.name+' could not run. Check Wi-Fi, memory and browser storage.'));
+      let timer;
+      function extendTimeout(){
+        clearTimeout(timer);
+        timer=setTimeout(()=>finish(Error(spec.name+' took too long. Try again on Wi-Fi.')),1200000)
+      }
+      extendTimeout();
+      function finish(error,pixels){
+        if(!engine.busy)return;
+        clearTimeout(timer);signal.removeEventListener('abort',cancel);
+        w.onmessage=w.onerror=w.onmessageerror=null;
+        engine.busy=false;
+        if(error){releaseIdleImage();reject(error);return}
+        retire=setTimeout(releaseIdleImage,90000);
+        resolve(pixels)
+      }
+      function draw(){try{w.postMessage(prompt)}catch{fail()}}
+      signal.addEventListener('abort',cancel,{once:true});
+      w.onerror=w.onmessageerror=fail;
+      w.onmessage=({data})=>{
+        if(signal.aborted||engine!==maker)return;
+        if(data.error)return fail();
+        if(data.ready){engine.ready=true;draw()}
+        if(data.note){extendTimeout();notify(data.note,data.percent)}
+        if(data.pixels)finish(null,data.pixels)
+      };
+      if(engine.ready)draw()
+    })
   }
   function enginePrompt(text,style){
    const idea=text.replace(/^(please )?(draw|make|create|generate)( me)? (an? )?(image|picture|illustration)( of)?\s*/i,'').trim();
@@ -9499,45 +9701,16 @@ function depthWorker(){
    const animal=subject.match(/\b(cat|kitten|puppy|dog|fox|wolf|tiger|lion|owl|bunny|rabbit|horse|mouse|axolotl|panda|dragon|bear|koala|monkey|penguin|unicorn|husky|otter|raccoon)\b/i);
    return 'A '+subject.slice(0,310)+', '+(animal?'adorable '+animal[0]+' face, animal mascot, ':'')+style+' illustration, solo, centered, full body, clean white studio background, family friendly, beautifully detailed';
   }
-  function drawCharacter({text,style,signal,notify,scene=false}){
-   if(!safePicture(text))return Promise.reject(Error('Please describe a family-friendly character.'));
-   releaseAI();releaseVoice();stopAudio();stopMic();clearTimeout(retire);
-   return new Promise((resolve,reject)=>{
+  async function drawCharacter({text,style,signal,notify,scene=false,modelKey='sdxs'}){
+    if(!safePicture(text))throw Error('Please describe a family-friendly character.');
     const prompt=scene?text+', '+style+', cinematic composition, family friendly, fully clothed characters':enginePrompt(text,style);
-    const cancel=()=>end(Error('Stopped.'));
-    const timer=setTimeout(()=>end(Error('The model took too long. Try again on Wi-Fi or use Quick preview.')),1200000);
-    function end(err,pixels){
-     clearTimeout(timer);signal.removeEventListener('abort',cancel);
-     if(err){dropMaker();reject(err);return}
-     maker.onmessage=maker.onerror=null;
-     retire=setTimeout(dropMaker,90000);
-     const canvas=document.createElement('canvas');canvas.width=canvas.height=512;
-     canvas.getContext('2d').putImageData(new ImageData(new Uint8ClampedArray(pixels),512,512),0,0);
-     resolve(scene?canvas:canvas.toDataURL('image/png'))
-    }
-    signal.addEventListener('abort',cancel,{once:true});
-    const fail=()=>end(Error('Image AI could not load here. Check Wi-Fi and free space, or use Quick preview.'));
-    try{
-     if(!maker){
-      const link=objectURL('('+imageWorker.toString()+')().catch(()=>postMessage({error:true}))','text/javascript');
-      try{maker=new Worker(link,{type:'module'})}finally{URL.revokeObjectURL(link)}
-     }
-     const worker=maker;
-     function draw(){notify(scene?'Painting the scene…':'Painting your character…');worker.postMessage(prompt)}
-     worker.onerror=fail;
-     worker.onmessage=({data})=>{
-       if(signal.aborted||maker!==worker)return;
-       if(data.error)return fail();
-       if(data.ready){makerReady=true;draw()}
-       if(data.note)notify(data.note);
-       if(data.pixels)end(null,data.pixels)
-     };
-     if(makerReady)draw()
-    }catch{fail()}
-   })
+    const pixels=await renderLocal(modelKey,prompt,signal,notify);
+    const canvas=document.createElement('canvas');canvas.width=canvas.height=512;
+    canvas.getContext('2d').putImageData(new ImageData(new Uint8ClampedArray(pixels),512,512),0,0);
+    return scene?canvas:canvas.toDataURL('image/png')
   }
   async function runDepth({signal,canvas,notify}){
-   dropMaker();releaseAI();releaseVoice();
+   releaseIdleImage();releaseAI();releaseVoice();
    const store=await cache();
    const assets=[],parts=[originalVoice[0],originalVoice[1],['https://huggingface.co/onnx-community/depth-anything-v2-small/resolve/4472b7362082ad9968fee890ca0f1e5aca36b93d/onnx/model_quantized.onnx',27258801,'fcf51f1b230362b28690bb9d1809bf0431f29cad20534e3f589bd7285547f20d']];
    let total=0;
@@ -9586,48 +9759,40 @@ function depthWorker(){
    const a=e.detail;
    a.result=a.depth?runDepth(a):drawCharacter(a)
   });
-  document.addEventListener('release-creator',dropMaker);
+  document.addEventListener('release-creator',releaseIdleImage);
 
-  function makeArt(){
-    if(!allowedArt())return;
+  async function makeArt(){
+    if(painter||photo||!studio.open||!allowedArt())return;
     const prompt=styles[styleIndex][1]+', '+artPrompt.value.trim().slice(0,370)+', family friendly, fully clothed characters';
     artPrompt.oninput();
-    artMsg.textContent='Opening the local image engine…';imageCanvas.hidden=true;busyArt(true);
-    const run=paintID;
-    const err=()=>{if(run!==paintID)return;stopPainter();artMsg.textContent='Image AI could not run. Check your Wi-Fi and storage, or try Draw now without downloading.'};
-    artTimer=setTimeout(err,1200000);
+    const ctrl=painter=new AbortController(),run=paintID;
+    busyArt(true);
+    artMsg.textContent='Opening '+imageModels[imageChoice].name+'…';
+    const notify=(text,percent)=>{
+      if(run!==paintID)return;
+      artMsg.textContent=text;
+      if(Number.isFinite(percent))$('dcLoadBar').value=percent;
+      else $('dcLoadBar').removeAttribute('value')
+    };
     try{
-     const warm=!!painter;
-     if(!warm){
-     dropMaker();releaseAI();releaseVoice();
-     const link=objectURL('('+imageWorker.toString()+')().catch(()=>postMessage({error:true}))','text/javascript');
-     try{painter=new Worker(link,{type:'module'})}finally{URL.revokeObjectURL(link)}
-     }
-     painter.onerror=err;
-     painter.onmessage=({data})=>{
-       if(run!==paintID)return;
-       if(data.error)return err();
-       if(data.ready)painter.postMessage(prompt);
-       if(data.note)artMsg.textContent=data.note;
-       if(data.pixels){
-        imageCanvas.width=imageCanvas.height=512;
-        imageCanvas.getContext('2d').putImageData(new ImageData(new Uint8ClampedArray(data.pixels),512,512),0,0);
-        finishArt('ai')
-       }
-     };
-     if(warm)painter.postMessage(prompt)
-    }catch{err()}
+      const pixels=await renderLocal(imageChoice,prompt,ctrl.signal,notify);
+      if(run!==paintID)return;
+      imageCanvas.width=imageCanvas.height=512;
+      imageCanvas.getContext('2d').putImageData(new ImageData(new Uint8ClampedArray(pixels),512,512),0,0);
+      await finishArt('ai')
+    }catch(error){
+      if(run!==paintID)return;
+      stopPainter();artMsg.textContent=error.message+' Use Draw now for an instant illustration.'
+    }finally{if(painter===ctrl)painter=null}
   }
-  $('localArt').onclick=()=>{if(!allowedArt())return;if(painter)return makeArt();$('artConfirm').hidden=false;$('artGo').scrollIntoView({block:'nearest'})};
-  $('artGo').onclick=async()=>{
-   if(navigator.deviceMemory&&navigator.deviceMemory<4){artMsg.textContent='This device reports limited memory. Use Draw now or try a larger device.';$('artConfirm').hidden=true;return}
-   const id=paintID;
-   const storage=await navigator.storage?.estimate?.().catch(()=>null);
-   if(id!==paintID||!studio.open||$('artConfirm').hidden)return;
-   if(storage&&storage.quota<2000000000){artMsg.textContent='The image model needs about 2 GB of browser storage. Try a regular tab or use Draw now.';$('artConfirm').hidden=true;return}
-   makeArt()
+  $('localArt').onclick=()=>{
+    if(!allowedArt()||painter||photo)return;
+    if(maker?.ready&&maker.key===imageChoice)return makeArt();
+    $('artConfirm').hidden=false;$('artGo').scrollIntoView({block:'nearest'})
   };
-  $('artAgain').onclick=()=>photo?photoAction():artKind==='ai'?makeArt():instant();
+  $('dcModelCancel').onclick=()=>{$('artConfirm').hidden=true;$('localArt').focus()};
+  $('artGo').onclick=()=>{if(!$('artConfirm').hidden)return makeArt()};
+  $('artAgain').onclick=()=>photo?photoAction():artKind==='ai'?$('localArt').click():instant();
   $('artSave').onclick=async()=>{
     const item=resultItem;if(!item)return;
     const link=document.createElement('a');link.download='ransom-art.'+(item.type==='image/gif'?'gif':'png');link.href=await mediaURL(item);studio.append(link);link.click();link.remove()
@@ -9650,7 +9815,7 @@ function depthWorker(){
       const character=await drawScene(imageCanvas,q,styleIndex);
       if(id!==paintID)return;
       await finishArt('instant');
-      if(!character&&resultItem)artMsg.textContent+=' · Scenery only. Use AI picture for other subjects.'
+      if(!character&&resultItem)artMsg.textContent+=' · Scenery only. Choose an image model for other subjects.'
     }catch{if(id===paintID){busyArt(false);artMsg.textContent='Could not draw this character.'}}
   }
   async function drawScene(imageCanvas,q,style){
@@ -9751,7 +9916,7 @@ function depthWorker(){
     toggle.checked = value;
     launch.setAttribute('aria-expanded',String(value));
     if (!value) {
-      stopSongs();drawingScenes++;abort();microphone.dispose();cancelMovie();dcDrawer(false);
+      stopSongs();drawingScenes++;abort();microphone.dispose();cancelMovie();releaseIdleImage();dcDrawer(false);
       if(studio.open)closeStudio();if(viewer.open)viewer.close();
       if(['#drip-cat','#images','#videos-studio'].includes(location.hash))window.history.replaceState(null,'',location.pathname+location.search+'#home');
       return
@@ -9978,7 +10143,7 @@ html:has(#crew[open]){overflow:hidden}
 #crew #studio #artistControls #dictate{width:auto;flex:0 0 auto;padding-inline:10px}#crew #artistControls #quickTry{white-space:nowrap;width:auto;flex:0 0 auto;padding-inline:8px}
 #crew #studio #artistControls>*{flex:1;margin:2px 0;padding:8px 6px;font-size:14px}
 #crew #studio #editActions button{margin:6px 0;padding:10px 5px;font-size:14px;flex:1}
-#crew:not(.resultReady) #editActions,#crew.resultReady #artistControls,#crew:not(.hasArt) #anotherArt{display:none}
+#crew:not(.resultReady) #editActions,#crew.resultReady #artistControls,#crew.resultReady #studio #characterModelRow,#crew:not(.hasArt) #anotherArt{display:none}
 #crew #studio #loadArtist{background:var(--lime);color:#171717;font-weight:700}
 #crew #studio #aiOffer button,#crew #studio #artWork button{margin:4px 0}
 #crew #studio #aiOffer p{margin:5px 0 12px;font-size:14px;color:#dfdfe5}
@@ -9995,6 +10160,8 @@ html:has(#crew[open]){overflow:hidden}
 #crew.resultReady #previewInfo{margin-top:4px}
 #crew #studio #tryIt{background:var(--lime);color:#121212}
 #crew #studio #aiOffer h3{margin-top:0}
+#crew #studio #characterModelRow{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px;font-size:14px}
+#crew #studio #characterModel{width:100%;max-width:100%;font-size:14px}
 #crew #outputs{flex-wrap:wrap}
 @media(max-height:600px){#crew.resultReady #portrait,#crew.resultReady #portrait svg,#crew.resultReady #portrait canvas{height:26dvh}#crew #modelNote{font-size:11px}}
 </style>
@@ -10003,6 +10170,7 @@ html:has(#crew[open]){overflow:hidden}
 <div id="look"><div id="portrait"></div><input id="nickname" aria-label="Character name" maxlength="18" autocomplete="off" spellcheck="false"></div>
 <div id="outputs"><button id="turn">View 3D</button><button id="pngFile">Save PNG</button><button id="glbFile">Save GLB</button></div><small id="modelNote" role="status"></small><div id="shelf"><div id="designActions"><button id="makeNew">＋ Create your own</button><button id="dressUp">Edit &amp; dress up</button></div><h3>Characters</h3><div class="rack" id="friends"></div><h3>Custom</h3><div class="rack" id="customPets"></div></div>
 <div id="studio" hidden><div id="ideaRow"><textarea rows="2" id="idea" autocomplete="off" aria-label="Describe your character" placeholder="Describe your character…" maxlength="400"></textarea><button id="tryIt">Try it</button></div><div id="artistControls"><select id="pictureStyle" aria-label="Picture style"><option>3D toy</option><option>Storybook</option><option>Watercolor</option><option>Pixel art</option><option>Comic book</option><option>Clay sculpture</option></select><button id="quickTry">Quick preview</button><button id="dictate" aria-label="Dictate a description">Speak</button></div>
+<label id="characterModelRow">Image model<select id="characterModel"></select></label>
 <div id="aiOffer" hidden><h3>Free on this device</h3><p id="offerNote"></p><button id="loadArtist"></button><button id="declineArtist"></button><button id="skipAI">Back</button></div>
 <div id="artWork" hidden><strong id="artProgress" role="status"></strong><progress id="artMeter" max="100"></progress><button id="cancelArt">Cancel</button></div>
 <div id="previewInfo"></div><div id="result" role="status"></div>
@@ -10267,8 +10435,15 @@ window.visualViewport?.addEventListener('resize',sizeForKeyboard);
 window.visualViewport?.addEventListener('scroll',sizeForKeyboard);
 dialog.addEventListener('close',()=>dialog.classList.remove('typing'));
 const offer=el('aiOffer'),work=el('artWork'),progress=el('artProgress');
+const characterModel=el('characterModel');
+for(const option of el('dcSceneModel').options)characterModel.add(option.cloneNode(true));
 let making=null,permit=false;
 try{permit=localStorage.getItem('rm-artist-v1')==='allow'}catch{}
+document.addEventListener('forget-artist',()=>{
+ permit=false;
+ try{localStorage.removeItem('rm-artist-v1')}catch{}
+});
+window.addEventListener('storage',e=>{if(!e.key||e.key==='rm-artist-v1')permit=false});
 function jobState(state){
  dialog.classList.toggle('painting',!!state);
  work.hidden=!state;
@@ -10292,13 +10467,16 @@ async function runMaker(request){
  return await detail.result
 }
 function rememberMaker(){
+ if(characterModel.value!=='sdxs')return;
  permit=true;
  try{localStorage.setItem('rm-artist-v1','allow')}catch{}
 }
 function closeOffer(){offer.hidden=true;dialog.classList.remove('offering')}
 function showOffer(depth){
  offer.hidden=false;dialog.classList.add('offering');
- el('offerNote').textContent=depth?'3D uses a free depth model on your device. Up to 38 MB to download.':'The free image model downloads about 1.8 GB. Making a 3D model adds up to 38 MB. Use Wi-Fi and a device with plenty of memory. Your browser can download these files again if its cache is cleared.';
+ const selected=characterModel.selectedOptions[0];
+ el('offerNote').textContent=depth?'3D uses a free depth model on your device. Up to 38 MB to download.':selected.textContent+' on first use. '+selected.dataset.details+' Use Wi-Fi. Your description stays on this device. Making a 3D model adds up to 38 MB.';
+ if(!depth&&characterModel.value==='turbo')el('offerNote').append(el('dcTurboCredit').content.cloneNode(true));
  el('loadArtist').textContent=depth?'Download & make 3D':'Download & draw';
  el('loadArtist').onclick=()=>{closeOffer();if(depth){output(pendingOutput,true)}else{rememberMaker();generatePicture()}};
  el('declineArtist').textContent=depth?'Use simple 3D instead':'Quick preview instead';
@@ -10338,7 +10516,7 @@ function requestPicture(){
  if(making)return;
  promptBox.blur();editor.scrollTop=0;
  if(!promptBox.value.trim()){finishPreview();return}
- if(!permit){showOffer(false);return}
+ if(!permit||characterModel.value!=='sdxs'){showOffer(false);return}
  generatePicture()
 }
 async function generatePicture(){
@@ -10351,7 +10529,7 @@ async function generatePicture(){
  const mode=el('pictureStyle').value;
  closeOffer();resetView();el('choices').hidden=true;feedback.classList.remove('issue');editor.scrollTop=0;
  jobState(true);notify('Opening the image model…');
- const promise=runMaker({text,style:mode});
+ const promise=runMaker({text,style:mode,modelKey:characterModel.value});
  const active=making;
  try{
   const photo=await promise;
@@ -10362,7 +10540,7 @@ async function generatePicture(){
   model.photo=photo;model.generated=true;model.idea=text;model.medium=mode;delete model.relief;
   promptBox.dataset.applied=text;
   syncLook();dialog.classList.add('resultReady');
-  el('previewInfo').textContent='Your AI picture';feedback.textContent='Make 3D estimates the shape from this one view.';
+  el('previewInfo').textContent=characterModel.selectedOptions[0].textContent.split(' · ')[0]+' picture';feedback.textContent='Make 3D estimates the shape from this one view.';
   editor.scrollTop=0
  }catch(err){
   if(active!==making)return;

@@ -239,3 +239,94 @@ test('a subject outside the instant illustrator stays in the AI video prompt',as
  assert.match($('dcProgress').textContent,/Use local AI/);
  assert.equal($('dcTimeline').children.length,0);
 });
+
+function imageApp(t){
+ const a=photoApp(t),{w,$}=a,scripts=[];
+ const Blob=w.Blob;
+ w.Blob=class extends Blob{
+   constructor(parts,opts){super(parts,opts);if(opts?.type==='text/javascript')scripts.push(parts[0]);}
+ };
+ w.ImageData=class{};
+ w.HTMLCanvasElement.prototype.getContext=()=>({drawImage(){},putImageData(){}});
+ const choose=key=>$('dcModelChoices').querySelector('input[value="'+key+'"]').click();
+ const finish=async worker=>{worker.onmessage({data:{pixels:new w.Uint8ClampedArray(512*512*4)}});await tick()};
+ const start=async()=>{$('localArt').click();$('artGo').click();await tick()};
+ return {...a,scripts,choose,finish,start};
+}
+
+test('image models wait for consent and use the selected weights without losing the prompt',async t=>{
+ const {w,$,workers,choose,start,finish,scripts}=imageApp(t);
+ $('dcShortImages').click();$('dcFree').click();
+ assert.equal($('dcModelChoices').querySelector(':checked').value,'sdxs');
+ assert.equal($('dcModelChoices').querySelectorAll('img').length,3);
+ $('artPrompt').value='An orange kitten on a bicycle';
+ $('localArt').click();assert.match($('dcModelSize').textContent,/1\.8 GB/);
+ choose('sana');
+ assert.equal($('artConfirm').hidden,true);
+ $('localArt').click();assert.match($('dcModelSize').textContent,/7\.7 GB/);
+ $('dcModelCancel').click();assert.equal($('artConfirm').hidden,true);
+ choose('turbo');assert.match($('dcModelSize').textContent,/2\.6 GB/);
+ assert.equal(workers.length,0);
+ await start();const worker=workers[0];
+ assert.match(worker.message,/orange kitten on a bicycle/);
+ assert.match(scripts[0],/stabilityai\/sd-turbo/);
+ assert.match(scripts[0],/madebyollin\/taesd/);
+ assert.doesNotMatch(scripts[0],/orange kitten/);
+ assert.doesNotThrow(()=>new w.Function(scripts[0]));
+ worker.onmessage({data:{note:'Loading',percent:37}});
+ assert.equal($('dcLoadBar').value,37);
+ await finish(worker);
+ assert.equal($('dcLoadBar').hidden,true);
+ assert.match($('artMsg').textContent,/SD-Turbo · Available for this visit/);
+ $('artAgain').click();await tick();assert.equal(workers.length,1);
+ assert.equal($('artStop').hidden,false);
+ await finish(worker);
+ choose('sdxs');assert.equal(worker.terminated,true);
+ await start();assert.match(scripts[1],/IDKiro\/sdxs-512-dreamshaper/);
+ $('artStop').click();
+ assert.equal(workers[1].terminated,true);assert.equal(workers[1].onmessage,null);
+ assert.equal($('artPrompt').readOnly,false);
+ assert.equal($('artPrompt').value,'An orange kitten on a bicycle');
+ assert.equal($('artOptions').hidden,false);
+});
+
+test('image drawing checks device capacity and handles cancellation during a storage check',async t=>{
+ const {w,$,workers,choose,start}=imageApp(t);
+ Object.defineProperty(w.navigator,'deviceMemory',{value:4});
+ $('dcShortImages').click();$('dcFree').click();$('artPrompt').value='A puppy';
+ choose('sana');await start();assert.match($('artMsg').textContent,/8 GB of memory/);
+ const storage={estimate:async()=>({quota:2e9})};
+ Object.defineProperty(w.navigator,'storage',{value:storage});
+ choose('turbo');await start();assert.match($('artMsg').textContent,/browser storage/);
+ let resume;
+ storage.estimate=()=>new Promise(resolve=>{resume=resolve});
+ choose('sdxs');await start();$('artStop').click();resume({quota:16e9});await tick();
+ assert.equal(workers.length,0);assert.equal($('artStop').hidden,true);
+ assert.equal($('artPrompt').value,'A puppy');
+ storage.estimate=async()=>({quota:16e9});
+ await start();workers[0].onerror();await tick();
+ assert.equal(workers[0].terminated,true);
+ assert.match($('artMsg').textContent,/SDXS could not run/);
+ assert.equal($('instantArt').disabled,false);
+});
+
+test('video scenes share one selected model and characters can use another',async t=>{
+ const {w,$,workers,scripts,finish}=imageApp(t);
+ $('dcVideos').click();$('dcSceneModel').value='turbo';$('dcSceneModel').onchange();
+ assert.match($('dcSceneAI').textContent,/SD-Turbo/);
+ assert.equal(workers.length,0);
+ $('dcScenes').value='Blue mountains\nA red bicycle';$('dcSceneAI').click();await tick();
+ assert.match(scripts[0],/stabilityai\/sd-turbo/);
+ assert.match(workers[0].message,/Blue mountains/);
+ await finish(workers[0]);
+ assert.match(workers[0].message,/red bicycle/);
+ await finish(workers[0]);assert.equal(workers.length,1);
+ assert.equal($('dcTimeline').querySelectorAll('img').length,2);
+ const detail={text:'A cat',style:'Anime',modelKey:'sana',signal:new w.AbortController().signal,notify(){}};
+ w.document.dispatchEvent(new w.CustomEvent('character-render',{detail}));await tick();
+ assert.equal(workers[0].terminated,true);
+ assert.match(scripts[1],/Sana_Sprint/);assert.match(scripts[1],/"textQuant":"q4"/);
+ assert.match(workers[1].message,/cat/);
+ await finish(workers[1]);assert.match(await detail.result,/^data:image\/png/);
+ w.document.dispatchEvent(new w.CustomEvent('release-creator'));assert.equal(workers[1].terminated,true);
+});
