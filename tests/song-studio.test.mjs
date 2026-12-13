@@ -171,3 +171,36 @@ test('outages and cancellation do not invent a profile or start a stale search',
   await assert.rejects(searchCatalog('Cancelled',task.signal,()=>{}),{name:'AbortError'});
   assert.equal(calls,2);
 });
+
+test('a chat request becomes an editable full song, with style traits, auto lyrics and instrumental overrides',()=>{
+  const {songIdea,musicRecipe}=runInNewContext(ui.split('const host=document.getElementById')[0]+
+    'return {songIdea,musicRecipe}})()');
+  const draft=songIdea('Make a rap song about a bicycle like Bruno Mars');
+  assert.equal(draft.mode,'suno');
+  assert.equal(draft.title,'A bicycle');
+  assert.equal(draft.styles[0],'Rap');
+  assert.equal(draft.artist,'Bruno Mars');
+  assert.equal(musicRecipe(draft).voice,'Rap');
+  assert.doesNotMatch(aiOptions(musicRecipe(draft)).prompt,/Bruno Mars/);
+  assert.equal(musicRecipe(songIdea('Make a pop song')).voice,'Sing');
+  assert.equal(musicRecipe(songIdea('Make an instrumental song')).voice,'Instrumental');
+  assert.equal(songIdea('Make a song with lyrics: These are my words').lyrics,'These are my words');
+});
+
+test('a music return is one-time, bound to the same tab and expires without sending any song request',()=>{
+  const callback=page.split('<script id="music-callback">')[1].split('</script>')[0];
+  function receive(state,age){
+    const seen=[];
+    const context={location:{search:'?state=rm-music-valid&code=example'},
+      history:{replaceState:(_a,_b,path)=>seen.push(path)},
+      sessionStorage:{getItem:()=>JSON.stringify({state,at:Date.now()-age}),removeItem:key=>seen.push(key)},URLSearchParams,Date};
+    const [first,again]=runInNewContext(callback+';[takeMusicReturn(),takeMusicReturn()]',context);
+    assert.equal(again,null);
+    assert.equal(seen[0],'/#song-studio');
+    if(state==='rm-music-valid')assert.equal(seen[1],'rm-music-login');
+    return first;
+  }
+  assert.equal(receive('wrong',0).invalid,true);
+  assert.equal(receive('rm-music-valid',610000).invalid,true);
+  assert.equal(receive('rm-music-valid',0).code,'example');
+});
