@@ -4722,7 +4722,8 @@ dialog::backdrop{background:#050509d9;backdrop-filter:blur(5px)}
 .musicActions{display:flex;gap:16px;justify-content:center;margin:12px 0;font-size:14px}
 #mode button{white-space:nowrap;gap:5px;padding:0 5px}
 #mode button:last-child{flex:1}
-#mode button:nth-child(2){flex:1.14}
+#mode button:first-child{flex:1.14}
+#trustDevice{margin:16px 0;align-items:flex-start}#trustDevice input{flex:none}
 #mode button[aria-pressed=true]{background:#553035;color:#ffd9da}
 #disconnect{justify-self:start}
 @media(max-width:960px){#mode svg{display:none}}
@@ -4780,7 +4781,7 @@ dialog::backdrop{background:#050509d9;backdrop-filter:blur(5px)}
     </details>
     <div class="stack">
       <div class="choices" id="mode" role="group" aria-label="Music engine">
-        <button data-icon="music" value="suno">Full song</button><button data-icon="bolt" value="instant">Instant mix</button><button data-icon="spark" value="ai">AI song</button>
+        <button data-icon="bolt" value="instant">Instant mix</button><button data-icon="music" value="suno">Full song</button><button data-icon="spark" value="ai">AI song</button>
       </div>
       <small id="engineNote"></small>
       <button class="text" id="disconnect" hidden>Disconnect music account</button>
@@ -4838,7 +4839,7 @@ dialog::backdrop{background:#050509d9;backdrop-filter:blur(5px)}
   <div class="row space"><h2>My songs</h2><button class="square" id="close" aria-label="Close songs" data-icon="close"></button></div>
   <small>Saved in this browser. Full songs use online players. Guest songs are shared on this browser.</small>
 </div><div class="dbody" id="saved"></div></dialog>
-<dialog id="confirm"><div class="dhead"><h2 id="question"></h2></div><div class="dbody"><p id="notice"></p><div class="row space"><button class="btn" id="no">Cancel</button><button class="btn" id="yes">Continue</button></div></div></dialog>
+<dialog id="confirm"><div class="dhead"><h2 id="question"></h2></div><div class="dbody"><p id="notice"></p><label class="row remember" id="trustDevice" hidden><input id="rememberMusic" type="checkbox">Remember for up to 30 days on this trusted browser</label><div class="row space"><button class="btn" id="no">Cancel</button><button class="btn" id="yes">Continue</button></div></div></dialog>
 </template>
 <script type="text/plain" id="song-engine">
 // The local engine runs in a disposable worker. The only asset it needs is
@@ -5654,8 +5655,41 @@ function musicRecipe(draft){
     spec.voice=styles[draft.styles[0]]?.category==='Hip-hop'?'Rap':'Sing';
   return spec
 }
-function songIdea(request=''){
-  const draft={...blank(),mode:'suno'};
+// Short, editable song starters for the on-device synthesizer.
+function guestLines(draft){
+  if(draft.mode!=='instant'||draft.voice==='Instrumental'||draft.lyrics.trim())return '';
+  const about=draft.description.match(/\babout\s+(.+)/i)?.[1];
+  const subject=(draft.title.trim()||about||'').replace(/[^\p{L}\p{N} '-]/gu,' ').trim().split(/\s+/).slice(0,7).join(' ').slice(0,58);
+  if(!subject&&draft.voice==='Auto')return '';
+  const stories=[
+    [/\b(rac\w*|dirt ?bikes?|motor\w*|wheels?|bikes?|bicycles?|cars?|trucks?)\b/i,
+      'Red dust rising off the track','Two black stripes across my back','One more turn, the flags in sight','I can ride this road all night'],
+    [/\b(robots?|droids?|space|stars?|rockets?|planets?|moon)\b/i,
+      'Tin foil wings and a cardboard door','Three two one, we leave the floor','Hear the countdown in my room','Meet me on the other side of the moon'],
+    [/\b(cats?|kittens?|dogs?|pupp\w*|pets?|animals?)\b/i,
+      'Little footprints down the hall','One big leap, a curtain falls','Soft steps turn into a chase','Every room becomes a race'],
+    [/\b(snow\w*|winter|christmas|december|holidays?)\b/i,
+      'Every rooftop dressed in white','Tiny bells across the night','Through the footprints in the snow','Follow every window glow'],
+    [/\b(games?|arcade|play\w*|levels?|victory|winning|teams?|soccer|basketball|football)\b/i,
+      'One more point before the bell','Even the quiet kids start to yell','Hear our names across the floor','One more round and one more score'],
+    [/\b(waves?|ocean\w*|beach|sea|water|swim\w*|summer)\b/i,
+      'Salt on my sleeve, sand in my shoes','I got a pocket full of ocean blues','Catch that wave and let it run','We can race the setting sun'],
+    [/\b(friends?|family|together|brother|sister|love|mom|dad)\b/i,
+      'You kept a seat for me in the back','I saved the last bite of my snack','No matter where the road might bend','Save a seat for me again'],
+    [/\b(sad|lonely|gone|missing|lost|miss)\b/i,
+      'I left the light on by the stairs','The room is still, the chair is bare','Somewhere on the other side','I hope you see my little light']
+  ];
+  const story=stories.find(([pattern])=>pattern.test([subject,draft.mood,draft.description].join(' ')));
+  const rap=draft.voice==='Rap'||styles[draft.styles[0]]?.category==='Hip-hop';
+  const fallback=ideas.find(i=>i[1]===draft.styles[0])||ideas[rap?1:2];
+  const [a,b,c,e]=story?story.slice(1):[...fallback[2].split('\n'),...fallback[3].split('\n')];
+  const hook=subject||fallback[0];
+  return ['[Verse]',a,b,rap?'Tap that rhythm on the kitchen floor':'I wrote it down in a little blue book',
+    rap?'Knock twice, everybody wants one more':'Just three words and a melody hook','',
+    '[Chorus]',hook,c,hook,e].join('\n')
+}
+function songIdea(request='',mode='instant'){
+  const draft={...blank(),mode};
   const parts=request.split(/\b(?:with (?:these |the )?lyrics|lyrics)\s*[:\-]\s*/i);
   draft.lyrics=(parts[1]||'').slice(0,3200);
   let idea=parts[0].replace(/\s*[.!?]+$/,'');
@@ -5690,16 +5724,88 @@ async function musicRequest(data){
   }
   return body
 }
-async function connectMusic(draft){
+// Keep only sealed capabilities. Per-browser encryption also ties the stored
+// record to a non-exportable key. Never include credentials in song drafts.
+const accessName=user=>'rm-music-access-v1:'+(user||'@guest');
+const deviceLock=(user,fn)=>navigator.locks?navigator.locks.request(accessName(user),fn):fn();
+async function accessStore(user,method,value){
+  const db=await new Promise((resolve,reject)=>{
+    const req=indexedDB.open('rm-music-access',1);
+    req.onupgradeneeded=()=>req.result.createObjectStore('connections');
+    req.onblocked=req.onerror=()=>reject(Error('Storage unavailable'));
+    req.onsuccess=()=>resolve(req.result)
+  });
+  try{
+    return await new Promise((resolve,reject)=>{
+      const tx=db.transaction('connections',method==='get'?'readonly':'readwrite');
+      const store=tx.objectStore('connections'),id=accessName(user);
+      const req=method==='put'?store.put(value,id):store[method](id);
+      tx.oncomplete=()=>resolve(req.result);tx.onabort=()=>reject(tx.error)
+    })
+  }finally{db.close()}
+}
+async function saveConnection(user,data){
+  const key=await crypto.subtle.generateKey({name:'AES-GCM',length:256},false,['encrypt','decrypt']);
+  const iv=crypto.getRandomValues(new Uint8Array(12));
+  const payload=new TextEncoder().encode(JSON.stringify(data));
+  const cipher=await crypto.subtle.encrypt({name:'AES-GCM',iv},key,payload);
+  await accessStore(user,'put',{key,iv,cipher})
+}
+async function savedConnection(user){
+  const record=await accessStore(user,'get');
+  if(!record)return null;
+  const {key,iv,cipher}=record;
+  const bytes=await crypto.subtle.decrypt({name:'AES-GCM',iv},key,cipher);
+  const data=JSON.parse(new TextDecoder().decode(bytes));
+  if(data.renewal&&data.until>Date.now()+5000)return data;
+  await accessStore(user,'delete');
+  return null
+}
+function activeLink(auth){
+  return !!auth&&(auth.expires>Date.now()+5000||!!auth.renewal&&auth.until>Date.now()+5000)
+}
+async function currentTicket(account,auth){
+  if(!auth.renewal)return auth.ticket;
+  return deviceLock(account,async()=>{
+    // Re-read inside the lock so two tabs cannot race refresh-token rotation.
+    const latest=await savedConnection(account);
+    if(!latest||account!==owner||latest.connection!==auth.connection)
+      throw Object.assign(Error('The music account changed. Reconnect to continue.'),{reason:'connect'});
+    if(latest.expires>Date.now()+5000)return latest.ticket;
+    let fresh;
+    try{
+      fresh=await musicRequest({action:'renew',ticket:latest.renewal});
+    }catch(error){
+      if(error.reason==='connect')await accessStore(account,'delete');
+      throw error
+    }
+    fresh.connection=latest.connection;
+    await saveConnection(account,fresh);
+    if(account!==owner||link!==auth)throw Error('Music account changed.');
+    link=fresh;
+    return fresh.ticket
+  })
+}
+async function forgetConnection(user,auth){
+  const saved=await deviceLock(user,async()=>{
+    const last=await savedConnection(user).catch(()=>null);
+    if(last?.connection===auth.connection)await accessStore(user,'delete');
+    return last?.connection===auth.connection?last:auth
+  });
+  const tickets=[saved.renewal,saved.expires>Date.now()?saved.ticket:null].filter(Boolean);
+  const results=await Promise.allSettled(tickets.map(ticket=>musicRequest({action:'disconnect',ticket})));
+  if(results.some(r=>r.status==='rejected'))throw Error('Revoke failed')
+}
+async function connectMusic(draft,remember){
   if(location.origin!=='https://ransommccauley.com')throw Error('Open ransommccauley.com to connect your music account.');
   const encode=bytes=>btoa(String.fromCharCode(...bytes)).replaceAll('+','-').replaceAll('/','_').replace(/=+$/,'');
   const random=()=>encode(crypto.getRandomValues(new Uint8Array(32)));
   const state='rm-music-'+random(),verifier=random();
   const challenge=encode(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(verifier))));
   const options=new URLSearchParams({client_id:'dcr-2b6_Yrd6hRo17eFhfo8EnQ',redirect_uri:location.origin+'/',
-    response_type:'code',resource:'https://api.suno.com/mcp',scope:'api:v0 credits:spend library:read library:write',
+    response_type:'code',resource:'https://api.suno.com/mcp',scope:'api:v0 credits:spend library:read library:write'+(remember?' offline_access':''),
     state,code_challenge_method:'S256',code_challenge:challenge});
-  try{sessionStorage.setItem('rm-music-login',JSON.stringify({state,verifier,draft,target,owner,at:Date.now()}))}
+  try{sessionStorage.setItem('rm-music-login',JSON.stringify({state,verifier,draft,target,owner,remember,at:Date.now()}))}
   catch{throw Error('Allow session storage to keep your draft while you sign in.')}
   location.assign('https://studio-api-prod.suno.com/api/v2/external/oauth/authorize/?'+options)
 }
@@ -5788,15 +5894,18 @@ function build(shadow){
   $('yes').onclick=()=>$('confirm').close('yes');
   $('no').onclick=()=>$('confirm').close();
   let retry;
-  function connected(){return link&&link.expires>Date.now()+5000}
+  function connected(){return activeLink(link)}
   function controls(){
-    $('disconnect').hidden=!connected()||d.mode!=='suno';
+    $('disconnect').hidden=!link;
     $('disconnect').disabled=!!job;
     if(!job)$('create').replaceChildren(icon('music'),d.mode==='suno'&&!connected()?'Connect & continue':'Create song')
   }
   $('disconnect').onclick=async()=>{
-    const ticket=link?.ticket;link=null;controls();message('Disconnected.');
-    if(ticket)try{await musicRequest({action:'disconnect',ticket})}catch{message('Signed out here. To revoke access, check your connected apps.')}
+    const auth=link;
+    if(!auth)return;
+    link=null;d.mode='instant';refresh();message('Disconnecting…');
+    try{await forgetConnection(owner,auth);message('Disconnected on this browser.')}
+    catch{message('Couldn’t confirm sign-out. Check your connected apps or clear site data.')}
   };
   async function returnFromLogin(info){
     if(info.invalid)return message('Sign-in expired. Please try again.');
@@ -5804,9 +5913,21 @@ function build(shadow){
     if(!info.code)return message('Sign-in cancelled. Your draft is here.');
     $('create').disabled=$('remix').disabled=true;message('Connecting…');
     try{
-      const result=await musicRequest({action:'exchange',code:info.code,verifier:info.verifier});
+      const result=await musicRequest({action:'exchange',code:info.code,verifier:info.verifier,remember:!!info.remember});
       if(!root.isConnected||info.owner!==owner)return;
-      link=result;message('Connected. Review your song and tap Create song.');
+      let feedback='Connected for this visit. Review your song and tap Create song.';
+      if(info.remember&&result.renewal){
+        result.connection=crypto.randomUUID();
+        try{
+          await deviceLock(info.owner,()=>saveConnection(info.owner,result));
+          feedback='Connected on this browser. Tap Create song when ready.'
+        }catch{
+          delete result.renewal;
+          feedback='Connected for this visit. This browser couldn’t save the connection.'
+        }
+      }
+      if(!root.isConnected||info.owner!==owner)return;
+      link=result;refresh(false);message(feedback)
     }catch(err){message(err.message)}
     finally{
       $('create').disabled=$('remix').disabled=false;controls();
@@ -5815,18 +5936,19 @@ function build(shadow){
   }
   async function createOnline(draft,s,remix){
     const account=owner,where=target;
-    const privacy=account?'Your song goes to My songs on this browser.':'Anyone using this browser as a guest can see guest songs and chats.';
     if(!connected()){
-      if(!await confirmAction('Connect your music account?',
-        'Sign in with Suno to use your available credits. You must be 13 or older and have a parent’s permission if under 18. '+privacy+' You can also choose Instant mix without signing in.',
-        'Continue to Suno'))return;
-      if(account!==owner||!root.isConnected)return;
-      try{await connectMusic(draft)}catch(e){message(e.message)}
+      $('trustDevice').hidden=false;$('rememberMusic').checked=false;
+      const ok=await confirmAction('Connect your music account?',
+        'Sign in with Suno to make songs with your available credits. Only people 13 or older can use Suno. Under 18, get a parent’s permission first. Anyone using this connection can spend credits. Songs also go to the connected library.',
+        'Continue to Suno');
+      $('trustDevice').hidden=true;
+      if(!ok||account!==owner||!root.isConnected)return;
+      try{await connectMusic(draft,$('rememberMusic').checked)}catch(e){message(e.message)}
       return
     }
     const title=draft.title.trim()||draft.styles[0]+(s.voice==='Instrumental'?' Beat':' Song');
     if(!await confirmAction(remix?'Make a new version?':'Create “'+title+'”?',
-      'This sends your song details to Suno and uses credits from your account. No credits will be purchased. '+privacy+' Anyone with a song link can listen.',
+      'This will use the connected account’s song credits and send your song details to the music service. No credits will be purchased. Anyone with the song link can listen.',
       'Use credits'))return;
     if(!root.isConnected||job||account!==owner||!connected())return message('Please reconnect to create your song.');
     const lyrics=s.voice==='Instrumental'?'':s.lyrics.trim();
@@ -5838,7 +5960,9 @@ function build(shadow){
     audio.pause();$('create').disabled=$('remix').disabled=true;$('progress').hidden=false;$('progress').removeAttribute('value');
     $('create').textContent='Creating…';controls();message('Starting your song. Keep this tab open.');
     try{
-      const {ids,receipt}=await musicRequest({action:'create',...params,ticket:link.ticket,key:retry.key});
+      const ticket=await currentTicket(account,link);
+      if(!root.isConnected||account!==owner||!link)return;
+      const {ids,receipt}=await musicRequest({action:'create',...params,ticket,key:retry.key});
       if(owner!==account)return;
       if(!ids?.length||!ids.every(id=>clipPattern.test(id)))throw Error('Check your music library before trying again.');
       retry=null;
@@ -5854,7 +5978,14 @@ function build(shadow){
       message(tracks.every(t=>t.saved)?(tracks.length>1?'Both takes are in My songs.':'Saved in My songs.'):'Storage is full. Keep the song link.');
       if(smallScreen())$('player').scrollIntoView({block:'start'})
     }catch(error){
-      if(error.reason==='connect'&&account===owner)link=null;
+      if(error.reason==='connect'&&account===owner){
+        const stale=link;link=null;
+        if(stale?.renewal)await deviceLock(account,async()=>{
+          const saved=await savedConnection(account);
+          if(saved?.connection===stale.connection)await accessStore(account,'delete')
+        }).catch(()=>{});
+        refresh(false)
+      }
       if(error.reason==='credits'||error.reason==='revise')retry=null;
       message(error.message)
     }finally{
@@ -5907,14 +6038,15 @@ function build(shadow){
     for(const id of ['voice','mode'])for(const b of $(id).children)press(b,(b.value||b.textContent)===d[id]);
     artistState();
     controls();
-    $('lyrics').placeholder=d.mode==='suno'?'Write your lyrics here…\nLeave blank for original lyrics, or choose Instrumental.':'Write your lyrics here…\nLeave blank for an instrumental.';
+    $('lyrics').placeholder=d.mode==='instant'?'Write your lyrics here…\nOr enter a title and leave this blank for a verse and chorus.':d.mode==='suno'?'Write your lyrics here…\nLeave blank for original lyrics, or choose Instrumental.':'Write your lyrics here…\nLeave blank for an instrumental.';
     $('engineNote').textContent=d.mode==='suno'?
       (connected()?'Connected · Uses account credits. ':'Sign in to use your music credits. ')+(target?'Returns to this chat and My songs.':'Saves to My songs.') :d.mode==='ai'?'Experimental AI vocals and instruments. Desktop Chrome or Edge with WebGPU and a large download required.':
-      s.voice==='Instrumental'?'Instrumental · Created on this device.':s.voice+' · Synthetic English vocals. The first voice download is 22 MB. Lyrics stay on this device.';
+      'Free on this device · No sign-in. '+(s.voice==='Instrumental'&&!guestLines(d)?'Instrumental. ':'Synthetic English vocals · 22 MB on first use. ')+
+      (target?'Saves to this chat and My songs.':'Saves to My songs.')+(!owner?' Guest songs are shared in this browser.':'');
     $('lyrics').disabled=d.voice==='Instrumental';
     $('starter').disabled=d.voice==='Instrumental';
     root.querySelectorAll('.tag').forEach(b=>b.disabled=d.voice==='Instrumental');
-    $('tone').disabled=s.voice==='Instrumental'
+    $('tone').disabled=s.voice==='Instrumental'&&!guestLines(d)
   }
   function apply(draft){
     d=structuredClone(draft);
@@ -6229,6 +6361,12 @@ function build(shadow){
       draft.artist='';draft.picks=structuredClone(d.picks)
     }
     if(!draft.styles.length)draft.styles=[pickedArtists(draft)[0]?.style||'Pop'];
+    const fail=msg=>{message(msg);if(smallScreen())$('message').scrollIntoView({block:'center'})};
+    const lines=guestLines(draft);
+    if(lines){
+      draft.lyrics=lines;
+      if(!remix){d.lyrics=lines;$('lyrics').value=lines;refresh()}
+    }
     const s=musicRecipe(draft);
     if(s.mode==='suno'){
       if(s.voice!=='Instrumental'&&s.lyrics.trim()&&!s.lyrics.replace(/\[[^\]]*\]/g,'').trim()){
@@ -6236,7 +6374,6 @@ function build(shadow){
       }
       return createOnline(draft,s,remix)
     }
-    const fail=msg=>{message(msg);if(smallScreen())$('message').scrollIntoView({block:'center'})};
     if(s.voice!=='Instrumental'&&!s.lyrics.replace(/\[[^\]]*\]/g,'').trim()){
       fail('Write a lyric or choose Instrumental.');$('lyrics').focus();return
     }
@@ -6261,7 +6398,7 @@ function build(shadow){
       const data=await (s.mode==='ai'?aiSong:instant)(s,signal,report);
       signal.throwIfAborted();
       const track={...data,draft,title,seed:s.seed,id:Date.now()};
-      if(target){
+      if(target||draft.mode==='instant'){
         const sent=await saveTakes([track],target,owner);
         if(!root.isConnected)return;
         if(sent){location.hash='#drip-cat';return}
@@ -6269,7 +6406,7 @@ function build(shadow){
       }
       showTrack(track);
       if(!remix&&JSON.stringify({...d,styles:d.styles.length?d.styles:draft.styles})===JSON.stringify(draft))dirty=false;
-      message('');play();
+      message(draft.mode==='instant'&&!track.saved?'Storage is full or unavailable. Download the WAV to keep your song.':'');play();
       if(smallScreen())$('player').scrollIntoView({block:'start'})
     }catch(e){
       if(signal.aborted)message(signal.reason==='timeout'?'This is taking too long. Try a shorter song.':'Cancelled.');
@@ -6279,7 +6416,7 @@ function build(shadow){
       controls();$('remix').disabled=!current;
     }
   }
-  apply(songIdea(request));updateCount();
+  apply(songIdea(request,connected()?'suno':'instant'));updateCount();
   if(returnInfo)returnFromLogin(returnInfo);
   const demo={...blank(),title:'Midnight Run',styles:['Synthwave'],seconds:30};
   const seed=824;
@@ -6296,7 +6433,7 @@ function build(shadow){
   }
 }
 const host=document.getElementById('song-studio');
-let stop,owner=null,target=null,link=null,request='',returnInfo=takeMusicReturn();
+let stop,owner=null,target=null,link=null,request='',returnInfo=takeMusicReturn(),navigation=0;
 const progress=new Map(),liveClips=new Map();
 document.addEventListener('music-progress',updatePlayers);
 document.addEventListener('song-status',e=>songStatus(e.detail));
@@ -6328,9 +6465,15 @@ document.addEventListener('drip-account',e=>{
   }
   owner=user;navigate()
 });
-function navigate(){
+async function navigate(){
+  const version=++navigation;
   if(location.hash==='#song-studio'){
     if(stop||owner===null)return;
+    if(!returnInfo&&(!activeLink(link)||link?.renewal)){
+      const saved=await deviceLock(owner,()=>savedConnection(owner)).catch(()=>null);
+      if(version!==navigation||location.hash!=='#song-studio')return;
+      link=saved
+    }
     if(returnInfo){
       if(returnInfo.owner!==owner)returnInfo={invalid:true};
       target=returnInfo.target||null;
@@ -6341,7 +6484,7 @@ function navigate(){
   }else{stop?.();stop=null;target=null;request='';returnInfo=null}
 }
 window.addEventListener('hashchange',navigate);
-window.addEventListener('pagehide',()=>{stop?.();stop=null;link=null});
+window.addEventListener('pagehide',()=>{navigation++;stop?.();stop=null;link=null});
 window.addEventListener('pageshow',navigate);
 navigate()
 })();

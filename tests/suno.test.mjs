@@ -9,13 +9,19 @@ function setup(reject=false){
   const calls=[];
   const handle=createHandler('local mock key',async(url,{headers,body})=>{
     if(url.endsWith('/token/')){
+      if(body.get('grant_type')==='refresh_token'){
+        assert.equal(body.get('resource'),'https://api.suno.com/mcp');
+        assert.equal(body.get('refresh_token'),'mock-refresh');
+        return Response.json({access_token:'mock-access',refresh_token:'mock-refresh-rotated',expires_in:7200});
+      }
       assert.equal(body.get('code_verifier'),verifier);
       assert.equal(body.get('redirect_uri'),origin+'/');
       assert.equal(body.get('resource'),'https://api.suno.com/mcp');
       return Response.json({access_token:'mock-access',refresh_token:'mock-refresh',expires_in:3600});
     }
     if(url.endsWith('/revoke_token/')){
-      assert.equal(body.get('token'),'mock-access');
+      if(body.get('token_type_hint')==='refresh_token')assert.equal(body.get('token'),'mock-refresh-rotated');
+      else assert.equal(body.get('token'),'mock-access');
       return new Response();
     }
     assert.equal(url,'https://api.suno.com/mcp');
@@ -76,4 +82,28 @@ test('no credit purchases, retries, credential exposure or fallback to a differe
   const {send,calls,login}=setup(true),ticket=await login();
   assert.deepEqual(await send({...request,ticket}),{error:'credits'});
   assert.equal(calls.length,1);
+});
+test('remembered access is opt-in, expires, rotates and does not give a renewal ticket creation rights',async()=>{
+  const {send,calls}=setup();
+  const signIn={action:'exchange',code:'sample',verifier};
+  const once=await send(signIn);
+  assert.equal(once.renewal,undefined);
+  assert.equal((await send({action:'renew',ticket:once.ticket})).error,'input');
+  const saved=await send({...signIn,remember:true});
+  assert.ok(saved.renewal && saved.until>Date.now());
+  assert.ok(saved.until<=Date.now()+30*86400000);
+  assert.equal((await send({...request,ticket:saved.renewal})).error,'input');
+  assert.equal((await send({action:'wait',ticket:saved.renewal})).error,'input');
+  const next=await send({action:'renew',ticket:saved.renewal});
+  assert.equal(next.until,saved.until);
+  assert.ok(next.expires<=Date.now()+1800000);
+  assert.notEqual(next.renewal,saved.renewal);
+  assert.equal(calls.length,0);
+  assert.deepEqual((await send({...request,ticket:next.ticket})).ids,ids);
+  assert.ok((await send({action:'disconnect',ticket:next.renewal})).disconnected);
+  const now=Date.now;
+  try{
+    Date.now=()=>saved.until+1;
+    assert.equal((await send({action:'renew',ticket:saved.renewal})).error,'connect');
+  }finally{Date.now=now}
 });
