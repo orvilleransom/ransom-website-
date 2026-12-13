@@ -11440,7 +11440,7 @@ show()
      const response=await fetch(api,{method:'POST',credentials:'omit',cache:'no-store',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
      const data=await response.json();
      if(!response.ok){
-       say(data.error||'Could not connect to the room.');
+       say(data.error||(response.status===404?'The Secret Santa room service is not deployed yet. Its Supabase setup must be finished before online rooms can work.':'Could not connect to the room.'));
        if(action==='join'&&[403,404].includes(response.status)){clearSaved();room=null;render()}
        if(response.status===409&&action!=='sync')setTimeout(()=>send('sync'),0);
        return;
@@ -11450,7 +11450,7 @@ show()
      }
      room=data;save();render();say('');
    }catch(error){
-     say('Connection interrupted. Reconnecting…');
+     say('Can’t reach the Secret Santa room server. Check the connection; online rooms also need the Supabase service enabled.');
    }finally{
      pending=false;schedulePoll();
    }
