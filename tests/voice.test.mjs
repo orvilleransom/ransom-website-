@@ -153,3 +153,89 @@ test('direct images link and blocked storage still allow temporary chats',async 
  assert.doesNotMatch($('cat-log').textContent,/otters/);assert.doesNotMatch($('dcList').textContent,/otters/);
  $('dcMemory').click();assert.doesNotMatch($('dcNotes').textContent,/otters/);
 });
+
+function photoApp(t){
+ const a=app(t),{w,$}=a;
+ w.MediaRecorder={isTypeSupported:()=>true};w.HTMLCanvasElement.prototype.captureStream=()=>{};
+ w.HTMLElement.prototype.scrollIntoView=()=>{};
+ w.HTMLImageElement.prototype.decode=async function(){this.width=640;this.height=480};
+ w.HTMLCanvasElement.prototype.getContext=()=>({drawImage(){},getImageData:()=>({data:new Uint8ClampedArray(320*320*4)})});
+ w.HTMLCanvasElement.prototype.toBlob=fn=>fn(new w.Blob(['image'],{type:'image/png'}));
+ w.HTMLCanvasElement.prototype.toDataURL=()=> 'data:image/png;base64,aQ==';
+ const upload=async(...names)=>{
+   Object.defineProperty($('dcFiles'),'files',{configurable:true,value:names.map(n=>new w.File(['img'],n+'.png',{type:'image/png'}))});
+   await $('dcFiles').onchange({target:$('dcFiles')});await tick();
+ };
+ return {...a,upload,ask:async text=>{$('cat-input').value=text;$('cat-send').click();await tick()}};
+}
+test('a video request uses the attached photos, with size, motion, and editable order',async t=>{
+ const {ask,$,upload}=photoApp(t);
+ $('dcPhoto').click();await upload('fox','tabby');
+ await ask('Make a vertical 2 second video of these photos underwater');
+ assert.equal($('dcMovie').hidden,false);
+ assert.equal($('dcMotion').value,'sea');
+ assert.equal($('dcFormat').value,'720x1280');
+ assert.equal($('dcDuration').value,'2');
+ assert.equal($('dcIsolate').checked,true);
+ assert.equal($('dcFrames').children.length,2);
+ assert.match($('dcProgress').textContent,/2 selected · 4 seconds/);
+ const order=()=>Array.from($('dcTimeline').querySelectorAll('img'),el=>el.alt);
+ assert.deepEqual(order(),['1. fox','2. tabby']);
+ $('dcTimeline').querySelector('[aria-label="Move earlier picture 2"]').click();
+ assert.deepEqual(order(),['1. tabby','2. fox']);
+ $('dcTimeline').querySelector('[aria-label="Remove picture 2"]').click();
+ assert.deepEqual(order(),['1. tabby']);
+ $('dcReturn').click();$('dcNew').click();await ask('Animate this');
+ assert.equal($('dcIsolate').checked,false);
+});
+test('reopening the editor before a delayed close event keeps the new source intact',async t=>{
+ const {ask,$,w,upload}=photoApp(t);
+ $('dcPhoto').click();await upload('tabby');
+ await ask('Remove the background from this photo');
+ assert.equal($('dcBackground').value,'clear');assert.equal($('dcMatte').hidden,false);
+ $('dcExit').click();await ask('turn this into anime');
+ $('abilities').dispatchEvent(new w.Event('close'));
+ assert.equal($('dcStyle').textContent,'Anime');assert.equal($('dcSource').getAttribute('src'),'blob:fake');
+ assert.equal($('instantArt').textContent,'Try AI style');
+ $('dcReferencePick').click();await upload('landscape');
+ assert.equal($('dcReferenceReset').hidden,false);
+ $('dcReferenceReset').click();assert.equal($('dcReferenceReset').hidden,true);
+ $('dcEditModes').querySelector('[data-mode="effect"]').click();
+ assert.equal($('instantArt').textContent,'Apply effect');
+});
+test('cancelling cutout during model download prevents stale saves and restores editing',async t=>{
+ const {ask,$,w,upload}=photoApp(t);
+ $('dcPhoto').click();await upload('puppy');
+ await ask('Put this photo underwater');
+ const signals=[];
+ w.fetch=(_url,{signal})=>new Promise((_,reject)=>{
+   signals.push(signal);signal.addEventListener('abort',()=>reject(signal.reason));
+ });
+ $('instantArt').click();await tick();
+ assert.ok(signals.length>0);assert.equal($('artStop').hidden,false);
+ $('artStop').click();await tick();
+ assert.ok(signals.every(s=>s.aborted));
+ assert.equal($('dcCompare').hidden,true);assert.equal($('artOptions').hidden,false);
+ assert.equal($('dcPick').disabled,false);assert.equal($('artActions').hidden,true);
+});
+test('chat history recall respects memory settings and favorites can be updated and forgotten',async t=>{
+ const {ask,$,w}=photoApp(t);
+ await ask('Remember that my favorite color is blue');
+ await ask('My favorite color is green');
+ assert.equal($('dcNotes').querySelectorAll('.dcLine').length,1);
+ await ask('12 times 9');$('dcNew').click();
+ await ask('What did I ask about times?');assert.match($('cat-log').textContent,/12 times 9/);
+ await ask('Forget my favorite color');assert.equal($('dcNotes').querySelectorAll('.dcLine').length,0);
+ $('dcRecall').checked=false;$('dcRecall').dispatchEvent(new w.Event('change'));
+ $('dcNew').click();await ask('What did I ask about times?');
+ assert.match($('cat-log').textContent,/Memory is off/);
+ assert.doesNotMatch($('cat-log').textContent,/12 times 9/);
+});
+test('a subject outside the instant illustrator stays in the AI video prompt',async t=>{
+ const {ask,$}=photoApp(t);
+ await ask('Make a video of a train pulling into a station');
+ assert.equal($('dcScenes').value,'a train pulling into a station');
+ assert.equal($('dcFromText').open,true);
+ assert.match($('dcProgress').textContent,/Use local AI/);
+ assert.equal($('dcTimeline').children.length,0);
+});
