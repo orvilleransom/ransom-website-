@@ -11465,7 +11465,7 @@ show()
    if(room){schedulePoll();return}
    const saved=readSaved(),invite=new URLSearchParams(location.search).get('ss');
    if(saved&&(!invite||invite===saved.code)){send('join',{code:saved.code},saved.secret);return}
-   if(invite&&/^[1-9]\\d{5}$/.test(invite))$('ss-join-code').value=invite;
+   if(invite&&/^[1-9][0-9]{5}$/.test(invite))$('ss-join-code').value=invite;
  }
  $('ss-create').addEventListener('submit',e=>{
    e.preventDefault();
