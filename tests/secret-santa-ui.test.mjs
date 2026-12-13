@@ -36,6 +36,7 @@ function openInvite(url){
 
 test('Ransom Games list links directly to the Secret Santa page',()=>{
   assert.ok(html.includes('<a aria-label="Play Secret Santa" class="game" href="#secret-santa">'));
+  assert.ok(html.includes('<a class="btn" href="#secret-santa">🎅 Play Secret Santa</a>'));
   assert.ok(html.includes('<section class="page" id="secret-santa">'));
   assert.ok(runtime,'Secret Santa browser runtime is included in the one-file site');
 });
