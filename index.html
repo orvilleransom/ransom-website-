@@ -4649,6 +4649,21 @@ dialog::backdrop{background:#050509d9;backdrop-filter:blur(5px)}
 .saved button:first-child{min-width:0;flex:1;justify-content:start;text-align:left;overflow-wrap:anywhere}
 .saved span{display:grid;gap:4px}
 #artistBox{position:relative}
+#artistBox input{flex:1}
+#lookup{min-width:72px;align-self:stretch;color:#ff969a}
+#artistTip{font-size:12px}
+.artistMore:not(:has(button:not([hidden]))){display:none}
+.artistMore{justify-content:space-between;flex-wrap:wrap}
+#picked button,#queryName,#artistResults span{min-width:0;overflow-wrap:anywhere;text-align:left}
+#artistResults{display:grid;gap:6px;max-height:36dvh;overflow:auto}
+#artistResults:empty{display:none}
+#artistResults .result{background:#222228;border-radius:12px;padding:12px 14px;justify-content:space-between;gap:12px}
+#artistResults .result:hover{background:#34343e}
+#artistResults small{display:block;font-weight:470;margin-top:2px}
+#artistResults .styleName{font-size:14px;color:#ff989e;flex-shrink:0;max-width:40%}
+.remember{font-weight:500;font-size:14px}
+.remember input{width:18px;height:18px;accent-color:var(--red)}
+#suggest{max-height:230px;overflow-y:auto}
 #suggest{position:absolute;top:100%;left:0;right:0;display:grid;z-index:3;padding:5px;border:1px solid #46464d;background:#25252c;border-radius:13px;box-shadow:0 7px 18px #0008}
 #suggest button{justify-content:space-between;text-align:left;padding:10px 12px;border-radius:8px}
 #suggest button:hover{background:#36363e}
@@ -4701,9 +4716,16 @@ dialog::backdrop{background:#050509d9;backdrop-filter:blur(5px)}
       <div id="styles" class="chips"></div>
     </div>
     <div class="stack">
-      <label for="artist">Inspired by <small>Optional</small></label>
-      <div id="artistBox"><input id="artist" autocomplete="off" maxlength="160" placeholder="Type an artist, like Bruno Mars" aria-controls="suggest"><div id="suggest" hidden></div></div>
-      <div id="match"></div>
+      <label for="artist">Inspired by <small>Up to 3 artists</small></label>
+      <div id="picked" class="chips" hidden></div>
+      <div class="row" id="artistBox">
+        <input id="artist" autocomplete="off" maxlength="160" placeholder="Type any artist or band" aria-controls="suggest" aria-describedby="artistTip">
+        <button id="lookup" class="btn" disabled>Find</button>
+        <div id="suggest" hidden></div>
+      </div>
+      <small id="artistTip" hidden>Find and Create look up this artist on Apple Music and Wikidata. Only the name is sent.</small>
+      <div class="row artistMore"><button class="text" id="otherArtist" hidden>Search other artists with this name</button><button class="text" id="forgetArtist" hidden>Forget match</button></div>
+      <div id="match" role="status"></div>
       <input id="description" aria-label="Describe your sound" maxlength="300" placeholder="Your sound, like fast drums and guitar">
     </div>
     <div class="stack">
@@ -4760,6 +4782,21 @@ dialog::backdrop{background:#050509d9;backdrop-filter:blur(5px)}
     <small id="saveNote" role="status"></small>
   </div>
 </div>
+<dialog id="artistPicker" aria-labelledby="artistHeading">
+  <div class="dhead">
+    <div class="row space"><h2 id="artistHeading">Find an artist</h2><button id="closeArtist" class="square" aria-label="Close artist search" data-icon="close"></button></div>
+    <strong id="queryName"></strong>
+    <small role="status" id="artistStatus"></small>
+  </div>
+  <div class="dbody">
+    <div id="artistResults"></div>
+    <label class="stack">Choose a style yourself
+      <select id="customStyle"><option value="">Select a music style</option></select>
+    </label>
+    <button class="btn" id="useArtist" disabled>Use this style</button>
+    <label class="row remember"><input type="checkbox" id="rememberArtist">Remember this artist in this browser</label>
+  </div>
+</dialog>
 <dialog id="genre"><div class="dhead">
   <div class="row space"><h2>Music styles</h2><button class="btn" id="done">Done</button></div>
   <input type="search" id="find" placeholder="Search styles" aria-label="Search styles">
@@ -5212,13 +5249,134 @@ influence('Pop','upbeat piano, big chorus','Justin Timberlake|Selena Gomez|Miley
 influence('Gospel','uplifting chords, rhythmic piano','Kirk Franklin|CeCe Winans|Maverick City Music');
 influence('Christian pop','anthemic piano and guitar','Josiah Queen|Anne Wilson|Zach Williams|Casting Crowns');
 influence('Dance pop','sparkling synths, pop pulse','KATSEYE|Tate McRae');
-const fold=str=>str.toLowerCase().normalize('NFD').replace(/[^a-z0-9]/g,'');
-const artistParts=str=>str.split(/[,;\n]|\s+(?:and|&|with)\s+/i).map(n=>fold(n.replace(/^.*?\blike\s+/i,''))).filter(Boolean);
-const references=str=>artistParts(str)
-  .map(n=>Object.keys(artists).find(a=>fold(a)===n)).filter(Boolean);
+// Keep non-Latin names searchable. Fold combining accents on Latin letters
+// only. Look up a complete band name before interpreting list separators.
+const fold=str=>str.normalize('NFKC').toLowerCase().replace(/\p{Script=Latin}/gu,c=>c.normalize('NFD').replace(/\p{M}/gu,'')).replace(/[^\p{L}\p{M}\p{N}]/gu,'');
+function artistKey(name){
+  const raw=name.trim().normalize('NFKC').toLowerCase();
+  return fold(raw.replace(/&/g,' and '))||raw
+}
+const builtIn=new Map(Object.keys(artists).map(name=>[artistKey(name),name]));
+const artistQuery=s=>s.trim().replace(/^(?:i (?:want|would like) (?:it|this) to )?(?:sound(?:s)? like|like)\s+/i,'').trim();
+function references(str){
+  const query=artistQuery(str);
+  const band=builtIn.get(artistKey(query));
+  if(band)return [band];
+  const parts=query.split(/[,;\n]|\s+(?:and|&|with)\s+/i).map(n=>n.trim()).filter(Boolean);
+  const matches=parts.map(n=>builtIn.get(artistKey(n)));
+  return matches.every(Boolean)?matches:[]
+}
+
+// Resolve catalog genres to existing drum, chord, lead and tempo presets.
+// Vague regional labels are left for the songwriter to match by hand.
+const genreNames=new Map(Object.keys(styles).map(k=>[fold(k),k]));
+const relatedGenres=[
+  ['Lo-fi hip-hop',/triphop|downtempo|chillhop/],['Ambient',/ambient|newage/],
+  ['Synth-pop',/synthpop|electropop/],['Dance pop',/dancepop/],
+  ['Reggaeton',/reggaeton|latinurban|urbanolatino/],['Latin pop',/latinpop|poplatino/],
+  ['Reggae',/reggae|ska/],['Dancehall',/dancehall/],['Afrobeats',/afrobeat|afropop|highlife/],
+  ['Bossa nova',/bossanova/],['Salsa',/salsa/],['Samba',/samba/],['Cumbia',/cumbia/],
+  ['K-pop',/kpop|koreanpop/],['J-pop',/jpop|japanesepop/],
+  ['Bollywood',/bollywood|filmi/],['Trap',/trapmusic/],['Rap',/hiphop|rapmusic|gangstarap/],
+  ['R&B',/randb|rbsoul|rhythmandblues|contemporaryrb/],['Funk',/funk/],['Soul',/soul/],
+  ['Gospel',/gospel/],['Christian pop',/christian/],['Blues',/blues/],['Jazz',/jazz|bebop/],
+  ['Country',/country|honkytonk/],['Folk',/folk|bluegrass/],['Singer-songwriter',/singersongwriter/],
+  ['Metal',/metal/],['Punk',/punk/],['Indie rock',/indierock/],['Alternative',/alternativerock|grunge/],
+  ['Rock',/rock/],['Cinematic',/soundtrack|filmscore|filmmusic|cinematic/],
+  ['Classical',/classical|symphony|opera|baroque|chambermusic/],
+  ['House',/housemusic/],['Techno',/techno/],['EDM',/electronic|electronica|dance|edm/],
+  ['Pop',/pop/]
+];
+function catalogStyle(genre){
+  const key=fold(genre);
+  return genreNames.get(key)||relatedGenres.find(([,pattern])=>pattern.test(key))?.[0]||''
+}
+function profile({name,style}){
+  const local=artists[builtIn.get(artistKey(name))];
+  if(local?.style===style)return local;
+  const s=styles[style];
+  const sound={guitar:'picked guitar',drive:'overdriven guitar',pad:'sustained synths',keys:'piano',bell:'bells',brass:'brass',chip:'8-bit lead',pluck:'plucked synth'};
+  return {style,traits:[style,sound[s.pad],sound[s.lead]].filter((x,i,a)=>a.indexOf(x)===i).join(', ')}
+}
+function pickedArtists(d){
+  const typed=references(d.artist).map(name=>({name,style:artists[name].style}));
+  return [...(d.picks||[]),...typed].filter((p,i,a)=>Object.hasOwn(styles,p.style)&&a.findIndex(x=>artistKey(x.name)===artistKey(p.name))===i)
+}
+
+const catalogCache=new Map();
+let lastApple=0;
+async function catalogRequest(url,signal){
+  signal.throwIfAborted();
+  const response=await fetch(url,{signal,credentials:'omit',referrerPolicy:'no-referrer'});
+  if(!response.ok)throw Error('Catalog unavailable');
+  return response.json()
+}
+function appleArtists(json,query){
+  const results=new Map();
+  for(const item of json.results||[]){
+    if(item.wrapperType!=='artist'||typeof item.artistName!=='string')continue;
+    const name=item.artistName.trim(), genre=String(item.primaryGenreName||'').trim();
+    if(!name||name.length>160)continue;
+    const style=catalogStyle(genre), key=artistKey(name)+'|'+style;
+    if(!results.has(key))results.set(key,{name,genre,style,source:'Apple Music'})
+  }
+  const matches=[...results.values()], exact=a=>Number(artistKey(a.name)===artistKey(query));
+  return matches.filter(a=>a.style||!matches.some(b=>artistKey(b.name)===artistKey(a.name)&&b.style))
+    .sort((a,b)=>exact(b)-exact(a)).slice(0,8)
+}
+async function searchApple(query,signal){
+  // Space searches and reuse results instead of making a request per keystroke.
+  const wait=Math.max(0,lastApple+3100-Date.now());
+  if(wait)await new Promise(resolve=>setTimeout(resolve,wait));
+  signal.throwIfAborted();lastApple=Date.now();
+  const args=new URLSearchParams({term:query,media:'music',entity:'musicArtist',attribute:'artistTerm',limit:'18',explicit:'No'});
+  return appleArtists(await catalogRequest('https://itunes.apple.com/search?'+args,signal),query)
+}
+function wikidata(params,signal){
+  const args=new URLSearchParams({...params,format:'json',origin:'*'});
+  return catalogRequest('https://www.wikidata.org/w/api.php?'+args,signal)
+}
+async function searchWiki(query,signal){
+  const json=await wikidata({action:'wbsearchentities',search:query,language:'en',limit:'8'},signal);
+  const artist=json.search?.find(item=>/^Q\d+$/.test(item.id)&&
+    [item.label,item.match?.text].some(n=>n&&artistKey(n)===artistKey(query))&&
+    /musician|singer|composer|songwriter|rapper|musical|band\b|pianist|vocalist|guitarist|orchestra|record producer|disc jockey|\bDJ\b/i.test(item.description||''));
+  if(!artist)return [];
+  const info=await wikidata({action:'wbgetclaims',entity:artist.id,property:'P136'},signal);
+  const ids=(info.claims?.P136||[]).filter(c=>c.rank!=='deprecated')
+    .map(c=>c.mainsnak?.datavalue?.value?.id).filter(x=>/^Q\d+$/.test(x)).slice(0,12);
+  const labels=ids.length?await wikidata({action:'wbgetentities',ids:ids.join('|'),props:'labels',languages:'en'},signal):{};
+  const genres=ids.map(id=>labels.entities?.[id]?.labels?.en?.value).filter(Boolean);
+  const matches=genres.map(genre=>({name:artist.label||query,genre,style:catalogStyle(genre),source:'Wikidata'}))
+    .filter(a=>a.style);
+  return matches.length?matches.slice(0,4):[{name:artist.label||query,genre:genres[0]||'',style:'',source:'Wikidata'}]
+}
+async function searchCatalog(query,signal,progress){
+  const key=query.toLowerCase();
+  if(catalogCache.has(key))return catalogCache.get(key);
+  let results=[],failed=false;
+  try{results=await searchApple(query,signal)}catch{signal.throwIfAborted();failed=true}
+  const exact=r=>artistKey(r.name)===artistKey(query)&&r.style;
+  if(results.filter(exact).length!==1){
+    progress(results);
+    try{
+      const wiki=await searchWiki(query,signal);
+      // Already usable choices stay in place as the second source finishes.
+      const extra=wiki.filter(w=>!results.some(r=>artistKey(w.name)===artistKey(r.name)&&w.style===r.style));
+      results=results.some(exact)?[...results,...extra]:[...extra,...results]
+    }catch{signal.throwIfAborted();failed=true}
+  }
+  signal.throwIfAborted();
+  const answer={results,failed};
+  if(!failed&&results.length){
+    if(catalogCache.size>=50)catalogCache.delete(catalogCache.keys().next().value);
+    catalogCache.set(key,answer)
+  }
+  return answer
+}
 function recipe(d){
-  const refs=references(d.artist).slice(0,3);
-  const parts=(d.styles.length?d.styles:['Pop']).map(k=>styles[k]), bases=refs.map(k=>styles[artists[k].style]);
+  const refs=pickedArtists(d).slice(0,3).map(profile);
+  const parts=(d.styles.length?d.styles:[refs[0]?.style||'Pop']).map(k=>styles[k]), bases=refs.map(p=>styles[p.style]);
   const all=[...parts,...bases], main=parts[0], hint=d.description.toLowerCase();
   const weighted=[main,...all];
   let bpm=Math.round(weighted.reduce((n,p)=>n+p.bpm,0)/weighted.length);
@@ -5250,7 +5408,7 @@ function recipe(d){
   const swing=beat==='swing'?.34:beat==='boom'||beat==='chill'?.18:0;
   const rapping=main.category==='Hip-hop'||bases[0]?.category==='Hip-hop'||/\brap\b/.test(hint);
   const voice=d.voice==='Auto'?(d.lyrics.trim()?(rapping?'Rap':'Sing'):'Instrumental'):d.voice;
-  const traits=refs.map(k=>artists[k].traits);
+  const traits=refs.map(p=>p.traits);
   return {...d,voice,bpm:Number(d.tempo)||bpm,beat,pad,lead,minor,energy,swing,traits}
 }
 
@@ -5279,7 +5437,7 @@ function node(type,txt='',cls=''){
   const el=document.createElement(type);el.className=cls;el.textContent=txt;return el
 }
 const names=Object.keys(styles);
-const blank=()=>({title:'',styles:[],description:'',artist:'',lyrics:'',voice:'Auto',tone:'High',mood:'Auto',seconds:0,tempo:0,mode:'instant'});
+const blank=()=>({title:'',styles:[],description:'',artist:'',picks:[],lyrics:'',voice:'Auto',tone:'High',mood:'Auto',seconds:0,tempo:0,mode:'instant'});
 const ideas=[
  ['Midnight Run','Synthwave','Neon spilling through the rain\nWheels are singing down the lane','Meet me where the streetlights end\nWe can race the dawn again'],
  ['Backyard Legends','Rap','Two chalk lines on a cracked driveway\nWe made a whole stadium out of Saturday','One more shot and the crowd goes wild\nEvery kid on the block for a country mile'],
@@ -5519,14 +5677,12 @@ function build(shadow){
   $('reset').onclick=()=>{d.styles=[];refresh();renderStyles()};
   function refresh(changed=true){
     if(changed){dirty=true;if(!job)message('')}
-    const s=recipe(d);
+    const s=recipe({...d,artist:'',picks:[...d.picks,...typedMatches()]});
     $('count').textContent=d.lyrics.length+' / 3200';
     $('summary').textContent='· '+s.bpm+' BPM · '+(d.seconds?time(d.seconds):'Auto');
     $('tempo').value=s.bpm;$('bpm').textContent=s.bpm+' BPM';
     for(const id of ['voice','mode'])for(const b of $(id).children)press(b,(b.value||b.textContent)===d[id]);
-    const refs=references(d.artist);
-    $('match').textContent=!d.artist.trim()?'':s.traits.join(' · ')+(refs.length<artistParts(d.artist).length?
-      (refs.length?' · ':'')+'Artist not in the list. Describe their sound below.':'');
+    artistState();
     $('engineNote').textContent=d.mode==='ai'?'Experimental AI vocals and instruments. Desktop Chrome or Edge with WebGPU and a large download required.':
       s.voice==='Instrumental'?'Instrumental · Created on this device.':s.voice+' · Synthetic English vocals. The first voice download is 22 MB. Lyrics stay on this device.';
     $('lyrics').disabled=d.voice==='Instrumental';
@@ -5536,24 +5692,145 @@ function build(shadow){
   }
   function apply(draft){
     d=structuredClone(draft);
+    d.picks??=[];$('suggest').hidden=true;
     for(const field of fields)$(field).value=d[field];
     renderStyles();refresh(false);dirty=false;message('')
   }
+  const picker=$('artistPicker');
+  const savedKey='rm-artist-matches-v1';
+  let lookup, learned=[];
+  try{
+    const saved=JSON.parse(localStorage.getItem(savedKey)||'[]');
+    learned=saved.filter(p=>typeof p?.name==='string'&&p.name.length<=160&&Object.hasOwn(styles,p.style)).slice(0,100)
+  }catch{}
+  function rememberMatch(pick){
+    learned=[pick,...learned.filter(p=>artistKey(p.name)!==artistKey(pick.name))].slice(0,100);
+    try{localStorage.setItem(savedKey,JSON.stringify(learned))}catch{}
+  }
+  function typedMatches(){
+    const remembered=learned.find(p=>artistKey(p.name)===artistKey(artistQuery(d.artist)));
+    if(remembered)return [remembered];
+    return references(d.artist).map(name=>({name,style:artists[name].style}))
+  }
+  function artistState(){
+    const typed=typedMatches(), query=artistQuery(d.artist), left=3-d.picks.length;
+    const box=$('picked');
+    box.replaceChildren();
+    for(const pick of d.picks){
+      const remove=node('button',pick.name+' · '+pick.style,'chip chosen');
+      remove.append(icon('close'));remove.setAttribute('aria-label','Remove '+pick.name);
+      remove.onclick=()=>{d.picks.splice(d.picks.indexOf(pick),1);refresh()};
+      box.append(remove)
+    }
+    box.hidden=!d.picks.length;
+    $('artistBox').hidden=!left;
+    $('lookup').disabled=!query;
+    $('lookup').textContent=typed.length?'Add':'Find';
+    $('artist').placeholder=d.picks.length?'Add another artist':'Type any artist or band';
+    $('artistTip').hidden=!query||!!typed.length;
+    $('otherArtist').hidden=!query||!typed.length||!left;
+    $('forgetArtist').hidden=!query||!learned.some(p=>artistKey(p.name)===artistKey(query));
+    const matches=[...d.picks,...typed].map(profile);
+    $('match').textContent=typed.length>left?'Choose up to three artists.':matches.map(p=>p.traits).join(' · ');
+    if(!query||!left)$('suggest').hidden=true
+  }
+  function addMatches(matches){
+    const combined=d.picks.slice();
+    for(const {name,style} of matches){
+      const i=combined.findIndex(p=>artistKey(p.name)===artistKey(name));
+      if(i<0)combined.push({name,style});else combined[i]={name,style}
+    }
+    if(combined.length>3){$('match').textContent='Choose up to three artists.';return}
+    d.picks=combined;
+    d.artist=$('artist').value='';
+    $('suggest').hidden=true;
+    refresh()
+  }
   function suggest(){
-    const input=$('artist'), box=$('suggest'), last=input.value.split(',').pop().trim(), prefix=fold(last);
-    const matches=Object.keys(artists).filter(k=>fold(k).includes(prefix)&&fold(k)!==prefix).slice(0,5);
-    box.hidden=!prefix||!matches.length;box.replaceChildren();
-    for(const k of matches){
-      const b=node('button',k);b.append(node('small',artists[k].style));
-      b.onclick=()=>{
-        d.artist=input.value=input.value.slice(0,input.value.lastIndexOf(',')+1)+(input.value.includes(',')?' ':'')+k;
-        box.hidden=true;refresh()
+    const box=$('suggest'), key=artistKey(artistQuery(d.artist));
+    box.hidden=true;box.replaceChildren();
+    if(!key||typedMatches().length)return;
+    const known=[...learned,...Object.keys(artists).map(name=>({name,style:artists[name].style}))];
+    const seen=new Set();
+    for(const pick of known){
+      const id=artistKey(pick.name);
+      if(!id.includes(key)||seen.has(id))continue;
+      seen.add(id);
+      if(seen.size>5)break;
+      const b=node('button',pick.name);b.append(node('small',pick.style));
+      b.onclick=()=>addMatches([pick]);box.append(b)
+    }
+    box.hidden=!box.childElementCount
+  }
+  function stopSearch(){
+    lookup?.abort();lookup=null
+  }
+  function pickResult(pick){
+    if($('rememberArtist').checked)rememberMatch(pick);
+    stopSearch();picker.close();addMatches([pick])
+  }
+  for(const name of [...names].sort())$('customStyle').add(new Option(name,name));
+  $('customStyle').onchange=()=>{$('useArtist').disabled=!$('customStyle').value};
+  $('useArtist').onclick=()=>{
+    if($('customStyle').value)pickResult({name:$('queryName').textContent,style:$('customStyle').value})
+  };
+  function showResults(results){
+    const list=$('artistResults');list.replaceChildren();
+    for(const {name,genre,style,source} of results){
+      const item=node('button','','result');
+      const details=node('span',name);
+      details.append(node('small',[source,genre].filter(Boolean).join(' · ')));
+      item.append(details,node('span',style||'Pick style','styleName'));
+      item.onclick=()=>{
+        if(style)return pickResult({name,style});
+        stopSearch();
+        $('customStyle').focus();$('artistStatus').textContent='Choose the style that fits '+name+'.';
+        $('queryName').textContent=name
       };
-      box.append(b)
+      list.append(item)
     }
   }
+  async function findArtist(force=false){
+    const query=artistQuery(d.artist), typed=typedMatches();
+    $('suggest').hidden=true;
+    if(!query)return;
+    if(!force&&typed.length)return addMatches(typed);
+    stopSearch();
+    const request=lookup=new AbortController();
+    const timer=setTimeout(()=>request.abort('timeout'),24000);
+    $('queryName').textContent=query;
+    $('artistResults').replaceChildren();
+    $('customStyle').value='';$('useArtist').disabled=true;$('rememberArtist').checked=false;
+    $('artistStatus').textContent='Searching Apple Music…';
+    picker.showModal();
+    picker.scrollTop=0;
+    try{
+      const {results,failed}=await searchCatalog(query,request.signal,partial=>{
+        if(lookup!==request)return;
+        showResults(partial);$('artistStatus').textContent='Checking Wikidata for more genres…'
+      });
+      if(lookup!==request)return;
+      showResults(results);
+      $('artistStatus').textContent=results.length?'Choose a match to use its musical style.':
+        failed?'Search is unavailable. You can still pick a style below.':'No match yet. Choose a style for this artist below.'
+    }catch{
+      if(lookup===request)$('artistStatus').textContent='Search took too long. Pick a style below or try again.'
+    }finally{clearTimeout(timer)}
+  }
+  $('closeArtist').onclick=()=>picker.close();
+  picker.onclose=stopSearch;
+  $('lookup').onclick=()=>findArtist();
+  $('otherArtist').onclick=()=>findArtist(true);
+  $('forgetArtist').onclick=()=>{
+    learned=learned.filter(p=>artistKey(p.name)!==artistKey(artistQuery(d.artist)));
+    try{localStorage.setItem(savedKey,JSON.stringify(learned))}catch{}
+    refresh()
+  };
   $('artistBox').onfocusout=()=>setTimeout(()=>{if(!$('artistBox').contains(shadow.activeElement))$('suggest').hidden=true},150);
-  $('artist').onkeydown=e=>{if(e.key==='Escape')$('suggest').hidden=true};
+  $('artist').onkeydown=e=>{
+    if(e.key==='Escape')$('suggest').hidden=true;
+    if(e.key==='Enter'&&!e.isComposing){e.preventDefault();findArtist()}
+  };
   for(const field of fields)$(field).oninput=e=>{
     d[field]=field==='seconds'?Number(e.target.value):e.target.value;
     if(field==='artist')suggest();
@@ -5706,7 +5983,14 @@ function build(shadow){
   async function create(input,remix=false){
     if(job)return;
     const draft=structuredClone(input);
-    if(!draft.styles.length)draft.styles=['Pop'];
+    if(!remix&&draft.artist.trim()){
+      const typed=typedMatches();
+      if(!typed.length){findArtist();return}
+      addMatches(typed);
+      if(d.artist.trim())return;
+      draft.artist='';draft.picks=structuredClone(d.picks)
+    }
+    if(!draft.styles.length)draft.styles=[pickedArtists(draft)[0]?.style||'Pop'];
     const s=recipe(draft);
     const fail=msg=>{message(msg);if(smallScreen())$('message').scrollIntoView({block:'center'})};
     if(s.voice!=='Instrumental'&&!s.lyrics.replace(/\[[^\]]*\]/g,'').trim()){
@@ -5733,7 +6017,7 @@ function build(shadow){
       const data=await (s.mode==='ai'?aiSong:instant)(s,signal,report);
       signal.throwIfAborted();
       showTrack({...data,draft,title,seed:s.seed,id:Date.now()});
-      if(!remix&&JSON.stringify({...d,styles:d.styles.length?d.styles:['Pop']})===JSON.stringify(draft))dirty=false;
+      if(!remix&&JSON.stringify({...d,styles:d.styles.length?d.styles:draft.styles})===JSON.stringify(draft))dirty=false;
       message('');play();
       if(smallScreen())$('player').scrollIntoView({block:'start'})
     }catch(e){
@@ -5755,7 +6039,7 @@ function build(shadow){
     if(!current&&!preview.signal.aborted)showTrack({...data,draft:demo,seed,title:demo.title,id:Date.now()},true)
   }).catch(()=>{if(!current)$('meta').textContent='Make your first song to listen here.'});
   return ()=>{
-    preview.abort();job?.abort();audio.pause();cancelAnimationFrame(frame);
+    stopSearch();preview.abort();job?.abort();audio.pause();cancelAnimationFrame(frame);
     URL.revokeObjectURL(src);root.querySelectorAll('dialog[open]').forEach(el=>el.close());root.remove()
   }
 }
