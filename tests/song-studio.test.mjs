@@ -87,3 +87,87 @@ test('the same phonemes can be time-aligned as distinct rap and sung takes',()=>
   assert.ok(rap.every(Number.isFinite));
   assert.ok(sing.some((x,i)=>Math.abs(x-rap[i])>.2));
 });
+
+function catalog(fetch){
+  return runInNewContext(ui.split('const host=document.getElementById')[0]+
+    'return {references,artistKey,appleArtists,searchCatalog,catalogStyle}})()',
+    {fetch,URLSearchParams,Date,setTimeout});
+}
+
+test('match a full band before splitting, preserve non-Latin scripts and accent aliases',()=>{
+  const {references,artistKey}=catalog();
+  assert.equal(references('for KING & COUNTRY')[0],'for KING & COUNTRY');
+  assert.equal(references('for king and country')[0],'for KING & COUNTRY');
+  assert.equal(references('Beyonce')[0],'Beyoncé');
+  assert.equal(references('Bruno Mars and Taylor Swift').length,2);
+  assert.equal(references('Earth, Wind & Fire').length,0);
+  assert.equal(artistKey('宇多田ヒカル'),'宇多田ヒカル');
+  assert.notEqual(artistKey('아티스트'),artistKey('歌手'));
+  assert.notEqual(artistKey('!!!'),'');
+});
+
+test('catalog matches keep different sounds for namesakes and never guess a regional genre',()=>{
+  const {appleArtists,catalogStyle}=catalog();
+  const results=appleArtists({results:[
+    {wrapperType:'artist',artistName:'Other',primaryGenreName:'Jazz'},
+    ...['Hip-Hop/Rap','Country','Hip-Hop/Rap',undefined].map(primaryGenreName=>({
+      wrapperType:'artist',artistName:'Artist',primaryGenreName
+    }))
+  ]},'Artist');
+  assert.equal(results.map(r=>r.style).join(','),'Rap,Country,Jazz');
+  assert.equal(catalogStyle('Worldwide'),'');
+  assert.equal(catalogStyle('R&B/Soul'),'R&B');
+  assert.equal(catalogStyle('Alternative Metal'),'Metal');
+});
+
+test('an artist selected online or entered manually drives both music engines after saving',()=>{
+  const draft=JSON.parse(JSON.stringify({...blank(),picks:[{name:'Local Band',style:'Trap'}],lyrics}));
+  const s=recipe(draft);
+  assert.equal(s.voice,'Rap');
+  assert.equal(s.beat,'trap');
+  assert.equal(s.bpm,142);
+  const options=aiOptions(s);
+  assert.match(options.prompt,/Trap/);
+  assert.doesNotMatch(options.prompt,/Local Band/);
+  assert.equal(options.lyrics,lyrics);
+});
+
+test('unknown genres use Wikidata, cache the result, and send only the artist in fixed requests',async()=>{
+  const calls=[];
+  const responses=[
+    {results:[{artistName:'The Example',wrapperType:'artist',primaryGenreName:'Worldwide'}]},
+    {search:[{id:'Q42',label:'The Example',description:'musical group'}]},
+    {claims:{P136:[{mainsnak:{datavalue:{value:{id:'Q43'}}}}]}},
+    {entities:{Q43:{labels:{en:{value:'reggaeton'}}}}}
+  ];
+  const {searchCatalog}=catalog(async(url,opts)=>{
+    calls.push({url:new URL(url),opts});
+    return {ok:true,json:()=>responses.shift()};
+  });
+  const search=()=>searchCatalog('The Example',new AbortController().signal,()=>{});
+  const result=await search();
+  assert.equal(result.results[0].style,'Reggaeton');
+  assert.equal(result.results[0].source,'Wikidata');
+  assert.equal((await search()).results[0].style,'Reggaeton');
+  assert.equal(calls.length,4);
+  assert.equal(calls[0].url.searchParams.get('term'),'The Example');
+  assert.equal(calls[1].url.searchParams.get('search'),'The Example');
+  for(const {url,opts} of calls){
+    assert.ok(['itunes.apple.com','www.wikidata.org'].includes(url.hostname));
+    assert.equal(opts.credentials,'omit');
+    assert.equal(opts.referrerPolicy,'no-referrer');
+    assert.equal(opts.body,undefined);
+  }
+});
+
+test('outages and cancellation do not invent a profile or start a stale search',async()=>{
+  let calls=0;
+  const {searchCatalog}=catalog(async()=>{calls++;throw Error('offline')});
+  const task=new AbortController();
+  const result=await searchCatalog('Another Artist',task.signal,()=>{});
+  assert.equal(result.failed,true);
+  assert.equal(result.results.length,0);
+  task.abort();
+  await assert.rejects(searchCatalog('Cancelled',task.signal,()=>{}),{name:'AbortError'});
+  assert.equal(calls,2);
+});
