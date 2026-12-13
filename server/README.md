@@ -35,6 +35,10 @@ The function accepts the production site origin. Each player can resume in the s
 
 Deploy `suno-index.ts` as the entry point with `suno.ts` in the separate Supabase function named `ransom-suno`. Its own authentication uses a public OAuth client with PKCE, so gateway JWT verification is off for this function. The registered redirect is exactly https://ransommccauley.com/. Keep the public client ID in sync in `index.html` and `suno.ts`. If changing domains, register a new redirect with the provider and update the exact origin in both places.
 
-An encrypted session stays in page memory for at most 30 minutes. Only creation and progress checks for the returned clips go through MCP. Never log request bodies or send authentication tickets to the chat database. A request uses the visitor’s own credits. The bridge makes no purchases, downloads or public posts. Songs remain hosted by Suno. Local song records and conversation references stay in this browser, separated by site username. Guests on a shared browser use the same guest space.
+Without a connected account, Song Studio uses Instant mix locally. An eligible user can choose Full song and connect their own music account. The default session is held in memory for up to 30 minutes.
+
+Remembering a connection is opt-in on trusted browsers. This requests offline access and stores sealed capabilities in IndexedDB under a non-exportable browser key for up to 30 days. No raw provider credentials go to the browser. The renewal ticket cannot call music tools. Only refresh it on an explicit creation request, and preserve the original deadline when rotating. Disconnect removes the local connection and asks the provider to revoke the grant. Anyone with access to the same browser profile and site identity can use a remembered connection.
+
+Only creation and progress checks for the returned clips go through MCP. Never log request bodies or send authentication tickets to the chat database. A request uses the connected account’s credits. The bridge makes no purchases, downloads or public posts. Songs remain hosted by Suno. Local song records and conversation references stay in this browser, separated by site username. Guests on a shared browser use the same guest space.
 
 Run `npm test` with Node 24. The music connection tests mock the provider and spend no credits.

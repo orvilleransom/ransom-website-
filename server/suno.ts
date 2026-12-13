@@ -128,6 +128,22 @@ export function createHandler(secret:string,send:typeof fetch=fetch){
   }
   const post=(path:string,params:Record<string,string>)=>send(oauth+path,{method:'POST',
     body:new URLSearchParams({client_id:client,...params}),redirect:'error',signal:AbortSignal.timeout(12000)});
+  // A renewal ticket can only refresh or revoke the connection. Keep the
+  // original deadline across rotations, even if the issuer grants more time.
+  async function issue(res:Response,until=0,previous=''){
+    if(res.status>=500||res.status===429)throw new Failure(503,'upstream');
+    if(!res.ok)throw new Failure(401,'connect');
+    const auth=await res.json();
+    if(!text(auth.access_token,9500))throw new Failure(401,'connect');
+    const now=Date.now(),expires=Math.min(until||Infinity,now+1000*Math.min(1800,Number(auth.expires_in)||1800));
+    const result:Json={ticket:await seal({token:auth.access_token,expires}),expires};
+    const refresh=auth.refresh_token||previous;
+    if(until>now&&text(refresh,9500)){
+      result.until=until;
+      result.renewal=await seal({kind:'renewal',token:refresh,expires:until});
+    }
+    return result;
+  }
   return async (req:Request)=>{
     const headers={'Access-Control-Allow-Origin':origin,'Access-Control-Allow-Methods':'POST, OPTIONS',
       'Access-Control-Allow-Headers':'content-type','Cache-Control':'no-store','Vary':'Origin'};
@@ -141,22 +157,24 @@ export function createHandler(secret:string,send:typeof fetch=fetch){
       if(body.length>40000)throw new Failure(413,'input');
       let data:Json;
       try{data=JSON.parse(body)}catch{throw new Failure(400,'input')}
-      if(!['exchange','create','wait','disconnect'].includes(data?.action))throw new Failure(400,'input');
+      if(!['exchange','renew','create','wait','disconnect'].includes(data?.action))throw new Failure(400,'input');
       if(data.action==='exchange'){
         if(!text(data.code,4096)||!text(data.verifier,128)||!/^[A-Za-z0-9._~-]{43,128}$/.test(data.verifier))throw new Failure(400,'input');
         const res=await post('token/',{grant_type:'authorization_code',code:data.code,code_verifier:data.verifier,
           redirect_uri:origin+'/',resource});
-        if(!res.ok)throw new Failure(401,'connect');
-        const auth=await res.json();
-        if(!text(auth.access_token,9500))throw new Failure(401,'connect');
-        const expires=Date.now()+1000*Math.min(1800,Number(auth.expires_in)||1800);
-        return respond({ticket:await seal({token:auth.access_token,expires}),expires});
+        return respond(await issue(res,data.remember===true?Date.now()+30*86400000:0));
       }
       const session=await open(data.ticket);
+      const renewal=session.kind==='renewal';
       if(data.action==='disconnect'&&!session.ids){
-        const res=await post('revoke_token/',{token:session.token,token_type_hint:'access_token'});
+        const res=await post('revoke_token/',{token:session.token,token_type_hint:renewal?'refresh_token':'access_token'});
         if(!res.ok)throw new Failure(502,'upstream');
         return respond({disconnected:true});
+      }
+      if(renewal){
+        if(data.action!=='renew')throw new Failure(400,'input');
+        const res=await post('token/',{grant_type:'refresh_token',refresh_token:session.token,resource});
+        return respond(await issue(res,session.expires,session.token));
       }
       if(data.action==='create'&&!session.ids){
         const parts=await callTool(send,session.token,'audio-create',songArgs(data));

@@ -175,15 +175,15 @@ test('outages and cancellation do not invent a profile or start a stale search',
 test('a chat request becomes an editable full song, with style traits, auto lyrics and instrumental overrides',()=>{
   const {songIdea,musicRecipe}=runInNewContext(ui.split('const host=document.getElementById')[0]+
     'return {songIdea,musicRecipe}})()');
-  const draft=songIdea('Make a rap song about a bicycle like Bruno Mars');
+  const draft=songIdea('Make a rap song about a bicycle like Bruno Mars','suno');
   assert.equal(draft.mode,'suno');
   assert.equal(draft.title,'A bicycle');
   assert.equal(draft.styles[0],'Rap');
   assert.equal(draft.artist,'Bruno Mars');
   assert.equal(musicRecipe(draft).voice,'Rap');
   assert.doesNotMatch(aiOptions(musicRecipe(draft)).prompt,/Bruno Mars/);
-  assert.equal(musicRecipe(songIdea('Make a pop song')).voice,'Sing');
-  assert.equal(musicRecipe(songIdea('Make an instrumental song')).voice,'Instrumental');
+  assert.equal(musicRecipe(songIdea('Make a pop song','suno')).voice,'Sing');
+  assert.equal(musicRecipe(songIdea('Make an instrumental song','suno')).voice,'Instrumental');
   assert.equal(songIdea('Make a song with lyrics: These are my words').lyrics,'These are my words');
 });
 
@@ -203,4 +203,19 @@ test('a music return is one-time, bound to the same tab and expires without send
   assert.equal(receive('wrong',0).invalid,true);
   assert.equal(receive('rm-music-valid',610000).invalid,true);
   assert.equal(receive('rm-music-valid',0).code,'example');
+});
+
+test('unconnected guests can make a song from just a topic, without replacing written lyrics',()=>{
+  const {songIdea,guestLines,activeLink}=runInNewContext(ui.split('const host=document.getElementById')[0]+
+    'return {songIdea,guestLines,activeLink}})()');
+  const draft=songIdea('Make a rap song about dirt bikes');
+  assert.equal(draft.mode,'instant');
+  assert.equal(draft.voice,'Rap');
+  assert.match(guestLines(draft),/\[Chorus\]\nDirt bikes/);
+  assert.equal(guestLines({...draft,mode:'suno'}),'');
+  assert.equal(guestLines({...draft,voice:'Instrumental'}),'');
+  assert.equal(guestLines({...draft,lyrics:'first line'}),'');
+  assert.equal(activeLink(null),false);
+  assert.equal(activeLink({expires:0,renewal:'test',until:Date.now()+60000}),true);
+  assert.equal(activeLink({expires:0,renewal:'test',until:0}),false);
 });
