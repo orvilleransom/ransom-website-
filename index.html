@@ -79,6 +79,9 @@ nav a,.card,.game,.panel,.empty{background:var(--white)}nav a{background:transpa
 .btn:hover,.btn[aria-pressed=true]{background:#ac0808;color:white}
 .btn.secondary{border-color:#474343}.actions{gap:8px;align-items:stretch}.actions label{cursor:pointer;margin:0}
 .section-head{border-top:1px solid var(--line);padding-top:26px}
+body:has(#song-studio:target){overflow:hidden}
+body:has(#song-studio:target)>header,body:has(#song-studio:target)>footer{display:none}
+main>#song-studio:target{outline:none;position:fixed;inset:0;z-index:1000;height:100dvh;overflow:auto;overscroll-behavior:contain;padding:0}
 body:has(#dominoes:target){overflow:hidden}
 body:has(#dominoes:target)>header,body:has(#dominoes:target)>footer{display:none}
 main>#dominoes:target{position:fixed;inset:0;height:100dvh;z-index:1000;padding:0;overflow:hidden}
@@ -289,9 +292,10 @@ main>#star-putt:target{position:fixed;inset:0;height:100dvh;z-index:1000;padding
 </dialog>
 <main class="wrap" id="main">
 <section class="page" id="about"><div class="page-head"><p class="eyebrow">About</p><h1>A little about me.</h1><p class="lead">I'm Ransom McCauley. I'm mostly a game developer, and I enjoy making games, coming up with new ideas, and creating things people can play.</p></div><div class="two"><article class="panel"><h2>What I make</h2><p class="muted">Arcade games, racing games, creative worlds and other interactive projects. I also like sharing gameplay and showing how games work.</p><a class="textlink" href="#projects">Explore my projects →</a></article><article class="panel"><h2>What I'm working on</h2><p class="muted">New games, updates and gameplay videos. This portfolio will grow as I add new projects.</p><a class="textlink" href="#videos">Watch my videos →</a></article></div></section>
-<section class="page" id="projects"><div class="page-head"><p class="eyebrow">Portfolio</p><h1>My projects.</h1><p class="lead">Games, websites and creative worlds, all organized in one place.</p></div><div class="grid" id="project-grid"><article class="card"><div aria-hidden="true" class="cover"><span>CS</span></div><div class="content"><div class="tag">Arcade / games</div><h3>Chop Swag</h3><p>A collection of racing, adventure, multiplayer and arcade games.</p><a class="textlink" href="https://chopswag.com/">Play Chop Swag<svg width="13" height="13" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 13L13 3M4 3H13V12" fill="none" stroke="currentColor" stroke-width="2"/></svg></a></div></article><article class="card"><div aria-hidden="true" class="cover yarn"><span>🧶</span></div><div class="content"><div class="tag">Creative world / animation</div><h3>Yarn Village</h3><p>A cozy world of yarn characters, stories and adventures.</p><a class="textlink" href="#channels">See social channels →</a></div></article><article class="card"><div aria-hidden="true" class="cover trick"><span>♠ ♥</span></div><div class="content"><div class="tag">Card games / strategy</div><h3>Last Trick</h3><p>Hearts, Euchre, daily puzzles and card strategy.</p><a class="textlink" href="https://lasttrick.com/">Play Last Trick<svg width="13" height="13" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 13L13 3M4 3H13V12" fill="none" stroke="currentColor" stroke-width="2"/></svg></a></div></article></div><div class="subsection"><div class="section-head"><h2>Games on Chop Swag</h2><a class="textlink" href="https://chopswag.com/" rel="noopener" target="_blank">Open the arcade<svg width="13" height="13" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 13L13 3M4 3H13V12" fill="none" stroke="currentColor" stroke-width="2"/></svg></a></div><p class="muted">A selection of games and projects. Links open the arcade, where you can choose a game.</p><div class="game-list" id="game-list"><a aria-label="Daredevil Race — open Chop Swag arcade" class="game" href="https://chopswag.com/"><span aria-hidden="true" class="game-icon">🏁</span><span><b>Daredevil Race</b><small>Racing</small></span><span class="arr">↗</span></a><a aria-label="Sneak Attack — open Chop Swag arcade" class="game" href="https://chopswag.com/"><span aria-hidden="true" class="game-icon">🎮</span><span><b>Sneak Attack</b><small>Battle royale</small></span><span class="arr">↗</span></a><a aria-label="Animal Kingdom — open Chop Swag arcade" class="game" href="https://chopswag.com/"><span aria-hidden="true" class="game-icon">🐾</span><span><b>Animal Kingdom</b><small>Exploration</small></span><span class="arr">↗</span></a><a aria-label="The Goos — open Chop Swag arcade" class="game" href="https://chopswag.com/"><span aria-hidden="true" class="game-icon">🟣</span><span><b>The Goos</b><small>Arcade</small></span><span class="arr">↗</span></a><a aria-label="Twisty — open Chop Swag arcade" class="game" href="https://chopswag.com/"><span aria-hidden="true" class="game-icon">🎵</span><span><b>Twisty</b><small>Rhythm / levels</small></span><span class="arr">↗</span></a><a aria-label="Recorder Jam — open Chop Swag arcade" class="game" href="https://chopswag.com/"><span aria-hidden="true" class="game-icon">🎶</span><span><b>Recorder Jam</b><small>Music</small></span><span class="arr">↗</span></a><a aria-label="Dinosaur Survivor — open Chop Swag arcade" class="game" href="https://chopswag.com/"><span aria-hidden="true" class="game-icon">🦕</span><span><b>Dinosaur Survivor</b><small>Survival</small></span><span class="arr">↗</span></a><a aria-label="Big Family Big House — open Chop Swag arcade" class="game" href="https://chopswag.com/"><span aria-hidden="true" class="game-icon">🏠</span><span><b>Big Family Big House</b><small>Creative play</small></span><span class="arr">↗</span></a><a aria-label="Backgammon — open Chop Swag arcade" class="game" href="https://chopswag.com/"><span aria-hidden="true" class="game-icon">🎲</span><span><b>Backgammon</b><small>Board game</small></span><span class="arr">↗</span></a><a aria-label="Walkie-Talkie — open Chop Swag arcade" class="game" href="https://chopswag.com/"><span aria-hidden="true" class="game-icon">📻</span><span><b>Walkie-Talkie</b><small>Social game</small></span><span class="arr">↗</span></a></div><p class="muted note">More games can be added here as the portfolio grows.</p></div><article id="drip-lab" class="panel" style="margin-top:24px"><div class="section-head"><h2>Drip Cat — 3D animation studio</h2></div><p class="muted">Rotate, zoom, and try Cat's six motions.</p><div id="drip-lab-view" style="height:420px;max-height:70vh;position:relative;overflow:hidden;border-radius:18px;background:radial-gradient(ellipse at 50% 35%,#65131a,#141214 80%);touch-action:none"><p id="drip-lab-status" style="position:absolute;top:12px;left:14px;color:white;z-index:1;margin:0;font-size:13px">Loading 3D viewer…</p></div><div id="drip-lab-clips" style="display:flex;flex-wrap:wrap;gap:8px;margin-top:14px"><button type="button" class="btn secondary" data-clip="Idle" aria-pressed="true" style="font:inherit;cursor:pointer">Idle</button><button type="button" class="btn secondary" data-clip="Thinking" aria-pressed="false" style="font:inherit;cursor:pointer">Thinking</button><button type="button" class="btn secondary" data-clip="Typing" aria-pressed="false" style="font:inherit;cursor:pointer">Typing</button><button type="button" class="btn secondary" data-clip="Listening" aria-pressed="false" style="font:inherit;cursor:pointer">Listening</button><button type="button" class="btn secondary" data-clip="Talking" aria-pressed="false" style="font:inherit;cursor:pointer">Talking</button><button type="button" class="btn secondary" data-clip="Celebrating" aria-pressed="false" style="font:inherit;cursor:pointer">Celebrating</button></div><p class="muted note">Drag to rotate. Pinch or scroll to zoom. This browser version recreates the original model's geometry and poses.</p></article></section>
+<section class="page" id="projects"><div class="page-head"><p class="eyebrow">Portfolio</p><h1>My projects.</h1><p class="lead">Games, websites and creative worlds, all organized in one place.</p></div><div class="grid" id="project-grid"><article class="card"><div aria-hidden="true" class="cover"><span>♫</span></div><div class="content"><div class="tag">Music</div><h3>Song Studio</h3><p>Mix styles, write lyrics and make your own track.</p><a class="textlink" href="#song-studio">Make a song →</a></div></article><article class="card"><div aria-hidden="true" class="cover"><span>CS</span></div><div class="content"><div class="tag">Arcade / games</div><h3>Chop Swag</h3><p>A collection of racing, adventure, multiplayer and arcade games.</p><a class="textlink" href="https://chopswag.com/">Play Chop Swag<svg width="13" height="13" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 13L13 3M4 3H13V12" fill="none" stroke="currentColor" stroke-width="2"/></svg></a></div></article><article class="card"><div aria-hidden="true" class="cover yarn"><span>🧶</span></div><div class="content"><div class="tag">Creative world / animation</div><h3>Yarn Village</h3><p>A cozy world of yarn characters, stories and adventures.</p><a class="textlink" href="#channels">See social channels →</a></div></article><article class="card"><div aria-hidden="true" class="cover trick"><span>♠ ♥</span></div><div class="content"><div class="tag">Card games / strategy</div><h3>Last Trick</h3><p>Hearts, Euchre, daily puzzles and card strategy.</p><a class="textlink" href="https://lasttrick.com/">Play Last Trick<svg width="13" height="13" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 13L13 3M4 3H13V12" fill="none" stroke="currentColor" stroke-width="2"/></svg></a></div></article></div><div class="subsection"><div class="section-head"><h2>Games on Chop Swag</h2><a class="textlink" href="https://chopswag.com/" rel="noopener" target="_blank">Open the arcade<svg width="13" height="13" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 13L13 3M4 3H13V12" fill="none" stroke="currentColor" stroke-width="2"/></svg></a></div><p class="muted">A selection of games and projects. Links open the arcade, where you can choose a game.</p><div class="game-list" id="game-list"><a aria-label="Daredevil Race — open Chop Swag arcade" class="game" href="https://chopswag.com/"><span aria-hidden="true" class="game-icon">🏁</span><span><b>Daredevil Race</b><small>Racing</small></span><span class="arr">↗</span></a><a aria-label="Sneak Attack — open Chop Swag arcade" class="game" href="https://chopswag.com/"><span aria-hidden="true" class="game-icon">🎮</span><span><b>Sneak Attack</b><small>Battle royale</small></span><span class="arr">↗</span></a><a aria-label="Animal Kingdom — open Chop Swag arcade" class="game" href="https://chopswag.com/"><span aria-hidden="true" class="game-icon">🐾</span><span><b>Animal Kingdom</b><small>Exploration</small></span><span class="arr">↗</span></a><a aria-label="The Goos — open Chop Swag arcade" class="game" href="https://chopswag.com/"><span aria-hidden="true" class="game-icon">🟣</span><span><b>The Goos</b><small>Arcade</small></span><span class="arr">↗</span></a><a aria-label="Twisty — open Chop Swag arcade" class="game" href="https://chopswag.com/"><span aria-hidden="true" class="game-icon">🎵</span><span><b>Twisty</b><small>Rhythm / levels</small></span><span class="arr">↗</span></a><a aria-label="Recorder Jam — open Chop Swag arcade" class="game" href="https://chopswag.com/"><span aria-hidden="true" class="game-icon">🎶</span><span><b>Recorder Jam</b><small>Music</small></span><span class="arr">↗</span></a><a aria-label="Dinosaur Survivor — open Chop Swag arcade" class="game" href="https://chopswag.com/"><span aria-hidden="true" class="game-icon">🦕</span><span><b>Dinosaur Survivor</b><small>Survival</small></span><span class="arr">↗</span></a><a aria-label="Big Family Big House — open Chop Swag arcade" class="game" href="https://chopswag.com/"><span aria-hidden="true" class="game-icon">🏠</span><span><b>Big Family Big House</b><small>Creative play</small></span><span class="arr">↗</span></a><a aria-label="Backgammon — open Chop Swag arcade" class="game" href="https://chopswag.com/"><span aria-hidden="true" class="game-icon">🎲</span><span><b>Backgammon</b><small>Board game</small></span><span class="arr">↗</span></a><a aria-label="Walkie-Talkie — open Chop Swag arcade" class="game" href="https://chopswag.com/"><span aria-hidden="true" class="game-icon">📻</span><span><b>Walkie-Talkie</b><small>Social game</small></span><span class="arr">↗</span></a></div><p class="muted note">More games can be added here as the portfolio grows.</p></div><article id="drip-lab" class="panel" style="margin-top:24px"><div class="section-head"><h2>Drip Cat — 3D animation studio</h2></div><p class="muted">Rotate, zoom, and try Cat's six motions.</p><div id="drip-lab-view" style="height:420px;max-height:70vh;position:relative;overflow:hidden;border-radius:18px;background:radial-gradient(ellipse at 50% 35%,#65131a,#141214 80%);touch-action:none"><p id="drip-lab-status" style="position:absolute;top:12px;left:14px;color:white;z-index:1;margin:0;font-size:13px">Loading 3D viewer…</p></div><div id="drip-lab-clips" style="display:flex;flex-wrap:wrap;gap:8px;margin-top:14px"><button type="button" class="btn secondary" data-clip="Idle" aria-pressed="true" style="font:inherit;cursor:pointer">Idle</button><button type="button" class="btn secondary" data-clip="Thinking" aria-pressed="false" style="font:inherit;cursor:pointer">Thinking</button><button type="button" class="btn secondary" data-clip="Typing" aria-pressed="false" style="font:inherit;cursor:pointer">Typing</button><button type="button" class="btn secondary" data-clip="Listening" aria-pressed="false" style="font:inherit;cursor:pointer">Listening</button><button type="button" class="btn secondary" data-clip="Talking" aria-pressed="false" style="font:inherit;cursor:pointer">Talking</button><button type="button" class="btn secondary" data-clip="Celebrating" aria-pressed="false" style="font:inherit;cursor:pointer">Celebrating</button></div><p class="muted note">Drag to rotate. Pinch or scroll to zoom. This browser version recreates the original model's geometry and poses.</p></article></section>
 <section class="page" id="videos"><div class="page-head"><p class="eyebrow">Gameplay &amp; media</p><h1>Watch my games.</h1><p class="lead">Gameplay, trailers, highlights and development videos. No face camera.</p></div><div class="video-grid" id="video-grid"></div><div class="empty" id="video-empty"><div class="play">▶</div><h3>Gameplay videos coming soon</h3><p>New clips will appear here when they're added.</p></div><div class="actions"><a class="btn secondary" href="#channels">See social channels →</a></div></section>
 <section class="page" id="channels"><div class="page-head"><p class="eyebrow">Social media</p><h1>Follow the projects.</h1><p class="lead">Play a game or follow along for videos and updates.</p></div><style>#channels .socials .social-open{display:flex;justify-content:space-between;align-items:center;width:100%;padding:12px 14px;border:1px solid #d9e1f0;border-radius:10px;font-weight:700;color:inherit;text-decoration:none;transition:background .15s}#channels .socials .social-open:hover,#channels .socials .social-open:focus-visible{background:#e8edff;color:#254edb;outline:2px solid #254edb;outline-offset:2px}#channels .socials li{display:block;padding:4px 0;border:0}#channels .socials ul{padding:0;list-style:none}#channels .socials .note{font-size:12px;margin-top:10px;line-height:1.5}</style>
+<div class="social-games"><a class="game putt-link" href="#song-studio"><span class="game-icon"><svg viewBox="0 0 24 24" aria-hidden="true" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 17V5l13-3v14M8 17a3.5 2.8 0 1 1-7 0 3.5 2.8 0 1 1 7 0M21 15a3.5 2.8 0 1 1-7 0 3.5 2.8 0 1 1 7 0M8 9l13-3"/></svg></span><span><b>Song Studio</b><small>Write lyrics and make music</small></span><span class="putt-play">Create</span></a></div>
 <section class="social-games" aria-labelledby="social-games-title">
   <div class="section-head">
     <h2 id="social-games-title">Games</h2>
@@ -4535,6 +4539,1242 @@ window.addEventListener('pageshow',navigate);
 navigate();
 })();
 </script>
+<section class="page" id="song-studio" aria-label="Song Studio"></section>
+<template id="song-ui">
+<style>
+:host{--bg:#0d0d10;--paper:#19191e;--line:#33333b;--muted:#aaaab7;--red:#ff535b;--lit:#fff8f4;background:var(--bg);color:var(--lit);font:15px/1.45 system-ui,-apple-system,sans-serif;color-scheme:dark;-webkit-tap-highlight-color:transparent}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+a,button,select,summary{cursor:pointer;touch-action:manipulation}
+button,input,select,textarea,a{font:inherit;color:inherit}
+button,a{display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;background:transparent;border:none;font-weight:680;padding:0}
+button:disabled{opacity:.48;cursor:default}
+button:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid #ff878d;outline-offset:3px}
+svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;flex:none}
+h1,h2,h3,p{margin:0}
+header{border-bottom:1px solid #28282d;background:#101013}
+.wrap{width:min(1110px,92%);margin:auto}
+.bar,.row{display:flex;align-items:center;gap:10px;min-width:0}
+.bar{height:76px}
+.space{justify-content:space-between}
+.back,.square{width:40px;height:40px;border:1px solid var(--line);border-radius:12px}
+.logo{margin-left:10px;color:var(--red);width:33px;height:33px;stroke-width:2.6}
+h1{font-size:23px;font-weight:820;letter-spacing:-1px;line-height:1.1}
+.btn{font-size:14px;min-height:40px;background:#222228;border:1px solid #35353c;border-radius:11px;padding:7px 13px}
+.bar .btn:first-of-type{margin-left:auto}
+#total{font-size:12px;color:#ffc2c4}
+.grid{display:grid;grid-template-columns:1.13fr 1fr;gap:clamp(28px,5vw,76px);padding:36px 0 60px}
+.left,.right{min-width:0}
+.left{display:flex;flex-direction:column;gap:21px}
+.right{position:sticky;top:24px;align-self:start}
+small,.small,summary{color:var(--muted);font-size:13px}
+label,.label,h3{font-weight:710;font-size:15px}
+.label small,label small{font-weight:410;margin-left:5px}
+.stack{display:grid;gap:9px;min-width:0}
+h2{font-size:24px;letter-spacing:-.8px}
+.text{color:#ff8085;font-size:13px}
+input:not([type=range]),select,textarea,.lyrics{display:block;width:100%;min-width:0;color:#fff;border:1px solid var(--line);border-radius:13px;background:var(--paper);padding:12px 14px;outline:none;font-size:16px}
+input::placeholder,textarea::placeholder{color:#93939f}
+input:not([type=range]):focus,select:focus,.lyrics:focus-within{border-color:#ec5d65;box-shadow:0 0 0 2px #ff535b19}
+#title{font-size:22px;letter-spacing:-.5px;font-weight:740;padding:0 0 11px;background:none;border:none;border-bottom:1px solid var(--line);border-radius:0;box-shadow:none}
+#title:focus{border-color:var(--red)}
+#title::placeholder{color:#ceced4}
+#dice{white-space:nowrap;margin-bottom:9px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{font-size:14px;min-height:37px;background:#1e1e23;padding:7px 15px;border-radius:99px;border:1px solid #323239;font-weight:570}
+.chip[aria-pressed=true],.chip.chosen{color:#ff9b9f;background:#401d24;border-color:#e94852}
+.chip svg{width:15px;height:15px}
+#browse{border:1px dashed #666672;color:#f6f5fd;background:transparent}
+.lyrics{padding:0;overflow:hidden}
+textarea{display:block;resize:vertical;height:137px;border:0;background:none;line-height:1.5;min-height:105px;padding-bottom:4px}
+.lyrics .row{padding:6px 12px 10px;gap:7px;flex-wrap:wrap}
+.tag{font-size:12px;padding:6px 9px;color:#cdccd6;background:#292930;border-radius:7px}
+#count{margin-left:auto;font-size:11px;font-variant-numeric:tabular-nums}
+.choices{display:flex;padding:4px;gap:3px;background:#1c1c22;border:1px solid var(--line);border-radius:12px}
+.choices button{min-height:35px;flex:1;border-radius:8px;font-size:14px;font-weight:600;color:#bbbcc6}
+.choices button[aria-pressed=true]{background:#3a3a42;color:white;box-shadow:0 2px 5px #0003}
+.choices svg{width:16px;height:16px}
+#voice{width:100%}
+#match{font-size:13px;color:#ffabac}
+#match:empty{display:none}
+#detailFields{display:grid;grid-template-columns:1fr 1fr;gap:13px;padding:13px 0 4px}
+.credits{display:block;margin:6px 0}.credits a{text-decoration:underline}
+summary{list-style:none;display:flex;align-items:center;gap:8px;font-weight:650;color:#d3d2db;min-height:34px}
+summary::-webkit-details-marker{display:none}
+summary svg:last-child{margin-left:auto}
+details[open] summary svg:last-child{transform:rotate(180deg)}
+#summary{color:var(--muted);font-weight:450}
+#tempo{width:100%;accent-color:var(--red)}
+.cta{background:linear-gradient(105deg,#ff464f,#f63144 59%,#ec3349);min-height:54px;font-size:17px;border-radius:14px;width:100%;box-shadow:0 6px 28px #f5253b25;color:white;font-weight:780}
+.cta svg{width:23px;height:23px}
+#engineNote{line-height:1.4}
+.notice{display:block;font-size:14px;color:#ffc2a8}
+.notice:empty{display:none}
+progress{width:100%;height:8px;accent-color:var(--red)}
+.deck{background:linear-gradient(155deg,#26252b,#19191f 55%,#16161b);padding:24px;border-radius:25px;border:1px solid #37363c;box-shadow:0 14px 44px #0002;overflow:hidden}
+.kicker{letter-spacing:2px;text-transform:uppercase;font-size:11px;font-weight:790;color:#c6c3d0}
+.kicker:before{content:"";height:7px;width:7px;background:var(--red);border-radius:50%;box-shadow:0 0 10px #ff383e80}
+.art{width:100%;position:relative;aspect-ratio:1.36;isolation:isolate;display:flex;align-items:center;justify-content:flex-start;margin:20px 0 24px}
+.art canvas{width:72%;aspect-ratio:1;display:block;position:relative;border-radius:9px;box-shadow:7px 7px 21px #0009,0 0 42px #eb28321c}
+.vinyl{position:absolute;right:0;width:70%;aspect-ratio:1;border-radius:50%;border:2px solid #08080a;box-shadow:0 0 0 1px #505055,0 6px 11px #000a,inset 0 0 0 7px #0a090e;background:repeating-radial-gradient(circle at center,#06050b22 0px 1px,#97929c36 1px 1.6px,#06070f50 1.6px 3px),conic-gradient(#101016 0deg,#494755 37deg,#15151a 60deg,#0b0b12 103deg,#2d2c32 124deg,#07070e 144deg,#201e27 180deg,#4e4c5a 212deg,#09090e 278deg,#41404b 313deg,#15151a 334deg,#101016 360deg)}
+.vinyl:before{content:"";position:absolute;inset:32%;border-radius:50%;background:radial-gradient(#1c1c20 0 5%,#de2d46 6% 50%,#ef4852 51% 67%,#121217 68%)}
+.playing .vinyl{animation:spin 5s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+#track{line-height:1.2;overflow-wrap:anywhere}
+#meta{color:#b6b6c3;font-size:14px;margin-top:4px}
+#words{min-height:54px;display:grid;align-items:center;text-align:center;font-size:16px;line-height:1.35;font-weight:630;margin-top:12px;color:#ffb2b3;overflow-wrap:anywhere}
+.timeline{position:relative;margin-top:21px}
+#wave{display:block;width:100%;height:56px}
+#seek{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;margin:0}
+.timeline:focus-within{outline:2px solid white}
+.times{font:12px/1.4 ui-monospace,monospace;color:#bdbcc7;margin-top:5px}
+.transport{display:grid;grid-template-columns:1fr auto auto auto 1fr;gap:clamp(9px,1.5vw,20px);align-items:center;margin-top:8px}
+.transport button,.transport a{min-height:44px;min-width:38px}
+.transport svg{width:23px;height:23px}
+#play{border-radius:50%;height:60px;width:60px;color:#15151a;background:#fff}
+#play svg{width:26px;height:26px;fill:currentColor}
+#loop[aria-pressed=true]{color:#ff686e}
+#loop{justify-self:start}
+#download{justify-self:end}
+#save{white-space:nowrap}
+.deckfoot{display:flex;gap:9px;margin-top:14px}
+.deckfoot>*{flex:1}
+#saveNote{display:block;text-align:center;margin:10px 0}
+dialog{width:min(600px,94%);background:#151519;color:inherit;border:1px solid #404048;border-radius:22px;max-height:86dvh;padding:0;box-shadow:0 20px 55px #0009}
+dialog::backdrop{background:#050509d9;backdrop-filter:blur(5px)}
+.dhead{position:sticky;top:0;background:#151519;display:grid;gap:12px;padding:21px 22px 14px;border-bottom:1px solid var(--line);z-index:1}
+.dbody{padding:18px 22px 26px;display:grid;gap:15px}
+.dbody h3{color:#e1dfe8;font-size:14px;margin-bottom:8px}
+.saved{padding:8px 0;border-bottom:1px solid var(--line)}
+.saved button:first-child{min-width:0;flex:1;justify-content:start;text-align:left;overflow-wrap:anywhere}
+.saved span{display:grid;gap:4px}
+#artistBox{position:relative}
+#suggest{position:absolute;top:100%;left:0;right:0;display:grid;z-index:3;padding:5px;border:1px solid #46464d;background:#25252c;border-radius:13px;box-shadow:0 7px 18px #0008}
+#suggest button{justify-content:space-between;text-align:left;padding:10px 12px;border-radius:8px}
+#suggest button:hover{background:#36363e}
+@media(hover:hover){button:hover:not(:disabled),a:hover{filter:brightness(1.18)}.btn:hover,.square:hover,.chip:hover,.back:hover{border-color:#817f88}.text:hover{text-decoration:underline}}
+@media(max-width:850px){.grid{gap:24px}.deck{padding:17px}.wrap{width:94%}.choices button{font-size:13px}.chip{padding:7px 12px}}
+@media(max-width:730px){
+  .wrap{width:min(92%,540px)}.bar{gap:7px;height:64px}.logo{margin:0;width:23px;height:26px}h1{font-size:18px;letter-spacing:-.7px}
+  .bar .btn{padding:0 9px;font-size:13px;gap:5px}.bar .btn svg{width:16px}.bar .back{width:33px;border:none}.mobileHide{display:none}
+  .grid{display:flex;flex-direction:column;gap:30px;padding-top:21px}
+  .left{gap:17px}.right{position:static;width:100%;scroll-margin-top:14px}.deck{padding:20px}
+  .stack{gap:8px}.chip{font-size:13px;min-height:36px}.chips{gap:6px}
+  .dhead,.dbody{padding:16px}.choices button{font-size:13px}
+  textarea{height:120px}.tag{padding:7px}.transport{gap:16px}
+}
+@media(max-width:380px){.logo,#count{display:none}.bar{gap:5px}.choices svg{display:none}.bar .btn{padding-inline:7px}.transport{gap:9px}}
+@media(prefers-reduced-motion:reduce){.playing .vinyl{animation:none}}
+@media(min-width:731px) and (max-height:980px){
+ .grid{padding-top:24px}.left{gap:15px}.bar{height:65px}.stack{gap:7px}
+ textarea{height:112px}.deck{padding:21px}
+}
+@media(min-width:731px) and (max-height:825px){
+ .left{gap:10px}.grid{padding-top:16px}.bar{height:56px}
+ input:not([type=range]),select{padding:8px 12px}textarea{height:96px;min-height:80px}
+ .art{width:min(100%,48vh);margin:14px auto 16px}
+ .timeline{margin-top:13px}.deck{padding:16px 22px}.choices button{min-height:31px}
+ .cta{min-height:46px}#words{min-height:39px}#play{width:50px;height:50px}
+}
+@media(max-width:730px){
+ .left{gap:14px}.stack{gap:7px}.choices button:last-child{flex:1.42}
+ .label small{font-size:11px}.grid{padding-top:17px}
+ input:not([type=range]),select{padding:10px 12px}textarea{height:112px}
+ #description::placeholder{font-size:14px}
+}
+</style>
+<header><div class="wrap bar">
+  <a class="back" href="#home" aria-label="Back to home" data-icon="back"></a>
+  <svg class="logo" viewBox="0 0 28 28" aria-hidden="true"><path d="M2 11v6M8 6v16M14 2v24M20 8v12M26 11v6"/></svg>
+  <h1>Song Studio</h1>
+  <button class="btn" id="library" data-icon="library">My songs <span id="total"></span></button>
+  <button class="btn" id="new" data-icon="plus" aria-label="New song"><span class="mobileHide">New song</span></button>
+</div></header>
+<div class="wrap grid">
+  <div class="left">
+    <div class="row space">
+      <input id="title" aria-label="Song title" maxlength="76" placeholder="Song title" autocomplete="off">
+      <button id="dice" class="text" data-icon="dice">Try an idea</button>
+    </div>
+    <div class="stack">
+      <div class="row space"><span class="label">Music styles <small>Mix up to 3 · Pop by default</small></span><button id="reset" class="text">Reset</button></div>
+      <div id="styles" class="chips"></div>
+    </div>
+    <div class="stack">
+      <label for="artist">Inspired by <small>Optional</small></label>
+      <div id="artistBox"><input id="artist" autocomplete="off" maxlength="160" placeholder="Type an artist, like Bruno Mars" aria-controls="suggest"><div id="suggest" hidden></div></div>
+      <div id="match"></div>
+      <input id="description" aria-label="Describe your sound" maxlength="300" placeholder="Your sound, like fast drums and guitar">
+    </div>
+    <div class="stack">
+      <div class="row space"><label for="lyrics">Lyrics</label><button class="text" id="starter" data-icon="spark">Give me a verse</button></div>
+      <div class="lyrics">
+        <textarea id="lyrics" maxlength="3200" placeholder="Write your lyrics here…&#10;Leave blank for an instrumental."></textarea>
+        <div class="row"><button class="tag">+ Verse</button><button class="tag">+ Chorus</button><button class="tag">+ Bridge</button><small id="count"></small></div>
+      </div>
+      <div class="choices" id="voice" role="group" aria-label="Vocals">
+        <button>Auto</button><button>Sing</button><button>Rap</button><button>Instrumental</button>
+      </div>
+    </div>
+    <details id="details"><summary data-icon="tune">Song settings <span id="summary"></span><span data-icon="chev"></span></summary>
+      <div id="detailFields">
+        <label class="stack">Mood<select id="mood"><option>Auto</option><option>Happy</option><option>Hype</option><option>Sad</option><option>Chill</option><option>Dark</option><option>Dreamy</option><option>Hopeful</option></select></label>
+        <label class="stack">Voice<select id="tone"><option value="High">Higher voice</option><option value="Low">Lower voice</option></select></label>
+        <label class="stack">Length<select id="seconds"><option value="0">Fit to lyrics</option><option value="30">30 seconds</option><option value="60">1 minute</option><option value="90">1½ minutes</option><option value="120">2 minutes</option></select></label>
+        <div class="stack"><div class="row space"><label for="tempo" id="bpm">Tempo</label><button class="text" id="auto">Auto</button></div><input type="range" id="tempo" min="60" max="180"></div>
+      </div>
+      <small>Length grows to fit your lyrics. Artist suggestions shape the music while the singer keeps an original voice.</small>
+      <small class="credits">Voice by <a href="https://unpkg.com/@echogarden/flite-wasi@0.1.1/COPYING" target="_blank" rel="noopener noreferrer">CMU Flite</a> · AI by <a href="https://github.com/Emb1ter/ai-music-js" target="_blank" rel="noopener noreferrer">ACE-Step via ai-music-js</a></small>
+    </details>
+    <div class="stack">
+      <div class="choices" id="mode" role="group" aria-label="Music engine">
+        <button data-icon="bolt" value="instant">Instant mix</button><button data-icon="spark" value="ai">AI song</button>
+      </div>
+      <small id="engineNote"></small>
+      <button class="cta" id="create" data-icon="music">Create song</button>
+      <progress hidden max="1" id="progress" aria-label="Song progress"></progress>
+      <span class="notice" role="status" id="message"></span>
+    </div>
+  </div>
+  <div class="right" id="player">
+    <div class="deck">
+      <div class="row space"><div class="row kicker" id="status">Studio preview</div><button id="save" data-icon="heart" class="text">Save</button></div>
+      <div class="art" aria-hidden="true"><div class="vinyl"></div><canvas id="cover" width="840" height="840"></canvas></div>
+      <h2 id="track"></h2><p id="meta"></p>
+      <p id="words" hidden></p>
+      <div class="timeline"><canvas id="wave" width="1000" height="112"></canvas><input type="range" min="0" max="1000" step="1" value="0" id="seek" aria-label="Seek"></div>
+      <div class="row space times"><span id="elapsed">0:00</span><span id="duration"></span></div>
+      <div class="transport">
+        <button id="loop" aria-label="Loop song" aria-pressed="false" data-icon="loop"></button>
+        <button id="rewind" aria-label="Back 10 seconds" data-icon="rewind"></button>
+        <button id="play" aria-label="Play" data-icon="play"></button>
+        <button id="forward" aria-label="Forward 10 seconds" data-icon="forward"></button>
+        <a id="download" aria-label="Download WAV" title="Download WAV" data-icon="download"></a>
+      </div>
+      <audio id="audio" preload="metadata" playsinline></audio>
+    </div>
+    <div class="deckfoot">
+      <button id="edit" class="btn" data-icon="edit">Edit song</button>
+      <button id="remix" class="btn" data-icon="dice">Remix</button>
+    </div>
+    <small id="saveNote" role="status"></small>
+  </div>
+</div>
+<dialog id="genre"><div class="dhead">
+  <div class="row space"><h2>Music styles</h2><button class="btn" id="done">Done</button></div>
+  <input type="search" id="find" placeholder="Search styles" aria-label="Search styles">
+  <div id="selected" class="chips"></div><small id="hint" role="status"></small>
+</div><div class="dbody" id="list"></div></dialog>
+<dialog id="songs"><div class="dhead">
+  <div class="row space"><h2>My songs</h2><button class="square" id="close" aria-label="Close songs" data-icon="close"></button></div>
+  <small>Saved in this browser. Download a WAV to keep a separate copy.</small>
+</div><div class="dbody" id="saved"></div></dialog>
+<dialog id="confirm"><div class="dhead"><h2 id="question"></h2></div><div class="dbody"><p id="notice"></p><div class="row space"><button class="btn" id="no">Cancel</button><button class="btn" id="yes">Continue</button></div></div></dialog>
+</template>
+<script type="text/plain" id="song-engine">
+// The local engine runs in a disposable worker. The only asset it needs is
+// Flite for sung/rap parts. Its CLI gets one in-memory output file, no FS.
+function singLine(module, voice, line) {
+  const enc = new TextEncoder(), args = ['flite','-voice',voice,'-psdur','-o','/line.wav','-t',line].map(s=>enc.encode(s+'\0'));
+  let bytes, view, position=0, size=0, wav=new Uint8Array(128000), marks='';
+  const u32 = (p,n)=>view.setUint32(p,n,true), read=p=>view.getUint32(p,true);
+  const wasi={
+    args_sizes_get(c,n){u32(c,args.length);u32(n,args.reduce((s,x)=>s+x.length,0));return 0},
+    args_get(a,p){for(const x of args){u32(a,p);bytes.set(x,p);a+=4;p+=x.length}return 0},
+    fd_prestat_get(fd,p){if(fd!==3)return 8;u32(p,0);u32(p+4,1);return 0},
+    fd_prestat_dir_name(fd,p){bytes[p]=47;return 0},
+    fd_fdstat_get(fd,p){bytes[p]=fd===3?3:4;return 0},
+    path_open(fd,flags,path,len,of,base,inh,ff,out){position=0;u32(out,4);return 0},
+    fd_write(fd,p,count,out){
+      let n=0;
+      for(let i=0;i<count;i++,p+=8){
+        const start=read(p), length=read(p+4), chunk=bytes.subarray(start,start+length);
+        if(fd===4){
+          if(position+length>wav.length){const prev=wav;wav=new Uint8Array(2*(position+length));wav.set(prev)}
+          wav.set(chunk,position);position+=length;size=Math.max(size,position);
+        }else if(fd===1) marks+=new TextDecoder().decode(chunk);
+        n+=length;
+      }
+      u32(out,n);return 0
+    },
+    fd_seek(fd,off,origin,out){
+      position=(origin===2?size:origin===1?position:0)+Number(off);
+      view.setBigUint64(out,BigInt(position),true);return 0
+    },
+    fd_close:()=>0, fd_read:()=>8, fd_fdstat_set_flags:()=>0, clock_time_get:()=>52,
+    proc_exit(code){throw new Error('Voice exited '+code)}
+  };
+  // WASI memory can grow on long lines, invalidating previous typed arrays.
+  const imports=Object.fromEntries(Object.entries(wasi).map(([name,fn])=>[name,(...args)=>{
+    if(!bytes?.length){bytes=new Uint8Array(memory.buffer);view=new DataView(memory.buffer)}
+    return fn(...args)
+  }]));
+  const {memory,_start}=new WebAssembly.Instance(module,{wasi_snapshot_preview1:imports}).exports;
+  _start();
+  const phones=Array.from(marks.matchAll(/([a-z]+):([\d.]+)/g),m=>({id:m[1],end:+m[2]*16000}));
+  if(size<46||!phones.length) throw new Error('Missing voice data');
+  return {phones, pcm:Float32Array.from(new Int16Array(wav.buffer,44,(size-44)/2),v=>v/32768)};
+}
+
+const SR=32000, TAU=Math.PI*2;
+const hz=n=>440*2**((n-69)/12);
+const clamp=(n,min,max)=>Math.max(min,Math.min(max,n));
+const vowel=id=>/^(aa|ae|ah|ao|aw|ax|ay|eh|er|ey|ih|iy|ow|oy|uh|uw)$/.test(id);
+
+// Find glottal cycles by normalized autocorrelation, then keep the same
+// phase from cycle to cycle. This keeps the formants when changing pitch.
+function pitchMarks(pcm,high) {
+  const marks=[];
+  let lag=high?85:140, at=1;
+  while(at<pcm.length-480){
+    let best=.36, period=0;
+    for(let d=high?46:76;d<=(high?147:235);d+=2){
+      let xy=0,xx=.0001,yy=.0001;
+      for(let j=0;j<216;j+=3){
+        const a=pcm[at+j],b=pcm[at+j+d];xy+=a*b;xx+=a*a;yy+=b*b;
+      }
+      const score=xy/Math.sqrt(xx*yy)-.06*Math.abs(Math.log2(d/lag))-.0003*d;
+      if(score>best){best=score;period=d}
+    }
+    if(!period){at+=100;continue}
+    lag=period;
+    let pos=at;
+    for(let k=at+1;k<at+period;k++)if(pcm[k]>pcm[pos])pos=k;
+    marks.push({pos,period});
+    at+=period;
+  }
+  return marks
+}
+
+// Stretch vowel nuclei to rhythmic subdivisions. Consonants keep most of
+// their original length. Unvoiced sounds use time interpolation, voiced
+// regions use pitch-synchronous overlap and add with a small portamento.
+function vocal({pcm,phones},seconds,high,rap,melody){
+  const parts=phones.slice();
+  let start=0;
+  while(parts[0]?.id==='pau')start=parts.shift().end;
+  while(parts.at(-1)?.id==='pau')parts.pop();
+  const out=new Float32Array(Math.ceil(seconds*SR)), weights=new Float32Array(out.length);
+  if(!parts.length)return out;
+  const marks=pitchMarks(pcm,high), count=parts.filter(p=>vowel(p.id)).length||1;
+  const ratio=seconds*16000/(parts.at(-1).end-start);
+  const stretch=clamp(ratio*.72,.45,1.08);
+  const consonants=parts.reduce((s,p,i)=>s+(vowel(p.id)?0:p.end-(i?parts[i-1].end:start)),0);
+  const speed=Math.min(stretch,seconds*16000*.65/(consonants||1));
+  const unit=(seconds-consonants*speed/16000)/(count+(rap?0:.7));
+  let note=0,from=0,mark=0,next=0,smooth=0;
+  for(const p of parts){
+    const isVowel=vowel(p.id);
+    const time=isVowel?unit*(!rap&&note===count-1?1.7:1):(p.end-start)*speed/16000;
+    const end=Math.min(out.length,from+Math.round(time*SR));
+    const f=hz(melody(Math.min(note,count-1),count,from/SR));
+    if(!smooth)smooth=f;
+    for(let i=from;i<end;i++){
+      const x=(i-from)/(end-from), src=start+(p.end-start)*x;
+      smooth+=(f-smooth)*.0019;
+      if(i<next)continue;
+      while(mark+1<marks.length&&Math.abs(marks[mark+1].pos-src)<Math.abs(marks[mark].pos-src))mark++;
+      const pulse=marks[mark], pitched=pulse&&Math.abs(pulse.pos-src)<pulse.period*.92&&p.id!=='pau';
+      const pitch=pitched&&rap?16000/pulse.period*.72+smooth*.28:smooth;
+      const step=pitched?SR/(pitch*(1+(isVowel?.008:0)*Math.sin(i*TAU*5.6/SR))):100;
+      const radius=Math.ceil(pitched?Math.max(step,pulse.period*2):106);
+      const center=pitched?pulse.pos:src;
+      next+=step;
+      for(let j=-radius;j<radius;j++){
+        const k=i+j;if(k<0||k>=out.length)continue;
+        const a=center+j*.5, m=Math.floor(a);
+        if(m<0||m+1>=pcm.length)continue;
+        const w=.5+.5*Math.cos(Math.PI*j/radius);
+        out[k]+=(pcm[m]+(pcm[m+1]-pcm[m])*(a-m))*w;weights[k]+=w;
+      }
+    }
+    if(isVowel)note++;
+    start=p.end;from=end;
+  }
+  let power=0;
+  for(let i=0;i<out.length;i++){
+    out[i]/=Math.max(.1,weights[i]);power+=out[i]*out[i];
+  }
+  const gain=clamp(.16/Math.sqrt(power/out.length),.8,6);
+  for(let i=0;i<out.length;i++)out[i]=.65*Math.tanh(out[i]*gain*1.6)*Math.min(1,i/150,(out.length-i)/480);
+  return out
+}
+
+function arrange(s,mod){
+  const bars=[], cues=[], audio=new Map(), bar=240/s.bpm;
+  const add=(section,n,line='')=>{
+    if(line)cues.push({time:bars.length*bar,line,section});
+    for(let i=0;i<n;i++)bars.push({section,line,first:i===0,n});
+  };
+  add('Intro',2);
+  let section='Verse';
+  if(s.voice!=='Instrumental'){
+    for(const raw of s.lyrics.split(/\n/)){
+      const text=raw.trim();if(!text)continue;
+      const tag=text.match(/^\[([^\]]+)\]/);
+      if(tag)section=tag[1].trim();
+      const words=text.slice(tag?.[0].length||0).trim().match(/\S+/g)||[];
+      while(words.length){
+        const line=words.splice(0,10).join(' ');
+        if(!/[a-z0-9]/i.test(line))continue;
+        if(line.length>220)throw Error('Split long words or lines before singing.');
+        if(!audio.has(line))audio.set(line,singLine(mod,s.tone==='High'?'slt':'rms',line.replace(/[^a-z0-9 ',.!?-]/gi,' ')));
+        const units=audio.get(line).phones.filter(p=>vowel(p.id)).length;
+        const minTime=units*(s.voice==='Rap'?.155:.23)+.18;
+        add(section,Math.max(1,Math.ceil(minTime/bar)),line);
+        if(bars.length*bar>180)throw Error('This take runs over 3 minutes. Try a shorter verse or a faster tempo.');
+      }
+    }
+    if(!cues.length)throw Error('Add an English lyric line or choose Instrumental.');
+  }
+  const wanted=s.seconds?Math.round(s.seconds/bar):(cues.length?bars.length+2:16);
+  const more=Math.max(0,wanted-bars.length-2);
+  for(let i=0;i<more;i++)add(['Verse','Chorus','Bridge','Chorus'][Math.floor(i/4)%4],1);
+  add('Outro',2);
+  return {bars,cues,audio,bar}
+}
+
+// Each beat has its own kick, backbeat and offbeat grid in sixteenths.
+const grooves={
+  pop:[[0,6,8,11],[4,12],[2,6,10,14]],
+  boom:[[0,3,7,10],[4,12],[2,5,8,10,14]],
+  trap:[[0,7,10,14],[8],[2,4,6,11,12,14,15]],
+  rock:[[0,2,8,10],[4,12],[0,2,4,6,8,10,12,14]],
+  punk:[[0,2,6,8,10,14],[4,12],[0,2,4,6,8,10,12,14]],
+  dance:[[0,4,8,12],[4,12],[2,6,10,14]],
+  funk:[[0,3,6,10,13],[4,12],[1,3,6,7,9,11,14]],
+  swing:[[0,10],[4,12],[0,4,7,8,12,15]],
+  country:[[0,8],[4,12],[2,6,10,14]],
+  latin:[[0,4,8,12],[3,6,11,14],[1,5,9,13]],
+  island:[[0,8],[6,12],[2,4,7,10,14]],
+  afro:[[0,6,10],[3,9,12],[2,5,8,11,14]],
+  break:[[0,6,10],[4,12],[0,2,3,6,8,10,13,14]],
+  chill:[[0,7,10],[4,12],[2,6,10,14]],
+  film:[[0],[12],[6,14]],
+  ambient:[[],[],[]]
+};
+
+function compose(s,mod,progress){
+  const {bars,cues,audio,bar}=arrange(s,mod);
+  const beat=bar/4, len=Math.ceil((bars.length*bar+1.35)*SR);
+  const l=new Float32Array(len), r=new Float32Array(len), wet=new Float32Array(len);
+  let seed=s.seed||1;
+  const rand=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296);
+  const pick=a=>a[Math.floor(rand()*a.length)];
+  const key=pick([48,50,51,52,53,55,57]), scale=s.minor?[0,2,3,5,7,8,10]:[0,2,4,5,7,9,11];
+  const pitch=n=>key+scale[(n%7+7)%7]+Math.floor(n/7)*12;
+  const verse=pick(s.minor?[[0,5,2,6],[0,3,5,4],[0,6,5,6]]:[[0,4,5,3],[0,5,3,4],[5,3,0,4],[0,3,1,4]]);
+  const chorus=s.minor?[5,6,0,2]:[3,4,5,0];
+  const hook=[0,2,pick([3,4]),4,pick([6,7]),4,2,pick([0,1])];
+  const cache=new Map();
+  function mix(data,t,vol,pan=0,send=.13){
+    const begin=Math.round(t*SR), left=vol*Math.sqrt(1-pan), right=vol*Math.sqrt(1+pan);
+    for(let i=Math.max(0,-begin),n=Math.min(data.length,len-begin);i<n;i++){
+      const k=begin+i;l[k]+=left*data[i];r[k]+=right*data[i];wet[k]+=vol*send*data[i];
+    }
+  }
+  function drum(type){
+    if(cache.has(type))return cache.get(type);
+    const kick=type==='kick', clap=type==='clap', crash=type==='crash', open=type==='open';
+    const data=new Float32Array(SR*(kick?.56:clap?.31:crash?1.3:open?.26:.098));
+    let prev=0,mid=0;
+    for(let i=0;i<data.length;i++){
+      const t=i/SR, noise=rand()*2-1;
+      mid+=.42*(noise-mid);
+      const bright=noise-prev;prev=noise;
+      if(kick)data[i]=Math.tanh(1.8*Math.sin(TAU*((s.beat==='trap'?46:53)*t+2.9*(1-Math.exp(-t*52))))*Math.exp(-t*10))+.2*noise*Math.exp(-t*500);
+      else if(clap)data[i]=.6*Math.sin(TAU*184*t)*Math.exp(-t*32)+(.85*mid+.23*bright)*Math.exp(-t*17)*(t<.03?.65+.35*Math.cos(600*t):1);
+      else data[i]=bright*.46*Math.exp(-t*(crash?4:open?19:64))*(.81+.19*Math.sin(TAU*365*t));
+    }
+    cache.set(type,data);return data
+  }
+  function play(type,note,t,duration,vol,pan=0,send=.18){
+    const id=[type,note,duration].join('/');
+    if(!cache.has(id)){
+      const bass=type==='bass', pad=type==='pad', guitar=type==='guitar'||type==='drive', bell=type==='bell';
+      const f=hz(note), dt=TAU*f/SR, attack=pad?.13:bell?.002:.006;
+      const tail=pad?.49:bass?.04:bell?.45:.14;
+      const data=new Float32Array((duration+tail)*SR);
+      const period=Math.round(SR/f), string=guitar?Float32Array.from({length:period},()=>rand()-.5):null;
+      for(let i=0;i<data.length;i++){
+        const x=i*dt,u=i/SR, env=Math.min(1,u/attack)*clamp((duration+tail-u)/tail,0,1);
+        let y;
+        if(bass)y=Math.tanh(1.5*Math.sin(x+.4*Math.exp(-10*u))+.24*Math.sin(x*2)+.085*Math.sin(x*3))*Math.exp(-u*(s.beat==='trap'?.65:1.5));
+        else if(guitar){
+          const k=i%period;
+          string[k]=(string[k]+string[(k+1)%period])*.498;
+          y=Math.tanh(string[k]*(type==='drive'?11:3)+.42*Math.sin(x)*Math.exp(-u*3));
+        }else if(pad)y=(Math.sin(x)+.54*Math.sin(x*1.006)+.45*Math.sin(.995*x)+.25*Math.sin(2*x))*.46;
+        else if(type==='keys'||bell)y=Math.sin(x+Math.sin(x*(bell?3.01:2.002))*(bell?2.1:1.18)*Math.exp(-u*6))*Math.exp(-u*(bell?2.4:3.6));
+        else if(type==='chip')y=(x%TAU<2.45?.65:-.4)*Math.exp(-u*3);
+        else if(type==='brass')y=Math.tanh(1.3*Math.sin(x)+.54*Math.sin(2*x)+.5*Math.sin(3*x)+.19*Math.sin(4*x));
+        else y=(Math.sin(x)+.58*Math.sin(x*2.008)+.34*Math.sin(x*2.99)+.25*Math.sin(x*4.01))*.58*Math.exp(-u*2.65);
+        data[i]=env*y;
+      }
+      cache.set(id,data);
+    }
+    mix(cache.get(id),t,vol,pan,send)
+  }
+  let sectionStart=0;
+  for(let i=0;i<bars.length;i++){
+    const b=bars[i], time=i*bar, big=/chorus|hook|drop/i.test(b.section);
+    const bridge=/bridge|break/i.test(b.section);
+    if(bars[i-1]?.section!==b.section)sectionStart=i;
+    const intro=i<2, last=i===bars.length-1, end=i>=bars.length-2, lift=big||i%8===7;
+    const progression=bridge?[1,3,5,4]:big?chorus:verse;
+    const chord=last?0:progression[(i-sectionStart)%4];
+    const [kick,snare,hats]=grooves[s.beat];
+    const swing=s.swing, when=k=>time+(k+(k%2?swing:0))*beat/4;
+    const drums=s.energy*(intro?.54:end?.55:bridge?.52:big?1.17:1);
+    if(i>0&&!last){
+      for(const k of kick)mix(drum('kick'),when(k),.39*drums,0,.012);
+      for(const k of snare)mix(drum('clap'),when(k),.36*drums,-.03,.19);
+      for(const k of hats)mix(drum(lift&&k===14?'open':'hat'),when(k),(.09+rand()*.07)*drums,.3);
+      if(i%4===1&&s.beat==='trap')for(let k=0;k<6;k++)mix(drum('hat'),time+beat*(3+k/6),.093*drums,-.33);
+      if((i+1===sectionStart+4||i%8===1)&&s.energy>=.85)for(const k of [13,14,15])mix(drum('clap'),when(k),.14*(k-12)/3,-.18,.25);
+    }
+    if((i===2||big&&i===sectionStart)&&s.energy>.65)mix(drum('crash'),time,.18,.22,.31);
+    if(!intro||i===1){
+      const steps=last||!kick.length?[0]:s.beat==='dance'?[2,6,10,14]:kick;
+      steps.forEach((k,j)=>{
+        const n=chord+(j>0&&k>=10&&rand()<.4?4:0);
+        const low=pitch(n)-12;
+        play('bass',low>46?low-12:low,when(k),((steps[j+1]||16)-k)*beat*.23,.23,0,.02)
+      });
+    }
+    const chordSteps=last?[0]:s.beat==='island'?[2,6,10,14]:s.pad==='guitar'?[0,6,10,14]:['funk','latin','afro'].includes(s.beat)?[0,3,6,10]:[0,8];
+    const voicing=[0,2,4,...(s.beat==='swing'||s.beat==='chill'?[6]:[])];
+    for(const k of chordSteps)voicing.forEach((o,j)=>{
+      const n=pitch(chord+o);
+      play(s.pad,n>65?n-12:n,when(k)+j*.013,bar*(last?.88:s.pad==='pad'?.52:chordSteps.length===2?.4:.115),.088*(b.line?.82:1),-.48+j*.35,.27);
+    });
+    if(big||s.pad!=='pad'&&i%4===0){
+      play('pad',pitch(chord+2),time,bar*.92,.067,.5,.36);
+      play('pad',pitch(chord+4),time,bar*.92,.058,-.5,.36);
+    }
+    const pattern=last?[0]:b.line?[2,7,14]:i%2?[0,3,6,10,12,14]:[0,2,6,8,11,14];
+    pattern.forEach((k,j)=>{
+      const n=pitch(chord+(last?0:hook[(j+i%2*2)%8]))+12;
+      play(s.lead,n>83?n-12:n,when(k),last?bar*.69:beat*(j===2?.75:.43),b.line?.047:.142,.19*Math.cos(j),.41)
+    });
+    if(b.line&&b.first){
+      const high=s.tone==='High', rap=s.voice==='Rap';
+      const song=vocal(audio.get(b.line),bar*b.n-beat*.28,high,rap,(j,count,sec)=>{
+        const c=progression[(i-sectionStart+Math.floor(sec/bar))%4];
+        let n=pitch(c+(j===count-1?0:hook[(j+(big?2:0))%8]));
+        while(n>64)n-=12;
+        return n-(high?0:12);
+      });
+      mix(song,time+.03,.88,0,.17);
+      if(big)mix(song,time+.058,.17,-.62,.31)
+    }
+    progress((i+1)/bars.length);
+  }
+  // Cross-fed reflections and tempo delay, followed by soft peak limiting.
+  const dl=Math.floor(.75*beat*SR), dr=Math.floor(.5*beat*SR);
+  const lineA=new Float32Array(1129), lineB=new Float32Array(1543);
+  let echo=0;
+  for(let i=0;i<len;i++){
+    const a=i%lineA.length,b=i%lineB.length, x=lineA[a],y=lineB[b];
+    lineA[a]=wet[i]+.57*y;lineB[b]=wet[i]-.54*x;
+    echo+=.36*((i>=dl?wet[i-dl]:0)-echo);
+    const fade=Math.min(1,(len-i)/SR);
+    l[i]=Math.tanh((l[i]+x*.32+echo*.55)*1.52)*fade;
+    r[i]=Math.tanh((r[i]+y*.32+(i>=dr?wet[i-dr]*.42:0))*1.52)*fade;
+  }
+  return {l,r,cues}
+}
+
+function wavBytes(l,r){
+  const buf=new ArrayBuffer(44+l.length*4), view=new DataView(buf);
+  for(const [k,word] of [[0,'RIFF'],[8,'WAVEfmt '],[36,'data']])
+    for(let j=0;j<word.length;j++)view.setUint8(k+j,word.charCodeAt(j));
+  for(const [k,n] of [[4,buf.byteLength-8],[16,16],[24,SR],[28,SR*4],[40,buf.byteLength-44]])view.setUint32(k,n,true);
+  for(const [k,n] of [[20,1],[22,2],[32,4],[34,16]])view.setUint16(k,n,true);
+  for(let i=0;i<l.length;i++){
+    view.setInt16(44+4*i,l[i]*32767,true);view.setInt16(46+4*i,r[i]*32767,true);
+  }
+  return buf
+}
+if(typeof self!=='undefined')self.onmessage=({data:{spec,module}})=>{
+  try{
+    const {l,r,cues}=compose(spec,module,progress=>self.postMessage({progress}));
+    const buf=wavBytes(l,r);
+    self.postMessage({buf,cues},[buf])
+  }catch(error){self.postMessage({error:error.message})}
+};
+</script>
+<script id="song-runtime">
+(() => {
+'use strict';
+// Each entry supplies the tempo, drum grid, chord sound and lead instrument.
+// A minus sign on the tempo denotes a minor key.
+const styles={};
+function group(category,beat,pad,lead,entries){
+  for(const [name,bpm,drums=beat,chords=pad,top=lead] of entries){
+    styles[name]={category,beat:drums,pad:chords,lead:top,bpm:Math.abs(bpm),minor:bpm<0};
+  }
+}
+group('Pop','pop','keys','pluck',[
+  ['Pop',116],['Dance pop',124,'dance'],['Synth-pop',-114,'dance','pad'],['Indie pop',108,'pop','guitar','bell'],
+  ['K-pop',128,'dance','keys','brass'],['J-pop',148,'rock','keys','bell'],['Bedroom pop',-90,'chill','guitar'],
+  ['Dream pop',92,'chill','pad','bell'],['Hyperpop',158,'break','pluck','chip'],['Electropop',122,'dance','pluck'],
+  ['Art pop',-102,'funk','pad','keys'],['Power pop',139,'rock','drive','guitar'],['Bubblegum pop',130,'pop','pluck','bell']
+]);
+group('Hip-hop','boom','keys','bell',[
+  ['Rap',-94],['Hip-hop',-90,'boom','guitar','keys'],['Trap',-142,'trap','pad'],['Boom bap',91,'boom','keys','brass'],
+  ['Drill',-144,'trap','bell','pluck'],['Melodic rap',-115,'trap','guitar'],['Jazz rap',88,'swing','keys','brass'],
+  ['Pop rap',105,'pop','keys','pluck'],['Lo-fi hip-hop',-78,'chill','keys','guitar'],['Phonk',-136,'dance','drive','bell'],
+  ['Grime',-140,'break','pluck','brass'],['Old school',104,'funk','keys','chip'],['Cloud rap',-126,'trap','pad','keys']
+]);
+group('Rock','rock','drive','guitar',[
+  ['Rock',132],['Classic rock',119,'rock','guitar','drive'],['Indie rock',136,'rock','guitar','keys'],
+  ['Alternative',-121],['Hard rock',-136,'rock','drive','drive'],['Pop punk',168,'punk'],['Punk',180,'punk','drive','drive'],
+  ['Metal',-164,'punk','drive','brass'],['Grunge',-104],['Surf rock',153,'rock','guitar','guitar'],
+  ['Garage rock',146,'punk'],['Psychedelic rock',-99,'rock','pad','drive'],['Emo',-149,'punk','guitar','drive'],
+  ['Post-rock',82,'film','pad','guitar'],['Blues rock',-98,'swing','drive','guitar']
+]);
+group('Dance','dance','pad','pluck',[
+  ['EDM',128],['House',124,'dance','keys'],['Deep house',-120,'dance','keys','bell'],['Techno',-134,'dance','pluck','chip'],
+  ['Trance',-138],['Dubstep',-140,'trap','drive','pluck'],['Drum & bass',-174,'break'],['Breakbeat',130,'break','keys'],
+  ['UK garage',-132,'break','keys','bell'],['Future bass',150,'trap','pad','pluck'],['Disco',118,'funk','guitar','brass'],
+  ['Synthwave',-108,'pop','pad','pluck'],['Hardstyle',-154,'dance','drive','brass'],['Electro swing',126,'swing','keys','brass'],
+  ['Chiptune',145,'dance','pluck','chip'],['Vaporwave',-83,'chill','pad','keys'],['Glitch hop',-109,'break','pluck','chip']
+]);
+group('Soul & jazz','swing','keys','brass',[
+  ['R&B',-84,'chill','keys','bell'],['Soul',96,'funk','keys','guitar'],['Neo soul',-88,'funk','keys','bell'],
+  ['Funk',110,'funk','guitar'],['Jazz',125],['Smooth jazz',85,'swing','pad','keys'],['Swing',158],
+  ['Big band',147,'swing','brass','keys'],['Blues',-80,'swing','guitar','guitar'],['Motown',120,'pop','keys','brass'],
+  ['Gospel',98,'pop','keys','keys'],['Jazz fusion',-119,'funk','keys','brass'],['Bebop',178]
+]);
+group('Acoustic','country','guitar','keys',[
+  ['Country',112],['Country pop',123,'pop','guitar','guitar'],['Bluegrass',160,'country','guitar','pluck'],
+  ['Folk',94,'country','guitar','guitar'],['Indie folk',-102,'chill','guitar','bell'],['Americana',92,'country','keys','guitar'],
+  ['Acoustic',88,'chill'],['Singer-songwriter',79,'chill','keys','guitar'],['Western',-106,'country','guitar','brass'],
+  ['Worship',76,'film','pad','keys'],['Christian pop',110,'pop','keys','guitar'],['Christmas',116,'swing','keys','bell']
+]);
+group('Global','latin','guitar','brass',[
+  ['Latin pop',104],['Reggaeton',-96,'latin','keys','pluck'],['Salsa',166],['Bachata',128,'latin','guitar','guitar'],
+  ['Bossa nova',118,'swing','guitar','keys'],['Samba',111,'afro'],['Cumbia',94,'latin','guitar','bell'],
+  ['Reggae',84,'island','keys','guitar'],['Dancehall',-100,'island','pluck','brass'],['Dub',-74,'island','pad','keys'],
+  ['Afrobeats',108,'afro','guitar','pluck'],['Amapiano',-113,'afro','keys','bell'],['Afro house',-122,'afro','pad','pluck'],
+  ['Tropical house',110,'dance','guitar','bell'],['Bollywood',127,'afro','pluck','brass'],['Soca',154,'afro','keys','pluck']
+]);
+group('Score & chill','film','pad','keys',[
+  ['Cinematic',-88],['Orchestral',99,'film','pad','brass'],['Epic',-132,'rock','pad','brass'],
+  ['Classical',110,'ambient','keys','keys'],['Piano ballad',-72,'film','keys','keys'],
+  ['Ambient',67,'ambient','pad','bell'],['Lo-fi',-76,'chill','keys','bell'],['Chillwave',92,'chill','pad','pluck'],
+  ['Lullaby',69,'ambient','keys','bell'],['Video game',148,'break','pluck','chip'],['Fantasy',90,'film','pad','bell'],
+  ['Horror',-63,'ambient','pad','keys'],['Space',-77,'ambient','pad','pluck'],['Adventure',120,'rock','keys','brass']
+]);
+
+const artists={};
+function influence(style,traits,names){
+  for(const artist of names.split('|'))artists[artist]={style,traits};
+}
+influence('Pop','bright keys, big melodic hooks','Taylor Swift|Sabrina Carpenter|Katy Perry|Ariana Grande|Justin Bieber|Olivia Dean');
+influence('Synth-pop','shimmering synths, pulsing bass','The Weeknd|Dua Lipa|Harry Styles|Lady Gaga|Carly Rae Jepsen');
+influence('Bedroom pop','sparse drums, soft guitar','Billie Eilish|Clairo|Laufey');
+influence('Piano ballad','slow piano, expressive builds','Adele|Sam Smith|Lewis Capaldi|John Legend');
+influence('Funk','syncopated guitar, horn stabs','Bruno Mars|Prince|Michael Jackson|Stevie Wonder|Mark Ronson');
+influence('Jazz rap','swung drums, jazzy chords','Kendrick Lamar|J. Cole|A Tribe Called Quest|Mac Miller');
+influence('Rap','tight backbeat, dark piano','Eminem|NF|Tupac|2Pac|Lecrae|Jay-Z|TobyMac');
+influence('Trap','deep sub bass, rapid hi-hats','Travis Scott|Future|Lil Baby|Metro Boomin|Migos');
+influence('Melodic rap','guitar loops, half-time drums','Post Malone|Drake|Juice WRLD|Lil Nas X|Kid Laroi');
+influence('Pop rap','bright hooks, springy beat','Forrest Frank|Connor Price|Andy Mineo|Twenty One Pilots|Jack Harlow');
+influence('Country','acoustic strums, steady bass','Luke Combs|Morgan Wallen|Lainey Wilson|Dolly Parton|Johnny Cash|George Strait');
+influence('Country pop','upbeat guitars, pop drums','Shania Twain|Carrie Underwood|Kane Brown|Tucker Wetmore');
+influence('Indie folk','fingerpicked guitar, warm bells','Noah Kahan|Zach Bryan|Bon Iver|The Lumineers');
+influence('Acoustic','intimate acoustic guitar, piano','Ed Sheeran|Jack Johnson|James Taylor');
+influence('Rock','driving guitars, stadium drums','Imagine Dragons|Queen|Bon Jovi|Foo Fighters|Journey|Skillet');
+influence('Classic rock','electric riffs, live backbeat','The Beatles|The Rolling Stones|Led Zeppelin|AC/DC|Eagles');
+influence('Alternative','distorted chords, minor melody','Nirvana|Linkin Park|Radiohead|Arctic Monkeys');
+influence('Pop punk','fast drums, punchy guitars','Olivia Rodrigo|Green Day|Blink-182|Paramore');
+influence('Metal','heavy riffs, double kicks','Metallica|Iron Maiden|Black Sabbath');
+influence('Dream pop','sustained pads, airy bells','Coldplay|Lana Del Rey|Cigarettes After Sex');
+influence('EDM','four-on-the-floor, soaring synths','Marshmello|Alan Walker|Avicii|Martin Garrix|Calvin Harris|David Guetta|The Chainsmokers');
+influence('House','dance pulse, bright keyboard stabs','Daft Punk|Fred again..|Tiësto');
+influence('K-pop','layered synths, dance drums','BTS|Blackpink|Stray Kids|NewJeans|HUNTR/X|Saja Boys');
+influence('R&B','soulful keys, laid-back drums','SZA|Beyoncé|Rihanna|Frank Ocean|Usher');
+influence('Reggaeton','dembow rhythm, plucked synth','Bad Bunny|J Balvin|Karol G|Daddy Yankee');
+influence('Latin pop','syncopated brass, acoustic rhythm','Shakira|Selena|Luis Fonsi');
+influence('Reggae','offbeat chords, deep bass','Bob Marley|UB40');
+influence('Afrobeats','bouncy percussion, picked guitar','Burna Boy|Rema|Wizkid|Tyla');
+influence('Worship','atmospheric keys, slow build','Elevation Worship|Hillsong United|Phil Wickham|Brandon Lake|Chris Tomlin|Bethel Music');
+influence('Christian pop','hopeful piano, clear guitar','Lauren Daigle|Matthew West|MercyMe|Tauren Wells|for KING & COUNTRY');
+influence('Cinematic','orchestral layers, dramatic builds','Hans Zimmer|John Williams|Ludwig Göransson');
+influence('Country pop','strong piano hooks, country strings','Jelly Roll|Benson Boone');
+influence('Rap','tight backbeat, dark keys','50 Cent|Snoop Dogg|Dr. Dre|Kanye West|Ye|Ice Cube|The Notorious B.I.G.|KB');
+influence('Rock','power chords, arena drums','Aerosmith|Guns N’ Roses|The Killers');
+influence('Country','steady bass, strummed guitar','Blake Shelton|Garth Brooks|Willie Nelson|Cody Johnson');
+influence('Jazz','brass melodies, swing rhythm','Louis Armstrong|Frank Sinatra|Miles Davis|Ella Fitzgerald');
+influence('Pop','upbeat piano, big chorus','Justin Timberlake|Selena Gomez|Miley Cyrus|One Direction|Ava Max');
+influence('Gospel','uplifting chords, rhythmic piano','Kirk Franklin|CeCe Winans|Maverick City Music');
+influence('Christian pop','anthemic piano and guitar','Josiah Queen|Anne Wilson|Zach Williams|Casting Crowns');
+influence('Dance pop','sparkling synths, pop pulse','KATSEYE|Tate McRae');
+const fold=str=>str.toLowerCase().normalize('NFD').replace(/[^a-z0-9]/g,'');
+const artistParts=str=>str.split(/[,;\n]|\s+(?:and|&|with)\s+/i).map(n=>fold(n.replace(/^.*?\blike\s+/i,''))).filter(Boolean);
+const references=str=>artistParts(str)
+  .map(n=>Object.keys(artists).find(a=>fold(a)===n)).filter(Boolean);
+function recipe(d){
+  const refs=references(d.artist).slice(0,3);
+  const parts=(d.styles.length?d.styles:['Pop']).map(k=>styles[k]), bases=refs.map(k=>styles[artists[k].style]);
+  const all=[...parts,...bases], main=parts[0], hint=d.description.toLowerCase();
+  const weighted=[main,...all];
+  let bpm=Math.round(weighted.reduce((n,p)=>n+p.bpm,0)/weighted.length);
+  let {beat,pad,lead,minor}=main;
+  const second=parts[1]||bases[0], third=parts[2]||bases[1]||bases[0];
+  if(second)pad=second.pad;
+  if(third)lead=third.lead;
+  if(bases.length){beat=bases[0].beat;minor=bases[0].minor}
+  const mood=d.mood+' '+hint;
+  if(/happy|bright|hopeful|joyful|sunny|cheerful/i.test(mood))minor=false;
+  if(/sad|dark|moody|spooky|angry/i.test(mood))minor=true;
+  if(/slow|calm|relaxed|dreamy|chill/i.test(mood))bpm=Math.max(62,bpm-18);
+  if(/fast|hype|energetic|intense/i.test(mood))bpm=Math.min(180,bpm+16);
+  if(/piano|keys/.test(hint))pad='keys';
+  if(/guitar|acoustic/.test(hint))pad='guitar';
+  if(/distort|electric guitar|heavy metal/.test(hint))pad='drive';
+  if(/strings|lush|pads/.test(hint))pad='pad';
+  if(/bell|sparkle|chime/.test(hint))lead='bell';
+  if(/brass|trumpet|horn/.test(hint))lead='brass';
+  if(/synth/.test(hint))lead='pluck';
+  if(/8.bit|arcade/.test(hint))lead='chip';
+  if(/trap|808/.test(hint))beat='trap';
+  if(/punchy drums|big drums|rock drums/.test(hint))beat='rock';
+  if(/rap beat|hip.hop/.test(hint))beat='boom';
+  if(/jazz|swing/.test(hint))beat='swing';
+  if(/dance beat|disco|four.on.the.floor/.test(hint))beat='dance';
+  if(/no drums/.test(hint))beat='ambient';
+  const energy=(/soft|chill|gentle|dreamy/i.test(mood)?.68:/hype|punchy|heavy|intense/i.test(mood)?1.17:1);
+  const swing=beat==='swing'?.34:beat==='boom'||beat==='chill'?.18:0;
+  const rapping=main.category==='Hip-hop'||bases[0]?.category==='Hip-hop'||/\brap\b/.test(hint);
+  const voice=d.voice==='Auto'?(d.lyrics.trim()?(rapping?'Rap':'Sing'):'Instrumental'):d.voice;
+  const traits=refs.map(k=>artists[k].traits);
+  return {...d,voice,bpm:Number(d.tempo)||bpm,beat,pad,lead,minor,energy,swing,traits}
+}
+
+const icons={
+ back:'M20 12H4m7-7-7 7 7 7',chev:'M6 9l6 6 6-6',close:'M6 6l12 12M6 18 18 6',plus:'M5 12h14M12 5v14',
+ library:'M4 4v16M9 4v16m5-15 5 14',music:'M8 17V5l13-3v14M8 17a3.5 2.8 0 1 1-7 0 3.5 2.8 0 1 1 7 0M21 15a3.5 2.8 0 1 1-7 0 3.5 2.8 0 1 1 7 0M8 9l13-3',
+ play:'M6 4v16l13-8z',pause:'M6 4h4v16H6zM14 4h4v16h-4z',
+ bolt:'M14 2 4 14h7l-1 8 10-13h-7z',heart:'M12 21 3 12C-2 5 7-1 12 6c5-7 14-1 9 6z',
+ spark:'M10 5C9 12 8 13 2 14c6 1 7 2 8 8 1-6 2-7 8-8-6-1-7-2-8-9M19 2v6m-3-3h6',
+ dice:'M7 3h10q4 0 4 4v10q0 4-4 4H7q-4 0-4-4V7q0-4 4-4M8 8h.2M16 8h.2M12 12h.2M8 16h.2M16 16h.2',
+ tune:'M3 6h6m4 0h8M3 12h10m4 0h4M3 18h3m4 0h11M9 4v4m8 2v4M6 16v4',
+ loop:'M3 11V9q0-4 4-4h13l-3-3M20 5l-3 3m4 5v2q0 4-4 4H4l3 3M4 19l3-3',
+ rewind:'M4 4v5h5M4 9a9 9 0 1 1-.15 6M8 11l1-1v5m4-3q0-4 3-1v3q-2 3-3 0z',
+ forward:'M20 4v5h-5M20 9a9 9 0 1 0 .15 6M8 11l1-1v5m4-3q0-4 3-1v3q-2 3-3 0z',
+ download:'M12 3v12l-5-5m5 5 5-5M4 16v4h16v-4',edit:'M4 16 17 3l4 4L8 20l-5 1zM14 6l4 4',
+ search:'M18 10a8 8 0 1 1-16 0 8 8 0 1 1 16 0m-3 6 6 6',check:'M4 12l5 5L20 6',
+ trash:'M4 6h16m-11 0V3h6v3M6 6l1 15h10l1-15m-8 4v7m4-7v7'
+};
+function icon(name){
+  const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
+  const path=document.createElementNS(svg.namespaceURI,'path');
+  svg.setAttribute('aria-hidden','true');svg.setAttribute('viewBox','0 0 24 24');
+  path.setAttribute('d',icons[name]);svg.append(path);return svg
+}
+function node(type,txt='',cls=''){
+  const el=document.createElement(type);el.className=cls;el.textContent=txt;return el
+}
+const names=Object.keys(styles);
+const blank=()=>({title:'',styles:[],description:'',artist:'',lyrics:'',voice:'Auto',tone:'High',mood:'Auto',seconds:0,tempo:0,mode:'instant'});
+const ideas=[
+ ['Midnight Run','Synthwave','Neon spilling through the rain\nWheels are singing down the lane','Meet me where the streetlights end\nWe can race the dawn again'],
+ ['Backyard Legends','Rap','Two chalk lines on a cracked driveway\nWe made a whole stadium out of Saturday','One more shot and the crowd goes wild\nEvery kid on the block for a country mile'],
+ ['Paper Planes','Pop','Wrote a secret on a folded wing\nThrew it out into the spring','Fly a little higher than the rooftops go\nTell the whole town what I already know'],
+ ['Dust on My Boots','Country','Found a penny at the county fair\nLost my hat but I caught some air','Dust on my boots and my hands up high\nI could ride that wheel till the creek runs dry'],
+ ['Moon Bus','Lo-fi','Last bus leaving at a quarter to two\nThe driver has a window with a lunar view','Save me a seat in the back by the stars\nNext stop Saturn then a left at Mars'],
+ ['Start the Engine','Rock','Helmet on and the gate swings wide\nKick up the dirt on the mountainside','Start the engine hear it roar\nTake that jump and give me more'],
+ ['Window Lights','Christmas','Snow is gathering on the sill\nA single star above the hill','Every window shining bright\nCome on home for Christmas night']
+];
+function aiOptions(s){
+  const sung=s.voice!=='Instrumental';
+  const prompt=[s.styles.join(' mixed with '),s.mood==='Auto'?'':s.mood,...s.traits,s.description,
+    s.bpm+' BPM',s.minor?'minor key':'major key',sung?(s.tone==='High'?'higher':'lower')+
+    (s.voice==='Rap'?' rhythmic rap vocals':' melodic singing vocals'):'instrumental only, no vocals',
+    'Clear stereo mix, memorable hook and a resolved ending'].filter(Boolean).join(', ');
+  return {prompt,lyrics:sung?s.lyrics:'[Instrumental]',vocalLanguage:'unknown',seed:s.seed,
+    durationSeconds:s.seconds||30,autoDuration:true,audioQuality:'standard',plannerQuality:'turbo',semanticPlanning:false,sampler:'euler'}
+}
+
+// Never put the prompt or lyrics in an asset request. Verify the pinned
+// binaries even after a cache hit. All audio generation stays on the device.
+const runtime='ai-music-js@0.5.0/dist/';
+const assets={
+ voice:['@echogarden/flite-wasi@0.1.1/flite.wasm','f975276f4f2a6de78613f197533aac2167d181b77020866d142d594bcc2a0e80'],
+ js:[runtime+'index.js','3d36c251edbb2b57e82d8289a4295606b5053569a8a2ae4337a1ef667b07b059'],
+ worker:[runtime+'ace-step.worker.js','d2822338b97290c48f178316d4e2c94649319fac19485a92ece56448fbc97308'],
+ ort:[runtime+'wasm/ort-wasm-simd-threaded.asyncify.mjs','7236653b8565da4046e459cd0e274123419a1d9f1f8f18fd36c28058346ca655'],
+ wasm:[runtime+'wasm/ort-wasm-simd-threaded.asyncify.wasm','7e83cd6cee77e478bc96a7e91b198144fb5e4126287daf1f9b54bb195ebcd55a']
+};
+async function asset(key,signal){
+  const [path,hash]=assets[key], cacheKey='/song-assets/'+hash;
+  let cache;
+  try{cache=await caches.open('rm-song-v1')}catch{}
+  for(const base of ['','https://unpkg.com/','https://cdn.jsdelivr.net/npm/']){
+    signal.throwIfAborted();
+    try{
+      const res=base?await fetch(base+path,{credentials:'omit',referrerPolicy:'no-referrer',signal}):await cache?.match(cacheKey);
+      if(!res?.ok)continue;
+      const buf=await res.arrayBuffer();
+      const digest=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',buf)),v=>v.toString(16).padStart(2,'0')).join('');
+      if(hash!==digest)continue;
+      if(base&&cache)try{await cache.put(cacheKey,new Response(buf))}catch{}
+      return buf
+    }catch{signal.throwIfAborted()}
+  }
+  throw Error('Could not load the '+(key==='voice'?'voice':'AI engine')+'. Check your connection or try an instant instrumental.')
+}
+async function instant(spec,signal,report){
+  let module;
+  if(spec.voice!=='Instrumental'){
+    report('Loading the singing voice…');
+    module=await WebAssembly.compile(await asset('voice',signal));
+  }
+  signal.throwIfAborted();report('Arranging your song…');
+  const code=document.getElementById('song-engine').textContent;
+  const url=URL.createObjectURL(new Blob([code],{type:'text/javascript'}));
+  let worker;
+  try{
+    worker=new Worker(url);
+    return await new Promise((resolve,reject)=>{
+      signal.addEventListener('abort',()=>reject(signal.reason),{once:true});
+      worker.onerror=()=>reject(Error('Could not mix this take. Try a shorter song.'));
+      worker.onmessage=({data})=>{
+        if(data.error)reject(Error(data.error));
+        else if(data.buf)resolve({blob:new Blob([data.buf],{type:'audio/wav'}),cues:data.cues});
+        else report('Mixing the track…',data.progress)
+      };
+      worker.postMessage({spec,module})
+    })
+  }finally{worker?.terminate();URL.revokeObjectURL(url)}
+}
+async function aiSong(spec,signal,report){
+  report('Checking graphics support…');
+  const adapter=await navigator.gpu?.requestAdapter({powerPreference:'high-performance'});
+  if(!adapter||adapter.info?.isFallbackAdapter)throw Error('AI song needs a desktop GPU with WebGPU. Instant mix works on this device.');
+  const urls=[];
+  let music;
+  try{
+    report('Loading the AI music engine…');
+    for(const k of ['js','worker','ort','wasm']){
+      const file=await asset(k,signal);
+      urls.push(URL.createObjectURL(new Blob([file],{type:k==='wasm'?'application/wasm':'text/javascript'})));
+    }
+    const {AceStepWebGpu,assessLyricDuration}=await import(urls[0]);
+    signal.throwIfAborted();
+    const opts=aiOptions(spec);
+    if(spec.voice!=='Instrumental'&&!assessLyricDuration(opts.lyrics,120).fits)throw Error('Try fewer lyrics. AI songs fit up to 2 minutes.');
+    music=new AceStepWebGpu({
+      workerUrl:urls[1],languageWorkerUrl:'https://unpkg.com/'+runtime+'language.worker.js',wasmModuleUrl:urls[2],wasmUrl:urls[3],
+      onUpdate(event){
+        if(event.type==='progress')report('Creating AI audio… '+Math.floor(event.progress*100)+'%',event.progress);
+        if(event.type==='download')report('Loading music model · '+Math.floor(event.loaded/1e6)+' MB')
+      }
+    });
+    const result=await music.generate({...opts,signal});
+    return {blob:result.wav,cues:[]}
+  }catch(e){
+    if(/^(Try fewer|Could not load)/.test(e.message))throw e;
+    throw Error('AI song could not finish. Check the GPU, network and free storage, or use Instant mix.')
+  }finally{music?.dispose();urls.forEach(u=>URL.revokeObjectURL(u))}
+}
+
+// Store finished audio with its settings. Keep only the current WAV in memory.
+function collection(method,value){
+  return new Promise((resolve,reject)=>{
+    const req=indexedDB.open('rm-song-studio',1);
+    req.onupgradeneeded=()=>req.result.createObjectStore('songs',{keyPath:'id'});
+    req.onerror=()=>reject(req.error);
+    req.onsuccess=()=>{
+      const db=req.result, txn=db.transaction('songs',['get','getAllKeys'].includes(method)?'readonly':'readwrite');
+      const store=txn.objectStore('songs'), result=store[method](value);
+      txn.oncomplete=()=>{db.close();resolve(result.result)};
+      txn.onabort=()=>{db.close();reject(txn.error)}
+    }
+  })
+}
+
+function cover(canvas,seed){
+  // Print a unique sunset sleeve, with a scan-lined sun, layered peaks and lake.
+  const c=canvas.getContext('2d'), w=canvas.width, h=canvas.height;
+  let state=seed;
+  const rnd=()=>((state=(Math.imul(1664525,state)+1013904223)>>>0)/4294967296);
+  const colors=[['#ff3049','#ff8761','#ffecac'],['#8653ff','#ff649a','#ffc685'],['#0dbac8','#59e7ce','#fcffac'],['#e74c1b','#ffaa39','#ffefc9']][seed%4];
+  function grad(y,z,stops){
+    const g=c.createLinearGradient(0,y,0,z);stops.forEach((v,i)=>g.addColorStop(i/(stops.length-1),v));return g
+  }
+  const sky=grad(0,555,['#100d27','#431338',colors[0],colors[1]]);
+  c.fillStyle=sky;c.fillRect(0,0,w,h);
+  for(let i=0;i<270;i++){
+    c.fillStyle='rgba(255,255,255,'+rnd()*.88+')';
+    c.fillRect(rnd()*w,rnd()*390,1+rnd()*3,2)
+  }
+  for(let i=0;i<3;i++){
+    const x=60+rnd()*710,y=50+rnd()*160;
+    c.strokeStyle='#ffe4d2a0';c.lineWidth=2;c.beginPath();c.moveTo(x,y);c.lineTo(x+80,y-44);c.stroke()
+  }
+  const x=380+rnd()*80;
+  c.save();c.beginPath();c.arc(x,356,221,0,Math.PI*2);c.clip();
+  c.fillStyle=grad(135,550,[colors[2],colors[1],colors[0]]);c.fillRect(0,0,w,600);
+  c.fillStyle=sky;for(let i=0;i<10;i++)c.fillRect(0,296+i*27,w,2+i*1.2);
+  c.restore();
+  for(let k=0;k<4;k++){
+    c.fillStyle=['#602040bb','#34132e','#21122b','#0d0c1e'][k];
+    c.beginPath();c.moveTo(0,585);
+    let a=0;
+    for(let j=0;j<=w;j+=4){
+      a=a*.965+(rnd()-.5)*21;
+      c.lineTo(j,450+k*42-Math.abs(j-x)*(.45-.045*k)+a+Math.sin(j/43+k*7)*27)
+    }
+    c.lineTo(w,585);c.fill()
+  }
+  c.fillStyle=grad(553,840,['#62203b','#1d122e','#0a0a19']);c.fillRect(0,553,w,300);
+  for(let i=0;i<940;i++){
+    const y=rnd()**1.6*280,center=x+(rnd()-.5)*(110+y*1.7);
+    c.fillStyle=(rnd()>.8?colors[2]:colors[0])+(y<100?'ad':'72');
+    c.fillRect(center-rnd()*75,553+y,rnd()*88,1+rnd()*4)
+  }
+  for(const side of [-1,1]){
+    c.save();c.translate(side===-1?w:0,0);c.scale(side,1);c.fillStyle='#0b0b19';
+    for(let x=0;x<315;x+=3)c.fillRect(x,536+x*.23+rnd()*10,4,42);
+    for(let i=0;i<56;i++){
+      const px=rnd()*278,base=563+.23*px,hh=(295-px)*(.15+rnd()*.72);
+      for(let j=0;j<7;j++){
+        c.beginPath();c.moveTo(px,base-hh+j*hh*.098);
+        const z=base-hh+j*hh*.098+hh*.34;
+        c.lineTo(px-hh*(.06+j*.014),z);c.lineTo(px+hh*(.06+j*.014),z);c.fill()
+      }
+    }
+    c.restore()
+  }
+  const pixels=c.getImageData(0,0,w,h);
+  for(let i=0;i<pixels.data.length;i+=4){
+    const grain=(rnd()-.5)*18;
+    for(let j=0;j<3;j++)pixels.data[i+j]+=grain;
+  }
+  c.putImageData(pixels,0,0)
+}
+
+function build(shadow){
+  const root=document.createElement('div');
+  shadow.replaceChildren(root);
+  root.replaceChildren(document.getElementById('song-ui').content.cloneNode(true));
+  const $=id=>root.querySelector('#'+id);
+  root.querySelectorAll('[data-icon]').forEach(el=>el.prepend(icon(el.dataset.icon)));
+  const audio=$('audio'), fields=['title','description','artist','lyrics','tone','mood','seconds'];
+  let d=blank(),current=null,job=null,src='',peaks=[],frame,ideaIndex=0,dirty=false;
+  const exit=root.querySelector('.back');
+  if(fromCat){exit.href='#drip-cat';exit.setAttribute('aria-label','Back to Drip Cat')}
+  const smallScreen=()=>matchMedia('(max-width:730px)').matches;
+  const press=(el,on)=>el.setAttribute('aria-pressed',String(on));
+  const message=str=>{$('message').textContent=str};
+  const time=n=>Math.floor(n/60)+':'+String(Math.floor(n%60)).padStart(2,'0');
+  async function confirmAction(title,text,verb){
+    const dialog=$('confirm');
+    if(dialog.open)return false;
+    $('question').textContent=title;$('notice').textContent=text;$('yes').textContent=verb;
+    dialog.returnValue='';dialog.showModal();
+    return new Promise(resolve=>dialog.onclose=()=>resolve(dialog.returnValue==='yes'))
+  }
+  $('yes').onclick=()=>$('confirm').close('yes');
+  $('no').onclick=()=>$('confirm').close();
+  function chip(name,active){
+    const btn=node('button',name,'chip');press(btn,active);
+    if(active)btn.prepend(icon('check'));
+    btn.onclick=()=>{
+      if(d.styles.includes(name)){
+        d.styles=d.styles.filter(k=>k!==name);
+      }else if(d.styles.length<3)d.styles.push(name);
+      else {if($('genre').open)$('hint').textContent='Uncheck a style first to add another.';else openGenres();return}
+      refresh();renderStyles();
+    };
+    return btn
+  }
+  function renderStyles(){
+    const quick=[...new Set([...d.styles,'Pop','Rap','Rock','Country','R&B','EDM','Jazz','Lo-fi'])].slice(0,8);
+    const all=node('button','All '+names.length,'chip');all.id='browse';all.prepend(icon('search'));all.onclick=openGenres;
+    $('styles').replaceChildren(...quick.map(k=>chip(k,d.styles.includes(k))),all);
+    if(!$('genre').open)return;
+    $('selected').replaceChildren(...d.styles.map(k=>chip(k,true)));
+    $('hint').textContent=d.styles.length+' of 3 selected · First style leads the mix';
+    const list=$('list');list.replaceChildren();
+    const query=fold($('find').value);
+    for(const cat of new Set(names.map(k=>styles[k].category))){
+      const filtered=names.filter(k=>styles[k].category===cat&&fold(k+' '+cat).includes(query));
+      if(!filtered.length)continue;
+      const area=node('div'),items=node('div','','chips');
+      items.append(...filtered.map(k=>chip(k,d.styles.includes(k))));
+      area.append(node('h3',cat),items);list.append(area)
+    }
+    if(!list.children.length)list.textContent='No match. Try a different style or sound.'
+  }
+  function openGenres(){
+    $('find').value='';$('genre').showModal();renderStyles();$('genre').scrollTop=0
+  }
+  $('find').oninput=()=>{renderStyles();$('genre').scrollTop=0};
+  $('done').onclick=()=>$('genre').close();
+  $('reset').onclick=()=>{d.styles=[];refresh();renderStyles()};
+  function refresh(changed=true){
+    if(changed){dirty=true;if(!job)message('')}
+    const s=recipe(d);
+    $('count').textContent=d.lyrics.length+' / 3200';
+    $('summary').textContent='· '+s.bpm+' BPM · '+(d.seconds?time(d.seconds):'Auto');
+    $('tempo').value=s.bpm;$('bpm').textContent=s.bpm+' BPM';
+    for(const id of ['voice','mode'])for(const b of $(id).children)press(b,(b.value||b.textContent)===d[id]);
+    const refs=references(d.artist);
+    $('match').textContent=!d.artist.trim()?'':s.traits.join(' · ')+(refs.length<artistParts(d.artist).length?
+      (refs.length?' · ':'')+'Artist not in the list. Describe their sound below.':'');
+    $('engineNote').textContent=d.mode==='ai'?'Experimental AI vocals and instruments. Desktop Chrome or Edge with WebGPU and a large download required.':
+      s.voice==='Instrumental'?'Instrumental · Created on this device.':s.voice+' · Synthetic English vocals. The first voice download is 22 MB. Lyrics stay on this device.';
+    $('lyrics').disabled=d.voice==='Instrumental';
+    $('starter').disabled=d.voice==='Instrumental';
+    root.querySelectorAll('.tag').forEach(b=>b.disabled=d.voice==='Instrumental');
+    $('tone').disabled=s.voice==='Instrumental'
+  }
+  function apply(draft){
+    d=structuredClone(draft);
+    for(const field of fields)$(field).value=d[field];
+    renderStyles();refresh(false);dirty=false;message('')
+  }
+  function suggest(){
+    const input=$('artist'), box=$('suggest'), last=input.value.split(',').pop().trim(), prefix=fold(last);
+    const matches=Object.keys(artists).filter(k=>fold(k).includes(prefix)&&fold(k)!==prefix).slice(0,5);
+    box.hidden=!prefix||!matches.length;box.replaceChildren();
+    for(const k of matches){
+      const b=node('button',k);b.append(node('small',artists[k].style));
+      b.onclick=()=>{
+        d.artist=input.value=input.value.slice(0,input.value.lastIndexOf(',')+1)+(input.value.includes(',')?' ':'')+k;
+        box.hidden=true;refresh()
+      };
+      box.append(b)
+    }
+  }
+  $('artistBox').onfocusout=()=>setTimeout(()=>{if(!$('artistBox').contains(shadow.activeElement))$('suggest').hidden=true},150);
+  $('artist').onkeydown=e=>{if(e.key==='Escape')$('suggest').hidden=true};
+  for(const field of fields)$(field).oninput=e=>{
+    d[field]=field==='seconds'?Number(e.target.value):e.target.value;
+    if(field==='artist')suggest();
+    refresh()
+  };
+  for(const id of ['voice','mode'])for(const b of $(id).children)b.onclick=()=>{d[id]=b.value||b.textContent;refresh()};
+  $('tempo').oninput=()=>{d.tempo=Number($('tempo').value);refresh()};
+  $('auto').onclick=()=>{d.tempo=0;refresh()};
+  function insert(text){
+    const field=$('lyrics');
+    if(field.value.length+text.length+2>3200){message('There is no space left in these lyrics.');return}
+    const p=field.selectionEnd;
+    field.setRangeText((p&&field.value[p-1]!=='\n'?'\n':'')+text+'\n',p,p,'end');
+    field.focus();d.lyrics=field.value;refresh()
+  }
+  root.querySelectorAll('.tag').forEach(b=>b.onclick=()=>insert('['+b.textContent.slice(2)+']'));
+  $('starter').onclick=()=>insert('[Verse]\n'+ideas[ideaIndex++%ideas.length][2]);
+  async function replaceDraft(draft){
+    if(dirty&&!await confirmAction('Replace your draft?','Your current edits will be replaced. Saved songs will stay in My songs.','Replace'))return;
+    apply(draft);host.scrollTop=0
+  }
+  $('dice').onclick=()=>{
+    const [title,style,verse,chorus]=ideas[ideaIndex++%ideas.length];
+    replaceDraft({...blank(),title,styles:[style],lyrics:'[Verse]\n'+verse+'\n\n[Chorus]\n'+chorus})
+  };
+  $('new').onclick=()=>replaceDraft(blank());
+
+  function paint(){
+    const c=$('wave').getContext('2d');
+    c.clearRect(0,0,1000,112);
+    const ratio=audio.duration?audio.currentTime/audio.duration:0;
+    peaks.forEach((a,i)=>{
+      c.fillStyle=i<peaks.length*ratio?'#ff525e':'#9796a4';
+      const h=Math.max(5,a*110);
+      c.fillRect(i*10+1,(112-h)/2,6,h)
+    });
+    $('seek').value=Math.round(ratio*1000);$('elapsed').textContent=time(audio.currentTime);
+    if(current?.cues.length){
+      const cue=current.cues.findLast(c=>c.time<=audio.currentTime);
+      $('words').textContent=cue?.line||current.cues[0].line
+    }
+  }
+  function animate(){
+    cancelAnimationFrame(frame);
+    paint();
+    if(!audio.paused)frame=requestAnimationFrame(animate)
+  }
+  function syncPlay(){
+    const play=!audio.paused;
+    $('player').classList.toggle('playing',play);
+    $('play').replaceChildren(icon(play?'pause':'play'));$('play').setAttribute('aria-label',play?'Pause':'Play');
+    animate()
+  }
+  function play(){
+    audio.play().catch(e=>{if(e.name!=='AbortError')$('saveNote').textContent='Your track is ready. Tap Play to listen.'})
+  }
+  $('play').onclick=()=>audio.paused?play():audio.pause();
+  $('seek').oninput=()=>{if(audio.duration)audio.currentTime=audio.duration*Number($('seek').value)/1000;paint()};
+  $('rewind').onclick=()=>{audio.currentTime=Math.max(0,audio.currentTime-10)};
+  $('forward').onclick=()=>{audio.currentTime=Math.min(audio.duration||0,audio.currentTime+10)};
+  $('loop').onclick=()=>{audio.loop=!audio.loop;press($('loop'),audio.loop)};
+  audio.onplay=audio.onpause=audio.onended=syncPlay;
+  audio.onseeked=paint;
+  audio.onloadedmetadata=()=>{$('duration').textContent=time(audio.duration);paint()};
+  function showTrack(track,demo=false){
+    audio.pause();URL.revokeObjectURL(src);current=track;
+    const {draft,seed,title,blob,cues}=track;
+    const s=recipe(draft);
+    src=URL.createObjectURL(blob);
+    audio.src=src;$('download').href=src;
+    $('download').download=(title.replace(/[^\p{L}\p{N} _-]/gu,'').trim().slice(0,70)||'My song')+'.wav';
+    $('status').textContent=demo?'Studio preview':draft.mode==='ai'?'AI song':'Instant mix';
+    $('track').textContent=title;
+    $('meta').textContent=[draft.styles.join(' + '),s.voice==='Rap'?'Rap vocals':s.voice==='Sing'?'Sung vocals':s.voice,s.bpm+' BPM'].join(' · ');
+    $('words').hidden=!cues.length;$('saveNote').textContent='';
+    $('save').replaceChildren(icon(track.saved?'check':'heart'),track.saved?'Saved':'Save');$('save').disabled=!!track.saved;
+    $('player').querySelectorAll('button:not(#save),input').forEach(b=>b.disabled=false);
+    $('download').style.visibility='visible';
+    cover($('cover'),seed);
+    peaks=[];paint();
+    // The two engines both produce 16-bit PCM WAV. Read just the peaks
+    // for the scrubber, without decoding another full-length audio buffer.
+    blob.arrayBuffer().then(buf=>{
+      if(current!==track)return;
+      const samples=new Int16Array(buf,44), step=Math.floor(samples.length/100);
+      peaks=Array.from({length:100},(_,i)=>{
+        let sum=0;
+        for(let k=i*step;k<(i+1)*step;k+=7)sum+=samples[k]**2;
+        return Math.sqrt(sum*7/step)
+      });
+      const max=Math.max(...peaks,1);peaks=peaks.map(p=>p/max);paint()
+    })
+  }
+  async function updateCount(){
+    try{const ids=await collection('getAllKeys');$('total').textContent=ids.length||''}catch{}
+  }
+  $('save').onclick=async()=>{
+    const track=current;if(!track)return;
+    $('save').disabled=true;
+    try{
+      await collection('put',{...track,saved:true});
+      track.saved=true;
+      if(track===current){
+        $('save').replaceChildren(icon('check'),'Saved');
+        $('saveNote').textContent='Saved in My songs on this browser.'
+      }
+      updateCount()
+    }catch{
+      $('save').disabled=false;
+      $('saveNote').textContent='Browser storage is unavailable or full. Download the WAV to keep it.'
+    }
+  };
+  async function library(){
+    const list=$('saved');list.replaceChildren();
+    if(!$('songs').open)$('songs').showModal();
+    try{
+      const ids=await collection('getAllKeys');
+      if(!ids.length)list.textContent='Make a song and tap Save to keep it here.';
+      for(const id of ids.reverse()){
+        const song=await collection('get',id);
+        if(!song||!$('songs').open)continue;
+        const row=node('div','','saved row space'),load=node('button'),del=node('button','','square');
+        const meta=node('span',song.title);
+        meta.append(node('small',song.draft.styles.join(' + ')+' · '+new Date(id).toLocaleDateString()));
+        load.append(icon('play'),meta);del.append(icon('trash'));del.setAttribute('aria-label','Delete '+song.title);
+        load.onclick=async()=>{
+          const t=await collection('get',id);
+          if(!t)return;
+          job?.abort();$('songs').close();showTrack(t);play();
+          if(smallScreen())$('player').scrollIntoView()
+        };
+        del.onclick=async()=>{
+          if(!await confirmAction('Delete saved song?','This will remove this take from My songs in this browser.','Delete'))return;
+          try{
+            await collection('delete',id);
+            if(current?.id===id){current.saved=false;$('save').disabled=false;$('save').replaceChildren(icon('heart'),'Save');$('saveNote').textContent=''}
+            updateCount();library()
+          }catch{list.textContent='Could not delete that song.'}
+        };
+        row.append(load,del);list.append(row)
+      }
+    }catch{list.textContent='Your browser could not open storage. Use the download button to keep a song.'}
+  }
+  $('library').onclick=library;
+  $('close').onclick=()=>$('songs').close();
+  $('songs').onclose=()=>$('saved').replaceChildren();
+  $('edit').onclick=()=>replaceDraft(current.draft);
+  $('remix').onclick=()=>create(current.draft,true);
+  $('create').onclick=()=>job?job.abort():create(d);
+  async function create(input,remix=false){
+    if(job)return;
+    const draft=structuredClone(input);
+    if(!draft.styles.length)draft.styles=['Pop'];
+    const s=recipe(draft);
+    const fail=msg=>{message(msg);if(smallScreen())$('message').scrollIntoView({block:'center'})};
+    if(s.voice!=='Instrumental'&&!s.lyrics.replace(/\[[^\]]*\]/g,'').trim()){
+      fail('Write a lyric or choose Instrumental.');$('lyrics').focus();return
+    }
+    if(s.mode==='instant'&&s.voice!=='Instrumental'&&/[^\x00-\x7F]/.test(s.lyrics)){
+      s.lyrics=s.lyrics.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[‘’]/g,"'");
+      if(/\p{L}/u.test(s.lyrics.replace(/[a-z]/gi,'')))return fail('Instant vocals sing English. Try AI song for other languages.')
+    }
+    if(s.mode==='ai'){
+      if(!navigator.gpu)return fail('AI song needs desktop Chrome or Edge with WebGPU. Choose Instant mix on this device.');
+      if(!await confirmAction('Create with ACE-Step?','The first run downloads about 5.6 GB from Hugging Face and the music engine from a CDN. Use Wi-Fi and a computer with a strong GPU. Generation can take several minutes. Your lyrics stay here.','Create AI song'))return;
+    }
+    if(smallScreen())$('create').scrollIntoView({block:'center'});
+    const task=job=new AbortController(), signal=task.signal;
+    const deadline=setTimeout(()=>task.abort('timeout'),s.mode==='ai'?1800000:180000);
+    const timer=$('progress');timer.hidden=false;timer.removeAttribute('value');
+    $('create').textContent='Cancel';$('remix').disabled=true;
+    audio.pause();
+    const report=(msg,n)=>{if(!signal.aborted){message(msg);if(n!==undefined)timer.value=n}};
+    const title=draft.title.trim()||draft.styles[0]+' '+(s.voice==='Instrumental'?'Beat':'Song');
+    s.seed=crypto.getRandomValues(new Uint32Array(1))[0];
+    try{
+      const data=await (s.mode==='ai'?aiSong:instant)(s,signal,report);
+      signal.throwIfAborted();
+      showTrack({...data,draft,title,seed:s.seed,id:Date.now()});
+      if(!remix&&JSON.stringify({...d,styles:d.styles.length?d.styles:['Pop']})===JSON.stringify(draft))dirty=false;
+      message('');play();
+      if(smallScreen())$('player').scrollIntoView({block:'start'})
+    }catch(e){
+      if(signal.aborted)message(signal.reason==='timeout'?'This is taking too long. Try a shorter song.':'Cancelled.');
+      else fail(e.message||'Could not create a song. Try again.')
+    }finally{
+      clearTimeout(deadline);job=null;timer.hidden=true;
+      $('create').replaceChildren(icon('music'),'Create song');$('remix').disabled=!current;
+    }
+  }
+  apply(blank());updateCount();
+  const demo={...blank(),title:'Midnight Run',styles:['Synthwave'],seconds:30};
+  const seed=824;
+  $('track').textContent=demo.title;$('meta').textContent='Preparing a sample beat…';
+  $('player').querySelectorAll('button,input').forEach(b=>b.disabled=true);
+  $('download').style.visibility='hidden';
+  const preview=new AbortController();
+  instant({...recipe(demo),seed},preview.signal,()=>{}).then(data=>{
+    if(!current&&!preview.signal.aborted)showTrack({...data,draft:demo,seed,title:demo.title,id:Date.now()},true)
+  }).catch(()=>{if(!current)$('meta').textContent='Make your first song to listen here.'});
+  return ()=>{
+    preview.abort();job?.abort();audio.pause();cancelAnimationFrame(frame);
+    URL.revokeObjectURL(src);root.querySelectorAll('dialog[open]').forEach(el=>el.close());root.remove()
+  }
+}
+const host=document.getElementById('song-studio');
+let stop,fromCat=false;
+document.addEventListener('DOMContentLoaded',()=>{
+  document.getElementById('dcMusic').onclick=()=>{fromCat=true;location.hash='#song-studio'}
+},{once:true});
+function navigate(){
+  if(location.hash==='#song-studio'){
+    if(!stop)stop=build(host.shadowRoot||host.attachShadow({mode:'open'}));
+  }else{stop?.();stop=null;fromCat=false}
+}
+window.addEventListener('hashchange',navigate);
+window.addEventListener('pagehide',()=>{stop?.();stop=null});
+window.addEventListener('pageshow',navigate);
+navigate()
+})();
+</script>
 <section class="page" id="home"><div class="hero"><div><p class="eyebrow">Game developer / Creator</p><h1><span class="read-name">Ransom McCauley</span><svg aria-hidden="true" viewBox="-12 -10 564 240" class="signature">
 <defs><linearGradient id="red-ink" x2="0" y2="100%"><stop stop-color="#ff3129"/><stop offset=".52" stop-color="#ff100c"/><stop offset="1" stop-color="#ae000b"/></linearGradient>
 <g id="ransom-type" fill-rule="evenodd"><g transform="scale(1.29808 1)"><path transform="translate(0)" d="M0 16Q17 11 28 0Q41 11 60 15L57 21V43L44 53L57 82L65 89Q51 92 44 100L27 58H23V84L30 90Q17 94 11 100L0 90L5 83V54L1 50L5 45V22ZM23 17V44L39 38V24Z"/>
@@ -4553,7 +5793,7 @@ navigate();
 <path transform="translate(478)" d="M0 13L14 0L29 13L24 19L34 41L44 19L39 13L54 0L68 13L62 18L43 57V82L50 89L34 100L18 89L25 82V57L6 18Z"/>
 </g></g></g></defs>
 <g stroke-linejoin="round"><use href="#ransom-type" stroke="#ed1018" stroke-width="11"/><use href="#ransom-type" stroke="black" stroke-width="9"/></g>
-<use href="#ransom-type" fill="url(#red-ink)"/></svg></h1><p class="lead">I make games, explore new ideas, and build fun digital experiences. This is where you can find my projects, watch gameplay, and see what I'm working on.</p><div class="actions"><a class="btn" href="#projects">View my projects →</a><a class="btn secondary" href="https://chopswag.com/" rel="noopener" target="_blank">Play Chop Swag<svg width="13" height="13" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 13L13 3M4 3H13V12" fill="none" stroke="currentColor" stroke-width="2"/></svg></a><label class="btn secondary" for="cat-open" id="cat-home-start" role="button" tabindex="0">🐱 Chat with Cat</label></div></div><div aria-hidden="true" class="hero-art"><svg viewBox="0 0 500 460" aria-hidden="true">
+<use href="#ransom-type" fill="url(#red-ink)"/></svg></h1><p class="lead">I make games, explore new ideas, and build fun digital experiences. This is where you can find my projects, watch gameplay, and see what I'm working on.</p><div class="actions"><a class="btn" href="#projects">View my projects →</a><a class="btn secondary" href="https://chopswag.com/" rel="noopener" target="_blank">Play Chop Swag<svg width="13" height="13" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 13L13 3M4 3H13V12" fill="none" stroke="currentColor" stroke-width="2"/></svg></a><a class="btn secondary" href="#song-studio"><svg viewBox="0 0 24 24" aria-hidden="true" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 17V5l13-3v14M8 17a3.5 2.8 0 1 1-7 0 3.5 2.8 0 1 1 7 0M21 15a3.5 2.8 0 1 1-7 0 3.5 2.8 0 1 1 7 0M8 9l13-3"/></svg>Make a song</a><label class="btn secondary" for="cat-open" id="cat-home-start" role="button" tabindex="0">🐱 Chat with Cat</label></div></div><div aria-hidden="true" class="hero-art"><svg viewBox="0 0 500 460" aria-hidden="true">
 <defs>
 <linearGradient id="shell" x2=".4" y2="1"><stop stop-color="#656568"/><stop offset=".34" stop-color="#262629"/><stop offset=".76" stop-color="#111113"/><stop offset="1" stop-color="#343438"/></linearGradient>
 <linearGradient id="rim" x2="0" y2="1"><stop stop-color="#fff"/><stop offset=".4" stop-color="#777"/><stop offset="1" stop-color="#f32"/></linearGradient>
@@ -4600,6 +5840,7 @@ navigate();
  <label class="dcSearch"><span data-icon="search"></span><input type="search" id="dcFind" aria-label="Search chats and media" placeholder="Search chats and media"></label>
  <button id="dcImages"><span data-icon="images"></span>Images</button>
  <button id="dcVideos"><span data-icon="videos"></span>Videos</button>
+ <button id="dcMusic"><svg viewBox="0 0 24 24" aria-hidden="true" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 17V5l13-3v14M8 17a3.5 2.8 0 1 1-7 0 3.5 2.8 0 1 1 7 0M21 15a3.5 2.8 0 1 1-7 0 3.5 2.8 0 1 1 7 0M8 9l13-3"/></svg>Song Studio</button>
  <button id="dcMemory"><span data-icon="memory"></span>Memory &amp; storage</button>
  <div id="dcRecent">Your chats</div>
  <div id="dcList"></div>
