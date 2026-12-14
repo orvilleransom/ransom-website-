@@ -396,8 +396,14 @@ test('Studio retains native resolution, rejects short buffers and honors the sel
  $('artPrompt').value='A strawberry cut in half';
  choose('sana');await start();
  assert.match(scripts[0],/"size":1024/);
- assert.match(workers[0].message.prompt,/^A strawberry cut in half, fine white technical contour drawing/);
+ assert.match(workers[0].message.prompt,/^A strawberry cut in half, centered, detailed ink linework on plain paper/);
+ let gridLines=0;
+ const ctx={drawImage(){},putImageData(){},save(){},scale(){},restore(){},strokeRect(){},
+   fillRect(){gridLines++},getImageData:()=>({data:new Uint8ClampedArray(1024*1024*4)})};
+ const canvas=$('artImage');
+ Object.getPrototypeOf(canvas).getContext=()=>ctx;
  await finish(workers[0],1024);
+ assert.ok(gridLines>=48);
  assert.equal($('artImage').width,1024);assert.equal($('artImage').height,1024);
  assert.match($('artMsg').textContent,/1024 × 1024/);
  $('artAgain').click();await tick();
@@ -508,4 +514,17 @@ test('style transfer preserves proportions and uses a larger working image when 
  assert.equal($('artStop').hidden,true);
  assert.match($('artMsg').textContent,/Could not load photo AI/);
  assert.equal($('dcSource').getAttribute('src'),'blob:fake');
+});
+
+test('action prompts distinguish vehicles and respect a requested camera angle',async t=>{
+ const {$,workers,start,finish}=imageApp(t);
+ $('dcImages').click();$('dcFree').click();
+ $('artPrompt').value='A blue mountain bike racing downhill';
+ await start();
+ assert.match(workers[0].message.prompt,/blue mountain bicycle, full side view, action photography/);
+ await finish(workers[0]);
+ $('artPrompt').value='A red dirt bike jumping viewed from above';
+ $('artPrompt').oninput();$('localArt').click();await tick();
+ assert.doesNotMatch(workers[0].message.prompt,/side view/);
+ await finish(workers[0]);
 });
