@@ -330,7 +330,7 @@ test('video scenes share one selected model and characters can use another',asyn
  assert.equal(workers[0].terminated,true);
  assert.match(scripts[1],/Sana_Sprint/);assert.match(scripts[1],/"textQuant":"q4"/);
  assert.match(workers[1].message.prompt,/cat/);
- await finish(workers[1],1024);assert.match(await detail.result,/^data:image\/png/);
+ await finish(workers[1],640);assert.match(await detail.result,/^data:image\/png/);
  w.document.dispatchEvent(new w.CustomEvent('release-creator'));assert.equal(workers[1].terminated,true);
 });
 
@@ -390,27 +390,32 @@ test('free creation uses the full subject first, honors realism and keeps the de
  assert.equal($('artSave').textContent,'Save PNG');
 });
 
-test('Studio retains native resolution, rejects short buffers and honors the selected gallery style',async t=>{
+test('Studio preserves the tested resolution, rejects short buffers and honors the selected gallery style',async t=>{
  const {w,$,workers,choose,start,finish,scripts}=imageApp(t);
  $('dcImages').click();$('dcFilter').value='blueprint';$('dcFilter').oninput();$('dcCards').firstChild.click();
  $('artPrompt').value='A strawberry cut in half';
  choose('sana');await start();
- assert.match(scripts[0],/"size":1024/);
+ assert.match(scripts[0],/"size":640/);
  assert.match(workers[0].message.prompt,/^A strawberry cut in half, centered, detailed ink linework on plain paper/);
  let gridLines=0;
  const ctx={drawImage(){},putImageData(){},save(){},scale(){},restore(){},strokeRect(){},
-   fillRect(){gridLines++},getImageData:()=>({data:new Uint8ClampedArray(1024*1024*4)})};
+   fillRect(){gridLines++},getImageData:()=>({data:new Uint8ClampedArray(640*640*4)})};
  const canvas=$('artImage');
  Object.getPrototypeOf(canvas).getContext=()=>ctx;
- await finish(workers[0],1024);
+ await finish(workers[0],640);
  assert.ok(gridLines>=48);
- assert.equal($('artImage').width,1024);assert.equal($('artImage').height,1024);
- assert.match($('artMsg').textContent,/1024 × 1024/);
+ assert.equal($('artImage').width,640);assert.equal($('artImage').height,640);
+ assert.match($('artMsg').textContent,/640 × 640/);
  $('artAgain').click();await tick();
- workers[0].onmessage({data:{width:1024,height:1024,pixels:new w.Uint8ClampedArray(12)}});await tick();
+ workers[0].onmessage({data:{width:640,height:640,pixels:new w.Uint8ClampedArray(12)}});await tick();
  assert.equal(workers[0].terminated,true);
  assert.match($('artMsg').textContent,/incomplete image/);
  assert.equal($('artActions').hidden,true);assert.equal($('artPrompt').value,'A strawberry cut in half');
+ await start();workers[1].onerror();await tick();
+ assert.match($('artMsg').textContent,/Try Detailed/);
+ assert.equal(workers[1].terminated,true);
+ assert.equal($('artPrompt').value,'A strawberry cut in half');
+ assert.equal($('artActions').hidden,true);
 });
 
 test('an explicit setting and companions survive character generation',async t=>{
@@ -475,7 +480,7 @@ test('refining an image keeps the seed only by choice and resets for a fresh pro
 test('the real worker requests each quality setting and transfers its actual dimensions',async t=>{
  const {w,$,choose,start,scripts}=imageApp(t);
  $('dcImages').click();$('dcFree').click();$('artPrompt').value='A small green turtle';
- for(const [key,size,steps] of [['turbo',512,2],['sdxs',512,undefined],['sana',1024,undefined]]){
+ for(const [key,size,steps] of [['turbo',512,2],['sdxs',512,undefined],['sana',640,undefined]]){
    choose(key);await start();
    const posted=[],self={},rgba=new w.Uint8ClampedArray(size*size*4);
    let received;
