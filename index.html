@@ -9611,7 +9611,8 @@ function createRansomMicrophone({context, status, changed, setup, transcript, fa
       repo:'IDKiro/sdxs-512-dreamshaper',revision:'76f720262bb051da75666b22c902a78c8e16c763'},
     turbo:{name:'SD-Turbo',label:'Detailed',size:512,steps:2,gb:2.6,ram:4,description:'512 × 512 · Two passes and full decoding for finer details. Allow a few minutes.',
       repo:'stabilityai/sd-turbo',revision:'b261bac6fd2cf515557d5d0707481eafa0485ec2'},
-    sana:{name:'SANA-Sprint',label:'Studio',size:1024,gb:7.7,ram:8,description:'1024 × 1024 · For complex scenes on a computer with 8 GB or more. Allow several minutes.',
+    // A 1024px render crashed the browser WebAssembly engine in a CPU test.
+    sana:{name:'SANA-Sprint',label:'Studio',size:640,gb:7.7,ram:8,description:'640 × 640 · For complex scenes. Use a computer with at least 8 GB of memory. Allow several minutes.',
       repo:'Efficient-Large-Model/Sana_Sprint_0.6B_1024px_diffusers',revision:'aa76e7f4f4928f378716b6716a2130fba3caf5b1',options:{textQuant:'q4'}}
   };
   const imageSamples={
@@ -9777,7 +9778,7 @@ function depthWorker(){
     engine.busy=true;
     return new Promise((resolve,reject)=>{
       const cancel=()=>finish(Error('Stopped.'));
-      const fail=()=>finish(Error(spec.name+' could not run. Check Wi-Fi, memory and browser storage.'));
+      const fail=()=>finish(Error(spec.name+' could not run. Check Wi-Fi, memory and browser storage.'+(key==='sana'?' Try Detailed for a smaller download.':'')));
       let timer;
       function extendTimeout(){
         clearTimeout(timer);
