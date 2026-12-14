@@ -7015,7 +7015,7 @@ body:has(#cat-open:checked){overflow:hidden}
  <div id="dcCards" class="dcGrid"></div>
 </div>
 <div id="dcEditor" hidden>
- <div class="dcLine"><button id="dcStyle">Storybook</button><button id="dcPick">Add photo</button><button id="dcRemove" hidden>Remove photo</button></div>
+ <div class="dcLine"><button id="dcStyle">Auto style</button><button id="dcPick">Add photo</button><button id="dcRemove" hidden>Remove photo</button></div>
  <div id="dcOriginal" hidden>
   <img alt="Selected photo" id="dcSource">
   <span aria-hidden="true">+</span>
@@ -9565,7 +9565,7 @@ function createRansomMicrophone({context, status, changed, setup, transcript, fa
       $('artSave').textContent=gif?'Save GIF':'Save PNG';
       busyArt(false);
       artMsg.textContent=(kind==='cut'?(backdrop.value==='clear'?'Cutout':'New background'):kind==='transfer'?'AI style':kind==='ai'?imageModels[imageChoice].name:kind==='photo'?'Photo effect':'Simple sketch')+(space.db?' · Saved in My images':' · Available for this visit')+(kind==='ai'&&!gif?' · '+imageCanvas.width+' × '+imageCanvas.height:'');
-      imageCanvas.hidden?$('artActions').scrollIntoView({block:'nearest'}):artMsg.scrollIntoView({block:'start'})
+      if(gif)$('artActions').scrollIntoView({block:'nearest'});else artMsg.scrollIntoView({block:'start'})
     }catch{if(id===paintID){stopPainter();artMsg.textContent='Could not finish. Try a smaller photo or free up space.'}}
   }
   function applyPhoto(){
@@ -9725,7 +9725,7 @@ function createRansomMicrophone({context, status, changed, setup, transcript, fa
       const img=await model.generate(e.data.prompt,{
         size,steps,seed:e.data.seed,
         onProgress:({phase,step,steps})=>{
-          if(phase==='denoising')postMessage({note:name+' · Drawing pass '+step+' of '+steps});
+          if(phase==='denoising')postMessage({note:name+' · Drawing pass '+Math.min(step+1,steps)+' of '+steps});
           if(phase==='decoding')postMessage({note:name+' · Finishing details…'})
         }
       });
@@ -9822,8 +9822,16 @@ function depthWorker(){
     const idea=pictureSubject(text);
     // Short text encoders can run out of tokens. Keep the subject, action and setting first.
     const parts=[idea];
-    if(style)parts.push(style);
+    // Keep grids out of the model's subject. Draw them at output resolution below.
+    if(style===styles[47][1])parts.push('centered, detailed ink linework on plain paper');
+    else if(style)parts.push(style);
     else if(!/\b(?:art|illustration|paint\w*|sketch|comic|cartoon|drawing|anime|photo\w*|render|3d|manga|watercolou?r|pencil|pixel|style)\b/i.test(idea)){
+      // Give action shots a clear subject and framing unless the prompt specifies its own angle.
+      const vehicle=idea.match(/^(?:an? )?(?:(red|orange|yellow|green|blue|purple|pink|black|white|silver|gold) )?(dirt ?bike|motocross bike|mountain bike|bmx bike|race ?car|sports car|pickup truck)\b/i);
+      if(vehicle&&!/\b(?:view|angle|front|back|rear|above|below|behind|close[- ]?up|pov|overhead|aerial|perspective|from|towards?|facing|inside|interior|night|silhouette)\b/i.test(idea)){
+        const category={'dirtbike':'motocross motorcycle','motocrossbike':'motocross motorcycle','mountainbike':'mountain bicycle','bmxbike':'BMX bicycle','racecar':'racing car','sportscar':'sports car','pickuptruck':'pickup truck'};
+        parts.push([vehicle[1],category[vehicle[2].toLowerCase().replace(' ','')]].filter(Boolean).join(' '),'full side view')
+      }
       parts.push(/\b(?:jump\w*|racing|sprinting|flying|surfing|riding)\b/i.test(idea)?'action photography, sharp focus, natural light':'sharp focus, fine detail')
     }
     if(character&&!/\b(?:scene|background|with|riding|on|at|in|under|beside|and|behind|two|three|portrait|close[- ]?up)\b/i.test(idea))parts.push('full body, centered');
@@ -9831,16 +9839,18 @@ function depthWorker(){
     if(character||/\b(?:people|person|boy|girl|man|woman|men|women|child\w*|kids?|family|portrait|human|characters?|rider)\b/i.test(idea))parts.push('fully clothed');
     return parts.join(', ')
   }
-  function putDrawing(canvas,{pixels,width,height}){
+  function putDrawing(canvas,{pixels,width,height},style){
     const data=new ImageData(pixels,width,height);
     canvas.width=width;canvas.height=height;
-    canvas.getContext('2d').putImageData(data,0,0)
+    canvas.getContext('2d').putImageData(data,0,0);
+    // Use the same blue linework and pixel grids as the photo editor.
+    if([37,47,57].includes(style))styleCanvas(canvas,style,'')
   }
   async function drawCharacter({text,style,signal,notify,scene=false,modelKey='sdxs'}){
     if(!safePicture(text))throw Error('Please describe a family-friendly character.');
     const frame=await renderLocal(modelKey,picturePrompt(text,style,!scene),signal,notify);
     const canvas=document.createElement('canvas');
-    putDrawing(canvas,frame);
+    putDrawing(canvas,frame,scene?styleFor(text):styles.findIndex(([name])=>name===style));
     return scene?canvas:canvas.toDataURL('image/png')
   }
   async function runDepth({signal,canvas,notify}){
@@ -9897,7 +9907,8 @@ function depthWorker(){
 
   async function makeArt(){
     if(painter||photo||!studio.open||!allowedArt())return;
-    const prompt=picturePrompt(artPrompt.value,styles[styleIndex??styleFor(artPrompt.value)]?.[1]);
+    const index=styleIndex??styleFor(artPrompt.value);
+    const prompt=picturePrompt(artPrompt.value,styles[index]?.[1]);
     artPrompt.oninput();
     const ctrl=painter=new AbortController(),run=paintID;
     const seed=!$('dcRefine').hidden&&$('dcKeepLayout').checked?lastDrawing.seed:crypto.getRandomValues(new Uint32Array(1))[0];
@@ -9913,7 +9924,7 @@ function depthWorker(){
     try{
       const frame=await renderLocal(imageChoice,prompt,ctrl.signal,notify,seed);
       if(run!==paintID)return;
-      putDrawing(imageCanvas,frame);
+      putDrawing(imageCanvas,frame,index);
       await finishArt('ai');
       if(painter===ctrl&&resultItem){
         lastDrawing={key:imageChoice,seed,prompt:artPrompt.value.trim()};
