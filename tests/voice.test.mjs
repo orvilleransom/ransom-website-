@@ -330,3 +330,20 @@ test('video scenes share one selected model and characters can use another',asyn
  await finish(workers[1]);assert.match(await detail.result,/^data:image\/png/);
  w.document.dispatchEvent(new w.CustomEvent('release-creator'));assert.equal(workers[1].terminated,true);
 });
+
+test('the image editor checks descriptions before starting any model',async t=>{
+ const {$,workers,choose}=imageApp(t);
+ $('dcShortImages').click();$('dcFree').click();
+ for(const key of ['sdxs','turbo','sana']){
+   choose(key);
+   for(const [value,message] of [['  ',/Describe a scene/],['explicit gore',/family-friendly/]]){
+     $('artPrompt').value=value;
+     $('localArt').click();
+     assert.match($('artMsg').textContent,message);
+     assert.equal($('artConfirm').hidden,true);
+     assert.equal($('artPrompt').value,value);
+     assert.equal($('artActions').hidden,true);
+   }
+ }
+ assert.equal(workers.length,0);
+});
