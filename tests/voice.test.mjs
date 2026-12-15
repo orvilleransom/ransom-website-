@@ -196,7 +196,9 @@ test('reopening the editor before a delayed close event keeps the new source int
  $('dcExit').click();await ask('turn this into anime');
  $('abilities').dispatchEvent(new w.Event('close'));
  assert.equal($('dcStyle').textContent,'Anime');assert.equal($('dcSource').getAttribute('src'),'blob:fake');
- assert.equal($('instantArt').textContent,'Try AI style');
+ assert.equal($('instantArt').textContent,'Redraw photo');
+ $('dcEditModes').querySelector('[data-mode="transfer"]').click();
+ assert.equal($('instantArt').textContent,'Try colors');
  $('dcReferencePick').click();await upload('landscape');
  assert.equal($('dcReferenceReset').hidden,false);
  $('dcReferenceReset').click();assert.equal($('dcReferenceReset').hidden,true);
@@ -510,6 +512,7 @@ test('style transfer preserves proportions and uses a larger working image when 
  Object.defineProperty(w.navigator,'deviceMemory',{value:8});
  w.HTMLImageElement.prototype.decode=async function(){this.width=1920;this.height=1080};
  $('dcPhoto').click();await upload('landscape');await ask('Turn this into anime');
+ $('dcEditModes').querySelector('[data-mode="transfer"]').click();
  const sizes=[];
  w.HTMLCanvasElement.prototype.getContext=function(){return {drawImage:()=>sizes.push([this.width,this.height])}};
  w.fetch=()=>Promise.reject(Error('Offline test'));
@@ -532,4 +535,143 @@ test('action prompts distinguish vehicles and respect a requested camera angle',
  $('artPrompt').oninput();$('localArt').click();await tick();
  assert.doesNotMatch(workers[0].message.prompt,/side view/);
  await finish(workers[0]);
+});
+
+test('upload keeps the typed photo edit separate from captions and opens Redraw',async t=>{
+ const {$,upload,workers}=photoApp(t);
+ $('dcImages').click();$('dcFree').click();
+ $('artPrompt').value='Give the kitten a purple space suit';
+ $('dcPick').click();await upload('kitten');
+ assert.equal($('dcEditor').hidden,false);
+ assert.equal($('artPrompt').value,'Give the kitten a purple space suit');
+ assert.equal($('dcStyle').textContent,'Auto style');
+ $('dcStyle').click();
+ Array.from($('dcCards').children).find(el=>el.textContent==='Anime').click();
+ assert.equal($('dcEditModes').querySelector('[aria-pressed="true"]').dataset.mode,'redraw');
+ assert.equal($('artPrompt').value,'Give the kitten a purple space suit');
+ assert.equal($('artPrompt').getAttribute('aria-label'),'Describe the edit');
+ assert.equal($('dcCaption').value,'');
+ $('instantArt').click();
+ assert.equal($('dcRedrawConfirm').hidden,false);
+ assert.equal(workers.length,0);
+ $('dcRedrawCancel').click();
+ assert.equal($('dcRedrawConfirm').hidden,true);
+ assert.equal($('artPrompt').value,'Give the kitten a purple space suit');
+});
+
+test('chat keeps both a photo and a custom scene request for the redraw model',async t=>{
+ const {$,ask,upload}=photoApp(t);
+ $('dcPhoto').click();await upload('kitten');
+ const request='Make this photo into an anime scene with a castle in the background';
+ await ask(request);
+ assert.equal($('dcSource').getAttribute('src'),'blob:fake');
+ assert.equal($('dcStyle').textContent,'Anime');
+ assert.equal($('artPrompt').value,request);
+ assert.equal($('dcEditModes').querySelector('[aria-pressed="true"]').dataset.mode,'redraw');
+});
+
+test('a new photo uses the chosen style even without words and respects cancel and safety checks',async t=>{
+ const {w,$,upload}=photoApp(t);
+ const calls=[];
+ w.fetch=(url,{signal,credentials})=>new Promise((_,reject)=>{
+   calls.push({url,signal,credentials});signal.addEventListener('abort',()=>reject(signal.reason))
+ });
+ $('dcImages').click();$('dcUpload').click();await upload('tabby');
+ Array.from($('dcCards').children).find(el=>el.textContent==='Anime').click();
+ assert.equal($('artPrompt').value,'');
+ $('instantArt').click();
+ assert.equal(calls.length,0);
+ $('dcRedrawGo').click();$('dcRedrawGo').click();await tick();
+ assert.equal(calls.length,1);
+ assert.equal(calls[0].credentials,'omit');
+ assert.equal(calls[0].url.includes('tabby'),false);
+ assert.equal($('artPrompt').readOnly,true);
+ assert.equal($('dcChange').disabled,true);
+ $('artStop').click();await tick();
+ assert.equal(calls[0].signal.aborted,true);
+ assert.equal($('dcCompare').hidden,true);
+ assert.equal($('artActions').hidden,true);
+ assert.equal($('dcSource').getAttribute('src'),'blob:fake');
+ assert.equal($('dcChange').disabled,false);
+ $('artPrompt').value='nsfw';$('instantArt').click();
+ assert.match($('artMsg').textContent,/family-friendly/);
+ assert.equal($('dcRedrawConfirm').hidden,true);
+ assert.equal(calls.length,1);
+});
+
+test('redraw requires either a style or an instruction and keeps both editable after a storage failure',async t=>{
+ const {w,$,upload}=photoApp(t);
+ Object.defineProperty(w.navigator,'storage',{value:{estimate:async()=>({quota:5e8})}});
+ $('dcImages').click();$('dcFree').click();$('dcPick').click();await upload('kitten');
+ $('instantArt').click();assert.match($('artMsg').textContent,/Pick a style/);
+ assert.equal(w.document.activeElement,$('artPrompt'));
+ $('artPrompt').value='wearing a purple hat';$('artPrompt').oninput();
+ $('instantArt').click();$('dcRedrawGo').click();await tick();
+ assert.match($('artMsg').textContent,/storage/);
+ assert.equal($('artPrompt').value,'wearing a purple hat');
+ assert.equal($('artPrompt').readOnly,false);
+ assert.equal($('dcPick').disabled,false);
+ $('dcEditModes').querySelector('[data-mode="transfer"]').click();
+ assert.equal($('artPrompt').hidden,true);
+ assert.equal($('dcCaption').hidden,false);
+ $('dcCaption').value='Look at me';
+ $('dcEditModes').querySelector('[data-mode="redraw"]').click();
+ assert.equal($('dcCaption').hidden,true);
+ assert.equal($('artPrompt').value,'wearing a purple hat');
+ $('dcRemove').click();assert.equal($('artPrompt').value,'wearing a purple hat');
+ assert.equal($('dcRedrawOptions').hidden,true);
+});
+
+test('Mini me offers a lightweight scene with cutouts, and written changes enable AI redraw',async t=>{
+ const {w,$,ask,upload}=photoApp(t);
+ $('dcPhoto').click();await upload('tabby');await ask('Mini me');
+ assert.equal($('dcStyle').textContent,'Mini me');
+ assert.equal($('instantArt').textContent,'Make Mini me');
+ assert.equal($('dcRedrawOptions').hidden,true);
+ $('artPrompt').value='on a picnic table in the forest';$('artPrompt').dispatchEvent(new w.Event('input'));
+ assert.equal($('dcRedrawOptions').hidden,false);
+ $('instantArt').click();
+ assert.equal($('dcRedrawConfirm').hidden,false);
+ $('artPrompt').value='';$('artPrompt').dispatchEvent(new w.Event('input'));
+ assert.equal($('dcRedrawConfirm').hidden,true);
+ assert.equal($('instantArt').textContent,'Make Mini me');
+});
+
+test('photo diffusion uses the input pixels, style and words together, and preserves the alpha channel',async()=>{
+ const extract=(start,end)=>main.slice(main.indexOf(start),main.indexOf(end,main.indexOf(start)));
+ const {redrawPhoto,photoPrompt,photoTokens}=new Function(
+   extract('  const styles=[','  const sheets=')+
+   extract('  function photoTokens(','  function redrawWorker(')+
+   extract('  function photoPrompt(','  async function redrawDraft(')+
+   'return {redrawPhoto,photoPrompt,photoTokens}')();
+ const prompt=photoPrompt('Turn this into a cat in a red suit',25);
+ assert.match(prompt,/Anime/);assert.match(prompt,/cat in a red suit/);assert.match(prompt,/cel shading/);
+ assert.doesNotMatch(prompt,/turn this/i);
+ const ids=photoTokens('cat',{ 'cat</w>':2368 },'#version: 0.2\nc a\nca t</w>');
+ assert.deepEqual([...ids.slice(0,4)],[49406,2368,49407,0]);assert.equal(ids.length,77);
+ const pixels=new Uint8ClampedArray(64*64*4);pixels.set([255,0,128,75]);
+ const stages=[];
+ const result=await redrawPhoto({pixels,width:64,height:64,prompt,timesteps:[699,349]},
+   {'a':11,'r':23},'#version: 0.2',async(name,feeds)=>{
+     stages.push(name);
+     if(name==='vae_encoder'){
+       const [rgb,dims]=feeds.sample;
+       assert.deepEqual(dims,[1,3,64,64]);assert.equal(rgb[0],1);assert.equal(rgb[4096],-1);
+       return new Float32Array(4*64).fill(.25)
+     }
+     if(name==='text_encoder'){
+       assert.equal(feeds.input_ids[0][1],11);
+       return new Float32Array(77*1024).fill(12)
+     }
+     if(name==='unet'){
+       assert.equal(feeds.encoder_hidden_states[0][0],12);
+       assert.deepEqual(feeds.sample[1],[1,4,8,8]);
+       assert.ok(feeds.sample[0].every(Number.isFinite));
+       return new Float32Array(4*64)
+     }
+     assert.deepEqual(feeds.latent_sample[1],[1,4,8,8]);
+     return new Float32Array(3*4096).fill(1)
+   });
+ assert.deepEqual([...result.slice(0,4)],[255,255,255,75]);
+ assert.deepEqual(stages,['vae_encoder','text_encoder','unet','unet','vae_decoder']);
 });
