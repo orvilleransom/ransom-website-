@@ -6697,6 +6697,9 @@ navigate()
  <p>Downloads are shared across accounts in this browser. You can remove a model and keep your chats, photos and videos.</p>
  <button id="dcCheckModels">Check downloads</button>
  <div id="dcModelFiles" role="status"></div>
+ <div id="dcRedrawStorage" class="dcButtons" hidden>
+  <span id="dcRedrawUsed"></span><button id="dcClearRedraw">Remove AI redraw</button>
+ </div>
  <h3>Manage this space</h3>
  <div class="dcButtons"><button id="dcBackup">Download chats &amp; notes</button><button id="dcClear">Clear this space</button></div>
 </div>
@@ -6944,8 +6947,23 @@ body:has(#cat-open:checked){overflow:hidden}
 #abilities #dcOriginal>button{flex:1;min-width:72px;padding:10px 6px;background:#27272b}
 #abilities #dcReference,#abilities #dcSource{width:clamp(62px,19vw,120px);height:clamp(74px,22vw,128px);border-radius:15px;overflow:hidden}
 #dcReference>*{width:100%;height:100%;display:block;object-fit:cover;background-repeat:no-repeat}
-#abilities #dcEditor.withPhoto #artPrompt{min-height:42px;height:46px}
-#abilities #dcEditor.withPhoto #dcHeading{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+#abilities #dcEditor.withPhoto #artPrompt{min-height:76px}
+#abilities #dcEditor.withPhoto #dcHeading{font-size:17px}
+#abilities #dcEditModes button{min-height:44px}
+#abilities #dcCaption{min-height:46px;height:46px}
+#abilities #dcRedrawConfirm{background:#252528;border-radius:16px;padding:14px}
+#abilities #dcRedrawConfirm .bar button{flex:1;min-height:46px}
+#abilities #dcRedrawOptions{display:flex;align-items:center;gap:12px;justify-content:space-between;font-weight:600}
+#abilities #dcChange{width:auto;max-width:65%;min-height:44px}
+#abilities #dcOriginal #dcSource{object-fit:contain;background:#1c1c1f}
+#abilities #dcOriginal #dcGuide{flex:1;min-width:110px;font-size:14px;margin:0}
+#abilities #dcEditor.withPhoto #instantArt{min-height:50px;font-size:16px}
+@media(max-width:520px){
+ #abilities #dcEditor.withPhoto>.dcLine,#abilities #dcEditModes{display:grid;grid-template-columns:1fr 1fr}
+ #abilities #dcEditor.withPhoto #dcStyle{grid-column:span 2}
+ #abilities #dcEditor.withPhoto #dcOriginal{margin:10px 0}
+ #abilities #dcOriginal #dcGuide{font-size:13px}
+}
 #abilities #dcEditor.withPhoto #artOptions .box{background:none;padding:0}
 #abilities #dcEditor.withPhoto #dcExplain,#abilities #dcEditor.withPhoto #dcInstantName{display:none}
 #abilities #dcEditor.withPhoto #dcMethod{line-height:1.45}
@@ -7069,14 +7087,16 @@ body:has(#cat-open:checked){overflow:hidden}
  <div class="dcLine"><button id="dcStyle">Auto style</button><button id="dcPick">Add photo</button><button id="dcRemove" hidden>Remove photo</button></div>
  <div id="dcOriginal" hidden>
   <img alt="Selected photo" id="dcSource">
-  <span aria-hidden="true">+</span>
+  <span id="dcPlus" aria-hidden="true">+</span>
   <div id="dcReference"></div>
+  <p id="dcGuide" hidden></p>
   <button id="dcReferencePick">Use another style photo</button>
   <button id="dcReferenceReset" hidden>Use preset</button>
  </div>
  <div id="dcPhotoTools" hidden>
   <div class="dcLine" id="dcEditModes" role="group" aria-label="Photo tools">
-   <button data-mode="transfer" aria-pressed="true">AI style</button>
+   <button data-mode="redraw" aria-pressed="true">AI redraw</button>
+   <button data-mode="transfer" aria-pressed="false">Colors</button>
    <button data-mode="cut" aria-pressed="false">Background</button>
    <button data-mode="effect" aria-pressed="false">Effects</button>
   </div>
@@ -7093,6 +7113,10 @@ body:has(#cat-open:checked){overflow:hidden}
  </div>
 <h3 id="dcHeading">What should I draw?</h3>
 <textarea id="artPrompt" aria-label="Picture description" maxlength="450" placeholder="A red fox exploring a snowy forest at sunset"></textarea>
+<label id="dcRedrawOptions" hidden>How much to change<select id="dcChange">
+ <option value="close">Keep close</option><option value="balanced" selected>Balanced</option><option value="bold">Reimagine</option>
+</select></label>
+<textarea id="dcCaption" hidden aria-label="Optional caption" maxlength="120" placeholder="Optional caption printed on the picture"></textarea>
 <label id="dcRefine" hidden><input type="checkbox" id="dcKeepLayout">Try to keep the last layout</label>
 <p id="artMsg" role="status"></p>
 <progress id="dcLoadBar" hidden max="100" aria-label="Image model progress"></progress>
@@ -7114,6 +7138,13 @@ body:has(#cat-open:checked){overflow:hidden}
   <p>Use Wi-Fi. Files come from Hugging Face and jsDelivr. Your description stays on this device. Your browser may download the files again if it clears its cache.</p>
   <div class="bar"><button id="dcModelCancel">Not now</button><button id="artGo" class="bright">Load model &amp; draw</button></div>
  </div>
+</div>
+<div id="dcRedrawConfirm" hidden>
+ <strong>Use AI redraw on this device?</strong>
+ <p>The first edit downloads about 1.4 GB over Wi-Fi or mobile data. Use a computer with at least 4 GB of memory, preferably 8 GB. An edit can take several minutes.</p>
+ <p>Model files come from Hugging Face and jsDelivr. Your photo and instructions stay on this device.</p>
+ <div id="dcRedrawCredit"></div>
+ <div class="bar"><button id="dcRedrawCancel">Not now</button><button id="dcRedrawGo" class="bright">Load &amp; redraw</button></div>
 </div>
 <div class="box" id="dcInstant"><h3 id="dcInstantName">Simple sketch</h3><p id="dcExplain">Preset characters and landscapes. No download.</p><button id="instantArt">Sketch</button></div>
 </div>
@@ -8582,14 +8613,13 @@ function createRansomMicrophone({context, status, changed, setup, transcript, fa
   function editStyle(i,mode){
     if(job)return;
     showTools('art');
-    if(photo&&i==null)i=56;
     styleIndex=i;artStyle=styles[i]?.[0]??'Auto style';
     $('dcStyle').textContent=artStyle;$('dcGallery').hidden=true;$('dcEditor').hidden=false;
     $('dcRemove').hidden=!photo;
     $('dcPick').textContent=photo?'Replace photo':'Add photo';
-    $('dcHeading').textContent=photo?'Add a caption':'What should I draw?';
-    artPrompt.setAttribute('aria-label',photo?'Optional caption':'Picture description');
-    artPrompt.placeholder=photo?'Optional caption':'A red fox exploring a snowy forest at sunset';
+    $('dcHeading').textContent=photo?'What should change?':'What should I draw?';
+    artPrompt.setAttribute('aria-label',photo?'Describe the edit':'Picture description');
+    artPrompt.placeholder=photo?(i==null?'Choose a style or describe the result, like a cat in a space suit':'Optional details, like a red jacket and a castle at sunset'):'A red fox exploring a snowy forest at sunset';
     $('dcAiBox').hidden=!!photo;$('instantArt').textContent=photo?'Apply style':'Sketch';
     $('instantArt').classList.toggle('bright',!!photo);
     $('dcInstantName').textContent=photo?'Photo effect':'Simple sketch';
@@ -8600,11 +8630,12 @@ function createRansomMicrophone({context, status, changed, setup, transcript, fa
       listBackgrounds();
       chooseBackground(i===29?'sea':'clear')
     }
-    setPhotoMode(mode||(i===29?'cut':[0,1,2,5,7,8,9,10,11,12,13,14,15,16,22,23,28,37,39,41,42,43,47,48,49,50,51,52,54,57].includes(i)?'effect':'transfer'));
+    setPhotoMode(mode||'redraw');
     studio.scrollTop=0
   }
   function resetImages(){
     lastDrawing=null;$('dcKeepLayout').checked=false;
+    $('dcCaption').value='';$('dcChange').value='balanced';
     backgroundVersion++;$('dcCommit').disabled=$('instantArt').disabled=false;customBackground=null;$('dcBackgrounds').replaceChildren();$('dcCutSource').removeAttribute('src');
     customStyle=draft=null;$('dcReference').replaceChildren();
     $('dcEditor').classList.remove('withPhoto','isCut');
@@ -8621,7 +8652,7 @@ function createRansomMicrophone({context, status, changed, setup, transcript, fa
     if(!q)return openImages();
     const item=latestPhoto();
     if(item&&/\b(this|it|him|her|that|my (?:photo|picture|image)|attached)\b/i.test(q.replace(/\bmake it look like\b/i,'it'))){
-      resetImages();selectPhoto(item,styleFor(q)??56);return
+      resetImages();selectPhoto(item,styleFor(q),'redraw',q);return
     }
     resetImages();artPrompt.value=q.slice(0,450);editStyle(styleFor(q))
   }
@@ -8634,7 +8665,7 @@ function createRansomMicrophone({context, status, changed, setup, transcript, fa
   $('dcStyle').onclick=()=>{stopPainter();browse('trending')};
   $('dcFree').onclick=()=>editStyle();
   $('dcDrop').onclick=()=>{resetImages();showCards()};
-  $('dcRemove').onclick=()=>{resetImages();editStyle(styleIndex)};
+  $('dcRemove').onclick=()=>{const text=artPrompt.value;resetImages();artPrompt.value=text;editStyle(styleIndex)};
   function chooseFiles(mode){
     if(job)return;
     importMode=mode;$('dcFiles').value='';$('dcFiles').multiple=!['single','reference','backdrop'].includes(mode);$('dcFiles').click()
@@ -8661,14 +8692,16 @@ function createRansomMicrophone({context, status, changed, setup, transcript, fa
     if(!$('dcMovie').hidden&&!recording&&!$('dcStoryboard').disabled)showMovies();
     return item
   }
-  async function selectPhoto(item,i,mode){
+  async function selectPhoto(item,i,mode,request=''){
     const id=++photoVersion,s=space;
     if(job)return;
     try{
       const img=new Image();img.src=await mediaURL(item);await img.decode();
       if(s!==space||id!==photoVersion)return;
-      photo=img;$('dcSource').src=img.src;artPrompt.value='';
-      if(i==null){browse('trending');$('dcFree').textContent='Edit photo'}
+      photo=img;$('dcSource').src=img.src;artPrompt.value=request.slice(0,450);
+      $('dcFree').textContent='Edit photo';
+      $('dcCaption').value='';customStyle=null;
+      if(i==null&&!mode)browse('trending');
       else editStyle(i,mode)
     }catch{if(s===space)alert('This picture could not be opened.')}
   }
@@ -8709,7 +8742,10 @@ function createRansomMicrophone({context, status, changed, setup, transcript, fa
     }
     if(mode==='movie'){showMovies();return}
     if(mode==='chat'){for(const item of done)attachItem(item);status('Photo saved. Tap it to style it or add it to a video.');return}
-    if(done.length===1)selectPhoto(done[0],mode==='single'?styleIndex:null);
+    if(done.length===1){
+      if(mode==='single')await selectPhoto(done[0],styleIndex,'redraw',artPrompt.value);
+      else await selectPhoto(done[0])
+    }
     else browse('mine')
   };
   function mediaTile(item,action){
@@ -9812,7 +9848,7 @@ function createRansomMicrophone({context, status, changed, setup, transcript, fa
     }
   }
 
-  let photoJob=null,photoMode='transfer',customStyle=null,draft=null;
+  let photoJob=null,photoMode='redraw',customStyle=null,draft=null;
   const photoModes=$('dcEditModes'),intensity=$('dcIntensity'),backdrop=$('dcBackground');
   function setPhotoMode(mode){
     photoMode=mode;
@@ -9820,16 +9856,27 @@ function createRansomMicrophone({context, status, changed, setup, transcript, fa
     $('dcEditor').classList.toggle('isCut',!!photo&&mode==='cut');
     $('dcPhotoTools').hidden=!photo;
     $('dcMatte').hidden=mode!=='cut';
-    $('dcOriginal').hidden=!photo||mode!=='transfer';
+    const redraw=!!photo&&mode==='redraw',colors=mode==='transfer';
+    $('dcOriginal').hidden=!photo||mode==='cut';
+    $('dcHeading').hidden=artPrompt.hidden=!!photo&&!redraw;
+    $('dcRedrawOptions').hidden=!redraw;
+    $('dcCaption').hidden=!photo||redraw;
     if(!photo)return;
     for(const b of photoModes.children)b.setAttribute('aria-pressed',String(b.dataset.mode===mode));
-    $('dcReference').replaceChildren(customStyle||styleArt(styleIndex));
-    $('dcReferenceReset').hidden=!customStyle;
+    const guide=styleIndex??56;
+    $('dcPlus').hidden=$('dcReference').hidden=!colors&&styleIndex==null;
+    $('dcReference').replaceChildren(colors&&customStyle||styleArt(guide));
+    $('dcReferenceReset').hidden=!colors||!customStyle;
+    $('dcReferencePick').hidden=!colors;
     $('dcReferencePick').textContent=customStyle?'Change style photo':'Use a style photo';
+    $('dcGuide').hidden=!redraw;
+    $('dcGuide').textContent=styleIndex==null?'Pick a style above or describe your idea below.':'Use '+artStyle+' on your photo. Add details below to guide the result.';
     $('dcMethod').textContent=mode==='cut'?'Lift the subject out of your photo and choose a new background. Runs on this device · 16 MB the first time.':
-      mode==='transfer'?'Borrow colors and texture from the style on the right. Adjust the strength before saving. Runs on this device · 21 MB the first time.':
-      'Instant square crop with the '+artStyle+' effect. No download.';
-    $('instantArt').textContent=mode==='cut'?'Cut out subject':mode==='transfer'?'Try AI style':'Apply effect';
+      colors?'Borrow colors and texture from the style photo. Adjust the strength before saving. Runs on this device · 21 MB the first time.':
+      redraw&&styleIndex===42?'Make three miniature cutouts on a table. Leave the description empty for a quick local preview (16 MB), or add details for AI redraw.':
+      redraw?'Runs on this device · 1.4 GB the first time. Faces can change. Choose Keep close to preserve more of your photo.':
+      'Instant square crop with the '+styles[guide][0]+' effect. No download.';
+    if(!redraw)$('instantArt').textContent=mode==='cut'?'Cut out subject':colors?'Try colors':'Apply effect';
     artPrompt.oninput()
   }
   photoModes.onclick=e=>{if(e.target.dataset.mode)setPhotoMode(e.target.dataset.mode)};
@@ -9879,17 +9926,19 @@ function createRansomMicrophone({context, status, changed, setup, transcript, fa
     const scale=Math.min(1,limit/Math.max(src.width,src.height));
     const side=n=>Math.max(16,Math.round(n*scale/8)*8);
     const w=side(src.width),h=side(src.height),c=photoSample(src,w,h);
-    const guide=await referenceSample(styleIndex);
+    const guide=await referenceSample(styleIndex??56);
     const result=await photoModel(controller,c,guide,notify);
     c.getContext('2d').putImageData(new ImageData(result,w,h),0,0);
     return c
   }
   function composeDraft(){
     if(!draft)return;
-    const {width:w,height:h}=photo;
+    const {width:w,height:h}=photoMode==='redraw'?draft:photo;
     imageCanvas.width=w;imageCanvas.height=h;
     const g=imageCanvas.getContext('2d');
-    if(photoMode==='cut'){
+    if(photoMode==='redraw'){
+      g.drawImage(draft,0,0)
+    }else if(photoMode==='cut'){
       if(customBackground)fillPhoto(g,customBackground,0,0,w,h);
       else if(backdrop.value!=='clear')environment(g,backdrop.value,w,h,0);
       g.drawImage(draft,0,0);
@@ -9901,7 +9950,7 @@ function createRansomMicrophone({context, status, changed, setup, transcript, fa
       g.drawImage(draft,0,0,w,h);g.globalAlpha=1;g.globalCompositeOperation='source-over';
       $('dcPower').textContent=intensity.value+'%'
     }
-    const caption=artPrompt.value.trim();
+    const caption=photoMode==='redraw'?'':$('dcCaption').value.trim();
     if(caption){
       const size=Math.round(Math.max(10,Math.min(w,h)*.056));
       g.font='700 '+size+'px system-ui';g.lineWidth=size/8;g.lineJoin='round';g.textAlign='center';
@@ -9950,26 +9999,369 @@ function createRansomMicrophone({context, status, changed, setup, transcript, fa
   async function editWithAI(){
     if(!photo||photoJob||!allowedArt())return;
     stopPainter();artPrompt.oninput();busyArt(true);
-    const id=paintID,ctrl=photoJob=new AbortController();
-    const notify=text=>{if(paintID===id)artMsg.textContent=text};
+    const id=paintID,ctrl=photoJob=new AbortController(),redraw=photoMode==='redraw';
+    const timer=setTimeout(()=>ctrl.abort(),redraw?1200000:180000);
+    const notify=(text,percent)=>{
+      if(paintID!==id)return;
+      artMsg.textContent=text;
+      $('dcLoadBar').hidden=!Number.isFinite(percent);
+      if(Number.isFinite(percent))$('dcLoadBar').value=percent
+    };
     notify('Preparing your photo…');artMsg.scrollIntoView({block:'nearest'});
     try{
-      const out=await (photoMode==='cut'?separate:transfer)(photo,ctrl,notify);
+      const method=photoMode==='cut'?separate:transfer;
+      const out=redraw?await redrawDraft(ctrl,notify):await method(photo,ctrl,notify);
       if(paintID!==id)return;
+      ctrl.signal.throwIfAborted();
       draft=out;intensity.value='80';composeDraft();
-      $('dcStrength').hidden=photoMode==='cut';$('dcCompare').hidden=false;
-      notify(photoMode==='cut'?'Preview · Try another background above.':'Preview · Slide to compare with the original.');
+      $('dcStrength').hidden=photoMode!=='transfer';$('dcCompare').hidden=false;
+      notify(redraw?'Preview · Save this version or edit your request.':photoMode==='cut'?'Preview · Try another background above.':'Preview · Slide to compare with the original.');
       imageCanvas.scrollIntoView({block:'start'})
     }catch(e){
-      ctrl.abort();
       if(id===paintID){
-        console.warn('Photo editor',e.message);
-        notify(e.message==='Subject unclear'?'I couldn’t find a clear subject. Try a photo with more contrast.':'Could not load photo AI. Check Wi-Fi or try Effects without a download.')
+        const reasons={
+          'Subject unclear':'I couldn’t find a clear subject. Try a photo with more contrast.',
+          storage:'Free up about 1.4 GB of browser storage or remove an unused image model.',
+          memory:'AI redraw needs at least 4 GB of memory. Try Colors or Effects here.',
+          busy:'Wait for the download check to finish, then try again.',
+          integrity:'A model file failed verification. Check your connection and try again.',
+          inference:'AI redraw could not finish. Close other tabs and try again, or use Effects.'
+        };
+        draft=null;
+        notify(ctrl.signal.aborted?'The edit timed out. Try again on Wi-Fi.':reasons[e.message]||'Could not load photo AI. Check Wi-Fi or try Effects without a download.')
       }
-    }finally{if(id===paintID){photoJob=null;busyArt(false)}}
+      ctrl.abort()
+    }finally{clearTimeout(timer);if(id===paintID){photoJob=null;busyArt(false)}}
   }
-  function photoAction(){return photoMode==='effect'?applyPhoto():editWithAI()}
+  function photoAction(){
+    if(photoMode==='redraw')return askRedraw();
+    return photoMode==='effect'?applyPhoto():editWithAI()
+  }
 
+  // ONNX Runtime Web (MIT), Ollin Boer Bohan’s TAESD (MIT) SD-Turbo and SSD MobileNet v1 (Apache 2.0).
+  // Authenticate large weights in 48 MiB slices to bound peak memory.
+  const runtimeBase='https://cdn.jsdelivr.net/npm/onnxruntime-web@1.24.3/dist/';
+  const tokenizerBase='https://huggingface.co/stabilityai/sd-turbo/resolve/b261bac6fd2cf515557d5d0707481eafa0485ec2/tokenizer/';
+  const detectorBase='https://huggingface.co/onnxmodelzoo/ssd_mobilenet_v1_12-int8/resolve/929618539097dbeb779c13aed75dfe346d016d48/';
+  const tinyBase='https://huggingface.co/julienkay/taesd/resolve/c8a437fd0201c21c3bcd298fcf3181b063bcc1eb/';
+  const diffusionBase='https://huggingface.co/MiCkSoftware/sd-turbo-onnx-q8-static-arm64/resolve/ceb012706a4e9ec80bcb104643bb0f162f5df9da/';
+  const redrawFiles={
+    detect:[detectorBase+'ssd_mobilenet_v1_12-int8.onnx',9540809,'2b79e6a7fb1ec6a33f332b9b10d82d9de4b7b49dcd26b5946921bb356895c954'],
+    module:[runtimeBase+'ort.wasm.bundle.min.mjs',72812,'9f716d6e3c4280dcced6f0fcb9814c1d7630de83d8177880a2ef445fe48ca913'],
+    wasm:[runtimeBase+'ort-wasm-simd-threaded.wasm',12361745,'be0e129949062ad50290ef94683fac8be5bb6156f709e030b7a5f1661a2f6c17'],
+    vocab:[tokenizerBase+'vocab.json',1059962,'e089ad92ba36837a0d31433e555c8f45fe601ab5c221d4f607ded32d9f7a4349'],
+    merges:[tokenizerBase+'merges.txt',524619,'9fd691f7c8039210e0fced15865466c65820d09b63988b0174bfe25de299051a'],
+    vae_encoder:[tinyBase+'vae_encoder/model.onnx',4910437,'490e6be9b3fdb5e85dbb9e2aeb6c20287b116079ccbe94226060b4c109d08c45'],
+    vae_decoder:[tinyBase+'vae_decoder/model.onnx',4912312,'0c9459fda7b8d582081be2494adbdaf806366728f49b8ba243f7dc132455ad10'],
+    unet:[diffusionBase+'unet/model.onnx',3589338,'d1b3123df9e4f38792b73c366c32729e73b7addf78cd94ac971258abdeadbfe8'],
+    text_encoder:[diffusionBase+'text_encoder/model.onnx',495275958,'839c82501c32e4eefebe9b7fae99dd8064f5408d5be3fc2ec59d74d53477a3d1',[
+      '3cd309fc57a4350a61bcde7c5251aa63a4136ffe40966396a56f530850887a0c',
+      '505e609d826213cbbcf947ff9bd08e8be33a1bc92669289629b3f8e1c10be7fb',
+      'ac906e0e8c2530b3850c7d294a931b24c9400e1023ddcc542848599f26ffa90a',
+      'adef95af94750dbbeb4b6a6d283c5c65a57f70ac283f65210ecacc7339f03f7d',
+      'c841c0ccba2a154a63ad4fb226f70a4553e2d06e943383179716000f90c37faa',
+      '9d4849898f95eef78fd4f8e57a203a07c291bcfffff49a0494e980b9ca9f8a4b',
+      'b95955ada276860ffca8e6d61e5258326252c44f201adc6b639bf2763f5af303',
+      'd2718a128a1744767f2772b8b674f96fdf26e361acd6d67b2e0e538db8ae73d2',
+      'ad320429d54f2ffb7f00ba986fa3ba39c99113dd3c3aa0fa0aef37422fbbbe64',
+      'f5b9c4da4fd76efe00ce811a73abb6249af9581809ff9054a36aca3ae08f93b7'
+    ]],
+    weights:[diffusionBase+'unet/model.onnx.data',867242240,'ca543537529f4bdccf5b4f82a126c95c4daeab03a7e6571b4b475261b4905022',[
+      'c2ad6a48d130c401d5ef7e36ce36c3a356bf6f67110d6e7a7f3eb4ae7181a82e',
+      'd7d6b1a105b47847368fce9c634983b64322d48a05c8d9cc8ecde92c5de0d23e',
+      '96291a916c97f6300dd58b09dc64abc4bba84670fd625234139b1fe302c955be',
+      'c0cb2240b36460a2e1326732d253f2f299d612f65a9350c065b06ca9000b5a6d',
+      '9e9e7f6425f7923b9f111446ac031cd4957a74dce957314b2d9aaa78264f2431',
+      '1a42c0247b4173a2da494555842ddf2b256b9061b4def41669efe8ca0e795514',
+      '14184145b98db345212ebf34e4f4b7da4be72c491ab783706fee03d53b74c10a',
+      'c55135261ed1e13f2d9087f4ba86eb373c6ad3d29c8e2d4d4cbd9922b672b2d1',
+      '56591f41127ee430cedb5ed6742457e4f9c64f865b5bd87c5e7a2ae30b1d1a03',
+      'afeee932217898e40667d863a0c31d3dec5dbeb989971e7480ce08d62657f13b',
+      '10444d34f96d546b565d020aeb09ce2c41bd1341552ffccbadc5e00761e0e544',
+      '2e37874961a9de06a8960e91cb231d86f8004e1224a0defa32c9a3f66ad3cb9a',
+      '9ac25a36874c56cb22f3c03cfb84ae18689ba37d9b90af2b8315d7774ca96505',
+      'ec00402e13dc0cbc4b8f82508b1a0d5233e50ac5957cbfe178580718268b23ca',
+      'e2a4422d57ff71f9e16245c34e31d43da0fa1a597ce2fa38283eabc5823b745c',
+      '9cc123f8061d444325b49b1351f720a1349ed49186effe329f1c8f4b566d5162',
+      '983af7fd9099163e79b682dc34248829bcd3bd166d3d09319ac6e195eea03654',
+      '84cc8862298d403ef3ab88ccb6066ccdb89138128df2b1463fc9c27e5a407e39'
+    ]],
+  };
+
+  const redrawParts=Object.values(redrawFiles);
+  const redrawBytes=redrawParts.reduce((n,file)=>n+file[1],0);
+  async function redrawCachedBytes(store){
+    if(!store)return 0;
+    const keys=new Set((await store.keys()).map(r=>new URL(r.url).pathname));
+    return redrawParts.reduce((n,file)=>n+(partKeys(file).every(k=>keys.has(k))?file[1]:0),0)
+  }
+  async function loadRedrawFiles(signal,notify){
+    const store=await cache(),assets={};
+    const space=await navigator.storage?.estimate?.().catch(()=>null);
+    if(space?.quota&&space.quota-(space.usage||0)+(await redrawCachedBytes(store))<redrawBytes)throw Error('storage');
+    let loaded=0,last=-1;
+    const progress=n=>{
+      const percent=Math.floor(100*(loaded+n)/redrawBytes);
+      if(last!==percent){last=percent;notify('Preparing AI redraw · '+percent+'%',percent)}
+    };
+    for(const [name,file] of Object.entries(redrawFiles)){
+      signal.throwIfAborted();
+      const [url,size,hash,digests=[hash]]=file;
+      let blob=await readFile(store,file);
+      const cached=!!blob;
+      if(!blob){
+        const res=await fetch(url,{signal,credentials:'omit',referrerPolicy:'no-referrer'});
+        if(!res.ok||!res.body)throw Error('download');
+        let received=0;
+        const stream=res.body.pipeThrough(new TransformStream({transform(chunk,ctrl){
+          received+=chunk.byteLength;
+          if(received>size)throw Error('download');
+          progress(received);ctrl.enqueue(chunk)
+        }}));
+        blob=await new Response(stream).blob()
+      }
+      if(blob.size!==size)throw Error('download');
+      for(const [i,expected] of digests.entries()){
+        signal.throwIfAborted();
+        const part=blob.slice(i*partSize,(i+1)*partSize);
+        const digest=await crypto.subtle.digest('SHA-256',await part.arrayBuffer());
+        if(Array.from(new Uint8Array(digest),b=>b.toString(16).padStart(2,'0')).join('')!==expected){
+          if(cached)await Promise.allSettled(partKeys(file).map(k=>store.delete(k)));
+          throw Error('integrity')
+        }
+      }
+      signal.throwIfAborted();
+      // Prefer disk-backed blobs while the next network is running.
+      if(!cached&&await saveFile(store,file,blob))blob=await readFile(store,file)||blob;
+      loaded+=size;progress(0);assets[name]=blob
+    }
+    return assets
+  }
+
+  // CLIP byte-pair encoding for the pinned SD 2 tokenizer. Padding is token 0.
+  function photoTokens(text,vocab,merges){
+    const ranks=new Map(merges.trim().split(/\r?\n/).slice(1).map((pair,i)=>[pair,i]));
+    let code=256;
+    const chars=Array.from({length:256},(_,b)=>String.fromCharCode(b>=33&&b<=126||b>=161&&b<=172||b>=174?b:code++));
+    const tokens=[49406],encoder=new TextEncoder();
+    for(const word of text.normalize('NFC').toLowerCase().match(/'s|'t|'re|'ve|'m|'ll|'d|\p{L}+|\p{N}|[^\s\p{L}\p{N}]+/gu)||[]){
+      let parts=Array.from(encoder.encode(word),b=>chars[b]);
+      parts[parts.length-1]+='</w>';
+      while(parts.length>1){
+        let best=Infinity,pair;
+        for(let i=1;i<parts.length;i++){
+          const key=parts[i-1]+' '+parts[i],rank=ranks.get(key);
+          if(rank<best){best=rank;pair=key}
+        }
+        if(!pair)break;
+        const next=[];
+        for(let i=0;i<parts.length;i++){
+          if(parts[i]+' '+parts[i+1]===pair)next.push(parts[i]+parts[++i]);
+          else next.push(parts[i])
+        }
+        parts=next
+      }
+      for(const piece of parts)tokens.push(vocab[piece]??49407);
+      if(tokens.length>=76)break
+    }
+    const ids=new Int32Array(77);
+    ids.set(tokens.slice(0,76));ids[Math.min(tokens.length,76)]=49407;
+    return ids
+  }
+  // SD-Turbo's scaled-linear noise schedule. Start from the encoded photo,
+  // skip the high-noise steps and predict the clean latent with Euler updates.
+  function photoSigma(t){
+    let alpha=1;
+    const start=Math.sqrt(.00085),end=Math.sqrt(.012);
+    for(let i=0;i<=t;i++)alpha*=1-(start+(end-start)*i/999)**2;
+    return Math.sqrt((1-alpha)/alpha)
+  }
+  async function redrawPhoto({pixels,width,height,prompt,timesteps},vocab,merges,run){
+    const n=width*height,plane=n/64;
+    const rgb=new Float32Array(3*n);
+    for(let i=0;i<n;i++)for(let c=0;c<3;c++)rgb[c*n+i]=pixels[4*i+c]/127.5-1;
+    const encoded=await run('vae_encoder',{sample:[rgb,[1,3,height,width]]});
+    const text=await run('text_encoder',{input_ids:[photoTokens(prompt,vocab,merges),[1,77]]});
+    const latent=encoded.slice(0,4*plane);
+    const sigma=photoSigma(timesteps[0]);
+    for(let i=0;i<latent.length;i++){
+      const noise=Math.sqrt(-2*Math.log(1-Math.random()))*Math.cos(2*Math.PI*Math.random());
+      latent[i]+=noise*sigma
+    }
+    const shape=[1,4,height/8,width/8];
+    for(const [i,t] of timesteps.entries()){
+      const level=photoSigma(t),next=photoSigma(timesteps[i+1]??-1);
+      const norm=Math.hypot(1,level);
+      const epsilon=await run('unet',{
+        sample:[latent.map(v=>v/norm),shape],timestep:[Float32Array.of(t),[]],
+        encoder_hidden_states:[text,[1,77,1024]]
+      });
+      for(let k=0;k<latent.length;k++)latent[k]+=(next-level)*epsilon[k]
+    }
+    const decoded=await run('vae_decoder',{latent_sample:[latent,shape]});
+    if(decoded.length!==rgb.length)throw Error('size');
+    for(let i=0;i<n;i++)for(let c=0;c<3;c++){
+      const v=decoded[c*n+i];
+      if(!Number.isFinite(v))throw Error('pixels');
+      pixels[i*4+c]=(v+1)*127.5
+    }
+    return pixels
+  }
+  // Keep all model sessions in a disposable worker, one network at a time.
+  function redrawWorker(){
+    self.onmessage=async({data:{assets,input}})=>{
+      try{
+        const runtime=URL.createObjectURL(new Blob([assets.module],{type:'text/javascript'}));
+        const ort=await import(runtime);
+        ort.env.wasm.numThreads=1;
+        ort.env.wasm.wasmBinary=await assets.wasm.arrayBuffer();
+        const vocab=JSON.parse(await assets.vocab.text()),merges=await assets.merges.text();
+        // Anchor the edit to the largest confidently recognized subject.
+        self.postMessage({note:'Looking for the subject…'});
+        const detector=await ort.InferenceSession.create(await assets.detect.arrayBuffer(),{executionProviders:['wasm'],graphOptimizationLevel:'basic'});
+        try{
+          const {width,height,pixels}=input,rgb=new Uint8Array(width*height*3);
+          for(let i=0;i<width*height;i++)for(let j=0;j<3;j++)rgb[i*3+j]=pixels[i*4+j];
+          const detections=await detector.run({inputs:new ort.Tensor('uint8',rgb,[1,height,width,3])});
+          const subjects={1:'person',2:'bicycle',3:'car',4:'motorcycle',5:'airplane',6:'bus',7:'train',8:'truck',9:'boat',16:'bird',17:'cat',18:'dog',19:'horse',20:'sheep',21:'cow',22:'elephant',23:'bear',24:'zebra',25:'giraffe',88:'teddy bear'};
+          let best=.06,subject='';
+          for(let i=0;i<detections.num_detections.data[0];i++){
+            const name=subjects[detections.detection_classes.data[i]],score=detections.detection_scores.data[i];
+            const [y,x,b,r]=detections.detection_boxes.data.subarray(4*i,4*i+4);
+            const area=(r-x)*(b-y)*score;
+            if(name&&score>=.65&&area>best){best=area;subject=name}
+          }
+          if(subject)input.prompt=subject+', '+input.prompt+(subject==='person'?', fully clothed':'')
+        }finally{await detector.release()}
+        const stages={vae_encoder:'Reading your photo…',text_encoder:'Reading your edit…',unet:'Redrawing your photo…',vae_decoder:'Finishing the details…'};
+        let denoiser=null,remaining=input.timesteps.length;
+        const run=async(name,feeds)=>{
+          const pass=input.timesteps.length-remaining+1;
+          self.postMessage({note:name==='unet'?stages[name]+' Pass '+pass+' of '+input.timesteps.length:stages[name]});
+          const options={executionProviders:['wasm'],graphOptimizationLevel:'basic',enableCpuMemArena:false,enableMemPattern:false};
+          if(name==='unet'&&!denoiser)options.externalData=[{path:'model.onnx.data',data:new Uint8Array(await assets.weights.arrayBuffer())}];
+          const session=denoiser||await ort.InferenceSession.create(await assets[name].arrayBuffer(),options);
+          if(name==='unet')denoiser=--remaining?session:null;
+          try{
+            const inputs={};
+            for(const [key,[values,dims]] of Object.entries(feeds)){
+              inputs[key]=key==='input_ids'?new ort.Tensor('int64',BigInt64Array.from(values,BigInt),dims):new ort.Tensor('float32',values,dims)
+            }
+            const output=session.outputNames[0];
+            return (await session.run(inputs,[output]))[output].data
+          }finally{if(!denoiser)await session.release()}
+        };
+        const pixels=await redrawPhoto(input,vocab,merges,run);
+        self.postMessage({pixels},[pixels.buffer])
+      }catch{self.postMessage({error:true})}
+    }
+  }
+  async function renderRedraw(source,prompt,change,signal,notify){
+    if(navigator.deviceMemory&&navigator.deviceMemory<4)throw Error('memory');
+    if(checkingFiles)throw Error('busy');
+    releaseIdleImage();releaseAI();releaseVoice();stopMic();stopAudio();
+    const assets=await loadRedrawFiles(signal,notify);
+    signal.throwIfAborted();
+    // Pad to UNet multiples of 64. Mirror the edges and remove only the padding on export.
+    const scale=512/Math.max(source.width,source.height);
+    const w=Math.max(1,Math.round(source.width*scale)),h=Math.max(1,Math.round(source.height*scale));
+    const width=Math.ceil(w/64)*64,height=Math.ceil(h/64)*64;
+    const x=Math.floor((width-w)/2),y=Math.floor((height-h)/2);
+    const c=paintCanvas(width,height),g=c.getContext('2d');
+    g.imageSmoothingQuality='high';
+    g.fillStyle='#eee';g.fillRect(0,0,width,height);
+    g.drawImage(source,x,y,w,h);
+    if(w<width){
+      g.save();g.scale(-1,1);g.drawImage(source,-x,y,w,h);g.drawImage(source,-x-2*w,y,w,h);g.restore()
+    }else if(h<height){
+      g.save();g.scale(1,-1);g.drawImage(source,x,-y,w,h);g.drawImage(source,x,-y-2*h,w,h);g.restore()
+    }
+    const pixels=g.getImageData(0,0,width,height).data;
+    // Preserve more of the original composition when only a style was chosen.
+    const timesteps={close:[450],balanced:artPrompt.value.trim()?[720,360]:[589,299],bold:[865,460]}[change];
+    const script=[photoTokens,photoSigma,redrawPhoto,redrawWorker].map(fn=>fn.toString()).join('\n')+'\nredrawWorker()';
+    const link=objectURL(script,'text/javascript');
+    let worker;
+    try{
+      worker=new Worker(link,{type:'module'});
+      const out=await new Promise((resolve,reject)=>{
+        const fail=()=>reject(Error('inference'));
+        worker.onerror=worker.onmessageerror=fail;
+        worker.onmessage=({data})=>{
+          if(data.note)return notify(data.note);
+          if(!(data.pixels instanceof Uint8ClampedArray)||data.pixels.length!==width*height*4)return fail();
+          resolve(data.pixels)
+        };
+        signal.addEventListener('abort',()=>reject(signal.reason),{once:true});
+        worker.postMessage({assets,input:{width,height,pixels,timesteps,prompt}},[pixels.buffer])
+      });
+      g.putImageData(new ImageData(out,width,height),0,0);
+      const frame=paintCanvas(w,h);
+      frame.getContext('2d').drawImage(c,-x,-y);
+      return frame
+    }finally{worker?.terminate();URL.revokeObjectURL(link)}
+  }
+  // Arrange three cutouts on a tabletop. Preserve the real subject even without a text prompt.
+  async function miniatureScene(src,controller,notify){
+    const edge=1200,scale=Math.min(1,edge/Math.max(src.width,src.height));
+    const w=Math.max(1,Math.round(src.width*scale)),h=Math.max(1,Math.round(src.height*scale));
+    const scene=photoSample(src,w,h),g=scene.getContext('2d');
+    const mask=await subjectMask(scene,controller,notify),cut=maskedPhoto(scene,mask);
+    const alpha=mask.getContext('2d').getImageData(0,0,320,320).data;
+    let left=320,top=320,right=0,bottom=0;
+    for(let y=0;y<320;y++)for(let x=0;x<320;x++)if(alpha[(320*y+x)*4+3]>110){
+      left=Math.min(left,x);top=Math.min(top,y);right=Math.max(right,x);bottom=Math.max(bottom,y)
+    }
+    if(right<=left||bottom<=top)throw Error('Subject unclear');
+    const sx=Math.max(0,left-3)*w/320,sy=Math.max(0,top-3)*h/320;
+    const sw=Math.min(w-sx,(right-left+7)*w/320),sh=Math.min(h-sy,(bottom-top+7)*h/320);
+    const wood=g.createLinearGradient(0,h*.82,0,h);
+    wood.addColorStop(0,'#693a22');wood.addColorStop(.05,'#bd7d45');wood.addColorStop(1,'#d6a06b');
+    g.fillStyle=wood;g.fillRect(0,.82*h,w,.18*h);
+    for(let i=0;i<90;i++){
+      g.fillStyle=i%2?'#57200118':'#ffefca24';
+      g.fillRect(sprinkle(i)*w,.82*h+sprinkle(i+100)*.18*h,w*sprinkle(i+200)*.45,Math.max(1,h/900))
+    }
+    for(const [x,y,size,flip] of [[.19,.915,.86,1],[.81,.895,.78,-1],[.5,.953,1,1]]){
+      const k=size*Math.min(.29*w/sw,.32*h/sh),cw=sw*k,ch=sh*k;
+      g.save();g.translate(x*w,y*h);g.scale(flip,1);
+      g.scale(1,.16);
+      const shadow=g.createRadialGradient(0,0,0,0,0,cw*.64);
+      shadow.addColorStop(0,'#1b0700a8');shadow.addColorStop(1,'#1b070000');
+      g.fillStyle=shadow;g.fillRect(-cw,-cw,2*cw,2*cw);g.scale(1,6.25);
+      // A shallow wooden base grounds portraits cropped at the shoulders.
+      const depth=Math.min(.024*h,cw*.08);
+      for(const [dy,color] of [[depth,'#66361f'],[depth*.6,'#99603b'],[0,'#eac094']]){
+        g.fillStyle=color;g.beginPath();g.ellipse(0,dy,cw*.47,depth,0,0,Math.PI*2);g.fill()
+      }
+      g.drawImage(cut,sx,sy,sw,sh,-cw/2,-ch+depth*.15,cw,ch);
+      g.restore()
+    }
+    return scene
+  }
+  $('dcRedrawCredit').append($('dcTurboCredit').content.cloneNode(true));
+  function askRedraw(){
+    if(!photo||photoJob||!allowedArt())return;
+    if(styleIndex===42&&!artPrompt.value.trim())return editWithAI();
+    $('dcRedrawConfirm').hidden=false;$('dcInstant').hidden=true;
+    $('dcRedrawGo').focus({preventScroll:true});$('dcRedrawConfirm').scrollIntoView({block:'nearest'})
+  }
+  $('dcRedrawCancel').onclick=()=>{
+    $('dcRedrawConfirm').hidden=true;$('dcInstant').hidden=false;$('instantArt').focus()
+  };
+  $('dcRedrawGo').onclick=()=>{if(!$('dcRedrawConfirm').hidden&&photoMode==='redraw')editWithAI()};
+  function photoPrompt(request,index){
+    const idea=request.trim().replace(/^(?:(?:can|could|would) you )?(?:please )?(?:turn|make|change|edit|convert|transform|restyle) (?:this|the|my|that|it|me)(?: (?:photo|picture|image))? (?:into |look like |to )?/i,'');
+    const guide=styles[index]?.[1];
+    return [styles[index]?.[0],idea,guide,'sharp details, family friendly'].filter(Boolean).join(', ')
+  }
+  async function redrawDraft(controller,notify){
+    const index=styleIndex??styleFor(artPrompt.value);
+    const source=index===42?await miniatureScene(photo,controller,notify):photo;
+    if(index===42&&!artPrompt.value.trim())return source;
+    controller.signal.throwIfAborted();
+    return renderRedraw(source,photoPrompt(artPrompt.value,index),$('dcChange').value,controller.signal,notify)
+  }
   // Layered scenery is rendered at the export size. Clock is in seconds and deterministic for previews.
   function sprinkle(n){
     const x=Math.sin(n*719.31+7.1)*35932.61;
@@ -10087,10 +10479,11 @@ function createRansomMicrophone({context, status, changed, setup, transcript, fa
   }
   async function finishArt(kind){
     artKind=kind;
-    const id=++paintID,index=styleIndex,s=space;
-    artTitle=(kind==='ai'?imageModels[imageChoice].name+' · ':'')+(kind==='cut'?(backdrop.value==='clear'?'Cutout':backdrop.selectedOptions[0].textContent):kind==='transfer'?(customStyle?'Custom style':artStyle)+' · AI':artStyle)+(artPrompt.value.trim()?' · '+artPrompt.value.trim():'');
+    const id=++paintID,index=kind==='photo'?(styleIndex??56):styleIndex,s=space;
+    const description=photo&&kind!=='redraw'?$('dcCaption').value:artPrompt.value;
+    artTitle=(kind==='ai'?imageModels[imageChoice].name+' · ':kind==='redraw'?'Redraw · ':'')+(kind==='cut'?(backdrop.value==='clear'?'Cutout':backdrop.selectedOptions[0].textContent):kind==='transfer'?(customStyle?'Custom style':artStyle)+' · AI':artStyle)+(description.trim()?' · '+description.trim():'');
     try{
-      if(!['ai','transfer','cut'].includes(kind))styleCanvas(imageCanvas,index,kind==='photo'||[0,9,10,13,14,51].includes(index)?artPrompt.value:'');
+      if(!['ai','redraw','transfer','cut'].includes(kind))styleCanvas(imageCanvas,index,kind==='photo'||[0,9,10,13,14,51].includes(index)?description:'');
       const gif=index===16&&kind!=='cut'&&kind!=='transfer';
       const blob=gif?reactionGif(imageCanvas):await blobOf(imageCanvas);
       if(id!==paintID||space!==s)return;
@@ -10099,7 +10492,7 @@ function createRansomMicrophone({context, status, changed, setup, transcript, fa
       $('dcGif').hidden=!gif;imageCanvas.hidden=gif;
       $('artSave').textContent=gif?'Save GIF':'Save PNG';
       busyArt(false);
-      artMsg.textContent=(kind==='cut'?(backdrop.value==='clear'?'Cutout':'New background'):kind==='transfer'?'AI style':kind==='ai'?imageModels[imageChoice].name:kind==='photo'?'Photo effect':'Simple sketch')+(space.db?' · Saved in My images':' · Available for this visit')+(kind==='ai'&&!gif?' · '+imageCanvas.width+' × '+imageCanvas.height:'');
+      artMsg.textContent=(kind==='cut'?(backdrop.value==='clear'?'Cutout':'New background'):kind==='transfer'?'Colors':kind==='redraw'?'AI redraw':kind==='ai'?imageModels[imageChoice].name:kind==='photo'?'Photo effect':'Simple sketch')+(space.db?' · Saved in My images':' · Available for this visit')+(kind==='ai'&&!gif?' · '+imageCanvas.width+' × '+imageCanvas.height:'');
       if(gif)$('artActions').scrollIntoView({block:'nearest'});else artMsg.scrollIntoView({block:'start'})
     }catch{if(id===paintID){stopPainter();artMsg.textContent='Could not finish. Try a smaller photo or free up space.'}}
   }
@@ -10111,7 +10504,9 @@ function createRansomMicrophone({context, status, changed, setup, transcript, fa
   }
   function busyArt(flag){
    $('artOptions').hidden=flag||!!draft;$('artStop').hidden=!flag;$('artConfirm').hidden=true;
-   artPrompt.readOnly=flag;
+   artPrompt.readOnly=$('dcCaption').readOnly=flag;
+   $('dcChange').disabled=flag;
+   $('dcRedrawConfirm').hidden=true;$('dcInstant').hidden=false;
    $('dcKeepLayout').disabled=flag;
    $('dcLoadBar').hidden=!flag||!painter;
    $('dcLoadBar').removeAttribute('value');
@@ -10130,14 +10525,26 @@ function createRansomMicrophone({context, status, changed, setup, transcript, fa
   studio.addEventListener('cancel',e=>{e.preventDefault();closeStudio()});
   $('artStop').onclick=()=>{stopPainter();artMsg.textContent=photo?'Stopped. Your original photo is unchanged.':'Stopped. Your description is still here.'};
   artPrompt.oninput=event=>{
-   if(draft&&event){composeDraft();return}
+   if(photo&&photoMode==='redraw')updateRedrawButton();
+   if(draft&&event?.target===$('dcCaption')){composeDraft();return}
+   $('dcRedrawConfirm').hidden=true;$('dcInstant').hidden=false;
    $('dcRefine').hidden=photo!=null||lastDrawing?.key!==imageChoice||lastDrawing.prompt===artPrompt.value.trim();
    draft=null;$('dcCompare').hidden=true;$('artOptions').hidden=false;
    paintID++;resultItem=null;$('dcGif').hidden=imageCanvas.hidden=$('artActions').hidden=$('artConfirm').hidden=true;$('dcGif').removeAttribute('src');artMsg.textContent=''};
+  $('dcCaption').oninput=artPrompt.oninput;
+  $('dcChange').onchange=()=>artPrompt.oninput();
+  function updateRedrawButton(){
+    const mini=styleIndex===42&&!artPrompt.value.trim();
+    $('dcRedrawOptions').hidden=mini;
+    $('instantArt').textContent=mini?'Make Mini me':'Redraw photo'
+  }
   function safePicture(text){return !/\b(naked|nudes?|nudity|porn\w*|nsfw|erotic\w*|sexy|sexual\w*|gore|gory|fetish\w*|topless|lingerie|undress\w*|explicit|bloodbath|bikini|underwear)\b/i.test(text)}
   function allowedArt(){
    if(!photo&&!artPrompt.value.trim()){artMsg.textContent='Describe a scene first.';artPrompt.focus();return false}
-   if(!safePicture(artPrompt.value)){artMsg.textContent='Please describe a family-friendly picture.';return false}
+   if(photo&&photoMode==='redraw'&&styleIndex==null&&!artPrompt.value.trim()){
+     artMsg.textContent='Pick a style or describe what to change.';artPrompt.focus();return false
+   }
+   if(!safePicture(photo&&photoMode!=='redraw'?$('dcCaption').value:artPrompt.value)){artMsg.textContent='Please describe a family-friendly picture.';return false}
    return true
   }
   // Keep the tested files and decode settings together for all three entry points.
@@ -10212,14 +10619,32 @@ function createRansomMicrophone({context, status, changed, setup, transcript, fa
     if(free+saved<target)throw Error(spec.name+' needs about '+spec.gb+' GB of browser storage. Remove unused models in Memory & storage or try a smaller model.')
   }
   let checkingFiles=false;
+  async function showRedrawStorage(){
+    const bytes=await redrawCachedBytes(await cache());
+    $('dcRedrawStorage').hidden=!bytes;
+    $('dcRedrawUsed').textContent='AI redraw · '+Math.ceil(bytes/1e6)+' MB'
+  }
+  $('dcClearRedraw').onclick=async()=>{
+    if(checkingFiles||photoJob||!confirm('Remove AI redraw files for everyone in this browser? Your pictures will stay.'))return;
+    checkingFiles=checkFiles.disabled=$('dcClearRedraw').disabled=true;
+    try{
+      const store=await cache();
+      if(!store)throw Error('storage');
+      await Promise.all(redrawParts.flatMap(partKeys).map(key=>store.delete(key)));
+      await showRedrawStorage();
+      modelFiles.textContent='AI redraw downloads removed.'
+    }catch{modelFiles.textContent='Could not remove the AI redraw files. Try again.'}
+    finally{checkingFiles=checkFiles.disabled=$('dcClearRedraw').disabled=false}
+  };
   async function manageImageFiles(remove){
     if(checkingFiles)return;
-    if(maker?.busy){modelFiles.textContent='Finish your current drawing first.';return}
+    if(maker?.busy||photoJob){modelFiles.textContent='Finish your current drawing first.';return}
     if(remove&&!confirm('Remove '+remove.name+' files for everyone in this browser? You can download them again. Your pictures will stay.'))return;
     checkingFiles=checkFiles.disabled=true;
     modelFiles.textContent=remove?'Removing files…':'Checking this browser…';
     if(remove)releaseIdleImage();
     try{
+      await showRedrawStorage();
       const cache=await modelCache();
       if(remove){
         for(const repo of savedImageRepos(remove))await cache.deleteCachedModel(repo);
@@ -10238,7 +10663,7 @@ function createRansomMicrophone({context, status, changed, setup, transcript, fa
         button.setAttribute('aria-label','Remove '+spec.name+' downloads');
         row.append(label,button);modelFiles.append(row)
       }
-      if(!modelFiles.childElementCount)modelFiles.textContent='No image models saved here.'
+      if(!modelFiles.childElementCount&&$('dcRedrawStorage').hidden)modelFiles.textContent='No image models saved here.'
     }catch{modelFiles.textContent='Could not manage image downloads. Check your connection and try again.'}
     finally{checkingFiles=checkFiles.disabled=false}
   }
@@ -10574,18 +10999,35 @@ function depthWorker(){
       if(safePicture(text)){saveTurns({role:'user',content:text});bubble(text,'mine')}
       return
     }
-    if(/\b(background|cut ?out|under ?water|into space|in space|in the snow)\b/i.test(text)&&/^(?:please )?(?:remove|change|replace|cut|put|make|turn|take|move|swap|hide|erase|give|place)\b/i.test(text)&&!/\b(draw|new (?:image|picture))\b/i.test(text)&&latestPhoto()){
-      if(!safePicture(text)){status('Please describe a family-friendly photo.');return}
-      const item=latestPhoto(),theme=sceneFor(text);
-      input.value='';resetImages();
-      selectPhoto(item,styleFor(text)??56,'cut').then(()=>{
-        if(photo)chooseBackground(theme!=='zoom'?theme:/\bwhite\b/i.test(text)?'white':'clear')
-      });
-      return
-    }
-    if(text.length<=44&&styleFor(text)!=null&&latestPhoto()&&
-      /^(?:(?:try |in |use )?(?:an? )?)?(?:anime|blueprints?|comic|watercolou?r|sketch|underwater|stickers?|3d toy|toy|acrylic painting|impressionist painting)(?: style)?[!.]?$/i.test(text)){
-      input.value='';startPicture('this '+text);return
+    const attached=latestPhoto();
+    if(attached){
+      // Only send simple background commands to the cutout tool. Keep custom scenes intact.
+      const plain=/^(?:please )?(?:(?:remove|erase|hide|cut out) (?:the |my |this )?background(?: (?:of|from) (?:this|my|the) (?:photo|image|picture))?|cut (?:me|this|it) out|(?:put|place|move|take) (?:me|it|this|him|her)(?: photo| picture| image)? (?:under ?water|in(?:to)? space|in the snow)|(?:make|change|replace) (?:the |my )?background (?:to |with )?(?:white|transparent|snow|space|underwater|sunset))[.!]?$/i;
+      const command=text.replace(/^(?:(?:hey )?drip cat[, ]+)?(?:(?:can|could|would|will) you )?(?:please )?/i,'');
+      const named=styleFor(command);
+      const recent=thread.turns.at(-1)?.media===attached.id;
+      const shortStyle=command.replace(/^(?:try |in |use )?(?:an? )?/i,'').replace(/(?: style)?[!.]?$/i,'').toLowerCase();
+      const styleOnly=named!=null&&[styles[named][0].toLowerCase(),'blueprint','toy','bobblehead','16-bit'].includes(shortStyle);
+      const edit=/^(?:edit|replace|redraw|change|restyle|repaint|transform|convert|turn|put|place|move|give|add|dress|make|draw|create|paint|show|remove|swap|use|take)\b/i.test(command)&&
+        (/\b(this|that|it|him|her|them|attached|my (?:photo|picture|image|shirt|hair|outfit)|the (?:photo|picture|background))\b/i.test(command)||
+         /^(?:dress|give|put|place|move|turn|transform|redraw|paint|edit|draw) me\b|^make me (?:look|wear|into|in|as)\b/i.test(command)||
+         recent&&/^(?:add|replace|remove|change|restyle|repaint|redraw)\b/i.test(command)||
+         named===42&&/^make me (?:a )?mini me\b/i.test(command))&&
+        !/\b(?:3d model|glb|voice|password|username|settings|account|friend|song|quiz|memory|reminder|chat|game)\b/i.test(command);
+      if(plain.test(command)||styleOnly||edit){
+        if(!safePicture(text)){status('Please describe a family-friendly photo.');return}
+        input.value='';resetImages();
+        if(plain.test(command)){
+          const theme=sceneFor(command);
+          selectPhoto(attached,named,'cut').then(()=>{
+            if(photo)chooseBackground(theme!=='zoom'?theme:/\bwhite\b/i.test(command)?'white':'clear')
+          })
+        }else{
+          const justMini=named===42&&/^(?:make|turn) (?:me|this|it) (?:into )?(?:a )?mini me[!.]?$/i.test(command);
+          selectPhoto(attached,named,'redraw',styleOnly||justMini?'':text)
+        }
+        return
+      }
     }
     if(/^(?:images|pictures|my (?:images|photos|pictures))$/i.test(text)){
       input.value='';openImages();if(/^my /i.test(text))browse('mine');return
