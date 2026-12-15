@@ -533,3 +533,35 @@ test('action prompts distinguish vehicles and respect a requested camera angle',
  assert.doesNotMatch(workers[0].message.prompt,/side view/);
  await finish(workers[0]);
 });
+
+test('video defaults to subject motion and routes riding and dialogue into the editor',async t=>{
+ const {ask,$,upload}=photoApp(t);
+ $('dcVideos').click();
+ assert.equal($('dcMotion').value,'auto');
+ assert.match($('dcClipFile').accept,/video/);
+ assert.equal($('dcClipStyle').value,'comic');
+ $('dcReturn').click();$('dcPhoto').click();await upload('desert');
+ await ask('Make a video of this dirt bike riding and the rider says “Go for it!”');
+ assert.equal($('dcMotion').value,'ride');
+ assert.equal($('dcTimeline').children.length,1);
+ assert.equal($('dcVoiceLine').value,'Go for it!');
+ assert.equal($('dcVoiceBox').open,true);
+ $('dcExport').click();
+ assert.match($('dcVoiceStatus').textContent,/record/i);
+ $('dcReset').click();
+ assert.equal($('dcVoiceLine').value,'');
+ assert.equal($('dcTimeline').children.length,0);
+});
+test('the movie microphone waits for a tap and closes a late permission grant',async t=>{
+ let allow,calls=0;
+ const a=app(t,{permission:()=>{calls++;return new Promise(resolve=>{allow=resolve})}});
+ const {$,w}=a;
+ w.MediaRecorder=class {static isTypeSupported(){return true}};
+ $('dcVideos').click();$('dcVoiceBox').open=true;
+ assert.equal(calls,0);
+ $('dcRecordVoice').click();await tick();
+ assert.equal(calls,1);
+ $('dcReturn').click();
+ const late=a.stream();allow(late);await tick();
+ assert.equal(late.track.stopped,true);
+});
