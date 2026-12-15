@@ -11,12 +11,14 @@ This file is the repository's canonical working guide for human and AI contribut
 
 ## Hosting and deployment
 
-- `render.yaml` is the current hosting source of truth. It defines the `ransommccauley` Render static site, publishes `dist/`, and auto-deploys commits on `main` to `ransommccauley.com`.
-- The configured Render build only copies `index.html` into `dist/index.html`. It does not deploy files under `server/` as live server functions.
-- Do not assume this repository deploys through Vercel, and do not change hosting providers, domain/DNS settings, or deployment architecture unless the owner explicitly asks.
-- A push to `main` can publish the static site. Never push an unverified feature directly to `main`; use a branch and PR.
-- Supabase SQL and Edge Functions are deployed separately from the Render static site. Follow the exact setup steps in `server/README.md`; a Render deployment does not prove a Supabase function or migration is live.
-- Never say a change is deployed just because it was committed. Verify the exact commit's Render deployment. For backend changes, separately verify the relevant Supabase migration/function.
+- **Target production host: Vercel.** The project must be imported from this GitHub repository into the owner's intended Vercel team, with `main` as the production branch and `ransommccauley.com` assigned as the production domain.
+- `vercel.json` is the version-controlled static-site build contract. It copies only `index.html` to `dist/index.html` and publishes `dist/`. Do not publish the repository root: it contains private implementation sources under `server/`, tests, and project files that are not part of the public website.
+- Configure the Vercel project with the repository root as its Root Directory and the Other framework preset. Use the build and output settings declared in `vercel.json`; no application framework or server build is needed for the static page.
+- Vercel's Git integration should create preview deployments for pull requests and production deployments from `main`. These behaviors are only active after the correct GitHub repository and Vercel team are connected. Confirm the Production Branch is `main`.
+- **Migration safety:** `render.yaml` is retained temporarily as a rollback reference until a Vercel production deployment for the exact merged commit succeeds and `https://ransommccauley.com` is verified on Vercel. Do not delete the Render configuration, disable the old service, or change DNS before that verification. After a successful cutover, remove the obsolete Render configuration in a separate reviewed change and retire the old service.
+- Never say a change is deployed just because it was committed or a preview exists. Verify the exact commit SHA in Vercel's production deployment, confirm the custom domain is assigned and healthy, and open the actual public URL to test the requested behavior.
+- Supabase SQL and Edge Functions are deployed separately from the static website. Follow the exact setup steps in `server/README.md`; a Vercel deployment does not prove a Supabase function or migration is live.
+- Never push an unverified feature directly to `main`; use a branch and PR. For backend changes, separately verify the relevant Supabase migration/function.
 
 ## Build and test
 
