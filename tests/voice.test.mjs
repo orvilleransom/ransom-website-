@@ -675,3 +675,155 @@ test('photo diffusion uses the input pixels, style and words together, and prese
  assert.deepEqual([...result.slice(0,4)],[255,255,255,75]);
  assert.deepEqual(stages,['vae_encoder','text_encoder','unet','unet','vae_decoder']);
 });
+
+test('video defaults to subject motion and routes riding and dialogue into the editor',async t=>{
+ const {ask,$,upload}=photoApp(t);
+ $('dcVideos').click();
+ assert.equal($('dcMotion').value,'auto');
+ assert.match($('dcClipFile').accept,/video/);
+ assert.equal($('dcClipStyle').value,'comic');
+ $('dcReturn').click();$('dcPhoto').click();await upload('desert');
+ await ask('Make a video of this dirt bike riding and the rider says “Go for it!”');
+ assert.equal($('dcMotion').value,'ride');
+ assert.equal($('dcTimeline').children.length,1);
+ assert.equal($('dcVoiceLine').value,'Go for it!');
+ assert.equal($('dcVoiceBox').open,true);
+ $('dcExport').click();
+ assert.match($('dcVoiceStatus').textContent,/record/i);
+ $('dcReset').click();
+ assert.equal($('dcVoiceLine').value,'');
+ assert.equal($('dcTimeline').children.length,0);
+});
+test('the movie microphone waits for a tap and closes a late permission grant',async t=>{
+ let allow,calls=0;
+ const a=app(t,{permission:()=>{calls++;return new Promise(resolve=>{allow=resolve})}});
+ const {$,w}=a;
+ w.MediaRecorder=class {static isTypeSupported(){return true}};
+ $('dcVideos').click();$('dcVoiceBox').open=true;
+ assert.equal(calls,0);
+ $('dcRecordVoice').click();await tick();
+ assert.equal(calls,1);
+ $('dcReturn').click();
+ const late=a.stream();allow(late);await tick();
+ assert.equal(late.track.stopped,true);
+});
+
+// Exercise the real media pipeline when a local Chrome binary is available
+// (including on the Ubuntu CI runner). No microphone permission or network
+// downloads are needed. Use an oscillator as a synthetic voice source.
+import {existsSync,mkdtempSync,rmSync} from 'node:fs';
+import {createServer} from 'node:http';
+import {spawn} from 'node:child_process';
+import {tmpdir} from 'node:os';
+import {join} from 'node:path';
+const chrome=['/usr/bin/google-chrome','/usr/lib/chromium/chromium'].find(p=>existsSync(p));
+test('browser exports a moving bike and restyles the result with its sound', {skip:!chrome,timeout:65000},async t=>{
+ const dir=mkdtempSync(join(tmpdir(),'drip-video-'));
+ const run=async()=>{
+  const $=id=>document.getElementById(id),sleep=ms=>new Promise(r=>setTimeout(r,ms));
+  const check=(v,msg)=>{if(!v)throw Error(msg)};
+  const until=async(fn,msg)=>{
+   for(let i=0;i<180;i++){if(fn())return;await sleep(75)}
+   throw Error(msg+' / '+$('dcProgress').textContent+' / '+$('dcVoiceStatus').textContent)
+  };
+  function put(id,file){
+   const files=new DataTransfer();files.items.add(file);
+   $(id).files=files.files;$(id).dispatchEvent(new Event('change'))
+  }
+  await sleep(300);
+  $('cat-launch').dispatchEvent(new KeyboardEvent('keydown',{key:'Enter',bubbles:true}));
+  check($('cat-open').checked,'Enter did not open the chat');
+  if($('dcMenu').clientWidth)$('dcMenu').click();
+  $('dcVideos').click();
+  check($('dcMovie').clientWidth>0,'Editor hidden');
+  check($('dcMovie').scrollWidth<=$('dcMovie').clientWidth+2,'Editor horizontal overflow');
+  const layout=document.createElement('iframe');
+  layout.style.cssText='position:absolute;top:0;left:0;border:0;width:1280px;height:800px';
+  await new Promise(resolve=>{layout.onload=resolve;layout.src='/layout#videos-studio';document.body.append(layout)});
+  const control=id=>layout.contentDocument.getElementById(id);
+  await until(()=>control('dcMovie')?.clientWidth>0,'Direct video link');
+  for(const width of [1280,390,320]){
+   layout.style.width=width+'px';
+   control('dcVoiceBox').open=true;
+   const editor=control('dcMovie');
+   check(editor.scrollWidth<=editor.clientWidth+2,'Layout overflow at '+width);
+   for(const id of ['dcImportClip','dcRecordVoice','dcMotion','dcExport']){
+    const button=control(id);
+    check(button.getBoundingClientRect().height>=42,'Small touch target '+id);
+    if(!button.disabled){button.focus();check(layout.contentDocument.activeElement===button,'Focus '+id)}
+   }
+  }
+  layout.remove();
+  const card=document.createElement('canvas');card.width=420;card.height=280;
+  const g=card.getContext('2d');
+  g.strokeStyle='#191923';g.lineWidth=12;
+  for(const x of [95,325]){g.beginPath();g.arc(x,200,47,0,2*Math.PI);g.stroke()}
+  g.fillStyle='#0266fd';g.fillRect(90,88,226,60);
+  const blob=await new Promise(r=>card.toBlob(r));
+  $('dcImportMovie').click();put('dcFiles',new File([blob],'ride.png',{type:'image/png'}));
+  await until(()=>$('dcTimeline').children.length===1,'Photo import');
+  $('dcDuration').value='2';
+  $('dcPreview').click();await until(()=>$('dcProgress').textContent.startsWith('Preview ·'),'Preview');
+  $('dcStop').click();check(!$('dcExport').disabled&&$('dcFilm').hidden,'Cancel preview');
+  $('dcVoiceBox').open=true;
+  const source=new AudioContext(),out=source.createMediaStreamDestination(),tone=source.createOscillator();
+  tone.connect(out);tone.start();await source.resume();
+  Object.defineProperty(navigator.mediaDevices,'getUserMedia',{value:async()=>out.stream});
+  $('dcRecordVoice').click();await until(()=>!$('dcEndVoice').disabled,'Microphone start');
+  await sleep(1400);$('dcEndVoice').click();await until(()=>!$('dcTake').hidden,'Voice saved');
+  check(out.stream.getAudioTracks()[0].readyState==='ended','Microphone still open');
+  await source.close();
+  for(let i=0;i<2;i++){
+   $('dcExport').click();
+   await until(()=>$('dcViewer').open&&$('dcDownload').href,'Video '+(i+1));
+   const result=await (await fetch($('dcDownload').href)).blob();
+   check(result.size>5000,'Empty video');
+   const player=$('dcStage').querySelector('video');
+   const audio=new AudioContext(),meter=audio.createAnalyser();
+   audio.createMediaElementSource(player).connect(meter);meter.connect(audio.destination);await audio.resume();
+   const sample=new Uint8Array(meter.fftSize);
+   let peak=0,positions=[];
+   await player.play();
+   for(let j=0;j<70&&!player.ended;j++){
+    await sleep(50);meter.getByteTimeDomainData(sample);peak=Math.max(peak,Math.max(...sample));
+    g.drawImage(player,0,0,420,280);
+    const pixels=g.getImageData(0,0,420,280).data;
+    let sum=0,count=0;
+    for(let p=0;p<pixels.length;p+=4)if(pixels[p+2]>180&&pixels[p]<70){
+      sum+=p/4%420;count++
+    }
+    if(count>120)positions.push(sum/count)
+   }
+   check(peak>145,'Silent export '+i);
+   check(positions.length>4&&Math.max(...positions)-Math.min(...positions)>55,'Motion missing '+i);
+   check(player.currentTime>1.6&&player.currentTime<2.6,'Unexpected duration '+player.currentTime);
+   await audio.close();$('dcViewer').close();
+   if(i===0){
+    $('dcReset').click();put('dcClipFile',new File([result],'source.'+result.type.split('/')[1],{type:result.type}));
+    await until(()=>!$('dcClipPanel').hidden,'Clip import');
+    check($('dcMotion').closest('#dcMovieSettings').hidden,'Photo options still visible')
+   }
+  }
+ };
+ const outcome=Promise.withResolvers();
+ const server=createServer((req,res)=>{
+  if(req.url==='/'||req.url==='/layout'){
+   res.setHeader('Content-Type','text/html; charset=utf-8');
+   res.setHeader('Content-Security-Policy',"default-src 'self' 'unsafe-inline' 'unsafe-eval' data: blob:");
+   if(req.url==='/layout'){res.end(html);return}
+   res.end(html.replace('</body>','<script>('+run.toString()+')().then(()=>report("ok")).catch(e=>report(String(e)));function report(message){fetch("/result",{method:"POST",body:message})}</script></body>'))
+  }else if(req.url==='/result'&&req.method==='POST'){
+   let data='';req.on('data',d=>data+=d);req.on('end',()=>{res.end();outcome.resolve(data)})
+  }else{res.writeHead(404);res.end()}
+ });
+ await new Promise((resolve,reject)=>server.once('error',reject).listen(0,'127.0.0.1',resolve));
+ const child=spawn(chrome,['--headless','--disable-gpu','--no-first-run','--disable-background-networking','--autoplay-policy=no-user-gesture-required','--window-size=390,844','--user-data-dir='+dir,'http://127.0.0.1:'+server.address().port],{stdio:'ignore'});
+ child.on('error',outcome.reject);child.once('exit',code=>outcome.reject(Error('Chrome exited '+code)));
+ const timer=setTimeout(()=>outcome.reject(Error('Browser export timed out')),55000);
+ t.after(async()=>{
+  clearTimeout(timer);server.close();server.closeAllConnections();
+  if(child.exitCode===null&&child.signalCode===null)await new Promise(resolve=>{child.once('exit',resolve);child.kill()});
+  rmSync(dir,{force:true,recursive:true,maxRetries:3})
+ });
+ assert.equal(await outcome.promise,'ok')
+});

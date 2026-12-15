@@ -6705,8 +6705,18 @@ navigate()
 </div>
 <div id="dcMovie" class="dcPane" hidden>
  <h2>Videos</h2>
- <p>Choose photos, add motion and preview your video before saving.</p>
- <div class="dcButtons"><button id="dcImportMovie"><span data-icon="upload"></span>Upload photos</button><button id="dcDrawMovie">Create an image</button></div>
+ <p id="dcVideoIntro">Animate a photo or change the look of a video while keeping its movement and sound.</p>
+ <div class="dcButtons" id="dcSources">
+  <button id="dcImportMovie"><span data-icon="upload"></span>Add photos</button>
+  <button id="dcImportClip">Restyle video</button>
+  <button id="dcDrawMovie">Create image</button>
+ </div>
+ <input type="file" id="dcClipFile" accept="video/*" hidden>
+ <div id="dcClipPanel" hidden>
+  <div class="dcLine"><span id="dcClipName"></span><button id="dcRemoveClip">Remove</button></div>
+  <label>Video style<select id="dcClipStyle"><option value="comic">Comic ink</option><option value="cel">Cel shading</option><option value="blue">Blueprint</option><option value="original">Original</option></select></label>
+  <p>Original timing and sound · up to 60 seconds</p>
+ </div>
  <details id="dcFromText"><summary>Draw scenes from a description</summary>
   <p>Try “a fox on a beach” for a day-to-night story. Or write one scene per line. The instant illustrator draws animals and scenery.</p>
   <textarea rows="3" maxlength="500" id="dcScenes" aria-label="Describe video scenes" placeholder="A fox on a beach&#10;A fox in the snowy mountains&#10;A fox under the stars"></textarea>
@@ -6720,6 +6730,10 @@ navigate()
   <div class="dcLine"><input aria-label="Video title" id="dcTitle" placeholder="Video title (optional)" maxlength="60"><select id="dcDuration" aria-label="Seconds per slide"><option value="2">2 sec each</option><option value="4" selected>4 sec each</option><option value="6">6 sec each</option></select></div>
   <div class="dcLine" id="dcMovieSettings">
    <select id="dcMotion" aria-label="Motion">
+    <option value="auto">Auto motion</option>
+    <option value="ride">Ride</option>
+    <option value="jump">Jump</option>
+    <option value="fly">Fly</option>
     <option value="zoom">Gentle zoom</option>
     <option value="sea">Underwater</option>
     <option value="space">Deep space</option>
@@ -6734,11 +6748,30 @@ navigate()
     <option value="900x900">Square 1:1</option>
    </select>
   </div>
+  <div id="dcActionPanel">
+   <div class="dcLine">
+    <label>Facing<select id="dcFacing"><option value="1">Right →</option><option value="-1">Left ←</option></select></label>
+    <label>Speed<select id="dcPace"><option value="0.65">Slow</option><option value="1" selected>Normal</option><option value="1.5">Fast</option></select></label>
+   </div>
+   <p id="dcActionNote"></p>
+  </div>
   <div id="dcMotionDetails" hidden>
    <label><input id="dcIsolate" type="checkbox"> Lift subject into scene</label>
    <p id="dcMotionNote"></p>
   </div>
   <div id="dcTimeline" aria-label="Video sequence"></div>
+  <details id="dcVoiceBox">
+   <summary id="dcVoiceSummary">Add your voice</summary>
+   <label for="dcVoiceLine">What should they say?</label>
+   <input id="dcVoiceLine" placeholder="Type a line to read aloud" maxlength="240" autocomplete="off">
+   <p id="dcVoiceStatus" role="status">Press Record and read your line. Your voice stays on this device.</p>
+   <audio id="dcTake" controls hidden></audio>
+   <div class="dcButtons">
+    <button id="dcRecordVoice" type="button">Record</button>
+    <button id="dcEndVoice" type="button" hidden>Finish take</button>
+    <button id="dcSkipVoice" type="button">Skip voice</button>
+   </div>
+  </details>
   <div class="dcButtons"><button type="button" id="dcPreview">Preview</button><button class="dcPrimary" id="dcExport">Make video</button><button id="dcReset" type="button">Clear</button><button id="dcStop" type="button" hidden>Stop</button></div>
   <p id="dcProgress" role="status"></p>
   <canvas hidden width="960" height="720" id="dcFilm"></canvas>
@@ -6857,8 +6890,26 @@ body:has(#cat-open:checked){overflow:hidden}
 .dcLine,.dcButtons{display:flex;align-items:center;gap:8px;margin:12px 0}
 .dcButtons{flex-wrap:wrap}
 #dcMovieForm{margin:15px 0}
-#dcFromText{padding:14px 16px;border-radius:18px;border:1px solid #414145;margin:16px 0}
-#dcFromText summary{cursor:pointer;font-weight:600}
+#dcVoiceBox,#dcFromText{padding:14px 16px;border-radius:18px;border:1px solid #414145;margin:16px 0}
+#dcFromText summary,#dcVoiceBox summary{cursor:pointer;font-weight:600}
+#dcMain #dcMovieForm .dcButtons button,#dcMain #dcSources button{min-height:44px;white-space:normal}
+#dcMain #dcMovieForm .dcButtons button{padding:9px 11px}
+#dcMain #dcMovieForm #dcExport,#dcMain #dcRecordVoice,#dcMain #dcEndVoice{background:#dc2937;color:white}
+#dcMain #dcSources button{flex:1 1 128px}
+#dcMain #dcSources #dcDrawMovie{flex:0 1 auto;background:transparent;text-decoration:underline}
+#dcMain #dcMovie #dcActionPanel,#dcMain #dcClipPanel{background:#1d1d22;border-radius:16px;padding:12px 16px}
+#dcMain #dcMovie #dcActionPanel .dcLine,#dcMain #dcClipPanel .dcLine{margin:0 0 9px}
+#dcMain #dcActionPanel label,#dcMain #dcClipPanel label,#dcMain #dcVoiceBox label{display:block;font:600 14px system-ui;flex:1;min-width:0}
+#dcMain #dcMovie #dcActionPanel select,#dcMain #dcClipStyle{display:block;width:100%;margin-top:6px}
+#dcMain #dcActionPanel p,#dcMain #dcClipPanel p,#dcMain #dcVoiceBox p{margin:6px 0 0;font-size:14px}
+#dcClipName{flex:1;overflow-wrap:anywhere}
+#dcVoiceBox label{margin:14px 0 7px}
+#dcVoiceBox audio{width:100%;margin:12px 0 0}
+#dcVoiceBox .dcButtons{margin-bottom:0}
+#dcMain #dcVoiceBox[open]{border-color:#77777d}
+#dcMain #dcTimeline button{min-width:42px}
+#dcMain #dcMovie [hidden]{display:none!important}
+#dcMain #dcMovie button:focus-visible,#dcMain #dcMovie summary:focus-visible{outline:3px solid #ff8793;outline-offset:2px}
 #dcScenes{display:block;width:100%;font:16px system-ui;background:#25252a;color:white;border:1px solid #414145;border-radius:12px;resize:vertical;margin-bottom:10px;padding:12px}
 #dcActivePhoto{display:flex;align-items:center;gap:12px;margin:14px 0;background:#202024;border-radius:16px;padding:6px}
 #dcActivePhoto span{flex:1}
@@ -7951,7 +8002,7 @@ function createRansomMicrophone({context, status, changed, setup, transcript, fa
 
   function quickAnswer(text) {
     const q = text.toLowerCase().replace(/[’']/g,'').replace(/[?!.,]+$/,'').trim();
-    if(/^(?:what can you do|show me what you can do|help)$/.test(q))return 'Ask a question, create a picture, upload a photo or make a slideshow. Try “make a video of a fox on the beach” or “remember that I like blue bikes.”';
+    if(/^(?:what can you do|show me what you can do|help)$/.test(q))return 'Ask a question, create a picture, animate a photo or restyle a video. Try “make a video of a fox on the beach” or “remember that I like blue bikes.”';
     if(/^(are you a (boy|girl)|are you a (boy or (a )?girl|girl or (a )?boy)|what is your gender)$/.test(q))return 'I’m '+name()+', a '+identity.gender.toLowerCase()+' character.';
     const math = q.match(/^(?:(?:what(?:s| is)|solve|calculate)\s+)?(-?\d{1,8}(?:\.\d{1,6})?)\s*(\+|-|\*|x|×|\/|÷|plus|minus|times|divided by)\s*(-?\d{1,8}(?:\.\d{1,6})?)\s*=?$/);
     if (math) {
@@ -8152,7 +8203,7 @@ function createRansomMicrophone({context, status, changed, setup, transcript, fa
   }
   function dcPane(page){
     dcDrawer(false);
-    if(page!=='movie'){drawingScenes++;cancelMovie()}
+    if(page!=='movie'){drawingScenes++;cancelMovie();pauseTake()}
     $('dcReturn').hidden=page==='chat';
     if(page!=='chat'){abort();stopSongs()}
     for(const el of [log,$('cat-controls'),$('drip-stage')])el.hidden=page!=='chat';
@@ -8392,14 +8443,14 @@ function createRansomMicrophone({context, status, changed, setup, transcript, fa
     if(s.db)dcOp(s,'readwrite',(rows,files)=>{rows.clear();files.clear()}).catch(()=>dcWarning('Could not clear browser storage.'));
     for(const url of s.urls.values())URL.revokeObjectURL(url);
     Object.assign(s,freshSpace(s.user),{db:s.db,started:true,dirty:false});
-    resetImages();selected=[];dcSearch.value='';$('dcScenes').value=$('dcNote').value=$('dcTitle').value='';
+    cancelMovie();clearMovieInputs();resetImages();dcSearch.value='';$('dcScenes').value=$('dcNote').value=$('dcTitle').value='';
     for(const id of ['dcCards','dcFrames','dcFilms'])$(id).replaceChildren();
     movieSettings();film.width=film.width;selectThread(null);dcPane('vault')
   }
   async function loadSpace(user){
     if(space.user===user&&space.started)return;
     if(space.started||thread||space.media.length){
-      closeStudio();viewer.close();cancelMovie();resetImages();selected=[];
+      closeStudio();viewer.close();cancelMovie();clearMovieInputs();resetImages();selected=[];
       for(const url of space.urls.values())URL.revokeObjectURL(url);
       space.db?.close();dcSearch.value='';$('dcScenes').value=$('dcNote').value=$('dcTitle').value='';film.width=film.width;
       $('dcTimeline').replaceChildren();$('dcCards').replaceChildren();$('dcFrames').replaceChildren();$('dcFilms').replaceChildren();$('dcNotes').replaceChildren();
@@ -8671,7 +8722,7 @@ function createRansomMicrophone({context, status, changed, setup, transcript, fa
         if(space!==s||version!==photoVersion)return;
         const item=saveMedia('upload',file.name.replace(/\.[^.]+$/,'')||'Photo',blob,c);
         done.push(item);
-        if(mode==='movie')selected.push(item.id)
+        if(mode==='movie'){removeClip();selected.push(item.id)}
       }catch{}finally{URL.revokeObjectURL(url)}
     }
     e.target.value='';
@@ -8737,8 +8788,9 @@ function createRansomMicrophone({context, status, changed, setup, transcript, fa
   $('dcEdit').onclick=()=>{const item=viewItems[viewIndex];viewer.close();selectPhoto(item)};
   function addFrame(item){
     if(!item||recording)return;
+    removeClip();
     if(!selected.includes(item.id))selected.push(item.id);
-    viewer.close();closeStudio();dcPane('movie')
+    promptVoice(item.title);viewer.close();closeStudio();dcPane('movie')
   }
   $('dcAddFrame').onclick=()=>addFrame(viewItems[viewIndex]);
   $('dcDelete').onclick=()=>{
@@ -8750,19 +8802,155 @@ function createRansomMicrophone({context, status, changed, setup, transcript, fa
     if(studio.open){resetImages();browse('mine')}
     if(!$('dcMovie').hidden)showMovies();dcSidebar()
   };
-  // Encode a silent slideshow entirely on the device. Decode only adjacent slides.
+  // Photos, voice takes and source clips stay in this browser.
   const film=$('dcFilm'),progress=$('dcProgress');
-  function movieType(){
+  const clipFile=$('dcClipFile'),voiceBox=$('dcVoiceBox'),line=$('dcVoiceLine'),take=$('dcTake');
+  const voiceStatus=$('dcVoiceStatus'),recordVoice=$('dcRecordVoice'),endVoice=$('dcEndVoice');
+  let clip=null,clipRequest=0,takeJob=null,takeURL='',takeSeconds=0;
+  const actionMode=()=>['auto','ride','fly','jump'].includes(motion.value);
+  const wheeled=/\b(dirt[ -]?bikes?|motocross|bmx|bikes?|motorcycles?|motorbikes?|bicycles?|cars?|trucks?|driv(?:e|es|ing)|rid(?:e|es|ing)|racing)\b/i;
+  function movieAction(text,theme){
+    if(/\b(slide ?show|zoom)\b/i.test(text))return 'zoom';
+    if(wheeled.test(text))return 'ride';
+    if(/\b(jump\w*|hop\w*|bounc\w*)\b/i.test(text))return 'jump';
+    if(/\b(fly\w*|flies|soar\w*)\b/i.test(text))return 'fly';
+    return theme==='zoom'?'auto':theme
+  }
+  function promptVoice(text){
+    const cue=text.match(/\b(?:say(?:s|ing)?|said|shouts?|yells?|speaks?|talk(?:s|ing)?|narrat(?:e|es|ion)|voice[ -]?over)\b[\s,:-]*(.*)/i);
+    if(!cue||takeURL||line.value.trim()||/\b(no|without) (?:a )?(?:voice|talking|narration)/i.test(text))return;
+    line.value=(cue[1].match(/["“‘]([^"”’]+)/)?.[1]||cue[1].replace(/^['"]|['"]$/g,'')||'').slice(0,240);
+    voiceBox.open=true;voiceBox.dataset.requested='yes';
+    voiceStatus.textContent=line.value?'Record yourself saying the line above, or skip voice.':'Type your line, then press Record and say it aloud.'
+  }
+  function pauseTake(){if(!take.paused)take.pause()}
+  function voiceControls(){
+    recordVoice.hidden=!!takeJob;endVoice.hidden=!takeJob;
+    recordVoice.textContent=takeURL?'Record again':'Record';
+    $('dcSkipVoice').textContent=takeURL?'Remove voice':'Skip voice';
+    $('dcVoiceSummary').textContent=takeURL?'Your voice · '+takeSeconds.toFixed(1)+' sec':'Add your voice';
+    take.hidden=!takeURL||!!takeJob
+  }
+  function clearVoice(){
+    pauseTake();
+    if(takeURL){take.removeAttribute('src');URL.revokeObjectURL(takeURL)}
+    takeURL='';takeSeconds=0;line.value='';voiceBox.open=false;
+    delete voiceBox.dataset.requested;
+    voiceStatus.textContent='Press Record and read your line. Your voice stays on this device.';
+    voiceControls()
+  }
+  function removeClip(){
+    ++clipRequest;clipFile.value='';
+    if(clip)URL.revokeObjectURL(clip.url);
+    clip=null;$('dcClipName').textContent=''
+  }
+  function clearMovieInputs(){
+    removeClip();clearVoice();selected=[];motion.value='auto';
+    $('dcTitle').value='';$('dcFacing').value='1';$('dcPace').value='1'
+  }
+  $('dcImportClip').onclick=()=>clipFile.click();
+  clipFile.onchange=async()=>{
+    const file=clipFile.files[0];if(!file||recording||takeJob)return;
+    clipFile.value='';
+    const request=++clipRequest;
+    if(file.size>150*1024*1024){progress.textContent='Choose a clip under 150 MB.';return}
+    const url=URL.createObjectURL(file),video=document.createElement('video');
+    let metadataTimer;
+    try{
+      video.preload='metadata';video.playsInline=true;
+      await new Promise((resolve,reject)=>{
+        metadataTimer=setTimeout(reject,10000);
+        video.onloadedmetadata=()=>{
+          // Streamed WebM recordings can omit their duration until the first seek.
+          if(video.duration!==Infinity){resolve();return}
+          video.onseeked=resolve;video.currentTime=1e7
+        };
+        video.onerror=reject;video.src=url
+      });
+      if(request!==clipRequest||recording||takeJob)return;
+      const {videoWidth:w,videoHeight:h,duration}=video;
+      if(!w||!h||!(duration>0&&duration<=60)){
+        progress.textContent='Choose a playable video up to 60 seconds long.';return
+      }
+      removeClip();selected=[];clip={url,duration,w,h};
+      $('dcClipName').textContent=file.name+' · '+duration.toFixed(1)+' sec';
+      showMovies()
+    }catch{
+      if(request===clipRequest)progress.textContent='Can’t read that video. Try an MP4 or WebM.'
+    }finally{
+      clearTimeout(metadataTimer);video.removeAttribute('src');video.load();
+      if(clip?.url!==url)URL.revokeObjectURL(url)
+    }
+  };
+  $('dcRemoveClip').onclick=()=>{removeClip();showMovies()};
+  $('dcSkipVoice').onclick=()=>{clearVoice();showMovies()};
+  $('dcTitle').onchange=()=>promptVoice($('dcTitle').value);
+  function endTake(discard=false){
+    const job=takeJob;if(!job)return;
+    clearInterval(job.timer);
+    if(discard){takeJob=null;movieBusy(false);voiceStatus.textContent='Recording canceled.'}
+    if(job.rec?.state==='recording'){
+      job.seconds=(performance.now()-job.start)/1000;
+      job.rec.stop()
+    }
+    job.stream?.getTracks().forEach(t=>t.stop())
+  }
+  endVoice.onclick=()=>endTake();
+  recordVoice.onclick=async()=>{
+    if(takeJob||recording)return;
+    if(!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder){
+      voiceStatus.textContent='Recording needs microphone access in a supported browser.';return
+    }
+    pauseTake();stopAudio();stopMic();
+    const job=takeJob={};
+    movieBusy(true);voiceControls();voiceBox.open=true;
+    voiceStatus.textContent='Allow microphone access to start. Use Stop to cancel.';
+    try{
+      job.stream=await navigator.mediaDevices.getUserMedia({audio:true});
+      if(job!==takeJob){job.stream.getTracks().forEach(t=>t.stop());return}
+      const rec=job.rec=new MediaRecorder(job.stream),parts=[];
+      const limit=clip?clip.duration:60;
+      rec.ondataavailable=e=>{if(e.data.size)parts.push(e.data)};
+      rec.onerror=()=>{if(takeJob===job){endTake(true);voiceStatus.textContent='Recording failed. Please try again.'}};
+      rec.onstop=()=>{
+        job.stream.getTracks().forEach(t=>t.stop());clearInterval(job.timer);
+        if(takeJob!==job)return;
+        takeJob=null;
+        if(parts.length&&job.seconds>.12){
+          if(takeURL)URL.revokeObjectURL(takeURL);
+          takeURL=URL.createObjectURL(new Blob(parts,{type:rec.mimeType||parts[0].type}));
+          take.src=takeURL;takeSeconds=job.seconds;
+          voiceStatus.textContent=clip?'Your recording will play over the original sound.':'Your recording will play with the animation.'
+        }else voiceStatus.textContent='No take saved. Record a longer line.';
+        movieBusy(false)
+      };
+      job.start=performance.now();rec.start();endVoice.disabled=false;endVoice.focus();
+      const count=()=>{
+        const seconds=(performance.now()-job.start)/1000;
+        voiceStatus.textContent='Recording · '+Math.floor(seconds)+' / '+Math.ceil(limit)+' sec';
+        if(seconds>=limit)endTake()
+      };
+      job.timer=setInterval(count,100);count()
+    }catch(e){
+      if(takeJob!==job)return;
+      endTake(true);
+      voiceStatus.textContent=e.name==='NotAllowedError'?'Microphone blocked. Allow it in browser settings or skip voice.':'No microphone available. Try again or skip voice.'
+    }
+  };
+  function movieType(withSound=false){
     if(!window.MediaRecorder||!film.captureStream)return '';
-    return ['video/mp4;codecs=avc1.42E01E','video/mp4','video/webm;codecs=vp8','video/webm'].find(t=>MediaRecorder.isTypeSupported(t))
+    const types=withSound?['video/mp4;codecs=avc1.42E01F,mp4a.40.2','video/webm;codecs=vp8,opus','video/mp4','video/webm']:
+      ['video/mp4;codecs=avc1.42E01F','video/mp4','video/webm;codecs=vp8','video/webm'];
+    return types.find(t=>MediaRecorder.isTypeSupported(t))
   }
   function showMovies(){
+    if(recording||takeJob)return;
     const frames=$('dcFrames'),films=$('dcFilms');frames.replaceChildren();films.replaceChildren();
     for(const item of space.media){
       if(item.kind==='film'){films.append(mediaTile(item,()=>viewMedia(item)));continue}
       const n=selected.indexOf(item.id);
       const tile=mediaTile(item,()=>{
-        if(n<0)selected.push(item.id);else selected.splice(n,1);
+        if(n<0){selected.push(item.id);promptVoice(item.title)}else selected.splice(n,1);
         showMovies()
       });
       tile.setAttribute('aria-pressed',String(n!==-1));
@@ -8772,17 +8960,23 @@ function createRansomMicrophone({context, status, changed, setup, transcript, fa
     if(!frames.childElementCount)dcEmpty(frames,'Upload photos or create an image to start.');
     if(!films.childElementCount)dcEmpty(films,'Your finished videos will appear here.');
     movieSettings();
-    const supported=movieType();
-    $('dcExport').disabled=!selected.length||!supported;
-    progress.textContent=supported?selected.length+' selected · '+selected.length*Number($('dcDuration').value)+' seconds':'This browser can’t record video. Try a newer browser or use Slideshow in My images.'
+    const supported=movieType(!!(clip||takeURL));
+    $('dcExport').disabled=(!clip&&!selected.length)||!supported;
+    if(clip&&supported){progress.textContent='Ready to restyle · '+clip.duration.toFixed(1)+' sec';return}
+    progress.textContent=supported?selected.length+' selected · '+Math.max(selected.length*Number($('dcDuration').value),Math.ceil(takeSeconds))+' seconds':'This browser can’t record video. Try a newer browser or use Slideshow in My images.'
   }
   const motion=$('dcMotion'),format=$('dcFormat'),isolate=$('dcIsolate');
   const isScene=()=>['sea','snow','space','studio'].includes(motion.value);
   const masks=new WeakMap();
   function movieSettings(){
-    $('dcMotionDetails').hidden=!isScene();
+    $('dcClipPanel').hidden=!clip;
+    $('dcFrames').hidden=$('dcTimeline').hidden=$('dcDuration').hidden=$('dcMovieSettings').hidden=$('dcFromText').hidden=!!clip;
+    $('dcDrawMovie').hidden=!!clip;
+    $('dcActionPanel').hidden=!!clip||!actionMode();
+    if(actionMode())$('dcActionNote').textContent=({auto:'Auto looks for wheels. Choose Ride for a side view of a bike or car.',ride:'Use a side view with both wheels visible. Set Facing to match the front wheel.',jump:'Your subject jumps and lands on the trail.',fly:'Your subject swoops through the sky.'})[motion.value]+' Cutout runs here · up to 16 MB on first use.';
+    $('dcMotionDetails').hidden=!!clip||!isScene();
     $('dcMotionNote').textContent=isolate.checked?'Cutout AI runs here. First use downloads up to 16 MB.':'Keep the photo and add moving effects.';
-    $('dcPreview').disabled=!selected.length;
+    $('dcPreview').disabled=!clip&&!selected.length;
     $('dcTimeline').replaceChildren();film.hidden=true;
     for(const [i,id] of selected.entries()){
       const item=space.media.find(x=>x.id===id);
@@ -8806,7 +9000,8 @@ function createRansomMicrophone({context, status, changed, setup, transcript, fa
   }
   motion.onchange=format.onchange=isolate.onchange=movieSettings;
   $('dcTitle').oninput=()=>{film.hidden=true};
-  $('dcReset').onclick=()=>{selected=[];showMovies()};
+  $('dcReset').onclick=()=>{clearMovieInputs();showMovies()};
+  for(const id of ['dcFacing','dcPace','dcClipStyle'])$(id).onchange=movieSettings;
   $('dcDuration').onchange=showMovies;
   function movieBusy(on){
     for(const el of $('dcMovie').querySelectorAll('input,select,button,textarea'))el.disabled=on;
@@ -8814,15 +9009,16 @@ function createRansomMicrophone({context, status, changed, setup, transcript, fa
     $('dcStop').hidden=!on;$('dcStop').disabled=false;
     $('dcFrames').hidden=on;$('dcTimeline').hidden=on;
     for(const id of ['dcExport','dcPreview','dcReset'])$(id).hidden=on;
-    if(!on)showMovies()
+    if(!on){showMovies();voiceControls()}
   }
   function cancelMovie(){
+    endTake(true);
     if(!recording)return;
     const r=recording;recording=null;
     r.controller.abort();cancelAnimationFrame(r.frame);
     if(r.recorder?.state==='recording')r.recorder.stop();
-    r.stream?.getTracks().forEach(t=>t.stop());movieBusy(false);
-    progress.textContent='Stopped. You can still use your pictures.'
+    releaseMovie(r);movieBusy(false);
+    progress.textContent='Stopped. Your selection is still here.'
   }
   $('dcStop').onclick=cancelMovie;
   document.addEventListener('visibilitychange',()=>{if(document.hidden)cancelMovie()});
@@ -8839,8 +9035,252 @@ function createRansomMicrophone({context, status, changed, setup, transcript, fa
     const scale=cut?Math.min(fit*1.24,Math.max(fit,.8*h/src.height)):fit,dw=src.width*scale,dh=src.height*scale;
     g.drawImage(src,(w-dw)/2,cut?h-dh:(h-dh)/2,dw,dh);return c
   }
+  // Look for two similar dark circular rims with brighter outer edges. Work on a
+  // small copy so cost is independent of the source camera's resolution.
+  function wheelPair(img){
+    const k=Math.min(208/img.width,320/img.height);
+    const w=Math.round(img.width*k),h=Math.round(img.height*k);
+    if(w<45||h<35)return;
+    const rgba=photoSample(img,w,h).getContext('2d').getImageData(0,0,w,h).data;
+    const luma=new Uint8Array(w*h);
+    for(let i=0;i<luma.length;i++){
+      const j=4*i;
+      luma[i]=rgba[j+3]<80?225:(rgba[j]+2*rgba[j+1]+rgba[j+2])/4
+    }
+    const candidates=[];
+    for(let r=6;r<=Math.min(w*.17,h*.25);r++){
+      const ring=new Int32Array(72);
+      for(let a=0;a<24;a++){
+        const angle=a*Math.PI/12;
+        const offset=d=>Math.round(d*Math.sin(angle))*w+Math.round(d*Math.cos(angle));
+        ring[3*a]=offset(r);ring[3*a+1]=offset(r+Math.max(2,r*.24));ring[3*a+2]=offset(r*.68)
+      }
+      const m=Math.ceil(r*1.25);
+      for(let y=Math.max(m,Math.floor(h*.26));y<h-m;y+=2){
+        for(let x=m;x<w-m;x+=2){
+          let score=0,hits=0;
+          const center=y*w+x;
+          for(let j=0;j<72;j+=3){
+            const tire=luma[center+ring[j]],contrast=luma[center+ring[j+1]]-tire;
+            if(contrast>25&&tire<154)hits++;
+            score+=(contrast>100?100:contrast< -25?-25:contrast)+.28*(luma[center+ring[j+2]]-tire)
+          }
+          if(hits>=10&&score>680)candidates.push({x,y,r,score:score+hits*20,hits})
+        }
+      }
+    }
+    candidates.sort((a,b)=>b.score-a.score);
+    let best=0,pair;
+    for(const a of candidates.slice(0,64)){
+      for(const b of candidates.slice(0,240)){
+        const dx=Math.abs(a.x-b.x),dy=Math.abs(a.y-b.y),r=(a.r+b.r)/2;
+        if(dx<Math.max(w*.19,2.6*r)||dx>Math.min(w*.86,8.7*r)||dy>dx*.46||Math.abs(a.r-b.r)>r*.37)continue;
+        const score=a.score+b.score-190*Math.abs(a.r-b.r)/r-600*dy/dx;
+        if(score<=best)continue;
+        best=score;
+        pair=[a,b].sort((l,r)=>l.x-r.x).map(p=>({x:p.x/k,y:p.y/k,r:p.r*1.13/k,hits:p.hits}))
+      }
+    }
+    return pair
+  }
+  // For transparent artwork use its original alpha. On a plain background a
+  // feathered color key also works offline, including when the model is unavailable.
+  function quickMask(img,wheels){
+    const c=photoSample(img,320,320),g=c.getContext('2d'),data=g.getImageData(0,0,320,320),p=data.data;
+    let alpha=0;
+    const edge=[[],[],[]];
+    for(let i=0;i<p.length;i+=4){
+      if(p[i+3]<24)alpha++;
+      const x=i/4%320,y=Math.floor(i/1280);
+      if(x<6||y<6||x>=314||y>=314)for(let j=0;j<3;j++)edge[j].push(p[i+j])
+    }
+    if(alpha>5500)return {mask:null,plain:true};
+    const bg=edge.map(row=>row.sort((a,b)=>a-b)[row.length>>1]);
+    const spread=Math.max(...edge.map(row=>row[Math.floor(row.length*.88)]-row[Math.floor(row.length*.12)]));
+    let area=0;
+    for(let i=0;i<p.length;i+=4){
+      const contrast=Math.max(Math.abs(p[i]-bg[0]),Math.abs(p[i+1]-bg[1]),Math.abs(p[i+2]-bg[2]));
+      let a=Math.max(0,Math.min(1,(contrast-16-spread*.51)/28));
+      if(wheels){
+        if(bg[1]>158&&spread<139){
+          const dark=bg[1]-p[i+1],blue=p[i+2]-p[i];
+          a=Math.max(0,Math.min(1,(Math.max(dark,blue+30)-40)/16))
+          if(p[i]>p[i+1]+24&&p[i+1]>p[i+2]+22)a=0
+        }
+        const x=i/4%320*img.width/320,y=Math.floor(i/1280)*img.height/320;
+        const [l,r]=wheels,span=r.x-l.x;
+        const base=l.y+(r.y-l.y)*(x-l.x)/span;
+        if(x<l.x-l.r*1.45||x>r.x+r.r*1.45||y>base+Math.max(l.r,r.r)*1.1||y<base-1.2*span)a=0
+      }
+      area+=a;p[i+3]=255*a*a*(3-2*a)
+    }
+    // Remove tiny isolated specks before measuring the silhouette.
+    for(let i=0;i<p.length;i+=4){
+      if(p[i+3]===0)continue;
+      const x=i/4%320,y=Math.floor(i/1280);
+      let count=0;
+      for(let dy=-2;dy<=2;dy++)for(let dx=-2;dx<=2;dx++){
+        if(x+dx>=0&&x+dx<320&&y+dy>=0&&y+dy<320&&p[i+dy*1280+dx*4+3]>64)count++
+      }
+      if(count<5)p[i+3]=0
+    }
+    g.putImageData(data,0,0);
+    return {mask:c,plain:(spread<32||!!wheels&&bg[1]>158&&spread<139&&area<32000)&&area>300&&area<85000,area}
+  }
+  function subjectBounds(c){
+    const pixels=photoSample(c,160,160).getContext('2d').getImageData(0,0,160,160).data;
+    let left=160,right=0,top=160,bottom=0;
+    for(let i=0;i<pixels.length;i+=4){
+      if(pixels[i+3]<100)continue;
+      const x=i/4%160,y=Math.floor(i/640);
+      left=Math.min(left,x);right=Math.max(right,x+1);top=Math.min(top,y);bottom=Math.max(bottom,y+1)
+    }
+    if(left>=right||top>=bottom)throw Error('cutout');
+    return {x:(left+right)*c.width/320,y:bottom*c.height/160,w:(right-left)*c.width/160,h:(bottom-top)*c.height/160}
+  }
+  async function movingPhoto(img,item,r,notify,w,h){
+    const pair=['auto','ride'].includes(motion.value)?wheelPair(img):null;
+    const mode=motion.value==='auto'?(wheeled.test(item.title)||pair?.some(p=>p.hits>=16)?'ride':'jump'):motion.value;
+    const wheels=mode==='ride'?pair:null;
+    const quick=quickMask(img,wheels);
+    let mask=quick.mask;
+    if(!quick.plain){
+      try{
+        if(!masks.has(item))masks.set(item,await subjectMask(img,r.controller,notify));
+        mask=masks.get(item)
+      }catch{
+        r.controller.signal.throwIfAborted();
+        if(quick.area<300||quick.area>85000)throw Error('cutout')
+      }
+    }
+    const cut=mask?maskedPhoto(img,mask):img;
+    const bounds=subjectBounds(cut);
+    const facing=Number($('dcFacing').value),pace=Number($('dcPace').value);
+    return actionScene(cut,bounds,mode,wheels,facing,pace,w,h)
+  }
+  // Use the same continuous trail for the tires, shadow and ground. Travel
+  // distance determines the angle of the wheels, also when the camera follows.
+  function actionScene(cut,bounds,mode,wheels,facing,pace,w,h){
+    const ride=mode==='ride',fly=mode==='fly',unit=Math.min(w,h);
+    const scale=Math.min(w*.49/bounds.w,h*(ride?.48:.39)/bounds.h);
+    const width=bounds.w*scale;
+    const [left,right]=wheels||[];
+    const angle=wheels?Math.atan2(right.y+right.r-left.y-left.r,right.x-left.x):0;
+    const pivotX=wheels?(left.x+right.x)/2:bounds.x;
+    const pivotY=wheels?(left.y+right.y+left.r+right.r)/2:bounds.y;
+    const half=wheels?(right.x-left.x)*scale/2:width*.26;
+    const road=x=>h*.77+unit*(.032*Math.sin(7*x/w)+.011*Math.cos(16*x/w)+.002*Math.sin(41*x/w));
+    const sky=paintCanvas(w,h),bg=sky.getContext('2d');
+    const colors=fly?['#2567b0','#7ed1f4','#fff4dd']:['#59457d','#ef8266','#ffe09a'];
+    const gradient=bg.createLinearGradient(0,0,0,h*.61);
+    colors.forEach((color,i)=>gradient.addColorStop(i/2,color));
+    bg.fillStyle=gradient;bg.fillRect(0,0,w,h);
+    const sunX=w*(facing===1?.74:.26),sunY=h*.37;
+    const halo=bg.createRadialGradient(sunX,sunY,0,sunX,sunY,unit*.44);
+    halo.addColorStop(0,'#fffaccce');halo.addColorStop(1,'#ffdb7300');
+    bg.fillStyle=halo;bg.fillRect(0,0,w,h);
+    bg.fillStyle='#fffae0';bg.beginPath();bg.arc(sunX,sunY,.097*unit,0,7);bg.fill();
+    for(let i=0;i<28;i++){
+      bg.fillStyle='#fff1ce30';bg.beginPath();
+      bg.ellipse(sprinkle(i)*w,(.1+sprinkle(i+90)*.4)*h,(.02+.14*sprinkle(i+61))*w,(.001+sprinkle(i+800)*.006)*h,-.026,0,7);bg.fill()
+    }
+    function terrain(g,scroll){
+      g.drawImage(sky,0,0);
+      // Distant ridges, sandstone mesas and nearer sand dunes.
+      for(let j=0;j<4;j++){
+        const drift=scroll*[.035,.09,.18,.36][j];
+        const color=(fly?['#849cc1','#578cab','#40788c','#2f6a72']:['#d58b79','#ae5b5e','#eb9760','#c46643'])[j];
+        g.fillStyle=color;g.beginPath();g.moveTo(0,h);
+        for(let i=0;i<=180;i++){
+          const x=i*w/180,d=(x+drift)/w;
+          let y=.5+j*.066+.043*Math.sin(9*d+j*13)+.015*Math.sin(18*d-j);
+          if(j===0)y+=.014*Math.cos(49*d)+sprinkle(Math.floor(d*120))*.01;
+          if(j===1&&!fly){
+            const band=Math.abs(Math.sin(d*6.8));
+            y-=Math.min(1,Math.max(0,(band-.67)*4))*.066;
+            if(band>.93)y-=.064+Math.floor(d*43)%3*.006
+          }
+          g.lineTo(x,h*y)
+        }
+        g.lineTo(w,h);g.fill()
+      }
+      const ground=g.createLinearGradient(0,h*.73,0,h);
+      ground.addColorStop(0,fly?'#7db975':'#ffbd71');ground.addColorStop(.55,fly?'#357766':'#da743c');ground.addColorStop(1,fly?'#193c4d':'#753636');
+      g.fillStyle=ground;g.beginPath();g.moveTo(0,h);
+      for(let i=0;i<=110;i++){const x=i*w/110;g.lineTo(x,road(x+scroll)-unit*.008)}
+      g.lineTo(w,h);g.fill();
+      for(let i=0;i<225;i++){
+        const depth=sprinkle(i+27),z=depth*depth;
+        const pos=sprinkle(i)*1.12*w-scroll*(1+z*.9);
+        const x=pos-Math.floor(pos/(w*1.12))*w*1.12-w*.06;
+        g.fillStyle=i%3?'#72313754':'#fff2b490';
+        g.fillRect(x,road(x+scroll)+z*h*.33,(1+z*3)*unit*(.002+sprinkle(i+64)*.023),unit*(.001+z*.008))
+      }
+    }
+    function tire(g,p,distance){
+      g.save();g.translate(p.x,p.y);g.rotate(distance/(p.r*scale));
+      g.strokeStyle='#211e24';g.lineWidth=p.r*.17;
+      g.beginPath();g.arc(0,0,p.r*.91,0,7);g.stroke();
+      g.setLineDash([p.r*.096,p.r*.10]);g.lineWidth=p.r*.055;
+      g.beginPath();g.arc(0,0,p.r,0,7);g.stroke();g.setLineDash([]);
+      g.strokeStyle='#e8dfcaaa';g.lineWidth=.024*p.r;g.beginPath();
+      for(let i=0;i<12;i++){
+        const a=i*Math.PI/6;g.moveTo(0,0);g.lineTo(.8*p.r*Math.cos(a),.8*p.r*Math.sin(a))
+      }
+      g.stroke();g.strokeStyle='#ffb23e';g.lineWidth=.046*p.r;
+      g.beginPath();g.arc(0,0,p.r*.8,0,1.3);g.stroke();
+      g.restore()
+    }
+    return {mode,draw(g,t,clock){
+      const time=clock*pace;
+      const x=w*(.5+facing*(.38*(t-.5)+.038*Math.sin(time*3)));
+      const scroll=facing*time*w*(ride?.68:.36),distance=scroll+x;
+      terrain(g,scroll);
+      const a=road(distance-half),b=road(distance+half),level=(a+b)/2;
+      const slope=Math.atan2(b-a,2*half),cycle=time*1.22%1;
+      const lift=ride?0:fly?unit*(.18+.09*Math.cos(time*3)):unit*.21*4*cycle*(1-cycle);
+      const pitch=ride?slope-angle:fly?facing*.15*Math.sin(time*3):facing*.24*(cycle-.5);
+      g.save();g.translate(x,level);g.rotate(slope);
+      g.fillStyle='rgba(58,22,32,'+(.4-lift/unit)+')';g.beginPath();
+      g.ellipse(0,0,width*(.53-lift/unit),unit*.019,0,0,7);g.fill();g.restore();
+      g.save();g.translate(x,level-lift);g.rotate(pitch);
+      g.scale(scale,scale);g.translate(-pivotX,-pivotY);
+      if(wheels){
+        for(const p of wheels)tire(g,p,distance);
+        // The cutout can lose a thin fork or swingarm against a bright sky.
+        const front=facing>0?right:left,rear=facing>0?left:right;
+        if((right.x-left.x)<6.5*front.r){
+          g.lineCap='round';
+          for(const [color,size] of [['#2a2632',.136],['#b4bec4',.057]]){
+            g.lineWidth=front.r*size;g.strokeStyle=color;g.beginPath();
+            g.moveTo(front.x,front.y);g.lineTo(front.x-facing*.98*front.r,front.y-1.88*front.r);
+            g.moveTo(rear.x,rear.y);g.lineTo(pivotX,rear.y-.25*rear.r);g.stroke()
+          }
+        }
+      }
+      g.drawImage(cut,0,0);
+      if(wheels)for(const p of wheels){
+        g.save();g.translate(p.x,p.y);g.rotate(distance/(p.r*scale));
+        g.lineWidth=.046*p.r;g.strokeStyle='#ffcb5b';g.beginPath();g.arc(0,0,p.r*.8,0,.68);g.stroke();
+        g.fillStyle='#31333e';g.beginPath();g.arc(0,0,p.r*.13,0,7);g.fill();g.restore()
+      }
+      g.restore();
+      if(fly)return;
+      for(let i=0;i<85;i++){
+        const age=(time*(1+sprinkle(i)*.72)+sprinkle(i+5))%1;
+        if(!ride&&age>cycle)continue;
+        const px=x-facing*(half+age*w*(.18+.36*sprinkle(i+149)));
+        const py=road(px+scroll)-unit*(.02+.2*sprinkle(i+3))*age*(1.8-age);
+        g.globalAlpha=(1-age)*(i%3?.24:.72);
+        g.fillStyle=i%3?'#ffe7ac':'#99432b';
+        g.beginPath();g.arc(px,py,unit*(i%3?.009+age*.052:.002+.004*sprinkle(i+93)),0,7);g.fill()
+      }
+      g.globalAlpha=1
+    }}
+  }
   function paintMovie(ctx,current,next,t,clock,cut,title){
     const {width:w,height:h}=ctx.canvas,theme=motion.value;
+    if(current.draw){current.draw(ctx,t,clock);movieTitle(ctx,title);return}
     if(cut)environment(ctx,theme,w,h,clock);
     const zoom=theme==='still'?1:cut?1.025+.022*Math.sin(clock*1.1):1+.055*t;
     const x=(1-zoom)*w/2+(cut?w*.035*Math.sin(clock*.96):0);
@@ -8849,7 +9289,10 @@ function createRansomMicrophone({context, status, changed, setup, transcript, fa
     if(next&&t>.76){
       ctx.globalAlpha=(t-.76)/.24;ctx.drawImage(next,0,0);ctx.globalAlpha=1
     }
-    atmosphere(ctx,theme,w,h,clock);
+    atmosphere(ctx,theme,w,h,clock);movieTitle(ctx,title)
+  }
+  function movieTitle(ctx,title){
+    const {width:w,height:h}=ctx.canvas;
     if(title){
       const size=.061*Math.min(w,h);
       ctx.fillStyle='#101014bc';ctx.fillRect(0,h*.84-size,w,2.2*size);
@@ -8857,80 +9300,169 @@ function createRansomMicrophone({context, status, changed, setup, transcript, fa
       ctx.fillText(title,w/2,h*.84+.43*size,w*.93)
     }
   }
+  // Apply the same palette to every decoded frame. The video element supplies
+  // both the playback clock and audio, so drawing costs never advance the plot.
+  function paintClip(ctx,video,style,title){
+    const {width:w,height:h}=ctx.canvas;
+    ctx.drawImage(video,0,0,w,h);
+    if(style!=='original'){
+      const frame=ctx.getImageData(0,0,w,h),p=frame.data;
+      const stride=w*4;
+      for(let i=0;i<p.length;i+=4){
+        const r=p[i],g=p[i+1],b=p[i+2],l=(r+2*g+b)>>2;
+        const dx=(i+4)%stride?i+4:i,dy=i+stride<p.length?i+stride:i;
+        const edge=Math.abs(l-((p[dx]+2*p[dx+1]+p[dx+2])>>2))+Math.abs(l-((p[dy]+2*p[dy+1]+p[dy+2])>>2));
+        if(style==='blue'){
+          const ink=Math.min(1,edge/76);
+          p[i]=8+ink*192;p[i+1]=32+l*.23+ink*183;p[i+2]=70+l*.39+ink*121
+        }else if(edge>(style==='comic'?44:96)){
+          p[i]=24;p[i+1]=23;p[i+2]=40
+        }else{
+          const shade=(l>>5)*32+16-l;
+          p[i]=r+shade+(r-l)*.32+5;p[i+1]=g+shade+(g-l)*.32;p[i+2]=b+shade+(b-l)*.32+4
+        }
+      }
+      ctx.putImageData(frame,0,0)
+    }
+    movieTitle(ctx,title)
+  }
+  function releaseMovie(r){
+    clearTimeout(r.timeout);
+    for(const el of r.players||[]){el.pause();el.removeAttribute('src');el.load()}
+    r.stream?.getTracks().forEach(t=>t.stop());
+    r.output?.stream.getTracks().forEach(t=>t.stop());
+    r.audio?.close().catch(()=>{})
+  }
+  function loadPlayer(r,tag,url){
+    const player=document.createElement(tag);
+    player.playsInline=true;player.preload='auto';r.players.push(player);
+    return new Promise((resolve,reject)=>{
+      player.onloadeddata=()=>resolve(player);
+      player.onerror=()=>reject(Error('decode'));
+      r.controller.signal.addEventListener('abort',()=>reject(Error('cancel')),{once:true});
+      player.src=url;player.load()
+    })
+  }
   async function playMovie(preview){
-    if(recording||!selected.length||(!preview&&!movieType()))return;
-    const title=$('dcTitle').value.trim(),duration=Number($('dcDuration').value)*1000;
+    const sound=!!(clip||takeURL),type=movieType(sound);
+    if(takeJob||recording||(!clip&&!selected.length)||(!preview&&!type))return;
+    if(!takeURL&&(line.value.trim()||voiceBox.dataset.requested)){
+      voiceBox.open=true;voiceStatus.textContent='Record your line first, or choose Skip voice.';recordVoice.focus();return
+    }
+    pauseTake();
+    const title=$('dcTitle').value.trim();
     const items=selected.map(id=>space.media.find(x=>x.id===id)),s=space;
-    const cut=isScene()&&isolate.checked;
-    const [w,h]=format.value.split('x').map(Number);
+    const duration=clip?clip.duration:Math.max(Number($('dcDuration').value),takeSeconds/items.length);
+    const total=clip?duration:duration*items.length,cut=!clip&&isScene()&&isolate.checked;
+    const fit=clip?Math.min(1,1280/Math.max(clip.w,clip.h),Math.sqrt(921600/(clip.w*clip.h))):1;
+    const [w,h]=clip?[clip.w,clip.h].map(n=>Math.max(2,Math.round(n*fit/2)*2)):format.value.split('x').map(Number);
     film.width=w;film.height=h;
-    const ctx=film.getContext('2d'),parts=[];
-    const r=recording={controller:new AbortController()},active=()=>recording===r&&space===s;
+    const ctx=film.getContext('2d',{willReadFrequently:!!clip}),parts=[];
+    const r=recording={controller:new AbortController(),players:[]},active=()=>recording===r&&space===s;
     const notify=text=>{if(active())progress.textContent=text};
-    const fail=()=>{
+    const fail=e=>{
       if(!active())return;
-      cancelMovie();progress.textContent='Could not finish this video. Try fewer photos or another browser.'
+      cancelMovie();
+      progress.textContent=e?.message==='cutout'?'Couldn’t separate this subject. Try a clearer outline or use a transparent photo.':
+        e?.message==='decode'?'Can’t play that file. Try an MP4 with H.264 video and AAC sound.':
+        e?.message==='audio'?'Can’t include sound here. Try a newer browser.':
+        'Could not finish this video. Try a shorter clip or fewer photos.'
     };
     const slide=async item=>{
       const img=await movieImage(item,s);r.controller.signal.throwIfAborted();
+      if(actionMode())return movingPhoto(img,item,r,notify,w,h);
       return movieSlide(cut?maskedPhoto(img,masks.get(item)):img,w,h,cut)
     };
     try{
       movieBusy(true);film.hidden=false;film.scrollIntoView({block:'nearest'});
       notify('Preparing your video…');
+      if(sound){
+        const Audio=window.AudioContext||window.webkitAudioContext;
+        if(!Audio)throw Error('audio');
+        r.audio=new Audio();await r.audio.resume();
+        if(!active())return;
+        if(r.audio.state!=='running')throw Error('audio');
+        if(!preview)r.output=r.audio.createMediaStreamDestination()
+      }
       if(cut){
         for(const [i,item] of items.entries()){
           if(masks.has(item))continue;
           const src=await movieImage(item,s);if(!active())return;
           ctx.drawImage(movieSlide(src,w,h,false),0,0);
           const update=text=>notify((i+1)+' of '+items.length+' · '+text);
-          const mask=await subjectMask(src,r.controller,update);
-          if(!active())return;
-          masks.set(item,mask)
+          try{masks.set(item,await subjectMask(src,r.controller,update))}catch{throw Error('cutout')}
+          if(!active())return
         }
       }
-      let current=await slide(items[0]),next=items[1]?await slide(items[1]):null,n=0,start;
+      let current=null,next=null,n=0,video=null;
+      if(clip)video=await loadPlayer(r,'video',clip.url);
+      else{
+        current=await slide(items[0]);
+        if(!active())return;
+        if(items[1])next=await slide(items[1])
+      }
       if(!active())return;
+      if(takeURL)await loadPlayer(r,'audio',takeURL);
+      if(!active())return;
+      for(const player of r.players){
+        const gain=r.audio.createGain();
+        gain.gain.value=player===video&&takeURL ? .42 : 1;
+        r.audio.createMediaElementSource(player).connect(gain);
+        gain.connect(preview?r.audio.destination:r.output);
+        player.onerror=()=>fail(Error('decode'))
+      }
+      const style=$('dcClipStyle').value;
+      const draw=(t,clock)=>{
+        if(video)paintClip(ctx,video,style,title);
+        else paintMovie(ctx,current,next,t,clock,cut,n===0?title:'')
+      };
+      draw(0,0);
       if(!preview){
-        const stream=r.stream=film.captureStream(24);
-        const rec=r.recorder=new MediaRecorder(stream,{mimeType:movieType(),videoBitsPerSecond:4000000});
+        const stream=r.stream=film.captureStream(video?30:24);
+        if(sound)stream.addTrack(r.output.stream.getAudioTracks()[0]);
+        const rec=r.recorder=new MediaRecorder(stream,{mimeType:type,videoBitsPerSecond:5000000});
         rec.ondataavailable=ev=>{if(ev.data.size)parts.push(ev.data)};
         rec.onerror=fail;
         rec.onstop=()=>{
-          stream.getTracks().forEach(t=>t.stop());
           if(!active())return;
-          if(!parts.length)return fail();
+          if(!parts.length||!r.finished)return fail();
           const blob=new Blob(parts,{type:rec.mimeType.split(';')[0]});
-          const name=isScene()?motion.selectedOptions[0].textContent:'Slideshow';
-          const item=saveMedia('film',title||name+' · '+items.length+(items.length===1?' picture':' pictures'),blob,film);
+          const name=video?$('dcClipStyle').selectedOptions[0].textContent:motion.selectedOptions[0].textContent;
+          releaseMovie(r);
+          const item=saveMedia('film',title||name+' · '+total.toFixed(1)+' sec',blob,film);
           recording=null;movieBusy(false);viewMedia(item)
         };
         rec.start()
       }
-      function frame(now){
-        if(!active())return;
-        if(!start)start=now;
-        const t=Math.max(0,Math.min(1,(now-start)/duration)),clock=(n+t)*duration/1000;
-        paintMovie(ctx,current,next,t,clock,cut,n===0?title:'');
-        notify((preview?'Preview':'Recording')+' · '+Math.floor(100*(n+t)/items.length)+'% · Keep this tab open');
-        if(t>=1&&n===items.length-1){
-          if(!preview){r.recorder.stop();return}
-          recording=null;movieBusy(false);film.hidden=false;
-          progress.textContent='Preview finished · '+w+' × '+h+' · '+items.length*duration/1000+' sec';return
-        }
-        if(t>=1&&next){
-          current=next;n++;start=now;next=null;
-          if(items[n+1])slide(items[n+1]).then(value=>next=value).catch(fail)
-        }
-        r.frame=requestAnimationFrame(frame)
-      }
-      frame(performance.now())
-    }catch(e){
+      await Promise.all(r.players.map(player=>player.play()));
       if(!active())return;
-      if(cut&&!r.recorder&&items.some(item=>!masks.has(item))){
-        cancelMovie();progress.textContent='Couldn’t isolate a subject. Try a clearer photo, or turn off “Lift subject” to keep its background.'
-      }else fail()
-    }
+      const start=performance.now();
+      r.timeout=setTimeout(()=>fail(Error('stall')),(total+12)*1000);
+      let lastTime=-1;
+      function frame(now){
+        if(!active()||r.finished)return;
+        try{
+          const clock=video?video.currentTime:Math.max(0,(now-start)/1000);
+          if(!video&&clock>=(n+1)*duration&&n+1<items.length&&next){
+            current=next;n++;next=null;
+            if(items[n+1])slide(items[n+1]).then(value=>next=value).catch(fail)
+          }
+          if(clock!==lastTime){
+            draw(Math.min(1,clock/duration-n),clock);lastTime=clock;
+            notify((preview?'Preview':'Recording')+' · '+Math.min(100,Math.floor(100*clock/total))+'% · Keep this tab open')
+          }
+          if(video?video.ended:clock>=total){
+            if(!video&&n!==items.length-1)return fail();
+            r.finished=true;
+            if(!preview){r.recorder.stop();return}
+            releaseMovie(r);recording=null;movieBusy(false);film.hidden=false;
+            progress.textContent='Preview finished · '+w+' × '+h+' · '+total.toFixed(1)+' sec';return
+          }
+          r.frame=requestAnimationFrame(frame)
+        }catch(e){fail(e)}
+      }
+      frame(start)
+    }catch(e){fail(e)}
   }
   $('dcPreview').onclick=()=>playMovie(true);
   $('dcMovieForm').onsubmit=e=>{e.preventDefault();playMovie(false)};
@@ -8957,7 +9489,9 @@ function createRansomMicrophone({context, status, changed, setup, transcript, fa
     const usesPhoto=last&&(/\b(this|that|these|it|him|her|my (?:photo|image|picture|cat|dog|pet)s?|attached|last (?:photo|image|picture))\b/i.test(text)||animating);
     const theme=sceneFor(text);
     if(!safePicture(text)){status('Please describe a family-friendly video.');return}
-    motion.value=theme;isolate.checked=!!usesPhoto&&isScene();
+    clearMovieInputs();
+    motion.value=movieAction(text,theme);isolate.checked=!!usesPhoto&&isScene();
+    promptVoice(text);
     if(/\b(vertical|portrait|reel|shorts?)\b/i.test(text))format.value='720x1280';
     else if(/\b(landscape|horizontal|widescreen)\b/i.test(text))format.value='1280x720';
     else if(/\bsquare\b/i.test(text))format.value='900x900';
@@ -9022,7 +9556,7 @@ function createRansomMicrophone({context, status, changed, setup, transcript, fa
   let drawingScenes=0;
   async function buildScenes(useAI=false){
     const prompt=$('dcScenes').value.trim();
-    if(!prompt||recording){if(!prompt)$('dcScenes').focus();return}
+    if(!prompt||recording||takeJob){if(!prompt)$('dcScenes').focus();return}
     if(!safePicture(prompt)){progress.textContent='Please describe family-friendly scenes.';return}
     const lines=prompt.split(/\n+|\s+then\s+/i).map(x=>x.trim()).filter(Boolean);
     if(!lines.length||lines.length>12){progress.textContent='Use up to 12 scenes at a time.';return}
@@ -9058,7 +9592,8 @@ function createRansomMicrophone({context, status, changed, setup, transcript, fa
       }
       if(useAI)selected=added;
       else selected.push(...added);
-      if(motion.value==='zoom')motion.value=sceneFor(prompt);
+      if(motion.value==='auto')motion.value=movieAction(prompt,sceneFor(prompt));
+      promptVoice(prompt);
       recording=null;movieBusy(false);$('dcFromText').open=false;
       $('dcTimeline').scrollIntoView({block:'nearest'})
     }catch(e){
@@ -10524,7 +11059,7 @@ function depthWorker(){
     toggle.checked = value;
     launch.setAttribute('aria-expanded',String(value));
     if (!value) {
-      stopSongs();drawingScenes++;abort();microphone.dispose();cancelMovie();releaseIdleImage();dcDrawer(false);
+      stopSongs();drawingScenes++;abort();microphone.dispose();cancelMovie();pauseTake();releaseIdleImage();dcDrawer(false);
       if(studio.open)closeStudio();if(viewer.open)viewer.close();
       if(['#drip-cat','#images','#videos-studio'].includes(location.hash))window.history.replaceState(null,'',location.pathname+location.search+'#home');
       return
