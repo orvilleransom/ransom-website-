@@ -533,3 +533,36 @@ test('action prompts distinguish vehicles and respect a requested camera angle',
  assert.doesNotMatch(workers[0].message.prompt,/side view/);
  await finish(workers[0]);
 });
+
+test('upload keeps the typed photo edit separate from captions and opens Redraw',async t=>{
+ const {$,upload,workers}=photoApp(t);
+ $('dcImages').click();$('dcFree').click();
+ $('artPrompt').value='Give the kitten a purple space suit';
+ $('dcPick').click();await upload('kitten');
+ assert.equal($('dcEditor').hidden,false);
+ assert.equal($('artPrompt').value,'Give the kitten a purple space suit');
+ assert.equal($('dcStyle').textContent,'Auto style');
+ $('dcStyle').click();
+ Array.from($('dcCards').children).find(el=>el.textContent==='Anime').click();
+ assert.equal($('dcEditModes').querySelector('[aria-pressed="true"]').dataset.mode,'redraw');
+ assert.equal($('artPrompt').value,'Give the kitten a purple space suit');
+ assert.equal($('artPrompt').getAttribute('aria-label'),'Describe the edit');
+ assert.equal($('dcCaption').value,'');
+ $('instantArt').click();
+ assert.equal($('dcRedrawConfirm').hidden,false);
+ assert.equal(workers.length,0);
+ $('dcRedrawCancel').click();
+ assert.equal($('dcRedrawConfirm').hidden,true);
+ assert.equal($('artPrompt').value,'Give the kitten a purple space suit');
+});
+
+test('chat keeps both a photo and a custom scene request for the redraw model',async t=>{
+ const {$,ask,upload}=photoApp(t);
+ $('dcPhoto').click();await upload('kitten');
+ const request='Make this photo into an anime scene with a castle in the background';
+ await ask(request);
+ assert.equal($('dcSource').getAttribute('src'),'blob:fake');
+ assert.equal($('dcStyle').textContent,'Anime');
+ assert.equal($('artPrompt').value,request);
+ assert.equal($('dcEditModes').querySelector('[aria-pressed="true"]').dataset.mode,'redraw');
+});
