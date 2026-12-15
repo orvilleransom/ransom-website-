@@ -589,9 +589,29 @@ test('browser exports a moving bike and restyles the result with its sound', {sk
    $(id).files=files.files;$(id).dispatchEvent(new Event('change'))
   }
   await sleep(300);
-  $('cat-open').checked=true;$('cat-open').dispatchEvent(new Event('change'));$('dcVideos').click();
+  $('cat-launch').dispatchEvent(new KeyboardEvent('keydown',{key:'Enter',bubbles:true}));
+  check($('cat-open').checked,'Enter did not open the chat');
+  if($('dcMenu').clientWidth)$('dcMenu').click();
+  $('dcVideos').click();
   check($('dcMovie').clientWidth>0,'Editor hidden');
   check($('dcMovie').scrollWidth<=$('dcMovie').clientWidth+2,'Editor horizontal overflow');
+  const layout=document.createElement('iframe');
+  layout.style.cssText='position:absolute;top:0;left:0;border:0;width:1280px;height:800px';
+  await new Promise(resolve=>{layout.onload=resolve;layout.src='/layout#videos-studio';document.body.append(layout)});
+  const control=id=>layout.contentDocument.getElementById(id);
+  await until(()=>control('dcMovie')?.clientWidth>0,'Direct video link');
+  for(const width of [1280,390,320]){
+   layout.style.width=width+'px';
+   control('dcVoiceBox').open=true;
+   const editor=control('dcMovie');
+   check(editor.scrollWidth<=editor.clientWidth+2,'Layout overflow at '+width);
+   for(const id of ['dcImportClip','dcRecordVoice','dcMotion','dcExport']){
+    const button=control(id);
+    check(button.getBoundingClientRect().height>=42,'Small touch target '+id);
+    if(!button.disabled){button.focus();check(layout.contentDocument.activeElement===button,'Focus '+id)}
+   }
+  }
+  layout.remove();
   const card=document.createElement('canvas');card.width=420;card.height=280;
   const g=card.getContext('2d');
   g.strokeStyle='#191923';g.lineWidth=12;
@@ -600,7 +620,10 @@ test('browser exports a moving bike and restyles the result with its sound', {sk
   const blob=await new Promise(r=>card.toBlob(r));
   $('dcImportMovie').click();put('dcFiles',new File([blob],'ride.png',{type:'image/png'}));
   await until(()=>$('dcTimeline').children.length===1,'Photo import');
-  $('dcDuration').value='2';$('dcVoiceBox').open=true;
+  $('dcDuration').value='2';
+  $('dcPreview').click();await until(()=>$('dcProgress').textContent.startsWith('Preview ·'),'Preview');
+  $('dcStop').click();check(!$('dcExport').disabled&&$('dcFilm').hidden,'Cancel preview');
+  $('dcVoiceBox').open=true;
   const source=new AudioContext(),out=source.createMediaStreamDestination(),tone=source.createOscillator();
   tone.connect(out);tone.start();await source.resume();
   Object.defineProperty(navigator.mediaDevices,'getUserMedia',{value:async()=>out.stream});
@@ -642,9 +665,10 @@ test('browser exports a moving bike and restyles the result with its sound', {sk
  };
  const outcome=Promise.withResolvers();
  const server=createServer((req,res)=>{
-  if(req.url==='/'){
+  if(req.url==='/'||req.url==='/layout'){
    res.setHeader('Content-Type','text/html; charset=utf-8');
    res.setHeader('Content-Security-Policy',"default-src 'self' 'unsafe-inline' 'unsafe-eval' data: blob:");
+   if(req.url==='/layout'){res.end(html);return}
    res.end(html.replace('</body>','<script>('+run.toString()+')().then(()=>report("ok")).catch(e=>report(String(e)));function report(message){fetch("/result",{method:"POST",body:message})}</script></body>'))
   }else if(req.url==='/result'&&req.method==='POST'){
    let data='';req.on('data',d=>data+=d);req.on('end',()=>{res.end();outcome.resolve(data)})
