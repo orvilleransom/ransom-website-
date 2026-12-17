@@ -23,8 +23,9 @@ test('Christmas Game has accessible touch controls and a WebGL fallback', () => 
   assert.match(html, /cg-fallback/);
   assert.match(html, /prefers-reduced-motion/);
 });
+
 test('Christmas Game WebGL runtime is valid JavaScript', () => {
-  const runtime = html.match(/<script id="christmas-game-script">([\\s\\S]*?)<\\/script>/)?.[1];
+  const runtime = html.match(/<script id="christmas-game-script">([\s\S]*?)<\/script>/)?.[1];
   assert.ok(runtime, 'Missing Christmas Game runtime script');
   assert.doesNotThrow(() => new vm.Script(runtime));
 });
