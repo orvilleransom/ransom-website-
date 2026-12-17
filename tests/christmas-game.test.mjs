@@ -11,7 +11,7 @@ test('Christmas Game is linked from the homepage and navigation', () => {
 });
 
 test('Christmas Game includes its 3D world, activities and controls', () => {
-  for (const feature of ['cg-canvas', 'Luxury Lodge', 'Ice Skate', 'Ski Mountain', 'Drive Car', 'Christmas Village', 'GIFTS FOUND']) {
+  for (const feature of ['cg-canvas', 'Luxury Lodge', 'Ice Skate', 'Ski Mountain', 'Drive Car', 'Christmas Village', 'Mansion Interior', 'Sled Run', 'GIFTS FOUND']) {
     assert.ok(html.includes(feature), 'Missing Christmas Game feature: ' + feature);
   }
   assert.match(html, /getContext\('webgl'/);
