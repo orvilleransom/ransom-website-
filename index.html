@@ -12628,7 +12628,7 @@ show()
  box();sphere();cone();
  const C={snow:[.86,.94,.97],ice:[.36,.72,.84],wood:[.3,.17,.11],roof:[.12,.18,.25],pine:[.035,.2,.15],pine2:[.08,.32,.22],gold:[.98,.72,.3],glass:[.22,.58,.72],red:[.72,.07,.1],blue:[.12,.33,.5],black:[.035,.06,.08],cream:[.92,.85,.71],white:[.97,.99,1]};
  const O=[];function add(k,x,y,z,sx,sy,sz,c){O.push({k,x,y,z,sx,sy,sz,c})}
- function house(x,z,s=1){add('box',x,1.3,z,3.5*s,1.3*s,2.8*s,C.cream);add('cone',x,3.2*s,z,4*s,1.3*s,3.2*s,C.roof);for(let dx of [-1.8,1.8]){add('box',x+dx*s,1.6*s,z-2.82*s,.55*s,.62*s,.08,C.glass);add('box',x+dx*s,1.6*s,z-2.9*s,.06,.7*s,.03,C.gold)}add('box',x,1*s,z-2.9*s,.55*s,1*s,.12,C.wood)}
+ function house(x,z,s=1){add('box',x,1.3*s,z,3.5*s,1.3*s,2.8*s,C.cream);add('cone',x,2.6*s,z,4*s,1.3*s,3.2*s,C.roof);for(let dx of [-1.8,1.8]){add('box',x+dx*s,1.6*s,z-2.82*s,.55*s,.62*s,.08,C.glass);add('box',x+dx*s,1.6*s,z-2.9*s,.06,.7*s,.03,C.gold)}add('box',x,1*s,z-2.9*s,.55*s,1*s,.12,C.wood)}
  function tree(x,z,h=4){add('cone',x,h*.25,z,.22,.65,.22,C.wood);for(let j=0;j<3;j++)add('cone',x,.7+j*h*.22,z,h*(.44-j*.07),h*.36,h*(.44-j*.07),j%2?C.pine:C.pine2);add('sphere',x,h+.2,z,.18,.18,.18,C.gold)}
  add('box',0,-.5,0,85,.5,85,C.snow);house(0,8,1.5);add('box',0,2.1,2,2.3,.12,7,C.roof);
  for(let x=-2.7;x<=2.8;x+=.9)add('sphere',x,3.7,3.8,.11,.11,.11,x%1.8?C.gold:C.red);
