@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
+import vm from 'node:vm';
 
 const html = await readFile(new URL('../index.html', import.meta.url), 'utf8');
 
@@ -21,4 +22,9 @@ test('Christmas Game has accessible touch controls and a WebGL fallback', () => 
   assert.match(html, /aria-label="Touch movement controls"/);
   assert.match(html, /cg-fallback/);
   assert.match(html, /prefers-reduced-motion/);
+});
+test('Christmas Game WebGL runtime is valid JavaScript', () => {
+  const runtime = html.match(/<script id="christmas-game-script">([\\s\\S]*?)<\\/script>/)?.[1];
+  assert.ok(runtime, 'Missing Christmas Game runtime script');
+  assert.doesNotThrow(() => new vm.Script(runtime));
 });
