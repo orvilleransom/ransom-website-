@@ -515,7 +515,7 @@ main>#christmas-game:target{position:fixed;inset:0;z-index:1200;height:100dvh;wi
       <button class="cg-action" data-activity="skate" type="button">⛸️ Ice Skate</button>
       <button class="cg-action" data-activity="ski" type="button">🎿 Ski Mountain</button>
       <button class="cg-action" data-activity="car" type="button">🚘 Drive Car</button>
-      <button class="cg-action" data-activity="village" type="button">🏘️ Village</button>
+      <button class="cg-action" data-activity="village" type="button">🏘️ Christmas Village</button>
     </div>
     <div class="cg-help"><b>EXPLORE THE ESTATE</b><br>WASD / arrow keys to move · E to enter or exit your car · Space to hop · Find glowing presents around the property. On mobile, use the direction pad.</div>
   </div>
@@ -12619,7 +12619,7 @@ show()
  const fs='precision mediump float;uniform vec3 color;uniform vec3 fogColor;varying float light;varying float fog;void main(){gl_FragColor=vec4(mix(color*(.55+light*.55),fogColor,smoothstep(.42,1.,fog)*.72),1.);}';
  function compile(t,s){let x=gl.createShader(t);gl.shaderSource(x,s);gl.compileShader(x);if(!gl.getShaderParameter(x,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(x));return x}
  let pr=gl.createProgram();gl.attachShader(pr,compile(gl.VERTEX_SHADER,vs));gl.attachShader(pr,compile(gl.FRAGMENT_SHADER,fs));gl.linkProgram(pr);gl.useProgram(pr);
- const L={p:gl.getAttribLocation(pr,'p'),n:gl.getAttribLocation(pr,'n'),m:gl.getUniformLocation(pr,'m'),vp:gl.getUniformLocation(pr,'vp'),c:gl.getUniformLocation(pr,'color'),f:gl.getUniformLocation(pr,'fogColor')};gl.enable(gl.DEPTH_TEST);gl.enable(gl.CULL_FACE);
+ const L={p:gl.getAttribLocation(pr,'p'),n:gl.getAttribLocation(pr,'n'),m:gl.getUniformLocation(pr,'m'),vp:gl.getUniformLocation(pr,'vp'),c:gl.getUniformLocation(pr,'color'),f:gl.getUniformLocation(pr,'fogColor')};gl.enable(gl.DEPTH_TEST);gl.disable(gl.CULL_FACE);
  const meshes={};
  function upload(k,v,n){let a=gl.createBuffer(),b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,a);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(v),gl.STATIC_DRAW);gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(n),gl.STATIC_DRAW);meshes[k]={a,b,count:v.length/3}}
  function box(){let v=[],n=[],face=(a,b,c,d,N)=>{for(let p of [a,b,c,a,c,d]){v.push(...p);n.push(...N)}};face([-1,-1,1],[1,-1,1],[1,1,1],[-1,1,1],[0,0,1]);face([1,-1,-1],[-1,-1,-1],[-1,1,-1],[1,1,-1],[0,0,-1]);face([-1,-1,-1],[-1,-1,1],[-1,1,1],[-1,1,-1],[-1,0,0]);face([1,-1,1],[1,-1,-1],[1,1,-1],[1,1,1],[1,0,0]);face([-1,1,1],[1,1,1],[1,1,-1],[-1,1,-1],[0,1,0]);face([-1,-1,-1],[1,-1,-1],[1,-1,1],[-1,-1,1],[0,-1,0]);upload('box',v,n)}
@@ -12645,7 +12645,7 @@ show()
  root.querySelectorAll('[data-dir]').forEach(b=>{let k={up:'w',down:'s',left:'a',right:'d'}[b.dataset.dir];b.onpointerdown=e=>{e.preventDefault();keys[k]=true;b.setPointerCapture(e.pointerId)};['pointerup','pointercancel','lostpointercapture'].forEach(t=>b.addEventListener(t,()=>keys[k]=false))});
  function say(t){let el=$('cg-toast');el.textContent=t;el.classList.add('show');clearTimeout(toast);toast=setTimeout(()=>el.classList.remove('show'),2400)}
  function carToggle(){player.car=!player.car;$('cg-vehicle').textContent=player.car?'Luxury SUV':'On foot';say(player.car?'Luxury SUV ready. Drive around the estate!':'Back on foot.')}
- function activity(a){player.car=false;$('cg-vehicle').textContent='On foot';let p={lodge:[0,-1,'Luxury lodge'],skate:[22,5,'Ice rink'],ski:[-28,38,'Ski mountain'],village:[43,-18,'Christmas village']}[a];if(a==='car'){carToggle();return}if(p){[player.x,player.z]=p;player.speed=a==='ski'?15:7;say('Welcome to the '+p[2]+'. Explore!')}}
+ function activity(a){if(a==='car'){carToggle();return}player.car=false;$('cg-vehicle').textContent='On foot';let p={lodge:[0,-1,'Luxury lodge'],skate:[22,5,'Ice rink'],ski:[-28,38,'Ski mountain'],village:[43,-18,'Christmas village']}[a];if(p){[player.x,player.z]=p;player.speed=a==='ski'?15:7;say('Welcome to the '+p[2]+'. Explore!')}}
  root.querySelectorAll('[data-activity]').forEach(b=>b.onclick=()=>activity(b.dataset.activity));$('cg-exit').onclick=()=>location.hash='#home';$('cg-fallback-exit').onclick=()=>location.hash='#home';
  const resize=()=>{let d=Math.min(devicePixelRatio||1,1.6);canvas.width=Math.max(1,canvas.clientWidth*d);canvas.height=Math.max(1,canvas.clientHeight*d);gl.viewport(0,0,canvas.width,canvas.height)};new ResizeObserver(resize).observe(canvas);resize();
  const ident=()=>[1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1];
