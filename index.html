@@ -512,10 +512,12 @@ main>#christmas-game:target{position:fixed;inset:0;z-index:1200;height:100dvh;wi
   <div class="cg-bottom">
     <div class="cg-actions" role="group" aria-label="World activities">
       <button class="cg-action" data-activity="lodge" type="button">🏰 Luxury Lodge</button>
+      <button class="cg-action" data-activity="interior" type="button">🛋️ Mansion Interior</button>
       <button class="cg-action" data-activity="skate" type="button">⛸️ Ice Skate</button>
       <button class="cg-action" data-activity="ski" type="button">🎿 Ski Mountain</button>
       <button class="cg-action" data-activity="car" type="button">🚘 Drive Car</button>
       <button class="cg-action" data-activity="village" type="button">🏘️ Christmas Village</button>
+      <button class="cg-action" data-activity="sled" type="button">🛷 Sled Run</button>
     </div>
     <div class="cg-help"><b>EXPLORE THE ESTATE</b><br>WASD / arrow keys to move · E to enter or exit your car · Space to hop · Find glowing presents around the property. On mobile, use the direction pad.</div>
   </div>
@@ -12632,6 +12634,16 @@ show()
  function tree(x,z,h=4){add('cone',x,h*.25,z,.22,.65,.22,C.wood);for(let j=0;j<3;j++)add('cone',x,.7+j*h*.22,z,h*(.44-j*.07),h*.36,h*(.44-j*.07),j%2?C.pine:C.pine2);add('sphere',x,h+.2,z,.18,.18,.18,C.gold)}
  add('box',0,-.5,0,85,.5,85,C.snow);house(0,8,1.5);add('box',0,2.1,2,2.3,.12,7,C.roof);
  for(let x=-2.7;x<=2.8;x+=.9)add('sphere',x,3.7,3.8,.11,.11,.11,x%1.8?C.gold:C.red);
+ // Grand entrance: stone steps, gold-trimmed columns, balcony and chimney.
+ add('box',0,.18,2.8,5.7,.18,2.4,C.stone);add('box',0,.42,2.4,4.8,.18,1.5,C.cream);
+ for(let x of [-4.7,4.7]){add('box',x,1.55,3.4,.28,1.45,.28,C.cream);add('box',x,3.05,3.4,.48,.14,.48,C.gold);add('box',x,.16,3.4,.52,.16,.52,C.stone)}
+ add('box',0,2.65,4.2,5.2,.12,.72,C.wood);add('box',0,3.35,4.2,5.2,.1,.1,C.gold);add('box',0,4.9,9.3,.72,1.25,.7,C.roof);add('box',0,6.2,9.3,.82,.12,.8,C.stone);
+ // A furnished great room with a fireplace, sofas, coffee table and Christmas tree.
+ add('box',58,.05,42,11,.18,9,C.wood);add('box',58,2.8,51,.3,2.8,.3,C.cream);add('box',46.8,2.8,42,.3,2.8,9,C.cream);add('box',69.2,2.8,42,.3,2.8,9,C.cream);
+ add('box',58,1.55,50.55,3.2,1.45,.22,C.stone);add('box',58,.55,50.25,3.8,.35,.55,C.roof);add('box',58,1.2,50.25,1.6,.8,.12,C.black);add('sphere',57.5,1.0,50.05,.28,.42,.12,C.red);add('sphere',58.3,1.0,50.05,.28,.42,.12,C.gold);
+ add('box',58,.82,43,4.2,.68,1.35,C.blue);add('box',58,1.52,43.5,4.2,.5,.32,C.blue);add('box',52.4,.7,40.5,1.5,.62,1.4,C.red);add('box',63.6,.7,40.5,1.5,.62,1.4,C.red);
+ add('box',58,.42,39,2.6,.22,1.35,C.wood);add('box',58,.56,39,2.4,.08,1.2,C.gold);add('box',58,2.2,42,.18,.12,.18,C.gold);tree(66,47,4.2);
+ add('box',50,.7,47,2.8,.65,.65,C.wood);add('box',50,1.35,47,.12,.12,.12,C.gold);
  for(let i=0;i<9;i++){let x=-48+i*12,z=39+(i%3)*7;add('cone',x,13+(i%4)*2,z,11,17,11,C.white);add('cone',x,22+(i%4)*2,z-1,3,5,3,C.snow)}
  add('box',-28,.02,37,12,.08,34,C.ice);add('box',-28,.08,24,7,.1,12,[.17,.46,.62]);
  add('box',22,.02,5,13,.08,10,C.ice);for(let x=9;x<=35;x+=26)add('box',x,.14,5,.2,.2,10,C.white);for(let z=0;z<=10;z+=10)add('box',22,.14,z,13,.2,.2,C.white);house(43,10,.62);
@@ -12640,12 +12652,12 @@ show()
  for(let i=0;i<52;i++){let side=i%2?1:-1,x=side*(15+(i*7)%32),z=-35+(i*13)%76;tree(x,z,3.2+(i%4)*.6)}
  const gifts=[[-8,-1],[13,18],[28,12],[-26,27],[48,-17],[-37,-20],[6,33],[35,-31],[-14,-32],[55,7],[-49,2],[18,-38]].map(([x,z])=>({x,z,found:false}));
  gifts.forEach((g,i)=>{let c=i%3===0?C.red:i%3===1?C.blue:C.gold;add('box',g.x,1,g.z,.45,.4,.45,c);add('box',g.x,1,g.z+.46,.08,.43,.03,C.gold);add('box',g.x,1.5,g.z,.18,.12,.18,C.gold)});
- const player={x:0,z:-2,car:false,speed:7,jump:0};let active=false,raf=0,last=0,toast;
+ const player={x:0,z:-2,car:false,speed:7,jump:0,mode:'walk'};let active=false,raf=0,last=0,toast;
  const keys={};addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true;if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight',' '].includes(e.key))e.preventDefault();if(e.key.toLowerCase()==='e')carToggle();if(e.key===' '&&player.jump<=0)player.jump=.5},{passive:false});addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
  root.querySelectorAll('[data-dir]').forEach(b=>{let k={up:'w',down:'s',left:'a',right:'d'}[b.dataset.dir];b.onpointerdown=e=>{e.preventDefault();keys[k]=true;b.setPointerCapture(e.pointerId)};['pointerup','pointercancel','lostpointercapture'].forEach(t=>b.addEventListener(t,()=>keys[k]=false))});
  function say(t){let el=$('cg-toast');el.textContent=t;el.classList.add('show');clearTimeout(toast);toast=setTimeout(()=>el.classList.remove('show'),2400)}
- function carToggle(){player.car=!player.car;$('cg-vehicle').textContent=player.car?'Luxury SUV':'On foot';say(player.car?'Luxury SUV ready. Drive around the estate!':'Back on foot.')}
- function activity(a){if(a==='car'){carToggle();return}player.car=false;$('cg-vehicle').textContent='On foot';let p={lodge:[0,-1,'Luxury lodge'],skate:[22,5,'Ice rink'],ski:[-28,38,'Ski mountain'],village:[43,-18,'Christmas village']}[a];if(p){[player.x,player.z]=p;player.speed=a==='ski'?15:7;say('Welcome to the '+p[2]+'. Explore!')}}
+ function carToggle(){player.car=!player.car;player.mode=player.car?'car':'walk';$('cg-vehicle').textContent=player.car?'Luxury SUV':'On foot';say(player.car?'Luxury SUV ready. Drive around the estate!':'Back on foot.')}
+ function activity(a){if(a==='car'){carToggle();return}player.car=false;player.mode=a;$('cg-vehicle').textContent='On foot';let p={lodge:[0,-1,'Luxury lodge'],interior:[58,42,'mansion interior'],skate:[22,5,'ice rink'],ski:[-28,38,'ski mountain'],village:[43,-18,'Christmas village'],sled:[-40,52,'sled run']}[a];if(p){[player.x,player.z]=p;player.speed=({skate:10,ski:15,sled:20})[a]||7;say('Welcome to the '+p[2]+'. Explore!')}}
  root.querySelectorAll('[data-activity]').forEach(b=>b.onclick=()=>activity(b.dataset.activity));$('cg-exit').onclick=()=>location.hash='#home';$('cg-fallback-exit').onclick=()=>location.hash='#home';
  const resize=()=>{let d=Math.min(devicePixelRatio||1,1.6);canvas.width=Math.max(1,canvas.clientWidth*d);canvas.height=Math.max(1,canvas.clientHeight*d);gl.viewport(0,0,canvas.width,canvas.height)};new ResizeObserver(resize).observe(canvas);resize();
  const ident=()=>[1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1];
@@ -12654,9 +12666,9 @@ show()
  function look(e,c){let sub=(a,b)=>a.map((v,i)=>v-b[i]),norm=a=>{let l=Math.hypot(...a)||1;return a.map(v=>v/l)},cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],z=norm(sub(e,c)),x=norm(cross([0,1,0],z)),y=cross(z,x);return [x[0],y[0],z[0],0,x[1],y[1],z[1],0,x[2],y[2],z[2],0,-x.reduce((s,v,i)=>s+v*e[i],0),-y.reduce((s,v,i)=>s+v*e[i],0),-z.reduce((s,v,i)=>s+v*e[i],0),1]}
  function draw(o){let m=meshes[o.k],M=ident();M[0]=o.sx;M[5]=o.sy;M[10]=o.sz;M[12]=o.x;M[13]=o.y;M[14]=o.z;gl.bindBuffer(gl.ARRAY_BUFFER,m.a);gl.enableVertexAttribArray(L.p);gl.vertexAttribPointer(L.p,3,gl.FLOAT,false,0,0);gl.bindBuffer(gl.ARRAY_BUFFER,m.b);gl.enableVertexAttribArray(L.n);gl.vertexAttribPointer(L.n,3,gl.FLOAT,false,0,0);gl.uniformMatrix4fv(L.m,false,new Float32Array(M));gl.uniform3fv(L.c,o.c);gl.drawArrays(gl.TRIANGLES,0,m.count)}
  function frame(now){if(!active)return;let dt=Math.min(.04,(now-last)/1000||.016);last=now;let f=(keys.w||keys.arrowup?1:0)-(keys.s||keys.arrowdown?1:0),s=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0);if(f||s){let ang=Math.atan2(s,f),v=player.car?18:player.speed;player.x+=Math.sin(ang)*v*dt;player.z+=Math.cos(ang)*v*dt}player.x=Math.max(-65,Math.min(65,player.x));player.z=Math.max(-58,Math.min(62,player.z));if(player.jump>0)player.jump=Math.max(0,player.jump-dt);
- let count=0;for(let g of gifts){if(!g.found&&Math.hypot(player.x-g.x,player.z-g.z)<1.7){g.found=true;count++;say('✨ Present collected!')}}let total=gifts.filter(g=>g.found).length;$('cg-gifts').textContent=total+' / 12';let loc=Math.hypot(player.x,player.z-8)<15?'Luxury Lodge':Math.hypot(player.x-22,player.z-5)<16?'Ice Rink':player.x<-15&&player.z>15?'Ski Mountain':player.x>25&&player.z<-10?'Christmas Village':'Winter Estate';$('cg-location').textContent=loc;
+ let count=0;for(let g of gifts){if(!g.found&&Math.hypot(player.x-g.x,player.z-g.z)<1.7){g.found=true;count++;say('✨ Present collected!')}}let total=gifts.filter(g=>g.found).length;$('cg-gifts').textContent=total+' / 12';let loc=Math.hypot(player.x-58,player.z-42)<13?'Mansion Interior':Math.hypot(player.x,player.z-8)<15?'Luxury Lodge':Math.hypot(player.x-22,player.z-5)<16?'Ice Rink':player.x<-15&&player.z>15?'Ski Mountain':player.x>25&&player.z<-10?'Christmas Village':'Winter Estate';$('cg-location').textContent=loc;
  let j=player.jump>0?Math.sin(player.jump/.5*Math.PI)*1.1:0,cam=[player.x,5.5,player.z-10],target=[player.x,1.1+j,player.z+3.5],vp=mul(persp(Math.PI/3,canvas.width/canvas.height,.1,190),look(cam,target));gl.clearColor(.57,.76,.87,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.uniformMatrix4fv(L.vp,false,new Float32Array(vp));gl.uniform3fv(L.f,[.68,.82,.89]);O.forEach(draw);
- let cx=player.car?player.x:7,cz=player.car?player.z:-7;draw({k:'box',x:cx,y:.8,z:cz,sx:2.15,sy:.62,sz:3.4,c:C.black});draw({k:'box',x:cx,y:1.5,z:cz-.3,sx:1.7,sy:.55,sz:1.8,c:C.blue});for(let x of [cx-1.5,cx+1.5])for(let z of [cz-2,cz+2])draw({k:'sphere',x,y:.5,z,sx:.5,sy:.5,sz:.3,c:C.black});if(!player.car){draw({k:'sphere',x:player.x,y:1.15+j,z:player.z,sx:.42,sy:.7,sz:.34,c:C.red});draw({k:'sphere',x:player.x,y:2+j,z:player.z,sx:.3,sy:.3,sz:.3,c:C.cream})}
+ let cx=player.car?player.x:7,cz=player.car?player.z:-7;draw({k:'box',x:cx,y:.8,z:cz,sx:2.15,sy:.62,sz:3.4,c:C.black});draw({k:'box',x:cx,y:1.5,z:cz-.3,sx:1.7,sy:.55,sz:1.8,c:C.blue});for(let x of [cx-1.5,cx+1.5])for(let z of [cz-2,cz+2])draw({k:'sphere',x,y:.5,z,sx:.5,sy:.5,sz:.3,c:C.black});if(!player.car){let suit=player.mode==='skate'?C.blue:player.mode==='ski'?C.red:C.cream;draw({k:'sphere',x:player.x,y:1.15+j,z:player.z,sx:.42,sy:.7,sz:.34,c:suit});draw({k:'sphere',x:player.x,y:2+j,z:player.z,sx:.3,sy:.3,sz:.3,c:C.cream});if(player.mode==='ski'){for(let x of [player.x-.3,player.x+.3])draw({k:'box',x,y:.38+j,z:player.z,sx:.07,sy:.06,sz:1.35,c:C.black})}if(player.mode==='skate'){for(let x of [player.x-.22,player.x+.22])draw({k:'box',x,y:.43+j,z:player.z,sx:.14,sy:.12,sz:.55,c:C.gold})}if(player.mode==='sled')draw({k:'box',x:player.x,y:.25+j,z:player.z,sx:.7,sy:.12,sz:1.05,c:C.red})}
  raf=requestAnimationFrame(frame)}
  function start(){if(active)return;active=true;last=performance.now();say('Welcome to your winter estate! Explore, ski, skate and find 12 hidden gifts.');raf=requestAnimationFrame(frame)}
  function stop(){active=false;cancelAnimationFrame(raf);Object.keys(keys).forEach(k=>keys[k]=false)}
