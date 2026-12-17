@@ -275,7 +275,7 @@ main>#star-putt:target{position:fixed;inset:0;height:100dvh;z-index:1000;padding
 </style></head><body>
 <header><div class="wrap nav"><a class="brand" href="#home"><svg class="mark" aria-hidden="true" viewBox="0 0 150 100" fill="#ff2525"><path transform="translate(0)" d="M0 16Q17 11 28 0Q41 11 60 15L57 21V43L44 53L57 82L65 89Q51 92 44 100L27 58H23V84L30 90Q17 94 11 100L0 90L5 83V54L1 50L5 45V22ZM23 17V44L39 38V24Z"/>
 <path transform="translate(70)" d="M0 14L17 0L39 38L61 0L78 14L73 21V82L79 89L64 100L50 89L56 82V37L39 68L22 37V82L28 89L13 100L0 89L5 82V21Z"/>
-</svg>Ransom McCauley</a><nav aria-label="Main navigation"><a href="#home">Home</a><a href="#about">About</a><a href="#projects">Projects</a><a href="#secret-santa">Games</a><a href="#videos">Videos</a><a href="#channels">Socials</a><a href="#contact">Contact</a></nav>
+</svg>Ransom McCauley</a><nav aria-label="Main navigation"><a href="#home">Home</a><a href="#about">About</a><a href="#projects">Projects</a><a href="#christmas-game">Christmas Game</a><a href="#secret-santa">Secret Santa</a><a href="#videos">Videos</a><a href="#channels">Socials</a><a href="#contact">Contact</a></nav>
 <div id="account-bar" aria-live="polite" hidden>
   <button id="account-login" class="btn secondary" aria-haspopup="dialog">Log in</button>
   <button id="account-signup" class="btn" aria-haspopup="dialog">Sign up</button>
@@ -456,6 +456,76 @@ body:has(#secret-santa:target) nav a[href="#secret-santa"]{background:var(--soft
     <p class="ss-status" id="ss-status" role="status" aria-live="polite"></p>
     <div class="ss-rules"><span>🎁 Choose a surprise</span><span>🤫 Gifts stay secret</span><span>🔎 Guess the giver and gift</span><span>🏆 2 points per perfect guess</span></div>
   </div>
+</section>
+<style id="christmas-game-styles">
+body:has(#christmas-game:target){overflow:hidden}
+body:has(#christmas-game:target)>header,body:has(#christmas-game:target)>footer{display:none}
+main>#christmas-game:target{position:fixed;inset:0;z-index:1200;height:100dvh;width:100vw;max-width:none;margin:0;padding:0;overflow:hidden;background:#091522;color:#fff}
+#christmas-game{--cg-gold:#f6d58a;--cg-glass:#102235d9;font-family:Inter,system-ui,sans-serif}
+#christmas-game *{box-sizing:border-box}
+#christmas-game .cg-world{position:absolute;inset:0;width:100%;height:100%;display:block;background:linear-gradient(#8ab8d4,#e7f3f5 65%,#dcebf0)}
+#christmas-game .cg-snow{position:absolute;inset:0;pointer-events:none;opacity:.42;background-image:radial-gradient(2px 2px at 20px 30px,#fff 99%,transparent),radial-gradient(1px 1px at 80px 120px,#fff 99%,transparent),radial-gradient(2px 2px at 160px 70px,#fff 99%,transparent),radial-gradient(1px 1px at 220px 180px,#fff 99%,transparent);background-size:260px 220px;animation:cg-fall 16s linear infinite}
+@keyframes cg-fall{to{background-position:0 440px}}
+#christmas-game .cg-top{position:absolute;top:max(14px,env(safe-area-inset-top));left:18px;right:18px;display:flex;justify-content:space-between;align-items:flex-start;gap:12px;pointer-events:none}
+#christmas-game .cg-brand,#christmas-game .cg-stats,#christmas-game .cg-actions,#christmas-game .cg-help{background:var(--cg-glass);border:1px solid #d8eaff38;backdrop-filter:blur(16px);box-shadow:0 12px 34px #06152250;border-radius:16px}
+#christmas-game .cg-brand{padding:12px 17px;pointer-events:auto}
+#christmas-game .cg-brand strong{display:block;font-size:17px;letter-spacing:.1em;color:var(--cg-gold)}
+#christmas-game .cg-brand span{font-size:11px;color:#d8e4ed;letter-spacing:.12em;text-transform:uppercase}
+#christmas-game .cg-stats{display:flex;gap:18px;padding:12px 16px}
+#christmas-game .cg-stat{display:grid;gap:1px;min-width:64px}
+#christmas-game .cg-stat small{font-size:9px;letter-spacing:.13em;color:#b7cbd8}
+#christmas-game .cg-stat b{font-size:17px;color:#fff}
+#christmas-game .cg-close{pointer-events:auto;border:1px solid #ffffff44;background:#12273b;color:#fff;border-radius:12px;padding:11px 14px;font-weight:750;cursor:pointer}
+#christmas-game .cg-bottom{position:absolute;left:18px;right:18px;bottom:max(16px,env(safe-area-inset-bottom));display:flex;align-items:flex-end;justify-content:space-between;gap:14px;pointer-events:none}
+#christmas-game .cg-actions{pointer-events:auto;display:flex;gap:8px;padding:9px;flex-wrap:wrap}
+#christmas-game .cg-action{border:1px solid #ffffff25;background:linear-gradient(145deg,#28465c,#142a3d);color:#f7fbff;padding:11px 14px;border-radius:11px;font-weight:750;cursor:pointer;min-height:44px}
+#christmas-game .cg-action:hover,#christmas-game .cg-action[aria-pressed=true]{border-color:var(--cg-gold);background:linear-gradient(145deg,#725b37,#293a4a)}
+#christmas-game .cg-help{pointer-events:auto;max-width:340px;padding:12px 15px;color:#e0ebf2;font-size:12px;line-height:1.5}
+#christmas-game .cg-help b{color:var(--cg-gold)}
+#christmas-game .cg-toast{position:absolute;left:50%;top:23%;transform:translate(-50%,-10px);background:#102235eF;border:1px solid #f6d58a88;border-radius:14px;padding:12px 20px;color:#fff;font-weight:800;opacity:0;transition:.25s;pointer-events:none;text-align:center;max-width:min(90vw,460px)}
+#christmas-game .cg-toast.show{opacity:1;transform:translate(-50%,0)}
+#christmas-game .cg-mobile{display:none;position:absolute;right:20px;bottom:110px;grid-template-columns:repeat(3,48px);grid-template-rows:repeat(2,48px);gap:5px;pointer-events:auto}
+#christmas-game .cg-mobile button{border:1px solid #fff5;background:#102235b8;color:white;border-radius:12px;font-size:19px;touch-action:none}
+#christmas-game .cg-mobile [data-dir=up]{grid-column:2}
+#christmas-game .cg-mobile [data-dir=left]{grid-column:1;grid-row:2}
+#christmas-game .cg-mobile [data-dir=down]{grid-column:2;grid-row:2}
+#christmas-game .cg-mobile [data-dir=right]{grid-column:3;grid-row:2}
+#christmas-game .cg-back{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:#091522d9;border:1px solid #fff4;border-radius:18px;padding:22px;color:#fff;text-align:center;max-width:400px}
+#christmas-game .cg-back h2{margin:0 0 8px;color:var(--cg-gold)}
+#christmas-game .cg-back button{background:#f3d18b;color:#1b2730;border:0;border-radius:10px;padding:11px 18px;font-weight:850;cursor:pointer}
+@media(max-width:760px){#christmas-game .cg-top{left:9px;right:9px;top:9px}#christmas-game .cg-brand{padding:8px 10px}#christmas-game .cg-brand strong{font-size:13px}#christmas-game .cg-brand span{font-size:8px}#christmas-game .cg-stats{gap:8px;padding:8px 9px}#christmas-game .cg-stat{min-width:42px}#christmas-game .cg-stat b{font-size:14px}#christmas-game .cg-stat small{font-size:8px}#christmas-game .cg-close{padding:8px 9px;font-size:11px}#christmas-game .cg-bottom{left:9px;right:9px;bottom:9px;align-items:flex-end}#christmas-game .cg-actions{max-width:calc(100vw - 20px);gap:5px;padding:6px}#christmas-game .cg-action{padding:9px 10px;font-size:11px;min-height:39px}#christmas-game .cg-help{display:none}#christmas-game .cg-mobile{display:grid;right:12px;bottom:100px}}
+@media(prefers-reduced-motion:reduce){#christmas-game .cg-snow{animation:none}}
+</style>
+<section class="page" id="christmas-game" aria-label="Christmas Game 3D winter world">
+  <canvas class="cg-world" id="cg-canvas" aria-label="Interactive 3D Christmas world"></canvas>
+  <div class="cg-snow" aria-hidden="true"></div>
+  <div class="cg-top">
+    <div class="cg-brand"><strong>CHRISTMAS GAME</strong><span>Winter wonderland · Open world</span></div>
+    <div class="cg-stats">
+      <div class="cg-stat"><small>GIFTS FOUND</small><b id="cg-gifts">0 / 12</b></div>
+      <div class="cg-stat"><small>LOCATION</small><b id="cg-location">Mansion</b></div>
+      <div class="cg-stat"><small>VEHICLE</small><b id="cg-vehicle">On foot</b></div>
+    </div>
+    <button class="cg-close" id="cg-exit" type="button">✕ Exit</button>
+  </div>
+  <div class="cg-toast" id="cg-toast" role="status" aria-live="polite">Welcome to your winter estate!</div>
+  <div class="cg-bottom">
+    <div class="cg-actions" role="group" aria-label="World activities">
+      <button class="cg-action" data-activity="lodge" type="button">🏰 Luxury Lodge</button>
+      <button class="cg-action" data-activity="skate" type="button">⛸️ Ice Skate</button>
+      <button class="cg-action" data-activity="ski" type="button">🎿 Ski Mountain</button>
+      <button class="cg-action" data-activity="car" type="button">🚘 Drive Car</button>
+      <button class="cg-action" data-activity="village" type="button">🏘️ Village</button>
+    </div>
+    <div class="cg-help"><b>EXPLORE THE ESTATE</b><br>WASD / arrow keys to move · E to enter or exit your car · Space to hop · Find glowing presents around the property. On mobile, use the direction pad.</div>
+  </div>
+  <div class="cg-mobile" aria-label="Touch movement controls">
+    <button data-dir="up" type="button" aria-label="Move forward">▲</button>
+    <button data-dir="left" type="button" aria-label="Move left">◀</button>
+    <button data-dir="down" type="button" aria-label="Move backward">▼</button>
+    <button data-dir="right" type="button" aria-label="Move right">▶</button>
+  </div>
+  <div class="cg-back" id="cg-fallback" hidden><h2>3D world unavailable</h2><p>This browser couldn't start WebGL. Try enabling hardware acceleration to explore the Christmas estate.</p><button id="cg-fallback-exit" type="button">Back to RansomMcCauley.com</button></div>
 </section><section class="page" id="contact">
   <div class="contact-layout">
     <div class="page-head">
@@ -6597,7 +6667,7 @@ navigate()
 <path transform="translate(478)" d="M0 13L14 0L29 13L24 19L34 41L44 19L39 13L54 0L68 13L62 18L43 57V82L50 89L34 100L18 89L25 82V57L6 18Z"/>
 </g></g></g></defs>
 <g stroke-linejoin="round"><use href="#ransom-type" stroke="#ed1018" stroke-width="11"/><use href="#ransom-type" stroke="black" stroke-width="9"/></g>
-<use href="#ransom-type" fill="url(#red-ink)"/></svg></h1><p class="lead">I make games, explore new ideas, and build fun digital experiences. This is where you can find my projects, watch gameplay, and see what I'm working on.</p><div class="actions"><a class="btn" href="#secret-santa">🎅 Play Secret Santa</a><a class="btn secondary" href="#projects">View my projects →</a><a class="btn secondary" href="https://chopswag.com/" rel="noopener" target="_blank">Play Chop Swag<svg width="13" height="13" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 13L13 3M4 3H13V12" fill="none" stroke="currentColor" stroke-width="2"/></svg></a><a class="btn secondary" href="#song-studio"><svg viewBox="0 0 24 24" aria-hidden="true" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 17V5l13-3v14M8 17a3.5 2.8 0 1 1-7 0 3.5 2.8 0 1 1 7 0M21 15a3.5 2.8 0 1 1-7 0 3.5 2.8 0 1 1 7 0M8 9l13-3"/></svg>Make a song</a><label class="btn secondary" for="cat-open" id="cat-home-start" role="button" tabindex="0">🐱 Chat with Cat</label></div></div><div aria-hidden="true" class="hero-art"><svg viewBox="0 0 500 460" aria-hidden="true">
+<use href="#ransom-type" fill="url(#red-ink)"/></svg></h1><p class="lead">I make games, explore new ideas, and build fun digital experiences. This is where you can find my projects, watch gameplay, and see what I'm working on.</p><div class="actions"><a class="btn" href="#christmas-game">🎄 Play Christmas Game</a><a class="btn secondary" href="#secret-santa">🎅 Play Secret Santa</a><a class="btn secondary" href="#projects">View my projects →</a><a class="btn secondary" href="https://chopswag.com/" rel="noopener" target="_blank">Play Chop Swag<svg width="13" height="13" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 13L13 3M4 3H13V12" fill="none" stroke="currentColor" stroke-width="2"/></svg></a><a class="btn secondary" href="#song-studio"><svg viewBox="0 0 24 24" aria-hidden="true" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 17V5l13-3v14M8 17a3.5 2.8 0 1 1-7 0 3.5 2.8 0 1 1 7 0M21 15a3.5 2.8 0 1 1-7 0 3.5 2.8 0 1 1 7 0M8 9l13-3"/></svg>Make a song</a><label class="btn secondary" for="cat-open" id="cat-home-start" role="button" tabindex="0">🐱 Chat with Cat</label></div></div><div aria-hidden="true" class="hero-art"><svg viewBox="0 0 500 460" aria-hidden="true">
 <defs>
 <linearGradient id="shell" x2=".4" y2="1"><stop stop-color="#656568"/><stop offset=".34" stop-color="#262629"/><stop offset=".76" stop-color="#111113"/><stop offset="1" stop-color="#343438"/></linearGradient>
 <linearGradient id="rim" x2="0" y2="1"><stop stop-color="#fff"/><stop offset=".4" stop-color="#777"/><stop offset="1" stop-color="#f32"/></linearGradient>
