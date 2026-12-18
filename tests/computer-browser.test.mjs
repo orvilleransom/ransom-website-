@@ -212,3 +212,155 @@ test('Both browser and server use the same scoreboard matching and validation',(
   const api=readFileSync(new URL('../server/research.mjs',import.meta.url),'utf8');
   assert.equal(main.match(pattern)[0],api.match(pattern)[0]);
 });
+
+function checkFrame(frame,url) {
+  assert.ok(frame,'Expected an embedded website at '+url);
+  assert.equal(frame.src,url);
+  assert.ok(frame.hasAttribute('sandbox'));
+  assert.equal(frame.referrerPolicy,'no-referrer');
+  const flags=frame.getAttribute('sandbox').toLowerCase().split(/\s+/);
+  assert.ok(!flags.some(flag=>/^allow-(forms|popups|top-navigation)/.test(flag)));
+  return flags;
+}
+
+test('The full and short Chop Swag addresses load the interactive arcade in place',t=>{
+  const {$,go,calls}=browser(t);
+  $('brControl').click();
+  for(const input of ['https://chopswag.com/','chopswag.com']){
+    go(input);
+    const frame=$('brPage').querySelector('iframe');
+    assert.ok(checkFrame(frame,'https://chopswag.com/').includes('allow-scripts'));
+    assert.equal(frame.inert,false);
+    $('brHome').click();
+  }
+  assert.equal(calls.length,0);
+});
+
+test('Drip Cat opens the arcade by name and hands off the same page in both directions',t=>{
+  const {$,ask,calls}=browser(t);
+  ask('open chop swag');
+  const frame=$('brPage').querySelector('iframe');
+  checkFrame(frame,'https://chopswag.com/');
+  assert.ok(frame.inert);
+  for(const inert of [false,true]){
+    $('brControl').click();
+    assert.equal($('brPage').querySelector('iframe'),frame);
+    assert.equal(frame.inert,inert);
+  }
+  assert.equal(calls.length,0);
+});
+
+test('The arcade shortcut and a chat command can open a site and a specific game',async t=>{
+  const {$,calls}=browser(t);
+  $('brChop').click();
+  checkFrame($('brPage').querySelector('iframe'),'https://chopswag.com/');
+  $('brChat').click();
+  $('cat-input').value='Open Daredevil Race';
+  $('cat-send').click();
+  await tick();
+  assert.equal($('dcBrowser').hidden,false);
+  checkFrame($('brPage').querySelector('iframe'),'https://chopswag.com/daredevil-races/index.html');
+  assert.equal(calls.length,0);
+});
+
+test('Public website paths are preserved and frame restrictions have a direct fallback',t=>{
+  const {$,go,calls}=browser(t);
+  $('brControl').click();
+  for(const url of ['https://example.com/learn','https://www.nasa.gov/']){
+    go(url);
+    const frame=$('brPage').querySelector('iframe');
+    if(url.includes('nasa.gov'))assert.equal(frame,null);
+    if(frame){
+      assert.ok(!checkFrame(frame,url).includes('allow-same-origin'));
+    }else{
+      const link=Array.from($('dcBrowser').querySelectorAll('a[href]')).find(a=>a.href===url);
+      assert.ok(link,'Expected a direct link for '+url);
+      assert.equal(link.target,'_blank');
+      assert.ok(link.relList.contains('noreferrer'));
+    }
+  }
+  assert.equal(calls.length,0);
+});
+
+test('Private addresses, credentials and executable URLs are never opened or searched',async t=>{
+  const {$,go,calls,w}=browser(t);
+  $('brControl').click();
+  for(const input of ['https://printer.local/','https://books.test/','https://192.168.1.20/',
+    'https://[::1]/','https://intranet/','https://user:demo@example.com/',
+    'https://example.com/login?code=demo','javascript:window.invalidNavigation=true']){
+    go(input);
+    await tick();
+    assert.equal(calls.length,0,input);
+    assert.equal($('brPage').querySelector('iframe, a[href]'),null,input);
+  }
+  assert.equal(w.invalidNavigation,undefined);
+});
+
+test('The website menu filters real games and keeps the selected game through expand and restore',t=>{
+  const {$,w,calls,tabs}=browser(t,undefined,'#computer/websites');
+  const filter=$('brFilter'), bar=()=>$('brPage').querySelector('.brBar');
+  const links=$('brPage').querySelectorAll('.brList a');
+  assert.ok(Array.from(links).some(a=>a.href==='https://www.youtube.com/'&&a.target==='_blank'));
+  filter.value='sneak';
+  filter.dispatchEvent(new w.Event('input'));
+  const games=$('brPage').querySelectorAll('.brList button');
+  assert.equal(games.length,1);
+  games[0].click();
+  const frame=$('brPage').querySelector('iframe');
+  const flags=checkFrame(frame,'https://chopswag.com/sneak-attack/index.html');
+  assert.ok(flags.includes('allow-same-origin'));
+  assert.ok(frame.hasAttribute('credentialless'));
+  assert.equal(frame.inert,false);
+  tabs()[0].click();
+  bar().querySelector('[aria-pressed=false]').click();
+  assert.ok($('dcBrowser').classList.contains('brExpanded'));
+  bar().querySelector('[aria-pressed=true]').click();
+  assert.equal($('brPage').querySelector('iframe'),frame);
+  $('brBack').click();
+  assert.equal($('brFilter').value,'sneak');
+  assert.equal(calls.length,0);
+});
+
+test('Arcade deep link and spoken game requests navigate directly without a search provider',t=>{
+  const {$,ask,calls}=browser(t,undefined,'#computer/chopswag');
+  const frame=()=>$('brPage').querySelector('iframe');
+  checkFrame(frame(),'https://chopswag.com/');
+  assert.equal(frame().inert,false);
+  $('brControl').click();
+  for(const [request,path] of [['Open Chop Swag dot com',''],['Open the website chopswag.com',''],
+    ['Play Sneak Attack on Chop Swag','sneak-attack/index.html'],['Open The Goos','goo-grab/index.html']]){
+    ask(request);
+    checkFrame(frame(),'https://chopswag.com/'+path);
+    assert.equal(frame().inert,true);
+  }
+  assert.equal(calls.length,0);
+});
+
+test('Other public sites never inherit the arcade storage permission or send a chat to a provider',t=>{
+  const {$,go,calls}=browser(t);
+  $('brControl').click();
+  for(const host of ['chopswag.com.example.org','play.chopswag.com','example.com']){
+    const url='https://'+host+'/public?id=1#level';
+    go(url);
+    assert.deepEqual(checkFrame($('brPage').querySelector('iframe'),url),['allow-scripts']);
+  }
+  assert.equal(calls.length,0);
+});
+
+test('Direct web form opens the requested address, and an external-only site has a one-click fallback',t=>{
+  const {$,calls,w}=browser(t);
+  $('brClose').click();
+  $('deskQuery').value='https://chopswag.com/';
+  $('deskGo').click();
+  checkFrame($('brPage').querySelector('iframe'),'https://chopswag.com/');
+  const opened=[];
+  Object.defineProperty(w.navigator,'userActivation',{value:{isActive:true}});
+  w.open=(...args)=>opened.push(args);
+  $('brControl').click();
+  $('brAddress').value='Open YouTube';
+  $('brGo').click();
+  assert.equal($('brPage').querySelector('iframe'),null);
+  assert.deepEqual(opened,[['https://www.youtube.com/','_blank','noopener,noreferrer']]);
+  assert.equal($('brPage').querySelector('a').href,'https://www.youtube.com/');
+  assert.equal(calls.length,0);
+});

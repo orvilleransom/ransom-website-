@@ -6701,7 +6701,7 @@ navigate()
   <button type="button" id="brBack" aria-label="Back" title="Back"><svg width="21" height="21" viewBox="0 0 24 24"><path d="M20 12H4m7-7-7 7 7 7"/></svg></button>
   <button type="button" id="brForward" aria-label="Forward" title="Forward"><svg width="21" height="21" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></button>
   <button type="button" id="brReload" aria-label="Reload" title="Reload"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M20 10A8.2 8.2 0 1 0 19.5 16M20 4v6h-6"/></svg></button>
-  <div><input id="brAddress" type="text" autocapitalize="off" autocomplete="off" spellcheck="false" enterkeyhint="go" placeholder="Search or enter a site" aria-label="Search or enter a supported website" maxlength="600" required readonly>
+  <div><input id="brAddress" type="text" autocapitalize="off" autocomplete="off" spellcheck="false" enterkeyhint="go" placeholder="Search or enter a site" aria-label="Search or enter a website" maxlength="600" required readonly>
    <button type="submit" id="brGo" title="Go" aria-label="Go"><span data-icon="search"></span></button>
   </div>
   <button type="button" id="brHome" aria-label="Home" title="Home"><svg width="21" height="21" viewBox="0 0 24 24"><path d="M3 10 12 3l9 7v10h-6v-7H9v7H3Z"/></svg></button>
@@ -6728,8 +6728,10 @@ navigate()
     <div class="brTime"><time id="brTime"></time><span id="brPeriod"></span></div>
     <div id="brDate"></div>
     <div id="brQuick">
-     <button type="button" id="brScores">Recent NFL games</button>
-     <button type="button" id="brMars">Open Mars wiki</button>
+     <button type="button" id="brChop"><span aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22"><path d="M8 6h8c3 0 4 2 5 6l1 5c0 3-3 3-5 1l-2-2H9l-2 2c-2 2-5 2-5-1l1-5c1-4 2-6 5-6Z"/><path d="M6 11h4m-2-2v4m7-1h.1m2.4-2h.1"/></svg></span>Chop Swag</button>
+     <button type="button" id="brSites"><span aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22"><circle cx="12" cy="12" r="10"/><ellipse cx="12" cy="12" rx="4.5" ry="10"/><path d="M2 12h20"/></svg></span>Websites</button>
+     <button type="button" id="brScores" aria-label="Recent NFL games"><span aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22"><g transform="rotate(-45 12 12)"><path d="M2 12c4-9 16-9 20 0-4 9-16 9-20 0Z"/><path d="M8 12h8m-6-2v4m4-4v4"/></g></svg></span>NFL scores</button>
+     <button type="button" id="brMars" aria-label="Open Mars wiki"><span aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22"><circle cx="12" cy="12" r="8"/><path d="M5 12C-6 21 8 17 13 15S27 5 19 7M9 9h1"/></svg></span>Mars wiki</button>
     </div>
    </div>
    <div id="brPage" hidden></div>
@@ -6737,7 +6739,7 @@ navigate()
   <div id="brFooter">
    <div id="brStatus" role="status" aria-live="polite"></div>
    <form id="brAsk" role="search">
-    <input id="brTask" aria-label="Ask Drip Cat to search the web" autocomplete="off" type="search" maxlength="240" placeholder="Ask Drip Cat to search…" enterkeyhint="search" required>
+    <input id="brTask" aria-label="Ask Drip Cat to search the web" autocomplete="off" type="search" maxlength="240" placeholder="Open a site or search…" enterkeyhint="search" required>
     <button type="submit" id="brSend">Search</button>
    </form>
    <button type="button" id="brControl">Take control</button>
@@ -7304,9 +7306,6 @@ body:has(#cat-open:checked){overflow:hidden}
 #dcBrowser .brTime{font:500 clamp(59px,9.6dvh,86px)/1.1 system-ui;letter-spacing:-.066em;color:#435c1c}
 #brPeriod{font-size:19px;letter-spacing:0;margin-left:10px}
 #brDate{letter-spacing:.14em;font:550 15px/1.45 system-ui;text-transform:uppercase;margin-top:4px;color:#617739}
-#brQuick{display:flex;justify-content:center;flex-wrap:wrap;gap:8px;margin-top:clamp(16px,4dvh,40px)}
-#dcBrowser #brQuick button{background:#fffdf9d9;border:1px solid #c6d6a7;color:#344d1d;font-size:14px;padding:0 14px}
-#dcBrowser #brQuick button:hover{background:white;border-color:#92a777}
 #brFooter{display:flex;flex-direction:column;flex:none;align-items:stretch;width:min(640px,100%);margin:0 auto;padding:10px clamp(14px,5vw,34px) max(18px,env(safe-area-inset-bottom));gap:10px}
 #dcBrowser #brAsk{display:flex;align-items:center;background:white;border-radius:29px;padding:4px;border:1px solid #c2cbb2;margin:0}
 #brAsk:focus-within{box-shadow:0 0 0 2px #4282d1}
@@ -7327,7 +7326,7 @@ body:has(#cat-open:checked){overflow:hidden}
 #dcBrowser #brPage :is(.brButton,button:not(.brCard)):hover{background:#d5e5bc}
 #dcBrowser #brPage .brButton{background:#405e22;color:white}
 #dcBrowser #brPage .brButton:hover{background:#273e14}
-#dcBrowser #brPage iframe{width:100%;border:1px solid var(--edge);height:65dvh;margin-top:15px;border-radius:10px;background:white}
+
 #brWorking{text-align:center}
 #brWorking .dc-head{animation:dc-think 1s infinite}
 #brWorking .dc-keys{animation:dc-typing .2s infinite alternate}
@@ -7348,8 +7347,6 @@ body:has(#cat-open:checked){overflow:hidden}
  #cat-widget #brCat .drip-cat{width:112px}
  #brSpeech{font-size:14px;padding:10px 13px}
  #dcBrowser .brTime{font-size:52px}
- #brQuick{margin-top:10px}
- #dcBrowser #brQuick button{font-size:13px;padding:0 9px}
  #brFooter{padding-bottom:9px;gap:6px}
  #dcBrowser #brControl{min-height:47px}
 }
@@ -7363,10 +7360,39 @@ body:has(#cat-open:checked){overflow:hidden}
 #dcBrowser[tabindex="-1"]:focus{outline:none}
 #dcBrowser #brPage .brTeam{display:flex;align-items:center;justify-content:space-between;width:100%;gap:8px;text-align:start}
 #brPage .brTeam b{font-size:17px;line-height:1.2;color:#213b18;font-variant-numeric:tabular-nums}
-#dcBrowser #brPage.brSiteView{width:100%;margin:0;padding:6px 10px 0;border:0;border-radius:0;box-shadow:none}
-#dcBrowser #brPage.brSiteView small{display:inline-block;margin-right:12px;font-size:13px}
-#dcBrowser #brPage.brSiteView iframe{display:block;height:calc(100dvh - 305px);min-height:300px;border:none;border-radius:0;margin-top:6px}
+#dcBrowser #brPage.brSiteView{display:flex;flex-direction:column;width:100%;height:100%;margin:0;padding:0;border:0;border-radius:0;box-shadow:none}
+#dcBrowser #brPage.brSiteView iframe{display:block;flex:1;width:100%;min-height:0;height:auto;border:none;border-radius:0;margin:0;background:white}
 #dcBrowser .brSiteView iframe[inert]{pointer-events:none}
+#dcBrowser .brBar{display:flex;justify-content:center;align-items:center;gap:8px;flex:none;padding:3px;background:#f0f5fc}
+#dcBrowser #brPage .brBar :is(button:not(.brCard),a.brButton){min-height:38px;background:transparent;color:#324967;font-size:14px;margin:0;padding:5px 12px}
+#dcBrowser #brPage .brBar :is(button:not(.brCard),a.brButton):hover{background:#dce7f6}
+#dcMain #dcBrowser.brExpanded :is(.brHead,.brStrip,#brForm,#brFooter){display:none}
+#dcBrowser.brExpanded .brBar{padding-top:max(3px,env(safe-area-inset-top))}
+#dcBrowser #brFilter{width:100%;margin:0 0 10px;border-radius:12px;border:1px solid #a8b793;background:#fafcf6;min-height:48px;font:400 16px/1 system-ui;padding:0 15px;color:#162119}
+#dcBrowser .brList{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(210px,100%),1fr));gap:6px}
+#dcBrowser .brList h3{grid-column:1/-1;color:#506937;font:650 14px/1.4 system-ui;margin:10px 0 4px;text-transform:none;letter-spacing:0}
+#dcBrowser #brPage .brList :is(button:not(.brCard),a.brButton){display:flex;align-items:center;justify-content:space-between;gap:6px;background:#f1f5e9;color:#1d351d;min-height:48px;border-radius:12px;white-space:normal;text-align:left;padding:8px 14px;font-size:15px;margin:0}
+#dcBrowser #brPage .brList a.brButton{background:#edf3fd;color:#253e60}
+#dcBrowser #brPage .brList :is(button:not(.brCard),a.brButton):hover{background:#dceac7}
+#dcBrowser .brList span{color:inherit;font:500 21px/1 system-ui}
+#dcBrowser #brQuick{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));width:min(412px,100%);gap:6px;margin-top:clamp(10px,2.6dvh,30px)}
+#dcBrowser #brWelcome #brQuick button{padding:6px 0;background:var(--paper);border:0;display:flex;flex-direction:column;gap:7px;letter-spacing:-.01em;font-size:clamp(11px,3.25vw,14px);border-radius:14px}
+#dcBrowser #brWelcome #brQuick button:hover{background:#ffffffb8}
+#brQuick span{display:grid;place-items:center;width:42px;height:42px;background:#3566b0;color:white;border-radius:15px;box-shadow:0 3px 5px #2837171a}
+#brChop span{background:#b32843}
+#brScores span{background:#3f6e47}
+#brMars span{background:#bb4b28}
+@media(max-height:770px){
+ #dcBrowser #brWelcome{padding:6px 10px}
+ #cat-widget #brCat .drip-cat{width:104px}
+ #dcBrowser #brQuick{margin-top:6px}
+ #brQuick span{width:36px;height:36px;border-radius:12px}
+}
+@media(max-height:690px){
+ #brSpeech{display:none}
+}
+#dcBrowser #brPage .brLoading{padding:14px;text-align:center}
+#dcBrowser .brOut::after{content:"";display:inline-block;width:9px;height:9px;margin-left:6px;background:linear-gradient(135deg,transparent 43%,currentColor 44% 56%,transparent 57%);border-top:2px solid;border-right:2px solid}
 #brTime,#brPeriod,#brDate,#brStatus{background:var(--paper);box-shadow:0 0 12px 6px var(--paper)}
 #brTime{display:inline-block}
 #brStatus:empty{box-shadow:none}
@@ -7376,8 +7402,6 @@ body:has(#cat-open:checked){overflow:hidden}
  #cat-widget #brCat .drip-cat{width:93px}
  #dcBrowser .brTime{font-size:41px}
  #brDate{font-size:13px;margin-top:1px}
- #brQuick{margin-top:8px}
- #dcBrowser #brQuick button{font-size:13px;padding:0 9px}
 }
 
 #dcMain #dcDesk #deskBrowse{display:flex;width:100%;min-height:48px;margin-bottom:20px;gap:9px;background:#e9f1ff;color:#1b355c;border-radius:16px;font-size:16px}
@@ -8917,6 +8941,9 @@ async function lookupScores(query,{signal,fetcher=fetch,progress=()=>{},now=Date
     if(!query){deskMessage(webErrors.invalid);return}
     if(deskApp==='Site')return findOnSite(query);
     if(deskApp!=='Web')return;
+    if(br.hidden&&(websiteMenu.test(query)||requestedSite(query))){
+      saveAfterSearch=false;openBrowser();browserSearch(query);return
+    }
     if(!safeQuery(query)){deskMessage(query.length>240?webErrors.invalid:webErrors.blocked);return}
     const alsoSave=saveAfterSearch;saveAfterSearch=false;
     const controller=runningSearch=new AbortController();
@@ -9006,7 +9033,7 @@ async function lookupScores(query,{signal,fetcher=fetch,progress=()=>{},now=Date
   const here=()=>current.pages[current.index];
   const announce=message=>{$('brStatus').textContent=message};
   const hostOf=url=>new URL(url).hostname.replace(/^www\./,'');
-  const labelFor=view=>view.url?hostOf(view.url):view.query||'New tab';
+  const labelFor=view=>view.url?hostOf(view.url):view.kind==='directory'?'Websites':view.query||'New tab';
   function browserTime(){
     const now=new Date();
     $('brTime').textContent=now.toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'}).split(/\s/)[0];
@@ -9073,13 +9100,18 @@ async function lookupScores(query,{signal,fetcher=fetch,progress=()=>{},now=Date
     const strip=$('brTabs');strip.replaceChildren();
     for(const tab of tabs){
       const group=document.createElement('div'), name=labelFor(tab.pages[tab.index]);
-      const jump=dcButton('',()=>{ownBrowser();current=tab;renderBrowser()});
+      const jump=dcButton('',()=>{
+        ownBrowser();
+        if(tab===current&&here().kind==='site')return;
+        current=tab;renderBrowser();
+      });
       const title=document.createElement('span');title.textContent=name;
       jump.append($('deskWeb').firstElementChild.cloneNode(true),title);
       jump.title=name;jump.setAttribute('aria-pressed',String(tab===current));
       const close=dcButton('×',()=>{
         ownBrowser();const i=tabs.indexOf(tab);tabs.splice(i,1);
         if(!tabs.length)tabs.push(blankTab());
+        if(tab!==current&&here().kind==='site'){drawTabs();$('brNew').focus({preventScroll:true});return}
         if(tab===current)current=tabs[Math.min(i,tabs.length-1)];
         renderBrowser();$('brNew').focus({preventScroll:true});
       });
@@ -9101,28 +9133,174 @@ async function lookupScores(query,{signal,fetcher=fetch,progress=()=>{},now=Date
   function brAction(text,action){
     const button=dcButton(text,action);page.append(button);return button
   }
-  // No privileged proxy, HTML injection or account access. The reader displays
-  // vetted excerpts. A visitor may also open a supported site in an isolated frame.
-  function canFrame(url){
-    return ['en.wikipedia.org','www.nps.gov'].includes(new URL(url).hostname);
+  // Only the visitor's own commands can specify new destinations. Search
+  // results still go through the narrower safeURL policy on both ends.
+  const arcade='https://chopswag.com/';
+  const sites=[
+    ['Chop Swag',arcade],['Last Trick','https://lasttrick.com/'],
+    ['Wikipedia','https://en.wikipedia.org/wiki/Main_Page'],['National Parks','https://www.nps.gov/']
+  ];
+  const games=Object.entries({
+    "Animal Adventure":"animal-adventure/index.html",
+    "Animal Kingdom":"animal-kingdom/index.html",
+    "Backgammon":"backgammon/index.html",
+    "Big Family Big House":"big-family-big-house/index.html",
+    "Chop Swag Cards":"cards/",
+    "Chop Swag Game":"chopswag/index.html",
+    "Classic Cards":"classic-cards/index.html",
+    "Cook the Meal":"cook-the-meal/index.html",
+    "Daredevil Races":"daredevil-races/index.html",
+    "Dinosaur Survivor":"dinosaur-survivor/index.html",
+    "Education Pro":"education-pro/index.html",
+    "Elfz Wuz Here!":"elfz/index.html",
+    "Escape the Orphanage":"escape-the-orphanage/index.html",
+    "Gideon's Hide & Seek":"gideons-hide-and-seek/index.html",
+    "Go Build":"go-build/index.html",
+    "Gymnastics OK":"gymnastics/index.html",
+    "Jewelry":"jewelry/index.html",
+    "Mountains":"mountains/index.html",
+    "Park Hopper":"park-hopper/index.html",
+    "Recorder Jam":"recorder-jam/index.html",
+    "Rise of Civilization":"rise-of-civilization/index.html",
+    "SS Shapeshift":"m-n/index.html",
+    "Safe Eater":"star-eater/index.html",
+    "Sneak Attack":"sneak-attack/index.html",
+    "Squishy Trading":"squishy-trading/index.html",
+    "Take Me Out":"take-me-out/index.html",
+    "The Goos":"goo-grab/index.html",
+    "The Walkie-Talkie":"walkie-talkie/index.html",
+    "Twisty":"twisty/index.html",
+    "Yarn Village":"yarn/village-play.html",
+    "Zoo Escape":"zoo-escape/index.html"
+  }).map(([name,path])=>[name,arcade+path]);
+  // These sites restrict frames or need a full browser. Keep their own browser navigation intact.
+  const externalSites=[
+    ['YouTube','https://www.youtube.com/'],['Google','https://www.google.com/'],
+    ['NASA','https://www.nasa.gov/'],['ESPN','https://www.espn.com/'],
+    ['NFL','https://www.nfl.com/'],['Scratch','https://scratch.mit.edu/'],
+    ['Roblox','https://www.roblox.com/'],['LEGO','https://www.lego.com/'],
+    ['PBS Kids','https://pbskids.org/'],['Khan Academy','https://www.khanacademy.org/'],
+    ['Coolmath Games','https://www.coolmathgames.com/'],['Math Playground','https://www.mathplayground.com/'],
+    ['Code.org','https://code.org/en-US'],['Nintendo','https://www.nintendo.com/us/'],
+    ['Education.com','https://www.education.com/'],['Library of Congress','https://www.loc.gov/'],
+    ['W3C','https://www.w3.org/']
+  ];
+  const outside=externalSites.map(([,url])=>hostOf(url));
+  const siteKey=value=>value.toLowerCase().replace(/&/g,'and').replace(/[^a-z0-9]/g,'');
+  const destinations=new Map([...sites,...games,...externalSites].map(([name,url])=>[siteKey(name),url]));
+  for(const [alias,key] of [['daredevilrace','daredevilraces'],['walkietalkie','thewalkietalkie'],
+    ['wikipediaorg','wikipedia'],['enwikipediaorg','wikipedia'],['wwwwikipediaorg','wikipedia'],['npsgov','nationalparks'],
+    ['chopswagarcade','chopswag'],['chopswaggames','chopswag'],['goos','thegoos'],
+    ['chopswagcom','chopswag'],['chopswagdotcom','chopswag'],['lasttrickdotcom','lasttrick']]){
+    destinations.set(alias,destinations.get(key));
   }
+  function directAddress(raw){
+    if(!raw||raw.length>600||/[\\\s@\p{C}]/u.test(raw))return '';
+    const value=raw.replace(/^https?:\/\//i,'');
+    if(!/^(?:[a-z\d](?:[a-z\d-]{0,61}[a-z\d])?\.)+[a-z]{2,63}(?:[/?#]|$)/i.test(value))return '';
+    try{
+      const url=new URL('https://'+value);
+      if(url.hostname==='www.chopswag.com')url.hostname='chopswag.com';
+      const host=url.hostname;
+      if(/(?:^|\.)(?:localhost|local|internal|intranet|localdomain|lan|home|arpa|test|example|invalid|onion|nip\.io|sslip\.io|lvh\.me)$/i.test(host))return '';
+      const parts=decodeURIComponent(url.pathname+url.search+url.hash);
+      if(unsuitable(host)||unsuitable(parts)||/[\\@\p{C}]|\/\/|%[a-f0-9]{2}|\b(?:login|log-in|signin|sign-in|signout|logout|signup|auth|register|redirect|password|passcode|download|token|session|access_token|api_key)\b|\.(?:exe|apk|zip|dmg|svg|js)($|[?#])/iu.test(parts))return '';
+      if(/[?&#](?:code|key|secret|email|pass|phone|address|user|user_id|jwt|sig|signature|auth_token|id_token|redirect_uri)=/i.test(parts))return '';
+      return url.href;
+    }catch{return ''}
+  }
+  function canFrame(url){
+    const host=new URL(url).hostname;
+    return host!==location.hostname&&!outside.some(domain=>host===domain||host.endsWith('.'+domain));
+  }
+  const websiteMenu=/^(?:(?:open|show|show me|list|browse) )?(?:all )?(?:(?:your|the|available) )?(?:websites|sites|website list|game library)[.!?]*$/i;
+  const openRequest=/^(?:(?:use (?:your|the) (?:computer|browser) to )?(?:open|visit|go to|go on|take me to|show me|play|launch|load|browse)) (?:the )?/i;
   function requestedSite(text){
-    const name=text.trim().replace(/^(?:please )?(?:open|visit|go to|show me) (?:the )?/i,'').replace(/ (?:website|site|page)[!.]?$/i,'').replace(/[!.?]+$/,'');
+    const name=text.trim().replace(/^(?:(?:can|could|would|will) you )?(?:please )?/i,'').replace(openRequest,'').replace(/^website /i,'')
+      .replace(/ (?:website|site|page|please|for me|in (?:your|the) browser)[!.]?$/i,'').replace(/[!.?]+$/,'');
     const wiki=name.match(/^(.{1,80}) on wikipedia$/i)||name.match(/^wikipedia (?:for |about )?(.{1,80})$/i);
     if(wiki&&safeQuery(wiki[1])){
       const topic=wiki[1][0].toUpperCase()+wiki[1].slice(1).replaceAll(' ','_');
       return safeURL('https://en.wikipedia.org/wiki/'+encodeURIComponent(topic))
     }
-    const known=new Map([['wikipedia','en.wikipedia.org/wiki/Main_Page'],['wikipedia.org','en.wikipedia.org/wiki/Main_Page'],
-      ['en.wikipedia.org','en.wikipedia.org/wiki/Main_Page'],['national parks','www.nps.gov/'],['nps.gov','www.nps.gov/'],
-      ['nasa','www.nasa.gov/'],['espn','www.espn.com/'],['nfl','www.nfl.com/'],['chop swag','chopswag.com/']]);
-    const path=known.get(name.toLowerCase())||name;
-    if(!/^(?:https:\/\/)?[a-z0-9.-]+\.[a-z]{2,}(?:\/[^?#]*)?$/i.test(path))return '';
-    return safeURL(/^https:\/\//i.test(path)?path:'https://'+path);
+    const spoken=name.match(/^([a-z0-9-]+) dot (com|org|gov|net|edu|io)$/i);
+    if(spoken)return directAddress(spoken[1]+'.'+spoken[2]);
+    const title=name.replace(/ (?:on|at) (?:www\.)?chop ?swag(?:\.com)?$/i,'');
+    if(/^[a-z0-9 .&'’!-]+$/i.test(title)&&(!title.includes('.')||/^(?:(?:(?:en|www)\.)?wikipedia\.org|nps\.gov|chop ?swag\.com|code\.org|education\.com)$/i.test(title))){
+      const known=destinations.get(siteKey(title));
+      if(known)return known;
+    }
+    return directAddress(name);
   }
   function liveView(url,report){
-    const href=safeURL(url);if(!href)return;
+    const href=report?safeURL(url):directAddress(url);
+    if(!href)return;
     visit({kind:'site',url:href,report});
+  }
+  function original(url,label){
+    const a=document.createElement('a');
+    a.textContent=label;a.href=url;a.target='_blank';a.rel='noopener noreferrer';a.className='brButton';
+    a.setAttribute('aria-label',label+' (opens in a new tab)');
+    return a;
+  }
+  function directory(view){
+    brText('h2','Websites');
+    const filter=brText('input','');
+    filter.id='brFilter';filter.type='search';filter.autocomplete='off';filter.placeholder='Find a website or game';
+    filter.setAttribute('aria-label',filter.placeholder);filter.value=view.filter||'';
+    const list=brText('div','');list.className='brList';
+    const redraw=()=>{
+      view.filter=filter.value;list.replaceChildren();
+      const term=siteKey(filter.value);
+      for(const [label,links] of [['Open here',sites],['Chop Swag games',games],['Open in a new tab',externalSites]]){
+        const shown=links.filter(([name,url])=>siteKey(name).includes(term)||siteKey(hostOf(url)).includes(term));
+        if(!shown.length)continue;
+        const heading=document.createElement('h3');heading.textContent=label;list.append(heading);
+        for(const [name,url] of shown){
+          const entry=canFrame(url)?dcButton(name,()=>{ownBrowser();liveView(url)}):original(url,name);
+          const icon=document.createElement('span');
+          icon.textContent=canFrame(url)?'›':'';if(!canFrame(url))icon.className='brOut';icon.setAttribute('aria-hidden','true');
+          entry.append(icon);list.append(entry);
+        }
+      }
+      if(!list.children.length)list.textContent='No matches. Enter any public website in the address bar above.';
+    };
+    filter.oninput=redraw;redraw();
+  }
+  function showWebsite(url,report){
+    const host=hostOf(url);
+    if(!canFrame(url)){
+      brText('h2',host);
+      const match=report?.sources.find(s=>s.url===url);
+      brText('p',match?.excerpt||'This site needs its own browser tab. If it didn’t open, tap below.');
+      page.append(original(url,'Open '+host));
+      brAction('More websites',()=>$('brSites').click());
+      announce('Return here to keep browsing with Drip Cat.');
+      return;
+    }
+    const bar=brText('div','');bar.className='brBar';
+    const expand=dcButton('Expand',()=>{
+      ownBrowser();
+      const wide=br.classList.toggle('brExpanded');
+      expand.textContent=wide?'Restore':'Expand';
+      expand.setAttribute('aria-pressed',String(wide));
+    });
+    expand.setAttribute('aria-pressed','false');
+    const full=original(url,'Full site');full.classList.add('brOut');
+    bar.append(dcButton('Websites',()=>$('brSites').click()),expand,full);
+    const pending=brText('small','Opening '+host+'…');pending.className='brLoading';
+    const frame=document.createElement('iframe');
+    frame.title='Website from '+host;
+    // Arcade games require their own origin for local saves. This exact
+    // cross-origin exception must never carry over to a visitor-supplied host.
+    const isArcade=new URL(url).origin==='https://chopswag.com'&&location.origin!=='https://chopswag.com';
+    const readOnly=['en.wikipedia.org','www.nps.gov'].includes(new URL(url).hostname);
+    frame.setAttribute('sandbox',isArcade?'allow-scripts allow-same-origin':readOnly?'':'allow-scripts');
+    frame.setAttribute('allow',"camera 'none'; microphone 'none'; geolocation 'none'; payment 'none'");
+    frame.referrerPolicy='no-referrer';frame.setAttribute('credentialless','');
+    frame.onload=()=>pending.remove();
+    frame.inert=!manual;frame.src=url;page.append(frame);
+    announce(manual?'If the page stays blank, tap Full site.':'Take control to use this page.');
   }
   function sourceView(report,item){
     return {kind:'source',query:report.query,url:safeURL(item.url),item,report}
@@ -9177,11 +9355,11 @@ async function lookupScores(query,{signal,fetcher=fetch,progress=()=>{},now=Date
     if(br.hidden)return;
     const view=here(), {kind,url,query,report,item}=view;
     const working=kind==='working';
-    drawTabs();browserBusy(working);
+    br.classList.remove('brExpanded');drawTabs();browserBusy(working);
     $('brWelcome').hidden=kind!=='home';page.hidden=kind==='home';
     $('brScroll').scrollTop=0;page.replaceChildren();address.value=url||query||'';
     page.classList.toggle('brSiteView',kind==='site'&&canFrame(url));
-    announce(manual?'Try “Mars on Wikipedia” or a supported site address.':'Search uses Firecrawl, Wikipedia or ESPN. Keep personal details out.');
+    announce(manual?'Type a website above or pick a shortcut.':'Search uses Firecrawl, Wikipedia or ESPN. Keep personal details out.');
     if(kind==='home')return;
     if(working){
       const progress=brText('div','');progress.id='brWorking';
@@ -9195,28 +9373,10 @@ async function lookupScores(query,{signal,fetcher=fetch,progress=()=>{},now=Date
       const sport=scoreIntent(query);
       if(sport&&safeQuery(query))brLink('https://www.espn.com/'+sport.league+'/scoreboard','Open ESPN scoreboard');
       if(safeQuery(query))brAction('Try again',()=>browserSearch(query));
+    }else if(kind==='directory'){
+      directory(view);announce('Choose a shortcut or type a public web address above.');
     }else if(kind==='site'){
-      brText('small','Website · '+hostOf(url));brLink(url,'Open original');
-      if(canFrame(url)){
-        const pending=brText('small','Opening the page…');
-        const frame=document.createElement('iframe');
-        frame.title='Website from '+hostOf(url);frame.setAttribute('sandbox','');
-        frame.referrerPolicy='no-referrer';frame.setAttribute('credentialless','');
-        frame.onload=()=>pending.remove();
-        frame.inert=!manual;frame.src=url;page.append(frame);
-        announce('Use Open original if the site blocks this view.');
-      }else{
-        const linked=report?.sources.find(s=>s.url===url);
-        if(linked){brText('h2',linked.title);brText('p',linked.excerpt)}
-        else{
-          brText('h2',hostOf(url));
-          brText('p','This site opens in a separate window. You can also explore a topic here.');
-          const suggestions=hostOf(url).endsWith('nasa.gov')?['How many moons does Mars have?','Why is the sky blue?']:
-            /(?:espn|nfl)\.com$/.test(hostOf(url))?['Recent NFL games','NBA scores']:['Open Wikipedia','Open national parks'];
-          for(const q of suggestions)brAction(q,()=>browserSearch(q));
-        }
-        announce('Tap Open original to visit the full site.');
-      }
+      showWebsite(url,report);
     }else if(kind==='game'){
       brText('small','ESPN · Game details');brText('h2',item.title);brText('p',item.excerpt);
       brLink(url,'Open game on ESPN');brAction('All games',()=>$('brBack').click());
@@ -9243,9 +9403,12 @@ async function lookupScores(query,{signal,fetcher=fetch,progress=()=>{},now=Date
   }
   function browserSearch(raw){
     const query=raw.trim();if(!query||runningSearch)return;
+    if(websiteMenu.test(query)){task.value='';$('brSites').click();return}
     const url=requestedSite(query);
-    if(url&&(manual||/^(?:open|go to|visit|show me|https?:|wikipedia )| on wikipedia$|^[^ ]+\.[a-z]{2,}/i.test(query))){
-      task.value='';liveView(url);return
+    if(url){
+      task.value='';liveView(url);
+      if(!canFrame(url)&&navigator.userActivation?.isActive)window.open(url,'_blank','noopener,noreferrer');
+      return
     }
     if(/^(?:\w+:|[^\s/]+\.[a-z]{2,}(?:\/|$))/i.test(query)){
       announce('That address isn’t supported. Try a public site like wikipedia.org.');return
@@ -9289,16 +9452,18 @@ async function lookupScores(query,{signal,fetcher=fetch,progress=()=>{},now=Date
   $('brForward').onclick=()=>{if(current.index+1<current.pages.length){ownBrowser();current.index++;renderBrowser()}};
   $('brReload').onclick=()=>{
     const view=here();if(runningSearch)return;
-    if(view.kind==='site')renderBrowser();
+    if(view.kind==='site'||view.kind==='directory')renderBrowser();
     else if(view.query||view.report)browserSearch(view.query||view.report.query);
   };
   address.onclick=()=>{if(!manual)$('brControl').click()};
   $('brForm').onsubmit=e=>{e.preventDefault();if(manual)browserSearch(address.value)};
   $('brGo').onclick=e=>{if(!manual){e.preventDefault();$('brControl').click()}};
   $('brAsk').onsubmit=e=>{e.preventDefault();if(!manual)browserSearch(task.value)};
+  $('brSites').onclick=()=>{ownBrowser();visit({kind:'directory'})};
+  $('brChop').onclick=()=>{ownBrowser();liveView(arcade)};
   $('brScores').onclick=()=>browserSearch('Recent NFL games');
   $('brMars').onclick=()=>browserSearch('Open Mars on Wikipedia');
-  br.addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();e.stopPropagation();$('brClose').click()}});
+  br.addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();e.stopPropagation();if(br.classList.contains('brExpanded'))page.querySelector('[aria-pressed=true]').click();else $('brClose').click()}});
 
   function deskCommand(text){
     const command=text.replace(/^(?:(?:hey )?drip cat[, ]+)?(?:(?:can|could|would|will) you )?(?:please )?/i,'');
@@ -9307,7 +9472,7 @@ async function lookupScores(query,{signal,fetcher=fetch,progress=()=>{},now=Date
       if(/browser/i.test(command))openBrowser();
       return true
     }
-    if(/^(?:open|go to|visit) /i.test(command)&&requestedSite(command)){
+    if(websiteMenu.test(command)||((openRequest.test(command)||/^(?:https?:\/\/)?[\w.-]+\.[a-z]{2,}(?:[/?#]|$)/i.test(command))&&requestedSite(command))){
       input.value='';openDesk('Web');setControl(false);openBrowser();browserSearch(command);return true
     }
     const calculation=command.match(/^(?:calculate|use (?:your |the )?calculator (?:to calculate )?)\s*([\d\s.×x÷+*/-]{1,64})$/i);
@@ -12232,7 +12397,7 @@ function depthWorker(){
     if (!value) {
       leaveDesk();stopSongs();drawingScenes++;abort();microphone.dispose();cancelMovie();pauseTake();releaseIdleImage();dcDrawer(false);
       if(studio.open)closeStudio();if(viewer.open)viewer.close();
-      if(['#drip-cat','#computer','#images','#videos-studio'].includes(location.hash))window.history.replaceState(null,'',location.pathname+location.search+'#home');
+      if(['#drip-cat','#computer','#computer/chopswag','#computer/websites','#images','#videos-studio'].includes(location.hash))window.history.replaceState(null,'',location.pathname+location.search+'#home');
       return
     }
     if(!desk.hidden)openDesk();
@@ -12284,9 +12449,11 @@ function depthWorker(){
   document.addEventListener('drip-account',e=>{spaceReady=loadSpace(e.detail)});
   window.addEventListener('pagehide',()=>{drawingScenes++;stopSlides();stopPainter()});
   function routeDrip(){
-    if(['#drip-cat','#computer','#images','#videos-studio'].includes(location.hash)){
+    if(['#drip-cat','#computer','#computer/chopswag','#computer/websites','#images','#videos-studio'].includes(location.hash)){
       open(true);
       if(location.hash==='#computer'){openDesk('Web');openBrowser()}
+      else if(location.hash==='#computer/chopswag'){openDesk('Web');openBrowser();$('brChop').click()}
+      else if(location.hash==='#computer/websites'){openDesk('Web');openBrowser();$('brSites').click()}
       else if(location.hash==='#images')openImages();
       else dcPane(location.hash==='#videos-studio'?'movie':'chat')
     }else if(toggle.checked)open(false)
