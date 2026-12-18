@@ -1,0 +1,214 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {JSDOM} from 'jsdom';
+
+const html = readFileSync(new URL('../index.html', import.meta.url),'utf8');
+const runtime = html.match(/<script id="ransom-microphone-runtime">([\s\S]*?)<\/script>/)[1];
+const main = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].find(m=>m[1].includes("const widget = $('cat-widget')"))[1];
+const tick = () => new Promise(resolve=>setImmediate(resolve));
+const reply = (answer='Phobos and Deimos orbit Mars.') => {
+  const sources=[{title:'Mars',url:'https://science.nasa.gov/mars/',read:true,excerpt:answer}];
+  return new Response(JSON.stringify({result:{answer,provider:'Firecrawl',sources}})+'\n',
+    {headers:{'Content-Type':'application/x-ndjson; charset=utf-8'}});
+};
+
+function browser(t,respond=()=>reply(),hash='') {
+  const dom=new JSDOM(html,{url:'https://ransommccauley.com/'+hash,runScripts:'outside-only',pretendToBeVisual:true});
+  t.after(()=>dom.window.close());
+  const w=dom.window, $=id=>w.document.getElementById(id), calls=[];
+  w.HTMLDialogElement.prototype.close=function(){this.open=false};
+  w.HTMLElement.prototype.scrollIntoView=()=>{};
+  w.matchMedia=query=>({matches:query.includes('prefers-reduced-motion')});
+  Object.assign(w,{TextDecoder,TextEncoder,ReadableStream});
+  w.fetch=async (url,init={})=>{
+    calls.push({url,init});
+    if(init.method==='POST')return respond();
+    return Response.json({pass:'a'.repeat(64),expires:Date.now()+90000});
+  };
+  w.eval(runtime);
+  w.eval(main);
+  const launch=()=>{$('dcComputer').click();$('deskBrowse').click()};
+  const submit=(field,button,text)=>{
+    $(field).value=text;
+    $(field).dispatchEvent(new w.Event('input',{bubbles:true}));
+    $(button).click();
+  };
+  if(!hash){
+    $('cat-open').checked=true;
+    $('cat-open').dispatchEvent(new w.Event('change'));
+    launch();
+  }
+  return {w,$,calls,launch,tabs:()=>$('brTabs').querySelectorAll('[aria-pressed]'),
+    go:text=>submit('brAddress','brGo',text),ask:text=>submit('brTask','brSend',text)};
+}
+
+test('The computer link, browser command and automatic chat lookup open the browser',async t=>{
+  const {$,calls}=browser(t,undefined,'#computer');
+  const chat=text=>{$('cat-input').value=text;$('cat-send').click()};
+  assert.equal($('dcBrowser').hidden,false);
+  $('brClose').click();
+  $('dcReturn').click();
+  chat('Open your browser');
+  assert.equal($('dcBrowser').hidden,false);
+  $('brClose').click();
+  $('deskAuto').click();
+  $('dcReturn').click();
+  assert.equal(calls.length,0);
+  chat('Search the web for Mars moons');
+  await tick();
+  assert.equal($('dcBrowser').hidden,false);
+  assert.match($('brPage').textContent,/Phobos and Deimos/);
+  assert.equal(calls.length,2);
+});
+
+test('Browser hands control both ways and closes back to the desktop without going online',t=>{
+  const {$,calls}=browser(t);
+  const locked=()=>$('brAddress').disabled||$('brAddress').readOnly;
+  assert.equal($('dcBrowser').hidden,false);
+  assert.match($('brOwner').textContent,/Drip Cat has control/);
+  assert.match($('brControl').textContent,/Take control/);
+  assert.ok(locked());
+  assert.ok($('brAddress').labels.length || $('brAddress').hasAttribute('aria-label'));
+  $('brControl').click();
+  assert.match($('brOwner').textContent,/You have control/);
+  assert.equal(locked(),false);
+  $('brControl').click();
+  assert.match($('brOwner').textContent,/Drip Cat has control/);
+  assert.ok(locked());
+  $('brClose').click();
+  assert.equal($('dcBrowser').hidden,true);
+  assert.equal($('dcDesk').hidden,false);
+  assert.equal(calls.length,0);
+});
+
+test('A manual search and its history survive switching tabs without another lookup',async t=>{
+  const {$,calls,tabs,go}=browser(t);
+  $('brControl').click();
+  go('Mars moons');
+  await tick();
+  assert.match($('brPage').textContent,/Phobos and Deimos/);
+  assert.equal(calls.length,2);
+  assert.equal(JSON.parse(calls[1].init.body).query,'Mars moons');
+  $('brNew').click();
+  assert.equal(tabs().length,2);
+  assert.equal(tabs()[1].getAttribute('aria-pressed'),'true');
+  assert.doesNotMatch($('brPage').textContent,/Phobos and Deimos/);
+  tabs()[0].click();
+  assert.match($('brPage').textContent,/Phobos and Deimos/);
+  $('brHome').click();
+  assert.doesNotMatch($('brPage').textContent,/Phobos and Deimos/);
+  $('brBack').click();
+  assert.match($('brPage').textContent,/Phobos and Deimos/);
+  $('brForward').click();
+  assert.doesNotMatch($('brPage').textContent,/Phobos and Deimos/);
+  assert.equal(calls.length,2);
+});
+
+test('Private prompts, internal hosts, forged origins and executable addresses stay local',async t=>{
+  const {$,calls,go,w}=browser(t);
+  $('brControl').click();
+  for(const input of ['my password','http://localhost/','https://127.0.0.1/','https://nasa.gov.invalid/',
+    'https://nasa.gov@invalid.example/','javascript:window.ran=1','data:text/html,test']){
+    go(input);
+    await tick();
+    assert.equal(calls.length,0,input);
+    for(const link of $('brPage').querySelectorAll('a[href],iframe[src]')){
+      assert.doesNotMatch(link.href||link.src,/localhost|127\.0\.0\.1|invalid|javascript:|data:text/i);
+    }
+    assert.equal(w.ran,undefined);
+  }
+});
+
+test('Taking control cancels Drip Cat and a late reply cannot overwrite the visitor’s next search',async t=>{
+  const slow=Promise.withResolvers();
+  let first=true;
+  const {$,calls,ask,go}=browser(t,()=>{if(first){first=false;return slow.promise}return reply()});
+  ask('Jupiter moons');
+  await tick();
+  assert.equal(calls.length,2);
+  $('brControl').click();
+  assert.equal(calls[1].init.signal.aborted,true);
+  go('Mars moons');
+  await tick();
+  slow.resolve(reply('Ignored late answer'));
+  await tick();
+  assert.match($('brOwner').textContent,/You have control/);
+  assert.match($('brPage').textContent,/Phobos and Deimos/);
+  assert.doesNotMatch($('dcBrowser').textContent+$('cat-log').textContent,/Ignored late answer/);
+});
+
+for(const reset of ['new chat','account change']) {
+  test('Starting '+reset+' cancels pending work and clears previous tabs and results',async t=>{
+    const slow=Promise.withResolvers();
+    let first=true;
+    const {w,$,calls,launch,tabs,go}=browser(t,()=>{if(first){first=false;return reply()}return slow.promise});
+    $('brControl').click();
+    go('Mars moons');
+    await tick();
+    assert.match($('brPage').textContent,/Phobos and Deimos/);
+    $('brNew').click();
+    go('Saturn rings');
+    await tick();
+    assert.equal(calls.length,4);
+    if(reset==='new chat')$('dcNew').click();
+    else w.document.dispatchEvent(new w.CustomEvent('drip-account',{detail:'Two'}));
+    await tick();
+    assert.equal(calls[3].init.signal.aborted,true);
+    launch();
+    slow.resolve(reply('Ignored late answer'));
+    await tick();
+    assert.equal(tabs().length,1);
+    assert.match($('brOwner').textContent,/Drip Cat has control/);
+    assert.doesNotMatch($('dcBrowser').textContent+$('cat-log').textContent,/Phobos and Deimos|Ignored late answer/);
+    assert.equal($('brAddress').value,'');
+  });
+}
+
+test('Explicit page requests and handoff keep the same sandboxed website open',async t=>{
+  const {$,ask,calls}=browser(t);
+  ask('Open Mars on Wikipedia');
+  const frame=$('brPage').querySelector('iframe');
+  assert.equal(frame.src,'https://en.wikipedia.org/wiki/Mars');
+  assert.equal(frame.getAttribute('sandbox'),'');
+  assert.equal(frame.referrerPolicy,'no-referrer');
+  assert.ok(frame.inert);
+  $('brControl').click();
+  assert.equal(frame.inert,false);
+  assert.ok(frame.isConnected);
+  $('brControl').click();
+  assert.equal(frame.inert,true);
+  assert.ok(frame.isConnected);
+  $('brClose').click();
+  assert.equal(frame.isConnected,false);
+  assert.equal(calls.length,0);
+});
+
+test('A scoreboard uses only the league endpoint, links to the game, and can be saved',async t=>{
+  const {$,w,ask}=browser(t);
+  const fetches=[];
+  const game={id:'401999111',date:new Date(Date.now()-3600000).toISOString(),
+    status:{type:{state:'post',completed:true}},
+    competitions:[{competitors:[{homeAway:'home',team:{displayName:'Cats'},score:'24'},
+      {homeAway:'away',team:{displayName:'Dogs'},score:'17'}]}]};
+  w.fetch=async(url,init)=>{fetches.push([url,init]);return Response.json({events:[game]})};
+  ask('Resend nfl games');
+  await tick();
+  for(const [url,init] of fetches){
+    assert.match(url,/^https:\/\/site\.api\.espn\.com\/apis\/site\/v2\/sports\/football\/nfl\/scoreboard(\?dates=\d{8})?$/);
+    assert.equal(init.credentials,'omit');
+  }
+  assert.match($('brPage').textContent,/Recent NFL games/);
+  assert.match($('brPage').textContent,/Cats/);
+  $('brPage').querySelector('.brCard').click();
+  assert.equal($('brPage').querySelector('a').href,'https://www.espn.com/nfl/game/_/gameId/401999111');
+  $('brBack').click();
+  Array.from($('brPage').querySelectorAll('button')).find(b=>b.textContent==='Save to notes').click();
+  assert.match($('deskNotes').value,/Dogs 17, Cats 24/);
+});
+
+test('Both browser and server use the same scoreboard matching and validation',()=>{
+  const pattern=/\/\* Begin score lookup \*\/[\s\S]*?\/\* End score lookup \*\//;
+  const api=readFileSync(new URL('../server/research.mjs',import.meta.url),'utf8');
+  assert.equal(main.match(pattern)[0],api.match(pattern)[0]);
+});

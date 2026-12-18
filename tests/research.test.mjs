@@ -132,3 +132,81 @@ test('prefers the count requested over dates, headings and media counters',async
   assert.match(result.answer,/^“Mars has two moons/);
   assert.doesNotMatch(result.answer,/1877|Views|Contents/);
 });
+
+const now=Date.parse('2026-12-18T05:39:00Z'); // Thursday evening, Pacific time.
+const scoreboard='https://site.web.api.espn.com/apis/site/v2/sports/football/nfl/scoreboard';
+const game=(id,date,state='post',away='Visitors')=>({
+  id,date,status:{type:{state,completed:state==='post'}},
+  competitions:[{competitors:[
+    {homeAway:'home',team:{displayName:'Hosts'},score:'20'},
+    {homeAway:'away',team:{displayName:away},score:'23'}
+  ]}],
+  links:[{href:'https://example.invalid/never-use-provider-links'}]
+});
+const latest=game('123456789','2026-12-18T01:15Z');
+
+test('“Resend nfl games” finds recent finals across weeks without sending any user text',async()=>{
+  const calls=[];
+  const result=await research('Resend nfl games',{now,fetcher:async(url,init)=>{
+    calls.push({url,init});
+    return Response.json(calls.length===1
+      ?{week:{number:15},season:{year:2026,type:2},events:[game('222222222','2026-12-19T23:00Z','pre'),latest]}
+      :{events:[game('333333333','2026-12-14T01:00Z'),latest,game('444444444','2026-12-15T01:00Z')]});
+  }});
+  assert.deepEqual(calls.map(c=>c.url),[scoreboard,scoreboard+'?week=14&seasontype=2&dates=2026']);
+  for(const {init} of calls){
+    assert.equal(init.credentials,'omit');
+    assert.equal(init.referrerPolicy,'no-referrer');
+    assert.equal(init.redirect,'error');
+    assert.equal(init.body,undefined);
+  }
+  assert.equal(result.provider,'ESPN');
+  assert.match(result.answer,/^Dec 17 · Final · Visitors 23, Hosts 20 \[1\]\nDec 14/);
+  assert.deepEqual(result.sources.map(s=>s.url),['123456789','444444444','333333333']
+    .map(id=>'https://www.espn.com/nfl/game/_/gameId/'+id));
+  assert.ok(result.sources.every(s=>safeURL(s.url)===s.url&&s.read));
+});
+
+test('today, upcoming, live and empty boards exclude unrelated, invalid or stale events',async()=>{
+  const events=[latest,game('111111111','2026-12-18T03:00Z','in','Runners'),
+    game('222222222','2026-12-19T23:00Z','pre','Road Team'),game('333333333','2024-12-16T03:00Z'),
+    game('444444444','2026-12-18T02:00Z','post','<script>'),game('../path','2026-12-18T01:00Z')];
+  const calls=[],fetcher=async url=>{calls.push(url);return Response.json({events})};
+  const today=await research('NFL games today',{now,fetcher});
+  assert.deepEqual(calls,[scoreboard+'?dates=20261217']);
+  assert.equal(today.sources.length,2);
+  assert.match(today.answer,/Live · Runners 23/);
+  const next=await research('Upcoming NFL games',{now,fetcher});
+  assert.equal(next.sources.length,1);
+  assert.match(next.answer,/Dec 19 · 3:00 PM PT · Road Team at Hosts/);
+  assert.doesNotMatch(next.answer,/23|20/);
+  const live=await research('Live NBA scores',{now,fetcher});
+  assert.match(calls.at(-1),/basketball\/nba\/scoreboard$/);
+  assert.equal(live.sources.length,1);
+  assert.match(live.answer,/Live · Runners 23/);
+  const empty=await research('NHL games yesterday',{now,fetcher});
+  assert.match(empty.answer,/didn’t list any NHL games for Dec 16/);
+  assert.equal(empty.sources[0].url,'https://www.espn.com/nhl/scoreboard');
+});
+
+test('scoreboard handles partial outages, cancellation, and unrelated football questions separately',async()=>{
+  const firstOnly=await research('Recent NFL scores',{now,fetcher:async url=>url===scoreboard
+    ?Response.json({events:[latest]}):new Response(null,{status:503})});
+  assert.match(firstOnly.answer,/Final · Visitors 23/);
+  const calls=[];
+  await assert.rejects(research('Recent NFL games',{now,fetcher:async url=>{
+    calls.push(url);return new Response(null,{status:429});
+  }}),/unavailable/);
+  assert.deepEqual(calls,[scoreboard,scoreboard+'?dates=20261216']);
+  const controller=new AbortController();
+  await assert.rejects(research('NFL games',{now,signal:controller.signal,fetcher:async()=>{
+    controller.abort();return Response.json({events:[latest]});
+  }}),{name:'AbortError'});
+  for(const q of ['How many games are in the NFL season?', 'NFL games in 1990', 'Latest NFL game scores for the Chiefs']){
+    const requests=[];
+    await assert.rejects(research(q,{now,fetcher:async url=>{
+      requests.push(url);return search();
+    }}),/no_results/);
+    assert.equal(requests[0],'https://api.firecrawl.dev/v2/search');
+  }
+});

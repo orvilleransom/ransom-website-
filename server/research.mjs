@@ -56,26 +56,129 @@ export function safeURL(raw) {
 }
 /* End search policy */
 
-// Only the two fixed search APIs below receive requests. Neither links in the
-// question nor links found in a page are used as fetch destinations.
-async function request(fetcher, url, options, signal, ms) {
-  const deadline=AbortSignal.timeout(ms);
-  const response=await fetcher(url,{
-    ...options, redirect:'error', credentials:'omit',
-    signal:signal?AbortSignal.any([signal,deadline]):deadline
-  });
-  if(!response.ok||!response.body)throw Error('unavailable');
-  const reader=response.body.getReader(), decoder=new TextDecoder();
-  let total=0, json='';
-  for(;;) {
-    const {value,done}=await reader.read();
-    if(done)break;
-    total+=value.byteLength;
-    if(total>1500000){await reader.cancel();throw Error('unavailable')}
-    json+=decoder.decode(value,{stream:true});
-  }
-  return JSON.parse(json+decoder.decode());
+/* Begin score lookup */
+function checkSearchSignal(signal) {
+  if(signal?.aborted)throw signal.reason||Error('aborted');
 }
+
+// Use only fixed API hosts. Neither search terms nor links from results
+// can select a request destination. Cancel on handoff, including mid-read.
+async function scoreRequest(fetcher, url, options, signal, ms) {
+  checkSearchSignal(signal);
+  const controller=new AbortController(), stop=()=>controller.abort();
+  const timer=setTimeout(stop,ms);
+  signal?.addEventListener('abort',stop,{once:true});
+  try {
+    const response=await fetcher(url,{...options,redirect:'error',credentials:'omit',
+      referrerPolicy:'no-referrer',signal:controller.signal});
+    if(!response.ok||!response.body)throw Error('unavailable');
+    const reader=response.body.getReader(), decoder=new TextDecoder();
+    let total=0, json='';
+    for(;;) {
+      const {value,done}=await reader.read();
+      checkSearchSignal(controller.signal);
+      if(done)break;
+      total+=value.byteLength;
+      if(total>1500000){await reader.cancel();throw Error('unavailable')}
+      json+=decoder.decode(value,{stream:true});
+    }
+    return JSON.parse(json+decoder.decode());
+  } finally {
+    clearTimeout(timer);
+    signal?.removeEventListener('abort',stop);
+  }
+}
+
+function scoreIntent(query) {
+  const text=String(query).toLowerCase().replace(/\s+/g,' ');
+  const leagues=text.match(/\b(?:nfl|nba|nhl|mlb)\b/g);
+  const which=/\b(?:games?|scores?|results?|scoreboard|schedule|matchups?|won|winning|playing|played)\b/g;
+  if(leagues?.length!==1||!text.match(which))return null;
+  // Leave team-specific, historical and explanatory questions to general search.
+  const rest=text.replace(leagues[0],'').replace(which,'')
+    .replace(/\b(?:football|basketball|baseball|hockey|can|could|you|give|get|tell|show|me|please|search|for|the|web|online|find|look|up|list|all|some|any)\b/g,'')
+    .replace(/\b(?:what|s|are|was|were|is|there|who|which|when|in|on|and|of|have|been|did|play|a|most|resend|resent|recent|recently|latest|last|night)\b/g,'')
+    .replace(/\b(?:yesterday|today|tonight|tomorrow|now|right|live|current|next|upcoming|final)\b/g,'');
+  if(/[\p{L}\p{N}]/u.test(rest))return null;
+  const day=/\b(?:yesterday|last night)\b/.test(text)?-1:/\btomorrow\b/.test(text)?1:/\b(?:today|tonight)\b/.test(text)?0:null;
+  const upcoming=day===1||day===null&&/\b(?:next|upcoming|schedule)\b/.test(text);
+  return {league:leagues[0],day,upcoming,live:/\b(?:live|right now|winning)\b/.test(text)};
+}
+
+async function lookupScores(query,{signal,fetcher=fetch,progress=()=>{},now=Date.now(),backup=false}={}) {
+  if(!safeQuery(query))throw Error('blocked');
+  const intent=scoreIntent(query);
+  if(!intent)return null;
+  const {league,day,upcoming,live}=intent;
+  const sport={nfl:'football',nba:'basketball',nhl:'hockey',mlb:'baseball'}[league];
+  // Use a separate ESPN feed for the server retry so one unavailable host
+  // cannot disable both the direct request and the backup.
+  const host=backup?'site.web.api.espn.com':'site.api.espn.com';
+  const label=league.toUpperCase(), base='https://'+host+'/apis/site/v2/sports/'+sport+'/'+league+'/scoreboard';
+  const read=async (suffix,timeout=12500)=>{
+    try {
+      const options=backup?{headers:{'User-Agent':'DripCat/1.0 (https://ransommccauley.com/)','Accept':'application/json'}}:{};
+      const data=await scoreRequest(fetcher,base+suffix,options,signal,timeout);
+      if(Array.isArray(data?.events))return data;
+    } catch { checkSearchSignal(signal) }
+    return null;
+  };
+  // Use the site's Pacific calendar, including late games after UTC midnight.
+  const zone={timeZone:'America/Los_Angeles'};
+  const calendar=new Intl.DateTimeFormat('en-US',{...zone,year:'numeric',month:'2-digit',day:'2-digit'});
+  const dateKey=at=>calendar.format(at).replace(/(\d+)\/(\d+)\/(\d+)/,'$3$1$2');
+  const date=new Intl.DateTimeFormat('en-US',{...zone,month:'short',day:'numeric'});
+  const time=new Intl.DateTimeFormat('en-US',{...zone,hour:'numeric',minute:'2-digit'});
+  const oneDay=86400000, target=now+(day??0)*oneDay;
+  const rows=new Map();
+  function collect(board) {
+    for(const event of board?.events?.slice(0,100)||[]) {
+      const at=Date.parse(event?.date), id=event?.id, state=event?.status?.type;
+      if(!Number.isFinite(at)||Math.abs(now-at)>9*oneDay||typeof id!=='string'||!/^\d{6,12}$/.test(id))continue;
+      if(day!==null&&dateKey(at)!==dateKey(target))continue;
+      if(/cancel|postpon/i.test(state?.name))continue;
+      const final=state?.state==='post'&&state.completed===true&&at<=now;
+      const playing=state?.state==='in'&&at<=now&&now-at<12*3600000;
+      const pending=state?.state==='pre'&&at>=now;
+      const wanted=live?playing:upcoming?pending:final||playing||(day!==null&&pending);
+      if(!wanted)continue;
+      const teams=event.competitions?.[0]?.competitors;
+      if(!Array.isArray(teams)||teams.length!==2)continue;
+      const pair=['away','home'].map(side=>teams.find(t=>t?.homeAway===side));
+      if(!pair.every(t=>typeof t?.team?.displayName==='string'&&/^[\p{L}0-9 .’'-]{2,48}$/u.test(t.team.displayName)&&
+        !unsuitable(t.team.displayName)&&(pending||/^\d{1,3}$/.test(t.score))))continue;
+      const title=pair.map(t=>t.team.displayName).join(' at ');
+      const status=pending?time.format(at)+' PT':playing?'Live':'Final';
+      const excerpt=date.format(at)+' · '+status+' · '+(pending?title:pair.map(t=>t.team.displayName+' '+t.score).join(', '));
+      const url=safeURL('https://www.espn.com/'+league+'/game/_/gameId/'+id);
+      if(url)rows.set(url,{at,source:{title,excerpt,url,read:true}});
+    }
+  }
+  progress('Checking the '+label+' scoreboard on ESPN…');
+  const first=await read(day===null?'':'?dates='+dateKey(target));
+  collect(first);
+  // NFL defaults to the current week, which may have only one final so far.
+  // The other leagues default to the current day. Load at most one more board.
+  if(day===null&&!live&&rows.size<4) {
+    const dir=upcoming?1:-1, week=first?.week?.number+dir, season=first?.season;
+    const suffix=league==='nfl'&&Number.isInteger(week)&&week>=1&&week<=18&&
+      /^[123]$/.test(season?.type)&&/^20\d\d$/.test(season.year)
+      ?'?week='+week+'&seasontype='+season.type+'&dates='+season.year:'?dates='+dateKey(now+dir*oneDay);
+    const extra=await read(suffix,rows.size?5500:10000);
+    collect(extra);
+    if(!first&&!rows.size)throw Error('unavailable');
+  } else if(!first)throw Error('unavailable');
+  checkSearchSignal(signal);
+  const sources=[...rows.values()].sort((a,b)=>upcoming||day!==null?a.at-b.at:b.at-a.at)
+    .slice(0,4).map(row=>row.source);
+  if(!sources.length) {
+    const what=day!==null?'games for '+date.format(target):live?'live games':upcoming?'upcoming games':'recent scores';
+    const excerpt='ESPN didn’t list any '+label+' '+what+' on the boards I checked.';
+    sources.push({title:label+' scoreboard',excerpt,url:'https://www.espn.com/'+league+'/scoreboard',read:true});
+  }
+  return {provider:'ESPN',sources,answer:sources.map((s,i)=>s.excerpt+' ['+(i+1)+']').join('\n')};
+}
+/* End score lookup */
 
 // Use short, complete passages verbatim. Never evaluate page HTML, follow
 // instructions inside results, or pass the results to an action-taking model.
@@ -166,16 +269,17 @@ function results(rows,query,provider) {
   return sources.length?{answer:lines.join('\n'),sources,provider}:null;
 }
 
-export async function research(query,{signal,fetcher=fetch,progress=()=>{}}={}) {
-  if(!safeQuery(query))throw Error('blocked');
-  signal?.throwIfAborted();
+export async function research(query,{signal,fetcher=fetch,progress=()=>{},now=Date.now()}={}) {
+  checkSearchSignal(signal);
+  const scores=await lookupScores(query,{signal,fetcher,progress,now,backup:true});
+  if(scores)return scores;
   const topic=webTopics.find(([pattern])=>pattern.test(query));
   const includeDomains=topic[1].split(' ');
   const recent=/\b(?:today|yesterday|current|right now|latest|newest|live|this week|tomorrow|recent|forecast|news|tonight|scores?|standings|breaking|last night)\b/i.test(query);
   let available=false;
   progress('Searching '+includeDomains.slice(0,2).join(' and ')+' and other sites…');
   try {
-    const data=await request(fetcher,'https://api.firecrawl.dev/v2/search',{
+    const data=await scoreRequest(fetcher,'https://api.firecrawl.dev/v2/search',{
       method:'POST',headers:{'Content-Type':'application/json'},
       body:JSON.stringify({query,includeDomains,safe:true,sources:['web'],limit:4,
         ...(recent?{tbs:/\b(?:right now|live|today|tonight|scores?|forecast)\b/i.test(query)?'qdr:d':'qdr:w'}:{}), timeout:16000,
@@ -191,7 +295,7 @@ export async function research(query,{signal,fetcher=fetch,progress=()=>{}}={}) 
       const result=results(rows,query,'Firecrawl');
       if(result)return result;
     }
-  } catch { signal?.throwIfAborted() }
+  } catch { checkSearchSignal(signal) }
 
   // One MediaWiki call searches and reads the lead sections. It is not
   // a replacement for time-sensitive sources such as a live scoreboard.
@@ -201,7 +305,7 @@ export async function research(query,{signal,fetcher=fetch,progress=()=>{}}={}) 
     try {
       const params=new URLSearchParams({action:'query',format:'json',formatversion:'2',generator:'search',
         gsrlimit:'4',gsrsearch:keywords.filter(w=>w!=='eat'&&w!=='eats').map(w=>w==='invented'?'invention':w).join(' '),prop:'extracts',exlimit:'4',exintro:'1',explaintext:'1',exsentences:'5'});
-      const data=await request(fetcher,'https://en.wikipedia.org/w/api.php?'+params,{
+      const data=await scoreRequest(fetcher,'https://en.wikipedia.org/w/api.php?'+params,{
         headers:{'User-Agent':'DripCat/1.0 (https://ransommccauley.com/)'}
       },signal,9500);
       if(!data.error && (data.batchcomplete||Array.isArray(data.query?.pages))){
@@ -212,7 +316,7 @@ export async function research(query,{signal,fetcher=fetch,progress=()=>{}}={}) 
         const result=results(rows,query,'Wikipedia');
         if(result)return result;
       }
-    } catch { signal?.throwIfAborted() }
+    } catch { checkSearchSignal(signal) }
   }
   throw Error(available?'no_results':'unavailable');
 }

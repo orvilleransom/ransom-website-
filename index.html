@@ -6687,6 +6687,64 @@ navigate()
 <p class="cat-status" id="cat-note" role="status"></p>
 <p class="cat-note" id="cat-script-warning">Open the site with JavaScript enabled to chat.</p>
 <p class="cat-note" id="cat-privacy">Saved in this browser. AI can make mistakes.</p></div><div id="dcWarning" role="status" hidden></div>
+<section id="dcBrowser" aria-label="Drip Cat’s browser" hidden>
+ <div class="brHead">
+  <button type="button" id="brClose" aria-label="Close browser and return to computer" title="Back to computer"><svg width="22" height="22" viewBox="0 0 24 24"><path d="M6 6L18 18M6 18L18 6"/></svg></button>
+  <div><strong>Browser window</strong><span id="brOwner" role="status">Drip Cat has control</span></div>
+  <button type="button" id="brChat" aria-label="Back to Drip Cat chat" title="Back to chat"><svg width="22" height="22" viewBox="0 0 24 24"><path d="M21 12a9 9 0 0 1-13 8l-5 1 1-5a9 9 0 1 1 17-4Z"/><path d="M8 12h.1m3.9 0h.1m3.9 0h.1"/></svg></button>
+ </div>
+ <div class="brStrip">
+  <div id="brTabs" role="group" aria-label="Browser tabs"></div>
+  <button id="brNew" aria-label="New tab" title="New tab"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></svg></button>
+ </div>
+ <form id="brForm" role="search">
+  <button type="button" id="brBack" aria-label="Back" title="Back"><svg width="21" height="21" viewBox="0 0 24 24"><path d="M20 12H4m7-7-7 7 7 7"/></svg></button>
+  <button type="button" id="brForward" aria-label="Forward" title="Forward"><svg width="21" height="21" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></button>
+  <button type="button" id="brReload" aria-label="Reload" title="Reload"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M20 10A8.2 8.2 0 1 0 19.5 16M20 4v6h-6"/></svg></button>
+  <div><input id="brAddress" type="text" autocapitalize="off" autocomplete="off" spellcheck="false" enterkeyhint="go" placeholder="Search or enter a site" aria-label="Search or enter a supported website" maxlength="600" required readonly>
+   <button type="submit" id="brGo" title="Go" aria-label="Go"><span data-icon="search"></span></button>
+  </div>
+  <button type="button" id="brHome" aria-label="Home" title="Home"><svg width="21" height="21" viewBox="0 0 24 24"><path d="M3 10 12 3l9 7v10h-6v-7H9v7H3Z"/></svg></button>
+ </form>
+ <div class="brPaper">
+  <svg class="brPattern" width="100%" height="100%" aria-hidden="true">
+   <defs>
+    <pattern width="395" height="365" patternUnits="userSpaceOnUse" id="brPaws" stroke="#b4c681" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round">
+     <g transform="translate(31 32) rotate(-19)"><path d="M-11-2Q-15-16-6-8L5-8Q15-17 11-2C16 13-17 13-11-2Z"/><path d="M-5 0v1M5 0v1m-7 3q2 2 4 0"/></g>
+     <g transform="translate(180 88) rotate(12)"><path d="M-9-4Q0-9 9-4Q17 10 10 8L5 4H-5L-10 8Q-17 10-9-4ZM-8-1h5m-2.5-2.5v5M6-2h.5M9 1h.5"/></g>
+     <path d="M325 31q2 9 9 9-7 1-9 9-1-8-9-9 8 0 9-9M49 224q1 6 7 7-6 1-7 7-1-6-7-7 6-1 7-7"/>
+     <g transform="translate(334 212) rotate(20)"><ellipse cx="0" cy="4" rx="8" ry="6"/><ellipse cx="-10" cy="-3" rx="2.6" ry="3.6"/><ellipse cx="-4" cy="-9" rx="2.6" ry="3.6"/><ellipse cx="4" cy="-9" rx="2.6" ry="3.6"/><ellipse cx="10" cy="-3" rx="2.6" ry="3.6"/></g>
+     <g transform="translate(122 310) rotate(-25)"><circle r="10"/><ellipse rx="17" ry="4"/></g>
+     <path d="M250 265l-7 13h6l-1 9 9-14h-7zM76 122l-2 9m-4-5 10 2M223 10v8m-4-4h8M353 317v7m-3-4h6"/>
+     <circle r="2" cx="303" cy="101"/><circle r="2" cx="16" cy="152"/><circle r="2.5" cx="186" cy="225"/>
+    </pattern>
+   </defs>
+   <rect width="100%" height="100%" fill="url(#brPaws)"/>
+  </svg>
+  <div id="brScroll">
+   <div id="brWelcome">
+    <div id="brSpeech">This is my browser. Watch me work, or take control whenever you want.</div>
+    <div id="brCat" aria-hidden="true"></div>
+    <div class="brTime"><time id="brTime"></time><span id="brPeriod"></span></div>
+    <div id="brDate"></div>
+    <div id="brQuick">
+     <button type="button" id="brScores">Recent NFL games</button>
+     <button type="button" id="brMars">Open Mars wiki</button>
+    </div>
+   </div>
+   <div id="brPage" hidden></div>
+  </div>
+  <div id="brFooter">
+   <div id="brStatus" role="status" aria-live="polite"></div>
+   <form id="brAsk" role="search">
+    <input id="brTask" aria-label="Ask Drip Cat to search the web" autocomplete="off" type="search" maxlength="240" placeholder="Ask Drip Cat to search…" enterkeyhint="search" required>
+    <button type="submit" id="brSend">Search</button>
+   </form>
+   <button type="button" id="brControl">Take control</button>
+  </div>
+ </div>
+</section>
+
 <section id="dcDesk" class="dcPane" aria-label="Drip Cat’s computer" hidden>
  <svg id="deskSky" preserveAspectRatio="xMidYMax slice" viewBox="0 0 1200 850" aria-hidden="true">
   <defs>
@@ -6709,6 +6767,7 @@ navigate()
  <div id="deskBuddy" aria-hidden="true"></div>
  <div id="deskWindow">
   <div id="deskSearchApp">
+   <button type="button" id="deskBrowse"><span data-icon="globe"></span>Open browser window</button>
    <h2 id="deskTitle">What should I look up?</h2>
    <form id="deskForm" role="search">
     <input id="deskQuery" type="search" aria-label="Search the web" maxlength="240" placeholder="Ask a question…" autocomplete="off" required>
@@ -6717,7 +6776,7 @@ navigate()
    </form>
    <div id="deskSettings">
     <label><input type="checkbox" id="deskAuto"> Search automatically in this chat</label>
-    <p>Web questions go to Firecrawl or Wikipedia. Keep personal details out.</p>
+    <p>Search uses Firecrawl, Wikipedia or ESPN. Keep personal details out.</p>
    </div>
    <button type="button" id="deskLocal" hidden>Answer on device</button>
    <div id="deskExamples"></div>
@@ -7201,6 +7260,129 @@ body:has(#cat-open:checked){overflow:hidden}
 #dcDesk.searching #deskStatus::before{content:"";display:inline-block;width:9px;height:9px;background:#98ffce;border-radius:50%;margin-right:8px;animation:dc-dot 1.5s infinite}
 @media(max-height:785px),(max-width:360px){#deskBuddy{display:none}}
 @media(prefers-reduced-motion:reduce){#deskBuddy *,#dcDesk.searching #deskStatus::before{animation:none!important}}
+
+/* Full-window, shared research browser */
+#cat-window.brActive #dcSide,#cat-window.brActive #dcShade,#cat-window.brActive #dcMain>:not(#dcBrowser){display:none!important}
+#dcMain #dcBrowser{display:flex;flex-direction:column;background:#f4f8e5;color:#1c2924;flex:1;isolation:isolate;min-height:0;overflow:hidden;line-height:1.4;--paper:#f4f8e5;--olive:#425824;--edge:#d4debf}
+#dcMain #dcBrowser [hidden],#dcMain #dcBrowser[hidden]{display:none!important}
+#dcBrowser button,#dcBrowser a.brButton{display:inline-flex;align-items:center;justify-content:center;font:600 15px/1.25 system-ui;cursor:pointer;background:none;color:inherit;letter-spacing:normal;text-transform:none;text-decoration:none;border:0;border-radius:22px;margin:0;padding:0;min-height:44px;min-width:44px;box-shadow:none}
+#dcBrowser svg:not(.brPattern,.drip-cat){fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+#dcBrowser button:disabled{opacity:.35}
+#dcBrowser button:enabled:hover{background:#15213910}
+#dcBrowser :focus-visible{outline:3px solid #4286dd;outline-offset:-3px}
+#dcBrowser .brHead{display:grid;grid-template-columns:44px 1fr 44px;align-items:center;background:#212122;flex:none;padding:12px 16px;color:white;text-align:center}
+#dcBrowser .brHead button{background:#ffffff0d;border:1px solid #ffffff20;color:#fff}
+#dcBrowser .brHead button:hover{background:#ffffff20}
+#dcBrowser .brHead strong{font:600 17px/1.35 system-ui}
+#brOwner{display:block;font-size:14px;color:#d4d4d6}
+#dcBrowser .brStrip,#brTabs,#dcBrowser #brForm,#dcBrowser #brForm>div,#brTabs>div{display:flex;align-items:center;min-width:0}
+#dcBrowser .brStrip{background:#d3e2f8;color:#263d59;gap:6px;padding:4px 10px 0}
+#brTabs{gap:3px;overflow-x:auto;scrollbar-width:none}
+#brTabs>div{border-radius:15px 15px 0 0;flex:0 0 auto;position:relative}
+#brTabs>div:has([aria-pressed=true]){background:white}
+#brTabs>div:not(:first-child)::before{content:"";inset:12px auto 12px 0;position:absolute;border-left:1px solid #aec2df}
+#dcBrowser #brTabs button:first-child{font:500 14px/1.25 system-ui;padding:0 0 0 13px;gap:8px;min-width:108px;max-width:min(210px,45vw);justify-content:start}
+#dcBrowser #brTabs button span{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+#dcBrowser #brTabs button:last-child{font:400 21px system-ui}
+#dcBrowser #brNew{background:#bed4f3;border-radius:50%;min-width:37px;min-height:37px;margin:0 0 4px}
+#dcBrowser #brNew:enabled:hover{background:#abc6ed}
+#dcBrowser #brForm{background:white;color:#3f4e5f;padding:5px 10px;border-bottom:1px solid #d5dbc9;margin:0}
+#dcBrowser #brForm>div{flex:1;border-radius:25px;background:#eff3f9;margin:0 6px;box-shadow:inset 0 0 0 1px #e2e8ef}
+#dcBrowser #brForm>div:focus-within{box-shadow:inset 0 0 0 2px #4282d1}
+#dcBrowser input:is(#brAddress,#brTask){flex:1;width:100%;height:44px;min-width:0;min-height:0;margin:0;background:none;border:none;padding:0 0 0 16px;border-radius:24px;color:#182638;font:400 16px/1.3 system-ui;outline:none;box-shadow:none}
+#dcBrowser input::placeholder{color:#61707e;opacity:1}
+#brAddress[readonly]{cursor:pointer}
+#dcBrowser .brPaper{position:relative;isolation:isolate;flex:1;min-height:0;display:flex;flex-direction:column}
+#dcBrowser .brPattern{position:absolute;inset:0;z-index:-1;opacity:.62;pointer-events:none}
+#brScroll{min-height:0;overflow:auto;overscroll-behavior:contain;flex:1}
+#brWelcome{text-align:center;padding:24px 12px 10px;display:flex;min-height:100%;align-items:center;justify-content:center;flex-direction:column;color:var(--olive)}
+#brSpeech{font:500 15px/1.4 system-ui;color:#253021;position:relative;text-align:left;max-width:251px;padding:13px 16px;background:white;border:1px solid #1a251a20;border-radius:20px;box-shadow:0 3px 9px #3143130c;z-index:1;transform:translateX(4px)}
+#brSpeech::after{content:"";position:absolute;bottom:-9px;right:54px;width:16px;height:16px;border-radius:0 0 5px 0;background:white;transform:rotate(46deg);border:solid #1a251a20;border-width:0 1px 1px 0}
+#brCat{line-height:0;filter:drop-shadow(0 5px 4px #39451426);margin:5px 0}
+#cat-widget #brCat .drip-cat,#cat-widget #brWorking .drip-cat{width:clamp(115px,20dvh,180px);height:auto}
+#brCat .dc-computer,#brWorking .dc-computer{opacity:1}
+#dcBrowser .brTime{font:500 clamp(59px,9.6dvh,86px)/1.1 system-ui;letter-spacing:-.066em;color:#435c1c}
+#brPeriod{font-size:19px;letter-spacing:0;margin-left:10px}
+#brDate{letter-spacing:.14em;font:550 15px/1.45 system-ui;text-transform:uppercase;margin-top:4px;color:#617739}
+#brQuick{display:flex;justify-content:center;flex-wrap:wrap;gap:8px;margin-top:clamp(16px,4dvh,40px)}
+#dcBrowser #brQuick button{background:#fffdf9d9;border:1px solid #c6d6a7;color:#344d1d;font-size:14px;padding:0 14px}
+#dcBrowser #brQuick button:hover{background:white;border-color:#92a777}
+#brFooter{display:flex;flex-direction:column;flex:none;align-items:stretch;width:min(640px,100%);margin:0 auto;padding:10px clamp(14px,5vw,34px) max(18px,env(safe-area-inset-bottom));gap:10px}
+#dcBrowser #brAsk{display:flex;align-items:center;background:white;border-radius:29px;padding:4px;border:1px solid #c2cbb2;margin:0}
+#brAsk:focus-within{box-shadow:0 0 0 2px #4282d1}
+#dcBrowser #brSend{background:#425d23;color:white;padding:0 18px}
+#dcBrowser #brSend:hover{background:#293d13}
+#dcBrowser #brControl{width:100%;background:#fff;min-height:54px;border-radius:40px;color:#141414;border:1px solid #c4c8bf;font-size:17px;box-shadow:0 2px 3px #27321409}
+#dcBrowser #brControl:hover{background:#fdfdfb;border-color:#89937b}
+#brStatus{color:#43542d;font:500 13px/1.35 system-ui;text-align:center;overflow-wrap:anywhere}
+#brStatus:empty{display:none}
+#brPage{width:min(740px,100% - 28px);margin:clamp(14px,4vh,36px) auto 8px;padding:clamp(16px,4vw,32px);background:white;border-radius:22px;border:1px solid var(--edge);overflow-wrap:anywhere;box-shadow:0 3px 12px #2e48120a}
+#brPage h2{font:710 clamp(22px,3.4vw,31px)/1.22 system-ui;color:#162119;margin:7px 0 15px;letter-spacing:-.025em;text-transform:none}
+#brPage p{margin:10px 0;color:#233429;font:400 17px/1.55 system-ui;white-space:pre-line}
+#brPage small{display:block;font:550 14px/1.45 system-ui;color:#51663b}
+#dcBrowser #brPage .brCard{display:flex;align-items:start;flex-direction:column;width:100%;text-align:left;margin:10px 0;background:#f5f8ee;border:1px solid #e2ead6;border-radius:14px;padding:14px;color:#344925;gap:4px;white-space:normal;font:620 16px/1.35 system-ui}
+#dcBrowser #brPage .brCard:hover{background:#edf4dd}
+#dcBrowser #brPage .brCard span{color:#37473e;font:400 15px/1.45 system-ui}
+#dcBrowser #brPage :is(.brButton,button:not(.brCard)){padding:10px 16px;background:#e6efd6;color:#304520;margin:8px 7px 0 0;font-size:14px}
+#dcBrowser #brPage :is(.brButton,button:not(.brCard)):hover{background:#d5e5bc}
+#dcBrowser #brPage .brButton{background:#405e22;color:white}
+#dcBrowser #brPage .brButton:hover{background:#273e14}
+#dcBrowser #brPage iframe{width:100%;border:1px solid var(--edge);height:65dvh;margin-top:15px;border-radius:10px;background:white}
+#brWorking{text-align:center}
+#brWorking .dc-head{animation:dc-think 1s infinite}
+#brWorking .dc-keys{animation:dc-typing .2s infinite alternate}
+#brWorking::after{content:"";display:block;height:4px;border-radius:5px;background:linear-gradient(90deg,#e4edce 20%,#7b9e44,#e4edce 80%);background-size:200% 100%;animation:brLoad 1.5s infinite linear}
+@keyframes brLoad{to{background-position:-200% 0}}
+@media(max-width:530px){
+ #dcBrowser .brHead{padding:9px 13px}
+ #dcBrowser #brForm{padding:4px 2px}
+ #dcBrowser #brForm>div{margin:0 2px}
+ #dcBrowser #brForm>button{min-width:35px}
+ #dcBrowser #brAddress{padding-left:11px}
+ #dcBrowser #brTabs button:first-child{min-width:78px;max-width:39vw}
+ #dcBrowser #brTask{padding-left:10px}
+ #brFooter{gap:8px;padding-top:8px}
+}
+@media(max-height:735px){
+ #brWelcome{padding-top:14px}
+ #cat-widget #brCat .drip-cat{width:112px}
+ #brSpeech{font-size:14px;padding:10px 13px}
+ #dcBrowser .brTime{font-size:52px}
+ #brQuick{margin-top:10px}
+ #dcBrowser #brQuick button{font-size:13px;padding:0 9px}
+ #brFooter{padding-bottom:9px;gap:6px}
+ #dcBrowser #brControl{min-height:47px}
+}
+@media(max-height:540px){
+ #dcBrowser .brStrip{display:none}
+ #dcBrowser .brHead{padding:2px 10px}
+ #brFooter{padding:4px 10px}
+ #dcBrowser #brControl{min-height:44px}
+}
+@media(prefers-reduced-motion:reduce){#dcBrowser *{animation:none!important}}
+#dcBrowser[tabindex="-1"]:focus{outline:none}
+#dcBrowser #brPage .brTeam{display:flex;align-items:center;justify-content:space-between;width:100%;gap:8px;text-align:start}
+#brPage .brTeam b{font-size:17px;line-height:1.2;color:#213b18;font-variant-numeric:tabular-nums}
+#dcBrowser #brPage.brSiteView{width:100%;margin:0;padding:6px 10px 0;border:0;border-radius:0;box-shadow:none}
+#dcBrowser #brPage.brSiteView small{display:inline-block;margin-right:12px;font-size:13px}
+#dcBrowser #brPage.brSiteView iframe{display:block;height:calc(100dvh - 305px);min-height:300px;border:none;border-radius:0;margin-top:6px}
+#dcBrowser .brSiteView iframe[inert]{pointer-events:none}
+#brTime,#brPeriod,#brDate,#brStatus{background:var(--paper);box-shadow:0 0 12px 6px var(--paper)}
+#brTime{display:inline-block}
+#brStatus:empty{box-shadow:none}
+@media(max-height:660px){
+ #brWelcome{padding:4px 8px}
+ #brSpeech{font-size:13px;padding:7px 12px;max-width:245px}
+ #cat-widget #brCat .drip-cat{width:93px}
+ #dcBrowser .brTime{font-size:41px}
+ #brDate{font-size:13px;margin-top:1px}
+ #brQuick{margin-top:8px}
+ #dcBrowser #brQuick button{font-size:13px;padding:0 9px}
+}
+
+#dcMain #dcDesk #deskBrowse{display:flex;width:100%;min-height:48px;margin-bottom:20px;gap:9px;background:#e9f1ff;color:#1b355c;border-radius:16px;font-size:16px}
+#dcMain #dcDesk #deskBrowse:hover{background:#cfdef6}
+#dcMain #dcBrowser #brCat>.drip-cat .dc-computer{display:block}
 
 #dcGif{width:100%;max-height:50dvh;object-fit:contain}
 
@@ -8347,7 +8529,10 @@ function createRansomMicrophone({context, status, changed, setup, transcript, fa
   const webEndpoint='https://ctixeuwreaafpzqibjtt.supabase.co/functions/v1/ransom-computer';
   const deskApps=['Web','Site','Pad','Calc'];
   let deskApp='Web', runningSearch, latestWeb, clockTimer, saveAfterSearch=false;
-  const deskMessage=message=>{$('deskStatus').textContent=message};
+  const deskMessage=message=>{
+    $('deskStatus').textContent=message;
+    if($('brProgress'))$('brProgress').textContent=message;
+  };
   const webErrors={
     invalid:'Use a short question of up to 240 characters.',
     blocked:'Try a family-friendly question without private details or a web address.',
@@ -8355,7 +8540,7 @@ function createRansomMicrophone({context, status, changed, setup, transcript, fa
     no_results:'I couldn’t find a good source for that. Try different words.',
     expired:'The search pass expired. Press Search to try again.',
     timeout:'The search took too long. Please try again.',
-    unavailable:'I couldn’t reach web search. Check your connection and retry.'
+    unavailable:'The free search sources didn’t respond. Please try again.'
   };
 
 /* Begin search policy */
@@ -8415,19 +8600,146 @@ function safeURL(raw) {
 }
 /* End search policy */
 
+/* Begin score lookup */
+function checkSearchSignal(signal) {
+  if(signal?.aborted)throw signal.reason||Error('aborted');
+}
+
+// Use only fixed API hosts. Neither search terms nor links from results
+// can select a request destination. Cancel on handoff, including mid-read.
+async function scoreRequest(fetcher, url, options, signal, ms) {
+  checkSearchSignal(signal);
+  const controller=new AbortController(), stop=()=>controller.abort();
+  const timer=setTimeout(stop,ms);
+  signal?.addEventListener('abort',stop,{once:true});
+  try {
+    const response=await fetcher(url,{...options,redirect:'error',credentials:'omit',
+      referrerPolicy:'no-referrer',signal:controller.signal});
+    if(!response.ok||!response.body)throw Error('unavailable');
+    const reader=response.body.getReader(), decoder=new TextDecoder();
+    let total=0, json='';
+    for(;;) {
+      const {value,done}=await reader.read();
+      checkSearchSignal(controller.signal);
+      if(done)break;
+      total+=value.byteLength;
+      if(total>1500000){await reader.cancel();throw Error('unavailable')}
+      json+=decoder.decode(value,{stream:true});
+    }
+    return JSON.parse(json+decoder.decode());
+  } finally {
+    clearTimeout(timer);
+    signal?.removeEventListener('abort',stop);
+  }
+}
+
+function scoreIntent(query) {
+  const text=String(query).toLowerCase().replace(/\s+/g,' ');
+  const leagues=text.match(/\b(?:nfl|nba|nhl|mlb)\b/g);
+  const which=/\b(?:games?|scores?|results?|scoreboard|schedule|matchups?|won|winning|playing|played)\b/g;
+  if(leagues?.length!==1||!text.match(which))return null;
+  // Leave team-specific, historical and explanatory questions to general search.
+  const rest=text.replace(leagues[0],'').replace(which,'')
+    .replace(/\b(?:football|basketball|baseball|hockey|can|could|you|give|get|tell|show|me|please|search|for|the|web|online|find|look|up|list|all|some|any)\b/g,'')
+    .replace(/\b(?:what|s|are|was|were|is|there|who|which|when|in|on|and|of|have|been|did|play|a|most|resend|resent|recent|recently|latest|last|night)\b/g,'')
+    .replace(/\b(?:yesterday|today|tonight|tomorrow|now|right|live|current|next|upcoming|final)\b/g,'');
+  if(/[\p{L}\p{N}]/u.test(rest))return null;
+  const day=/\b(?:yesterday|last night)\b/.test(text)?-1:/\btomorrow\b/.test(text)?1:/\b(?:today|tonight)\b/.test(text)?0:null;
+  const upcoming=day===1||day===null&&/\b(?:next|upcoming|schedule)\b/.test(text);
+  return {league:leagues[0],day,upcoming,live:/\b(?:live|right now|winning)\b/.test(text)};
+}
+
+async function lookupScores(query,{signal,fetcher=fetch,progress=()=>{},now=Date.now(),backup=false}={}) {
+  if(!safeQuery(query))throw Error('blocked');
+  const intent=scoreIntent(query);
+  if(!intent)return null;
+  const {league,day,upcoming,live}=intent;
+  const sport={nfl:'football',nba:'basketball',nhl:'hockey',mlb:'baseball'}[league];
+  // Use a separate ESPN feed for the server retry so one unavailable host
+  // cannot disable both the direct request and the backup.
+  const host=backup?'site.web.api.espn.com':'site.api.espn.com';
+  const label=league.toUpperCase(), base='https://'+host+'/apis/site/v2/sports/'+sport+'/'+league+'/scoreboard';
+  const read=async (suffix,timeout=12500)=>{
+    try {
+      const options=backup?{headers:{'User-Agent':'DripCat/1.0 (https://ransommccauley.com/)','Accept':'application/json'}}:{};
+      const data=await scoreRequest(fetcher,base+suffix,options,signal,timeout);
+      if(Array.isArray(data?.events))return data;
+    } catch { checkSearchSignal(signal) }
+    return null;
+  };
+  // Use the site's Pacific calendar, including late games after UTC midnight.
+  const zone={timeZone:'America/Los_Angeles'};
+  const calendar=new Intl.DateTimeFormat('en-US',{...zone,year:'numeric',month:'2-digit',day:'2-digit'});
+  const dateKey=at=>calendar.format(at).replace(/(\d+)\/(\d+)\/(\d+)/,'$3$1$2');
+  const date=new Intl.DateTimeFormat('en-US',{...zone,month:'short',day:'numeric'});
+  const time=new Intl.DateTimeFormat('en-US',{...zone,hour:'numeric',minute:'2-digit'});
+  const oneDay=86400000, target=now+(day??0)*oneDay;
+  const rows=new Map();
+  function collect(board) {
+    for(const event of board?.events?.slice(0,100)||[]) {
+      const at=Date.parse(event?.date), id=event?.id, state=event?.status?.type;
+      if(!Number.isFinite(at)||Math.abs(now-at)>9*oneDay||typeof id!=='string'||!/^\d{6,12}$/.test(id))continue;
+      if(day!==null&&dateKey(at)!==dateKey(target))continue;
+      if(/cancel|postpon/i.test(state?.name))continue;
+      const final=state?.state==='post'&&state.completed===true&&at<=now;
+      const playing=state?.state==='in'&&at<=now&&now-at<12*3600000;
+      const pending=state?.state==='pre'&&at>=now;
+      const wanted=live?playing:upcoming?pending:final||playing||(day!==null&&pending);
+      if(!wanted)continue;
+      const teams=event.competitions?.[0]?.competitors;
+      if(!Array.isArray(teams)||teams.length!==2)continue;
+      const pair=['away','home'].map(side=>teams.find(t=>t?.homeAway===side));
+      if(!pair.every(t=>typeof t?.team?.displayName==='string'&&/^[\p{L}0-9 .’'-]{2,48}$/u.test(t.team.displayName)&&
+        !unsuitable(t.team.displayName)&&(pending||/^\d{1,3}$/.test(t.score))))continue;
+      const title=pair.map(t=>t.team.displayName).join(' at ');
+      const status=pending?time.format(at)+' PT':playing?'Live':'Final';
+      const excerpt=date.format(at)+' · '+status+' · '+(pending?title:pair.map(t=>t.team.displayName+' '+t.score).join(', '));
+      const url=safeURL('https://www.espn.com/'+league+'/game/_/gameId/'+id);
+      if(url)rows.set(url,{at,source:{title,excerpt,url,read:true}});
+    }
+  }
+  progress('Checking the '+label+' scoreboard on ESPN…');
+  const first=await read(day===null?'':'?dates='+dateKey(target));
+  collect(first);
+  // NFL defaults to the current week, which may have only one final so far.
+  // The other leagues default to the current day. Load at most one more board.
+  if(day===null&&!live&&rows.size<4) {
+    const dir=upcoming?1:-1, week=first?.week?.number+dir, season=first?.season;
+    const suffix=league==='nfl'&&Number.isInteger(week)&&week>=1&&week<=18&&
+      /^[123]$/.test(season?.type)&&/^20\d\d$/.test(season.year)
+      ?'?week='+week+'&seasontype='+season.type+'&dates='+season.year:'?dates='+dateKey(now+dir*oneDay);
+    const extra=await read(suffix,rows.size?5500:10000);
+    collect(extra);
+    if(!first&&!rows.size)throw Error('unavailable');
+  } else if(!first)throw Error('unavailable');
+  checkSearchSignal(signal);
+  const sources=[...rows.values()].sort((a,b)=>upcoming||day!==null?a.at-b.at:b.at-a.at)
+    .slice(0,4).map(row=>row.source);
+  if(!sources.length) {
+    const what=day!==null?'games for '+date.format(target):live?'live games':upcoming?'upcoming games':'recent scores';
+    const excerpt='ESPN didn’t list any '+label+' '+what+' on the boards I checked.';
+    sources.push({title:label+' scoreboard',excerpt,url:'https://www.espn.com/'+league+'/scoreboard',read:true});
+  }
+  return {provider:'ESPN',sources,answer:sources.map((s,i)=>s.excerpt+' ['+(i+1)+']').join('\n')};
+}
+/* End score lookup */
+
   // Reuse the site's Drip Cat drawing without duplicating any SVG IDs.
-  const sprite=$('drip-stage').querySelector('.drip-cat')?.cloneNode(true);
-  if(sprite){
+  function catDrawing(prefix){
+    const sprite=$('drip-stage').querySelector('.drip-cat')?.cloneNode(true);
+    if(!sprite)return document.createElement('span');
     sprite.removeAttribute('style');
-    sprite.querySelectorAll('[id]').forEach(el=>{el.id='desk-'+el.id});
+    sprite.querySelectorAll('[id]').forEach(el=>{el.id=prefix+'-'+el.id});
     for(const el of sprite.querySelectorAll('[fill],[stroke]')){
       for(const attr of ['fill','stroke']){
         const paint=el.getAttribute(attr);
-        if(paint?.startsWith('url(#'))el.setAttribute(attr,paint.replace('url(#','url(#desk-'));
+        if(paint?.startsWith('url(#'))el.setAttribute(attr,paint.replace('url(#','url(#'+prefix+'-'));
       }
     }
-    $('deskBuddy').append(sprite);
+    return sprite;
   }
+  $('deskBuddy').append(catDrawing('desk'));
+  $('brCat').append(catDrawing('browser'));
   $('deskAuto').onchange=()=>{$('deskWebOn').hidden=!$('deskAuto').checked};
   $('deskWebOn').onclick=()=>{$('deskAuto').checked=false;$('deskAuto').onchange();status('Automatic web search is off.');input.focus()};
   function clearResults(){
@@ -8442,13 +8754,14 @@ function safeURL(raw) {
   }
   function stopSearch(message='Search stopped.'){
     if(!runningSearch)return;
-    const current=runningSearch;runningSearch=null;current.abort();busyDesk(false);deskMessage(message);
+    const pending=runningSearch;runningSearch=null;pending.abort();busyDesk(false);deskMessage(message);
+    if(!br.hidden&&here().kind==='working')visit({kind:'stopped',query:here().query,message},true);
   }
   function leaveDesk(){
-    stopSearch();clearInterval(clockTimer);
+    closeBrowser();stopSearch();clearInterval(clockTimer);
   }
   function resetDesk(){
-    leaveDesk();saveAfterSearch=false;clearResults();searchBox.value=$('deskMath').value=$('deskValue').textContent='';
+    leaveDesk();resetBrowser();saveAfterSearch=false;clearResults();searchBox.value=$('deskMath').value=$('deskValue').textContent='';
     latestWeb=null;$('deskAuto').checked=false;$('deskAuto').onchange();deskApp='Web';
     $('deskLocal').hidden=true;pad.value='';$('deskSaved').textContent='';
   }
@@ -8456,6 +8769,7 @@ function safeURL(raw) {
     if(desk.hidden)dcPane('computer');
     else dcDrawer(false);
     if(app!==deskApp){
+      closeBrowser();
       stopSearch();saveAfterSearch=false;clearResults();searchBox.value='';$('deskLocal').hidden=true;
     }
     deskApp=app;
@@ -8463,11 +8777,11 @@ function safeURL(raw) {
     $('deskNotepad').hidden=app!=='Pad';$('deskCalculator').hidden=app!=='Calc';
     $('deskSearchApp').hidden=!['Web','Site'].includes(app);
     const web=app==='Web';
-    $('deskSettings').hidden=!web;
+    $('deskSettings').hidden=$('deskBrowse').hidden=!web;
     $('deskTitle').textContent=web?'What should I look up?':'Find something on this site';
     searchBox.placeholder=web?'Ask a question…':'Search games, projects and pages…';
     searchBox.setAttribute('aria-label',web?'Search the web':'Search this site');
-    const examples=web?['How many moons does Mars have?','How fast can a cheetah run?']:['Racing','Mini golf','Card games','Music'];
+    const examples=web?['Recent NFL games','How many moons does Mars have?']:['Racing','Mini golf','Card games','Music'];
     $('deskExamples').replaceChildren(...examples.map(q=>dcButton(q,()=>{
       if(!runningSearch){searchBox.value=q;$('deskForm').requestSubmit()}
     })));
@@ -8476,7 +8790,7 @@ function safeURL(raw) {
       pad.value=space.prefs.notebook||'';
       $('deskSaved').textContent=pad.disabled?'Loading notes…':space.db?'In this browser':'For this visit';
     }
-    const clock=()=>{$('deskTime').textContent=new Date().toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})};
+    const clock=()=>{if(!br.hidden)browserTime();$('deskTime').textContent=new Date().toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})};
     clearInterval(clockTimer);clock();clockTimer=setInterval(clock,15000);
     $('deskWindow').scrollTop=0;
     if(!window.matchMedia?.('(pointer: coarse)').matches)
@@ -8545,16 +8859,29 @@ function safeURL(raw) {
   function researchCard(report){
     const box=answerCard(report.answer), refs=document.createElement('div');
     refs.className='deskRefs';sourceList(refs,report);
-    refs.append(dcButton('Open computer',()=>{openDesk('Web');showResearch(report)}),
+    refs.append(dcButton('Open browser',()=>{
+      openDesk('Web');showResearch(report);openBrowser();
+      if(here().report!==report)visit({kind:'results',query:report.query,report});
+    }),
       dcButton('Save to notes',()=>saveReport(report)));
     box.append(refs);scroll();
   }
   async function askWeb(query,signal){
+    if(scoreIntent(query)){
+      try{
+        const scores=await lookupScores(query,{signal,progress:deskMessage});
+        checkSearchSignal(signal);
+        return {...scores,query,at:Date.now()};
+      }catch{
+        checkSearchSignal(signal);
+        deskMessage('Retrying the scoreboard through Drip Cat’s server…');
+      }
+    }
     const opts={signal,cache:'no-store',credentials:'omit',referrerPolicy:'no-referrer',redirect:'error'};
     const guest=await fetch(webEndpoint,opts);
     if(!guest.ok)throw Error('unavailable');
     const {pass,expires}=await guest.json();
-    signal.throwIfAborted();
+    checkSearchSignal(signal);
     const response=await fetch(webEndpoint,{...opts,method:'POST',headers:{'Content-Type':'application/json'},
       body:JSON.stringify({query,pass,expires})});
     if(!response.ok)throw Error((await response.json()).error);
@@ -8562,7 +8889,7 @@ function safeURL(raw) {
     let buffer='',size=0;
     try{
       for(;;){
-        const {done,value}=await reader.read();signal.throwIfAborted();
+        const {done,value}=await reader.read();checkSearchSignal(signal);
         if(done)break;
         size+=value.byteLength;if(size>32000)throw Error('unavailable');
         buffer+=decoder.decode(value,{stream:true});
@@ -8577,7 +8904,7 @@ function safeURL(raw) {
             const sources=result.sources.slice(0,4).filter(s=>safeURL(s?.url)&&typeof s.title==='string'&&typeof s.excerpt==='string')
               .map(s=>({title:s.title.slice(0,125),url:safeURL(s.url),read:s.read===true,excerpt:s.excerpt.slice(0,480)}));
             if(!sources.length)throw Error('no_results');
-            return {query,answer:result.answer.slice(0,700),sources,provider:result.provider==='Wikipedia'?'Wikipedia':'Firecrawl',at:Date.now()};
+            return {query,answer:result.answer.slice(0,700),sources,provider:['Wikipedia','ESPN'].includes(result.provider)?result.provider:'Firecrawl',at:Date.now()};
           }
         }
       }
@@ -8595,17 +8922,20 @@ function safeURL(raw) {
     const controller=runningSearch=new AbortController();
     const timeout=setTimeout(()=>{if(runningSearch===controller)stopSearch(webErrors.timeout)},48000);
     $('deskLocal').hidden=$('deskExamples').hidden=true;
-    busyDesk(true);deskMessage('Connecting to web search…');$('deskStop').focus();
+    busyDesk(true);deskMessage('Connecting to web search…');
+    if(br.hidden)$('deskStop').focus();
+    else{beginBrowse(query);$('brControl').focus({preventScroll:true})}
     try{
       const report=await askWeb(query,controller.signal);
       if(runningSearch!==controller)return;
-      showResearch(report);bubble(query,'mine');researchCard(report);
+      showResearch(report);finishBrowse(report);bubble(query,'mine');researchCard(report);
       lastAnswer=report.answer;
       saveTurns({role:'user',content:query},{role:'assistant',content:report.answer,research:report});
       if(alsoSave)queueMicrotask(()=>{if(latestWeb===report&&!desk.hidden)saveReport(report)});
     }catch(error){
       if(runningSearch!==controller)return;
       deskMessage(Object.hasOwn(webErrors,error.message)?webErrors[error.message]:webErrors.unavailable);
+      if(!br.hidden)visit({kind:'error',query,message:$('deskStatus').textContent},true);
       $('deskLocal').hidden=false;
     }finally{
       clearTimeout(timeout);
@@ -8668,10 +8998,317 @@ function safeURL(raw) {
     $('deskKeys').append(btn);
   }
 
+  // Each chat gets its own in-memory browser. Navigation uses immutable snapshots,
+  // so going back doesn't resubmit a search or change anyone else's chat.
+  const br=$('dcBrowser'), address=$('brAddress'), task=$('brTask'), page=$('brPage');
+  const blankTab=()=>({pages:[{kind:'home'}],index:0});
+  let tabs=[blankTab()], current=tabs[0], manual=false, readingTimer, returnFocus;
+  const here=()=>current.pages[current.index];
+  const announce=message=>{$('brStatus').textContent=message};
+  const hostOf=url=>new URL(url).hostname.replace(/^www\./,'');
+  const labelFor=view=>view.url?hostOf(view.url):view.query||'New tab';
+  function browserTime(){
+    const now=new Date();
+    $('brTime').textContent=now.toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'}).split(/\s/)[0];
+    $('brPeriod').textContent=now.getHours()<12?'AM':'PM';
+    $('brDate').textContent=now.toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'});
+  }
+  function browserBusy(on){
+    $('brSend').disabled=task.readOnly=on;
+    $('brGo').disabled=on;
+    $('brReload').disabled=on||here().kind==='home';
+    $('brSend').textContent=on?'Searching…':'Search';
+    $('brAsk').hidden=manual||on;
+    $('brControl').textContent=manual?(on?'Stop search':'Give control to Drip Cat'):'Take control';
+    page.setAttribute('aria-busy',String(on));
+  }
+  function setControl(you){
+    manual=you;
+    const frame=page.querySelector('iframe');
+    if(frame)frame.inert=!manual;
+    $('brOwner').textContent=manual?'You have control':'Drip Cat has control';
+    address.readOnly=!manual;
+    address.placeholder=manual?'Search or enter a site':'Drip Cat’s browser';
+    $('brSpeech').textContent=manual?'You’re in control. Search above, open a tab, or pick a topic below.':'This is my browser. Watch me work, or take control whenever you want.';
+    browserBusy(false);
+  }
+  function closeBrowser(){
+    if(br.hidden)return;
+    clearTimeout(readingTimer);stopSearch();
+    br.hidden=true;dcWindow.classList.remove('brActive');page.replaceChildren();
+  }
+  function resetBrowser(){
+    closeBrowser();tabs=[blankTab()];current=tabs[0];address.value=task.value='';
+    $('brTabs').replaceChildren();page.replaceChildren();announce('');setControl(false);
+  }
+  function openBrowser(){
+    if(desk.hidden||deskApp!=='Web')openDesk('Web');
+    if(!br.hidden)return;
+    returnFocus=document.activeElement;
+    br.hidden=false;dcWindow.classList.add('brActive');browserTime();
+    setControl(manual);
+    if(runningSearch)beginBrowse(searchBox.value);
+    else renderBrowser();
+    br.tabIndex=-1;br.focus({preventScroll:true});
+  }
+  function interrupt(){
+    clearTimeout(readingTimer);
+    if(runningSearch)stopSearch();
+  }
+  function ownBrowser(){interrupt();setControl(true)}
+  function visit(view,replace=false){
+    clearTimeout(readingTimer);
+    if(replace)current.pages[current.index]=view;
+    else{
+      current.pages.splice(++current.index,Infinity,view);
+      if(current.pages.length>32){current.pages.shift();current.index--}
+    }
+    renderBrowser();
+  }
+  function addTab(view={kind:'home'}){
+    if(tabs.length>=8){announce('Close a tab before opening another.');return}
+    current=blankTab();tabs.push(current);visit(view,true);
+  }
+  function drawTabs(){
+    const strip=$('brTabs');strip.replaceChildren();
+    for(const tab of tabs){
+      const group=document.createElement('div'), name=labelFor(tab.pages[tab.index]);
+      const jump=dcButton('',()=>{ownBrowser();current=tab;renderBrowser()});
+      const title=document.createElement('span');title.textContent=name;
+      jump.append($('deskWeb').firstElementChild.cloneNode(true),title);
+      jump.title=name;jump.setAttribute('aria-pressed',String(tab===current));
+      const close=dcButton('×',()=>{
+        ownBrowser();const i=tabs.indexOf(tab);tabs.splice(i,1);
+        if(!tabs.length)tabs.push(blankTab());
+        if(tab===current)current=tabs[Math.min(i,tabs.length-1)];
+        renderBrowser();$('brNew').focus({preventScroll:true});
+      });
+      close.setAttribute('aria-label','Close tab '+name);
+      group.append(jump,close);strip.append(group);
+    }
+    strip.querySelector('[aria-pressed=true]')?.scrollIntoView?.({block:'nearest',inline:'nearest'});
+    $('brBack').disabled=current.index===0;
+    $('brForward').disabled=current.index===current.pages.length-1;
+  }
+  function brText(tag,copy){
+    const node=document.createElement(tag);node.textContent=copy;page.append(node);return node
+  }
+  function brLink(url,label){
+    const href=safeURL(url);if(!href)return;
+    const a=brText('a',label);a.href=href;a.target='_blank';a.rel='noopener noreferrer';
+    a.className='brButton';
+  }
+  function brAction(text,action){
+    const button=dcButton(text,action);page.append(button);return button
+  }
+  // No privileged proxy, HTML injection or account access. The reader displays
+  // vetted excerpts. A visitor may also open a supported site in an isolated frame.
+  function canFrame(url){
+    return ['en.wikipedia.org','www.nps.gov'].includes(new URL(url).hostname);
+  }
+  function requestedSite(text){
+    const name=text.trim().replace(/^(?:please )?(?:open|visit|go to|show me) (?:the )?/i,'').replace(/ (?:website|site|page)[!.]?$/i,'').replace(/[!.?]+$/,'');
+    const wiki=name.match(/^(.{1,80}) on wikipedia$/i)||name.match(/^wikipedia (?:for |about )?(.{1,80})$/i);
+    if(wiki&&safeQuery(wiki[1])){
+      const topic=wiki[1][0].toUpperCase()+wiki[1].slice(1).replaceAll(' ','_');
+      return safeURL('https://en.wikipedia.org/wiki/'+encodeURIComponent(topic))
+    }
+    const known=new Map([['wikipedia','en.wikipedia.org/wiki/Main_Page'],['wikipedia.org','en.wikipedia.org/wiki/Main_Page'],
+      ['en.wikipedia.org','en.wikipedia.org/wiki/Main_Page'],['national parks','www.nps.gov/'],['nps.gov','www.nps.gov/'],
+      ['nasa','www.nasa.gov/'],['espn','www.espn.com/'],['nfl','www.nfl.com/'],['chop swag','chopswag.com/']]);
+    const path=known.get(name.toLowerCase())||name;
+    if(!/^(?:https:\/\/)?[a-z0-9.-]+\.[a-z]{2,}(?:\/[^?#]*)?$/i.test(path))return '';
+    return safeURL(/^https:\/\//i.test(path)?path:'https://'+path);
+  }
+  function liveView(url,report){
+    const href=safeURL(url);if(!href)return;
+    visit({kind:'site',url:href,report});
+  }
+  function sourceView(report,item){
+    return {kind:'source',query:report.query,url:safeURL(item.url),item,report}
+  }
+  function browserResult(report,selected){
+    const scores=report.provider==='ESPN'&&scoreIntent(report.query);
+    const stamp=report.provider+' · '+new Date(report.at).toLocaleString();
+    brText('small',stamp);
+    brText('h2',scores?report.query.replace(/\b(?:resend|resent|recent) (nfl|nba|mlb|nhl)\b/i,(_,name)=>'Recent '+name.toUpperCase()):report.query);
+    if(!scores&&!selected)brText('p',report.answer);
+    if(selected&&!scores){
+      brText('small',hostOf(selected.url)+' · '+(selected.read?'Page excerpt':'Search snippet'));
+      brText('h2',selected.title);
+      brText('p',selected.excerpt);
+      brLink(selected.url,'Open original');
+      if(canFrame(selected.url))brAction('View in tab',()=>{ownBrowser();liveView(selected.url,report)});
+    }
+    report.sources.forEach((s,i)=>{
+      if(s===selected&&!scores||!safeURL(s.url))return;
+      if(scores&&!s.excerpt.includes(' · ')){brText('p',s.excerpt);return}
+      const card=brAction('',()=>{
+        ownBrowser();
+        if(scores)visit({kind:'game',item:s,url:s.url,report});
+        else visit(sourceView(report,s));
+      });
+      card.className='brCard';
+      const by=document.createElement('small'),detail=document.createElement('span');
+      by.textContent='['+(i+1)+'] '+(scores?s.excerpt.split(' · ').slice(0,2).join(' · '):hostOf(s.url));
+      detail.textContent=scores?s.excerpt.split(' · ').slice(2).join(' · ')||s.excerpt:s.excerpt;
+      card.append(by);
+      const pair=scores&&detail.textContent.split(', ').map(team=>team.match(/^(.+) (\d+)$/));
+      if(pair?.length===2&&pair.every(Boolean)){
+        for(const [,name,points] of pair){
+          const line=document.createElement('span'),num=document.createElement('b');
+          line.className='brTeam';num.textContent=points;line.append(name,num);card.append(line);
+        }
+      }else{
+        if(!scores)card.append(document.createTextNode(s.title));
+        card.append(detail);
+      }
+    });
+    if(selected&&!scores)brAction('All results',()=>{
+      ownBrowser();
+      if(current.pages[current.index-1]?.kind==='results')$('brBack').click();
+      else visit({kind:'results',report,query:report.query});
+    });
+    if(scores)brLink('https://www.espn.com/'+scores.league+'/scoreboard','ESPN scoreboard');
+    brAction('Save to notes',()=>{closeBrowser();saveReport(report)});
+    brAction('View in chat',()=>$('brChat').click());
+  }
+  function renderBrowser(){
+    if(br.hidden)return;
+    const view=here(), {kind,url,query,report,item}=view;
+    const working=kind==='working';
+    drawTabs();browserBusy(working);
+    $('brWelcome').hidden=kind!=='home';page.hidden=kind==='home';
+    $('brScroll').scrollTop=0;page.replaceChildren();address.value=url||query||'';
+    page.classList.toggle('brSiteView',kind==='site'&&canFrame(url));
+    announce(manual?'Try “Mars on Wikipedia” or a supported site address.':'Search uses Firecrawl, Wikipedia or ESPN. Keep personal details out.');
+    if(kind==='home')return;
+    if(working){
+      const progress=brText('div','');progress.id='brWorking';
+      progress.append(catDrawing('reading'));
+      brText('h2',query);
+      brText('p',$('deskStatus').textContent||'Looking up your question…').id='brProgress';
+      announce(manual?'Searching…':'Take control at any time to stop my search.');
+    }else if(kind==='stopped'||kind==='error'){
+      brText('small',kind==='stopped'?'Search stopped':'Search unavailable');
+      brText('h2',query);brText('p',view.message||'You can edit the search or try again.');
+      const sport=scoreIntent(query);
+      if(sport&&safeQuery(query))brLink('https://www.espn.com/'+sport.league+'/scoreboard','Open ESPN scoreboard');
+      if(safeQuery(query))brAction('Try again',()=>browserSearch(query));
+    }else if(kind==='site'){
+      brText('small','Website · '+hostOf(url));brLink(url,'Open original');
+      if(canFrame(url)){
+        const pending=brText('small','Opening the page…');
+        const frame=document.createElement('iframe');
+        frame.title='Website from '+hostOf(url);frame.setAttribute('sandbox','');
+        frame.referrerPolicy='no-referrer';frame.setAttribute('credentialless','');
+        frame.onload=()=>pending.remove();
+        frame.inert=!manual;frame.src=url;page.append(frame);
+        announce('Use Open original if the site blocks this view.');
+      }else{
+        const linked=report?.sources.find(s=>s.url===url);
+        if(linked){brText('h2',linked.title);brText('p',linked.excerpt)}
+        else{
+          brText('h2',hostOf(url));
+          brText('p','This site opens in a separate window. You can also explore a topic here.');
+          const suggestions=hostOf(url).endsWith('nasa.gov')?['How many moons does Mars have?','Why is the sky blue?']:
+            /(?:espn|nfl)\.com$/.test(hostOf(url))?['Recent NFL games','NBA scores']:['Open Wikipedia','Open national parks'];
+          for(const q of suggestions)brAction(q,()=>browserSearch(q));
+        }
+        announce('Tap Open original to visit the full site.');
+      }
+    }else if(kind==='game'){
+      brText('small','ESPN · Game details');brText('h2',item.title);brText('p',item.excerpt);
+      brLink(url,'Open game on ESPN');brAction('All games',()=>$('brBack').click());
+    }else browserResult(report,item);
+    $('brScroll').scrollTop=0;
+  }
+  function beginBrowse(query){
+    visit({kind:'working',query},here().kind==='working');
+  }
+  function finishBrowse(report){
+    if(br.hidden)return;
+    task.value='';
+    const overview={kind:'results',query:report.query,report};
+    visit(overview,true);
+    if(manual||report.provider==='ESPN')return;
+    const top=report.sources[0];
+    const readTop=()=>{
+      if(br.hidden||manual||here()!==overview)return;
+      visit(sourceView(report,top));
+      announce('Reading '+(top.read?'an excerpt':'a search snippet')+' from '+hostOf(top.url)+'.');
+    };
+    if(window.matchMedia?.('(prefers-reduced-motion: reduce)').matches)readTop();
+    else readingTimer=setTimeout(readTop,1200);
+  }
+  function browserSearch(raw){
+    const query=raw.trim();if(!query||runningSearch)return;
+    const url=requestedSite(query);
+    if(url&&(manual||/^(?:open|go to|visit|show me|https?:|wikipedia )| on wikipedia$|^[^ ]+\.[a-z]{2,}/i.test(query))){
+      task.value='';liveView(url);return
+    }
+    if(/^(?:\w+:|[^\s/]+\.[a-z]{2,}(?:\/|$))/i.test(query)){
+      announce('That address isn’t supported. Try a public site like wikipedia.org.');return
+    }
+    if(!safeQuery(query)){announce(query.length>240?webErrors.invalid:webErrors.blocked);return}
+    searchBox.value=query;saveAfterSearch=false;runDesk();
+  }
+  $('deskBrowse').onclick=()=>{
+    openBrowser();
+    if(runningSearch)return;
+    if(latestWeb&&results.children.length&&here().report!==latestWeb)visit({kind:'results',query:latestWeb.query,report:latestWeb});
+    else if(searchBox.value&&!results.children.length){
+      if(manual){address.value=searchBox.value;address.focus()}
+      else{task.value=searchBox.value;task.focus()}
+    }
+  };
+  $('brClose').onclick=()=>{
+    closeBrowser();(returnFocus?.closest?.('#deskWindow')?returnFocus:$('deskBrowse')).focus({preventScroll:true});
+  };
+  $('brChat').onclick=()=>{dcPane('chat');input.focus()};
+  $('brControl').onclick=()=>{
+    if(manual&&runningSearch){interrupt();return}
+    if(manual){
+      setControl(false);
+      if(here().kind!=='site')renderBrowser();
+      else announce('Take control to use the page or ask me to look something up.');
+      task.focus();
+    }else{
+      ownBrowser();
+      if(here().kind!=='site'){
+        const retained=here().kind==='home'?task.value.trim():'';
+        renderBrowser();if(retained)address.value=retained;
+        address.focus();address.select();
+      }
+      else announce('You can use this page or type in the address bar.');
+    }
+  };
+  $('brNew').onclick=()=>{ownBrowser();addTab();address.focus()};
+  $('brHome').onclick=()=>{ownBrowser();visit({kind:'home'})};
+  $('brBack').onclick=()=>{if(current.index){ownBrowser();current.index--;renderBrowser()}};
+  $('brForward').onclick=()=>{if(current.index+1<current.pages.length){ownBrowser();current.index++;renderBrowser()}};
+  $('brReload').onclick=()=>{
+    const view=here();if(runningSearch)return;
+    if(view.kind==='site')renderBrowser();
+    else if(view.query||view.report)browserSearch(view.query||view.report.query);
+  };
+  address.onclick=()=>{if(!manual)$('brControl').click()};
+  $('brForm').onsubmit=e=>{e.preventDefault();if(manual)browserSearch(address.value)};
+  $('brGo').onclick=e=>{if(!manual){e.preventDefault();$('brControl').click()}};
+  $('brAsk').onsubmit=e=>{e.preventDefault();if(!manual)browserSearch(task.value)};
+  $('brScores').onclick=()=>browserSearch('Recent NFL games');
+  $('brMars').onclick=()=>browserSearch('Open Mars on Wikipedia');
+  br.addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();e.stopPropagation();$('brClose').click()}});
+
   function deskCommand(text){
     const command=text.replace(/^(?:(?:hey )?drip cat[, ]+)?(?:(?:can|could|would|will) you )?(?:please )?/i,'');
     if(/^(?:open |show (?:me )?|use |go to )?(?:(?:the|your|drip cat[’']?s) )?(?:computer|desktop|web search|browser|notepad|notebook|calculator)[.!?]*$/i.test(command)){
-      input.value='';openDesk(/note/i.test(command)?'Pad':/calc/i.test(command)?'Calc':'Web');return true
+      input.value='';openDesk(/note/i.test(command)?'Pad':/calc/i.test(command)?'Calc':'Web');
+      if(/browser/i.test(command))openBrowser();
+      return true
+    }
+    if(/^(?:open|go to|visit) /i.test(command)&&requestedSite(command)){
+      input.value='';openDesk('Web');setControl(false);openBrowser();browserSearch(command);return true
     }
     const calculation=command.match(/^(?:calculate|use (?:your |the )?calculator (?:to calculate )?)\s*([\d\s.×x÷+*/-]{1,64})$/i);
     if(calculation){input.value='';openDesk('Calc');$('deskMath').value=calculation[1];calculate();return true}
@@ -8699,9 +9336,9 @@ function safeURL(raw) {
     if(/^(?:remember|forget|make|draw|build|create|animate|edit|type|tell me a|record|write|change|generate|compose|paint|design|show me (?:a |an |my )?(?:photo|image|video|picture))\b/i.test(command))return false;
     const explicit=command.match(/^(?:use (?:the |your )?computer to )?(?:search(?: (?:the )?(?:web|internet|websites?|online))?(?: for)?|look (?:up|online for)|research|google|browse (?:the )?web for|find (?:out|online))\s+(.+)$/i)
       ||command.match(/^((?:what|why|when|where|how|who|which|find|check)\b.+?) (?:on the (?:web|internet)|online)[.!?]*$/i);
-    const fresh=/\b(?:latest|current|live scores?|news|weather|forecast|today|yesterday|tomorrow|this week|right now|newest)\b/i.test(command);
+    const fresh=!!scoreIntent(command)||/\b(?:latest|current|live scores?|news|weather|forecast|today|yesterday|tomorrow|this week|right now|newest)\b/i.test(command);
     const factual=/^(?:who|what|which|where|when|why|how|tell me about|find|explain|is there|are there|compare|give me (?:some |\d+ )?facts)\b/i.test(command);
-    if(!explicit&&(!factual&&!/^(?:the )?(?:latest|current|live scores?|news|weather|forecast|today.s|newest)\b/i.test(command)||/\b(?:my|mine|our|your|you|we|remember|forget|i|me and|you[’']re|quiz|joke|draw|create|make me|write|imagine)\b/i.test(command)))return false;
+    if(!explicit&&(!factual&&!scoreIntent(command)&&!/^(?:the )?(?:latest|current|live scores?|news|weather|forecast|today.s|newest)\b/i.test(command)||/\b(?:my|mine|our|your|you|we|remember|forget|i|me and|you[’']re|quiz|joke|draw|create|make me|write|imagine)\b/i.test(command)))return false;
     const toNotes=/\s+and (?:save|copy|add) (?:it |that |the answer |the results? )?(?:in|to|into) (?:my |your |the )?(?:notes|notebook)[!.]?$/i;
     const query=(explicit?explicit[1].trim():text).replace(toNotes,'');
     if(!explicit&&(!safeQuery(query)||/\b(?:diary|notes?|saved|chat|story|song|picture|image|video|lyrics|photos?|uploads?)\b/i.test(query)))return false;
@@ -8711,7 +9348,10 @@ function safeURL(raw) {
     if(!explicit&&!fresh&&ready.ai&&!$('deskAuto').checked)return false;
     input.value='';openDesk('Web');clearResults();searchBox.value=query;
     saveAfterSearch=toNotes.test(command);
-    if($('deskAuto').checked&&safeQuery(query))runDesk();
+    if($('deskAuto').checked&&safeQuery(query)){
+      if(!saveAfterSearch){setControl(false);openBrowser()}
+      runDesk();
+    }
     else{
       $('deskLocal').hidden=false;$('deskExamples').hidden=true;
       deskMessage(safeQuery(query)?saveAfterSearch?'Press Search to look this up and save the answer in Notes.':'Press Search to check the web or keep this question on your device.':query.length>240?webErrors.invalid:webErrors.blocked);
@@ -11646,7 +12286,7 @@ function depthWorker(){
   function routeDrip(){
     if(['#drip-cat','#computer','#images','#videos-studio'].includes(location.hash)){
       open(true);
-      if(location.hash==='#computer')openDesk('Web');
+      if(location.hash==='#computer'){openDesk('Web');openBrowser()}
       else if(location.hash==='#images')openImages();
       else dcPane(location.hash==='#videos-studio'?'movie':'chat')
     }else if(toggle.checked)open(false)
