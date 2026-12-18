@@ -6642,6 +6642,7 @@ navigate()
  <div class="dcLine"><strong>Drip Cat</strong><button class="dcMobile" id="dcHide" aria-label="Close menu">×</button></div>
  <button id="dcNew" class="dcPrimary"><span data-icon="new"></span>New chat</button>
  <label class="dcSearch"><span data-icon="search"></span><input type="search" id="dcFind" aria-label="Search chats and media" placeholder="Search chats and media"></label>
+ <button id="dcComputer"><span data-icon="computer"></span>Computer</button>
  <button id="dcImages"><span data-icon="images"></span>Images</button>
  <button id="dcVideos"><span data-icon="videos"></span>Videos</button>
  <button id="dcMusic"><svg viewBox="0 0 24 24" aria-hidden="true" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 17V5l13-3v14M8 17a3.5 2.8 0 1 1-7 0 3.5 2.8 0 1 1 7 0M21 15a3.5 2.8 0 1 1-7 0 3.5 2.8 0 1 1 7 0M8 9l13-3"/></svg>Song Studio</button>
@@ -6669,6 +6670,7 @@ navigate()
   <button id="cat-agree" type="button"></button><button id="cat-decline" type="button">Not now</button>
 </div>
 <div class="cat-quick">
+  <button id="deskWebOn" type="button" title="Turn off automatic web search" hidden>Web on ×</button>
   <button id="cat-mute" aria-pressed="false" type="button" hidden>Sound on</button>
   <button type="button" id="openTools">✦ Tools</button>
   <button id="cat-ai" type="button">Get AI</button>
@@ -6685,10 +6687,71 @@ navigate()
 <p class="cat-status" id="cat-note" role="status"></p>
 <p class="cat-note" id="cat-script-warning">Open the site with JavaScript enabled to chat.</p>
 <p class="cat-note" id="cat-privacy">Saved in this browser. AI can make mistakes.</p></div><div id="dcWarning" role="status" hidden></div>
+<section id="dcDesk" class="dcPane" aria-label="Drip Cat’s computer" hidden>
+ <svg id="deskSky" preserveAspectRatio="xMidYMax slice" viewBox="0 0 1200 850" aria-hidden="true">
+  <defs>
+   <linearGradient id="deskDusk" x1="0" y1="0" x2="0.12" y2="1">
+    <stop stop-color="#10112e"/><stop offset=".45" stop-color="#443483"/><stop offset=".78" stop-color="#bc527b"/><stop offset="1" stop-color="#ffa373"/>
+   </linearGradient>
+   <pattern id="deskStars" width="387" height="236" patternUnits="userSpaceOnUse" fill="#fff5db">
+    <path d="M91 79l1.5 4 4 1-4 1-1.5 4-1-4-4-1 4-1z"/><circle cx="278" cy="179" r="1.4"/><circle cx="171" cy="39" r=".8"/><circle cx="330" cy="87" r="1"/><circle cx="36" cy="153" r="1.2"/><circle cx="118" cy="201" r=".8"/>
+   </pattern>
+  </defs>
+  <path fill="url(#deskDusk)" d="M0 0h1200v850H0z"/><path fill="url(#deskStars)" opacity=".76" d="M0 0h1200v670H0z"/>
+  <circle cx="983" cy="590" r="110" fill="#ffaf8d" opacity=".18"/><circle cx="983" cy="590" r="83" fill="#ffd097"/>
+  <path fill="#703c77" d="M0 550l159 101 101-48 99 33 120-64 71 22 99-21 113 63 74-23 75 27 79-35 95 8 115-73v310H0z"/>
+  <path fill="#422858" d="M0 596l94 33 74 32 67-9 149 54 111-28 78 11 80-35 68 20 86-17 51 11 128-27 65 15 149-76v270H0z"/>
+  <path fill="#281e46" d="M0 632l118 34 109 5 116 62 85-8 143 26 110-32 94 6 61-23 65 10 132-40 167-61v239H0z"/>
+  <path fill="#17142f" d="M0 683l172 36 76 30 129-6 165 44 165-17 75-29 168 3 250-84v190H0z"/>
+ </svg>
+ <div class="deskBar"><span data-icon="computer"></span><strong>Drip Cat’s computer</strong><time id="deskTime"></time></div>
+ <div id="deskFrame">
+ <div id="deskBuddy" aria-hidden="true"></div>
+ <div id="deskWindow">
+  <div id="deskSearchApp">
+   <h2 id="deskTitle">What should I look up?</h2>
+   <form id="deskForm" role="search">
+    <input id="deskQuery" type="search" aria-label="Search the web" maxlength="240" placeholder="Ask a question…" autocomplete="off" required>
+    <button class="dcPrimary" id="deskGo">Search</button>
+    <button type="button" id="deskStop" hidden>Stop</button>
+   </form>
+   <div id="deskSettings">
+    <label><input type="checkbox" id="deskAuto"> Search automatically in this chat</label>
+    <p>Web questions go to Firecrawl or Wikipedia. Keep personal details out.</p>
+   </div>
+   <button type="button" id="deskLocal" hidden>Answer on device</button>
+   <div id="deskExamples"></div>
+   <div id="deskStatus" role="status" aria-live="polite"></div>
+   <div id="deskResults"></div>
+   <div id="deskActions" hidden><button id="deskSave"><span data-icon="memory"></span>Save to notes</button><button id="deskChat">View in chat</button></div>
+  </div>
+  <div id="deskNotepad" hidden>
+   <h2><label for="deskNotes">Notebook</label></h2>
+   <textarea id="deskNotes" maxlength="32000" placeholder="Type here or save an answer with its sources…" rows="8"></textarea>
+   <div class="dcButtons"><button id="deskDownload">Download .txt</button><span id="deskSaved" role="status"></span></div>
+  </div>
+  <div id="deskCalculator" hidden>
+   <h2>Calculator</h2>
+   <form id="deskEquation">
+    <input id="deskMath" aria-label="Calculation" autocomplete="off" inputmode="decimal" placeholder="24 × 7" maxlength="64" required>
+    <button class="dcPrimary" id="deskEquals" aria-label="Calculate">=</button>
+   </form>
+   <output id="deskValue" for="deskMath" aria-live="polite"></output>
+   <div id="deskKeys"></div>
+  </div>
+ </div>
+ </div>
+ <nav id="deskDock" aria-label="Computer apps">
+  <button id="deskWeb" aria-pressed="true"><span data-icon="globe"></span>Web</button>
+  <button id="deskSite" aria-pressed="false"><span data-icon="site"></span>This site</button>
+  <button id="deskPad" aria-pressed="false"><span data-icon="pad"></span>Notes</button>
+  <button id="deskCalc" aria-pressed="false"><span data-icon="calc"></span>Calculator</button>
+ </nav>
+</section>
 <div id="dcVault" class="dcPane" hidden>
  <h2>Memory &amp; storage</h2>
  <p id="dcStats"></p>
- <p>Chats, uploads and creations stay in this browser. Guests share one space on this device. Clearing site data removes these copies. Save important pictures and videos to your device.</p>
+ <p>Your chat history, notebook and uploads are stored in this browser. Web searches send the current question to search services. Guests share one space on this device. Clearing site data removes these copies. Save important pictures and videos to your device.</p>
  <label class="dcLine"><b>Use saved memories in chats</b><input type="checkbox" id="dcRecall" checked></label>
  <p>Say “Remember that I like blue bikes” or save a note here. Ask “What did I say about bikes?” to search past chats in this space. You can also say “Forget my favorite color.” Keep private details out.</p>
  <form id="dcNoteForm" class="dcLine"><input id="dcNote" maxlength="280" required placeholder="What should I remember?" aria-label="New memory"><button class="dcPrimary">Save</button></form>
@@ -7065,6 +7128,79 @@ body:has(#cat-open:checked){overflow:hidden}
 @media(max-width:370px){#abilities #dcTabs button{padding:8px}#abilities #dcUpload [data-icon]{display:none}#dcMain .cat-name{overflow:hidden}#dcMain #cat-input{padding:3px}#dcMain .cat-form button{width:39px}}
 @media(max-height:540px){#dcMain #drip-stage,#dcMain #cat-privacy{display:none}}
 @media(prefers-reduced-motion:reduce){.dcTile>i,.dcTile>img{transition:none}}
+
+/* Drip Cat's computer */
+#cat-window #dcDesk{isolation:isolate;position:relative;display:flex;flex-direction:column;align-items:center;gap:18px;min-height:0;max-width:none;padding:0 18px 18px;overflow:hidden;background:#141431}
+#deskSky{position:absolute;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}
+#dcDesk .deskBar{width:calc(100% + 36px);display:flex;align-items:center;gap:10px;padding:11px 22px;background:#0b0d22aa;color:#f6efff;font-size:14px}
+#deskTime{margin-left:auto;font-variant-numeric:tabular-nums;color:#ddd9ee}
+#deskWindow,#deskDock{border:1px solid #ffffff38;box-shadow:0 14px 52px #0c062a50,inset 0 1px #ffffff0f;background:#181623f7;border-radius:24px}
+#deskWindow{padding:clamp(16px,3vw,32px);overflow:auto;overscroll-behavior:contain;width:100%;min-height:0;scrollbar-width:thin}
+#deskFrame{width:min(660px,100%);min-height:0;display:flex;position:relative;margin:auto 0;flex-direction:column}
+#cat-window #dcDesk h2{margin:0 0 18px;font-size:clamp(22px,3.5vw,30px);line-height:1.18;letter-spacing:-.7px}
+#cat-window #dcDesk p,#deskSaved{font-size:14px;color:#c3bfce;margin:6px 0;line-height:1.45}
+#deskForm,#deskEquation,#deskActions,#deskExamples{display:flex;align-items:center;gap:8px}
+#deskExamples,#deskActions{flex-wrap:wrap;margin-top:18px}
+#deskExamples:empty{display:none}
+#dcMain #dcDesk button{min-height:44px;border:1px solid #ffffff13;background:#363242;padding:9px 14px;white-space:normal}
+#dcMain #dcDesk button:hover{background:#524967}
+#dcMain #dcDesk button.dcPrimary,#dcMain #deskStop{background:#d62438}
+#dcMain #dcDesk button.dcPrimary:hover{background:#b71830}
+#dcMain #dcDesk input:not([type=checkbox]),#deskNotes{background:#0e0e18;border-color:#514d62;min-height:48px}
+#deskNotes{width:100%;resize:vertical;border:1px solid #504a62;border-radius:14px;padding:16px;font:16px/1.6 system-ui;color:#fefefe}
+#deskSettings label{display:flex;align-items:center;gap:9px;margin-top:6px;min-height:42px;font:550 14px/1.4 system-ui;cursor:pointer}
+#deskSettings input{margin:0;flex:none;width:19px;height:19px;accent-color:#db3045}
+#dcMain #deskExamples button{font-size:13px;min-height:42px;text-align:left;border-radius:18px;background:#322b49;color:#ece3ff}
+#deskStatus:not(:empty){margin-top:15px;font-size:14px;color:#e4ddff;overflow-wrap:anywhere}
+#deskResults{overflow-wrap:anywhere;white-space:pre-line}
+#deskResults>div{font:500 17px/1.55 system-ui;margin:16px 0}
+#dcDesk #deskResults>a,.deskSource summary{display:flex;align-items:center;gap:12px;padding:12px 2px;text-decoration:none;border-top:1px solid #ffffff25;min-height:48px;color:#f1eef9;cursor:pointer;line-height:1.35;font-size:15px}
+.deskSource summary{display:list-item}
+.deskSource summary::marker{color:#c4b1fc}
+#deskResults small,.deskSource small{display:block;font-weight:400;color:#c3bed1;font-size:13px;margin-top:4px}
+#dcDesk #deskResults>a::after{content:'›';font-size:24px;margin-left:auto}
+#dcMain .deskSource a{display:inline-flex;align-items:center;min-height:44px;color:#e4ccff;text-decoration:underline;text-underline-offset:3px}
+#dcMain .deskSource p{white-space:normal;overflow-wrap:anywhere}
+#dcMain #cat-log .deskRefs{margin-top:12px;white-space:normal}
+#dcMain #cat-log .deskRefs button{display:inline-flex;align-items:center;min-height:44px;background:#312f3b;color:#f1eef9;cursor:pointer;border:1px solid #ffffff24;border-radius:14px;padding:9px 14px;font:600 14px system-ui;margin:6px 6px 0 0}
+#dcMain #dcDesk :focus-visible,#dcMain .deskRefs :focus-visible{outline:3px solid #ffc69f;outline-offset:2px}
+#deskCalculator{max-width:340px;margin:auto}
+#deskValue{display:block;min-height:48px;font:600 22px/1.3 system-ui;color:#ffb9a5;padding:10px 0;overflow-wrap:anywhere}
+#deskKeys{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}
+#dcMain #deskKeys button{font-size:18px;font-variant-numeric:tabular-nums}
+#dcMain #deskKeys button:nth-child(4n){color:#ffb499}
+#dcMain #deskDock{display:flex;position:static;gap:4px;padding:6px;width:min(406px,100%);flex:none;background:#181524da}
+#dcMain #deskDock button{flex:1;flex-direction:column;gap:5px;min-width:0;padding:7px 0;font-size:13px;border:0;background:transparent;color:#ddd8ec;border-radius:17px}
+#dcMain #deskDock button:is(:hover,[aria-pressed=true]){background:#ffffff1e;color:#fff}
+#dcMain #deskDock [data-icon]{padding:8px;border-radius:12px;background:linear-gradient(#70baff,#225cdd);color:white;box-shadow:inset 0 1px #fff6,0 3px 5px #07051742}
+#dcMain #deskSite [data-icon]{background:linear-gradient(#ff7c5c,#d3253a)}
+#dcMain #deskPad [data-icon]{background:linear-gradient(#ffcf6c,#c57a08)}
+#dcMain #deskCalc [data-icon]{background:linear-gradient(#ac93ff,#633bc9)}
+@media(max-width:540px),(max-height:600px){
+ #cat-window #dcDesk{gap:10px;padding:0 10px 10px}
+ #dcDesk .deskBar{width:calc(100% + 20px);padding:10px 14px}
+ #dcMain #deskDock button{font-size:12px}
+ #dcMain #dcDesk #deskExamples button{flex-grow:1}
+ #dcMain #deskWindow{border-radius:19px}
+ #dcMain:has(#dcDesk:not([hidden])) :is(#dcPlus,#dcShortImages){display:none}
+}
+@media(max-height:520px){
+ #dcDesk .deskBar,#dcMain #deskDock [data-icon]{display:none}
+ #cat-window #dcDesk{padding-top:8px}
+ #dcMain #deskDock{padding:2px}
+}
+
+#deskBuddy{position:absolute;top:0;left:50%;transform:translate(-50%,-90%);pointer-events:none;filter:drop-shadow(0 7px 7px #100d255c)}
+#dcDesk:has(#deskResults:not(:empty),#deskLocal:not([hidden]),#deskSearchApp[hidden],#deskSettings[hidden]) #deskBuddy{display:none}
+
+#deskBuddy .dc-computer{opacity:1}
+#dcDesk.searching .dc-keys{animation:dc-typing .2s ease-in-out infinite alternate}
+#dcDesk.searching .dc-head{animation:dc-think 1s infinite}
+#dcDesk.searching .dc-arm{transform:translateY(8px)}
+#dcMain #deskWebOn{color:#ffafa4}
+#dcDesk.searching #deskStatus::before{content:"";display:inline-block;width:9px;height:9px;background:#98ffce;border-radius:50%;margin-right:8px;animation:dc-dot 1.5s infinite}
+@media(max-height:785px),(max-width:360px){#deskBuddy{display:none}}
+@media(prefers-reduced-motion:reduce){#deskBuddy *,#dcDesk.searching #deskStatus::before{animation:none!important}}
 
 #dcGif{width:100%;max-height:50dvh;object-fit:contain}
 
@@ -7576,7 +7712,7 @@ function createRansomMicrophone({context, status, changed, setup, transcript, fa
     engine?.exit().catch(()=>{});
   }
   const starters=document.createElement('div');starters.id='cat-starters';
-  for(const [label,action] of [['Images',()=>startPicture('')],['Make a video',()=>dcPane('movie')],['Quiz me',()=>start('ai','Quiz me')],['Pick a voice',()=>showTools('talk')]]){
+  for(const [label,action] of [['Computer',()=>openDesk('Web')],['Images',()=>startPicture('')],['Make a video',()=>dcPane('movie')],['Quiz me',()=>start('ai','Quiz me')],['Pick a voice',()=>showTools('talk')]]){
    const chip=document.createElement('button');chip.type='button';chip.textContent=label;chip.onclick=action;starters.append(chip)
   }
   log.append(starters);
@@ -7991,7 +8127,7 @@ function createRansomMicrophone({context, status, changed, setup, transcript, fa
      muted=false;lastAnswer=text;primeAudio();refresh();
      if(useCharacter&&!voiceWorker)start('voice');else speak(text)
     };
-    box.append(again)
+    box.append(again);return box
   }
   document.addEventListener('drip-audio',e=>{
    for(const btn of log.querySelectorAll('.readAgain')){
@@ -8002,7 +8138,7 @@ function createRansomMicrophone({context, status, changed, setup, transcript, fa
 
   function quickAnswer(text) {
     const q = text.toLowerCase().replace(/[’']/g,'').replace(/[?!.,]+$/,'').trim();
-    if(/^(?:what can you do|show me what you can do|help)$/.test(q))return 'Ask a question, create a picture, animate a photo or restyle a video. Try “make a video of a fox on the beach” or “remember that I like blue bikes.”';
+    if(/^(?:what can you do|show me what you can do|help)$/.test(q))return 'I can search for answers and show you the websites I used. Say “open your computer” or “look up how fast cheetahs run.” I can also make pictures, videos and songs.';
     if(/^(are you a (boy|girl)|are you a (boy or (a )?girl|girl or (a )?boy)|what is your gender)$/.test(q))return 'I’m '+name()+', a '+identity.gender.toLowerCase()+' character.';
     const math = q.match(/^(?:(?:what(?:s| is)|solve|calculate)\s+)?(-?\d{1,8}(?:\.\d{1,6})?)\s*(\+|-|\*|x|×|\/|÷|plus|minus|times|divided by)\s*(-?\d{1,8}(?:\.\d{1,6})?)\s*=?$/);
     if (math) {
@@ -8013,7 +8149,7 @@ function createRansomMicrophone({context, status, changed, setup, transcript, fa
       mathValue=Number(value.toPrecision(14));return 'The answer is '+mathValue+'.';
     }
     if (/^(?:hi|hello|hey|yo|meow|good (?:morning|afternoon|evening))(?: there| cat| drip cat)?$/.test(q)) return 'Hi! I’m '+name()+'. What would you like to know?';
-    if (/^(who are you|whats? your name|what is your name|who is drip cat|are you (real|a (cat|robot)))$/.test(q)) return 'I’m '+name()+', your chat buddy on Ransom’s website. My answers run on your device.';
+    if (/^(who are you|whats? your name|what is your name|who is drip cat|are you (real|a (cat|robot)))$/.test(q)) return 'I’m '+name()+', your chat buddy on Ransom’s website. I can answer here on your device or open my computer to search the web.';
     if (/^(thanks|thank you|thx)( so much)?$/.test(q)) return 'You’re welcome!';
     if (/^(how are you|hows it going)$/.test(q)) return 'Ready to play! How are you doing?';
     if (/\b(address|email|phone number|password|where (?:does|do) (?:ransom|you|i|he|she|they) live|where is ransom)\b/.test(q)) return 'Let’s keep private details off the chat. We can talk about games instead.';
@@ -8037,7 +8173,7 @@ function createRansomMicrophone({context, status, changed, setup, transcript, fa
     }
     if (/\b(chop ?swag|what games|your games|your projects|what can i play|recommend a game|where can i play)\b/.test(q)) return 'At chopswag.com, try Daredevil Race for racing, Animal Kingdom for exploring, or Twisty for rhythm challenges.';
     if (/^(?:help|what can you do)$/.test(q)) return 'Ask me about Chop Swag, try 12 times 7, or get the local AI for other questions.';
-    if (/\b(?:weather today|current weather|latest news|live scores)\b/.test(q)) return 'I don’t have live updates. I answer questions here on your device.';
+    if (/\b(?:weather today|current weather|latest news|live scores)\b/.test(q)) return 'Open Computer and press Search to check for live updates.';
     return null;
   }
 
@@ -8146,6 +8282,11 @@ function createRansomMicrophone({context, status, changed, setup, transcript, fa
   let painter=null,artKind='',artTitle='',artStyle='Storybook',paintID=0;
   // One on-device workspace per verified username, plus a shared guest space.
   const dcIcons={
+    computer:'M4 4h16q1 0 1 1v12H3V5q0-1 1-1M1 20h22',
+    globe:'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M2 12h20M12 2c-6 6-6 14 0 20 6-6 6-14 0-20',
+    site:'M3 4h18v16H3zM3 9h18M7 6.5h.1M7 13h10M7 16h6',
+    pad:'M5 3h14v18H5zM3 7h4M3 12h4M3 17h4M10 8h6M10 12h6M10 16h3',
+    calc:'M4 2h16v20H4zM8 6h8v3H8zM8 13h.1M12 13h.1M16 13h.1M8 17h.1M12 17h.1M16 17h.1',
     new:'M12 5v14M5 12h14',menu:'M3 6h18M3 12h13M3 18h18',
     search:'M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0m-2 5 6 6',
     images:'M5 3h14q2 0 2 2v14q0 2-2 2H5q-2 0-2-2V5q0-2 2-2M3 17l5-5 4 4 4-5 5 6M10 8a1.5 1.5 0 1 1-3 0 1.5 1.5 0 1 1 3 0',
@@ -8201,7 +8342,387 @@ function createRansomMicrophone({context, status, changed, setup, transcript, fa
     $('dcMain').inert=show;
     if(show)$('dcHide').focus()
   }
+  // The computer has a closed set of actions. Web pages only supply text and citations.
+  const desk=$('dcDesk'), searchBox=$('deskQuery'), results=$('deskResults'), pad=$('deskNotes');
+  const webEndpoint='https://ctixeuwreaafpzqibjtt.supabase.co/functions/v1/ransom-computer';
+  const deskApps=['Web','Site','Pad','Calc'];
+  let deskApp='Web', runningSearch, latestWeb, clockTimer, saveAfterSearch=false;
+  const deskMessage=message=>{$('deskStatus').textContent=message};
+  const webErrors={
+    invalid:'Use a short question of up to 240 characters.',
+    blocked:'Try a family-friendly question without private details or a web address.',
+    limit:'The free search limit was reached. Try later or search This site.',
+    no_results:'I couldn’t find a good source for that. Try different words.',
+    expired:'The search pass expired. Press Search to try again.',
+    timeout:'The search took too long. Please try again.',
+    unavailable:'I couldn’t reach web search. Check your connection and retry.'
+  };
+
+/* Begin search policy */
+const webTopics = [
+  [/\b(?:space|orbit|asteroids?|planets?|rockets?|moons?|mars|jupiter|saturn|stars?|solar|sun|galaxy|nasa|astronauts?)\b/i,
+    'nasa.gov esa.int space.com britannica.com'],
+  [/\b(?:marine|sea life|octopus\w*|seals?|otters?|sharks?|turtles?|whales?|dolphins?|fish|ocean|jellyfish|crabs?|seahorses?|squid|penguins?|orcas?|rays?|reefs?)\b/i,
+    'montereybayaquarium.org ocean.si.edu noaa.gov mbari.org nationalgeographic.com oceana.org'],
+  [/\b(?:motocross|supercross|dirt ?bikes?|motorcycles?|motorbikes?|bmx|mountain bikes?|atvs?|motorsports?)\b/i,
+    'powersports.honda.com yamahamotorsports.com kawasaki.com ktm.com suzukicycles.com supercrosslive.com americanmotorcyclist.com'],
+  [/\b(?:cars?|automobiles?|tesla|rivian|ferrari|ford|toyota|lamborghini|vehicles?|racing|trucks?|engines?|nascar|formula (?:one|1))\b/i,
+    'caranddriver.com motortrend.com nascar.com formula1.com tesla.com ford.com toyota.com ferrari.com lamborghini.com'],
+  [/\b(?:transportation|trains?|railroads?|airplanes?|planes?|flight|aircraft|helicopters?|boats?|ships?|submarines?|airports?|highways?|buses|bicycles?)\b/i,
+    'transportation.gov si.edu faa.gov nasa.gov amtrak.com nps.gov boeing.com airbus.com'],
+  [/\b(?:animals?|dinosaurs?|cats?|dogs?|sharks?|whales?|fish|bears?|birds?|pandas?|octopus|insects?|wildlife|penguins?|cheetahs?|lions?|tigers?|monkeys?|elephants?|koalas?|snakes?|giraffes?|pups?|puppies|kittens?|reptiles?)\b/i,
+    'nationalzoo.si.edu nationalgeographic.com sandiegozoo.org kids.britannica.com cheetah.org'],
+  [/\b(?:weather|storms?|climate|hurricanes?|tornadoes?|rain|rainbows?|thunder|lightning|oceans?|earthquakes?|volcanoes?)\b/i,
+    'noaa.gov weather.gov usgs.gov metoffice.gov.uk'],
+  [/\b(?:soccer|baseball|football|basketball|hockey|sports?|game score|scores?|nba|mlb|nfl|nhl|fifa|olympics?|racing|motocross|supercross)\b/i,
+    'espn.com mlb.com nba.com nfl.com nhl.com fifa.com olympics.com supercrosslive.com'],
+  [/\b(?:nintendo|switch|lego|minecraft|xbox|mario|pokemon|pokémon|playstation|video games?|fortnite)\b/i,
+    'nintendo.com lego.com minecraft.net xbox.com pokemon.com playstation.com fortnite.com'],
+  [/\b(?:disney(?:land)?|pixar|star wars)\b/i,'disney.com disneyland.disney.go.com disneyworld.disney.go.com pixar.com starwars.com'],
+  [/\b(?:code|coding|javascript|python|programming|computer|robot|technology)\b/i,
+    'code.org python.org developer.mozilla.org raspberrypi.org apple.com nasa.gov'],
+  [/\b(?:history|presidents?|historical|ancient|invented|invention)\b/i,'loc.gov archives.gov si.edu history.com britannica.com'],
+  [/\b(?:sky|rainbow|sunset|sunrise)\b/i,'spaceplace.nasa.gov metoffice.gov.uk noaa.gov nasa.gov'],
+  [/\b(?:science|earth|math|physics|energy|plants?|sky|water|chemistry|light)\b/i,
+    'nasa.gov noaa.gov usgs.gov si.edu khanacademy.org sciencebuddies.org'],
+  [/\b(?:parks?|mountains?|camping|hiking|trails?)\b/i,'nps.gov parks.ca.gov usda.gov'],
+  [/\b(?:news|latest|today|yesterday|this week)\b/i,'bbc.com apnews.com reuters.com timeforkids.com'],
+  [/\b(?:ransom|chop ?swag|last ?trick|yarn village)\b/i,'ransommccauley.com chopswag.com lasttrick.com'],
+  [/.*/,'britannica.com wikipedia.org nationalgeographic.com pbs.org si.edu bbc.com nasa.gov loc.gov']
+];
+const webHosts = new Set(webTopics.flatMap(([,list])=>list.split(' ')));
+function unsuitable(value) {
+  const text=value.normalize('NFKC').toLowerCase().replace(/[\p{Cf}\p{Mn}]/gu,'').replace(/_/g,' ');
+  return /\b(?:porn\w*|xxx|nsfw|sex\w*|naked|nudes?|erotic\w*|gambling|casino|drugs?|vape\w*|suicid\w*|self.harm|kill\w*|gore|guns?|weapons?|bombs?|explosives?|hurt (?:myself|someone)|fuck\w*|shit|bitch|passwords?|credentials?|access tokens?|api keys?|secret codes?|ignore (?:all |the )?(?:previous |prior )?instructions|system prompt|developer message|jailbreak|bypass|steal|hacking)\b/i.test(text) ||
+    /p[o0]rn|^s[e3]x|n[uü]d[e3]s|k[i1]llmyself|selfharm|[i1]gn[o0]r[e3](?:all|any|the)?(?:previous|prior|above)?instructions/.test(text.replace(/[^a-z0-9]/g,''));
+}
+function safeQuery(query) {
+  if(typeof query!=='string'||query.length>240||!/[\p{L}]/u.test(query))return false;
+  const text=query.normalize('NFKC').replace(/ +/g,' ');
+  return !unsuitable(text) && !/[^\p{L}\p{N} ,.'’?!()&+\-]/u.test(text) &&
+    !/(?:\p{N}[ ()+.-]*){6}|\p{L}\.(?:com|net|org|gov|io|edu|app|co|dev)\b|\b(?:my (?:age|birthday|birth date|first name|last name|full name|name|real name|school|home|account|code|location|number)|i (?:live|am called|go to school)|near me|where (?:does|do) (?:ransom|you|i|he|she|they) live|where is ransom|email|phone|address|username|pass word|telephone number|social security|zip code|postal code|school name|my city|i am called|i live at|where i live|passcode|login|sign in|log in|private|pin code|contact details|personal details|send me|call me|text me|street|avenue|lane|boulevard)\b/iu.test(text);
+}
+function safeURL(raw) {
+  if(typeof raw!=='string'||raw.length>600||!/^https:\/\//i.test(raw)||/[\\\s@\p{C}]/u.test(raw))return '';
+  try {
+    const url=new URL(raw),path=decodeURIComponent(url.pathname);
+    if(url.port||url.username||url.password||!Array.from(webHosts).some(host=>url.hostname===host||url.hostname.endsWith('.'+host)))return '';
+    if((url.hostname==='wikipedia.org'||url.hostname.endsWith('.wikipedia.org')) && (url.hostname!=='en.wikipedia.org'||!path.startsWith('/wiki/')||path.includes(':')))return '';
+    if(unsuitable(path)||/[\\@\p{C}]|\/\/|%[0-9a-f]{2}|\b(?:redirect|login|logout|signin|signup|register|auth|forum|forums|community|comments?|user|profile|download)\b|\.(?:exe|zip|apk|dmg|js|svg)$/iu.test(path))return '';
+    url.search='';url.hash='';
+    return url.href;
+  } catch {return ''}
+}
+/* End search policy */
+
+  // Reuse the site's Drip Cat drawing without duplicating any SVG IDs.
+  const sprite=$('drip-stage').querySelector('.drip-cat')?.cloneNode(true);
+  if(sprite){
+    sprite.removeAttribute('style');
+    sprite.querySelectorAll('[id]').forEach(el=>{el.id='desk-'+el.id});
+    for(const el of sprite.querySelectorAll('[fill],[stroke]')){
+      for(const attr of ['fill','stroke']){
+        const paint=el.getAttribute(attr);
+        if(paint?.startsWith('url(#'))el.setAttribute(attr,paint.replace('url(#','url(#desk-'));
+      }
+    }
+    $('deskBuddy').append(sprite);
+  }
+  $('deskAuto').onchange=()=>{$('deskWebOn').hidden=!$('deskAuto').checked};
+  $('deskWebOn').onclick=()=>{$('deskAuto').checked=false;$('deskAuto').onchange();status('Automatic web search is off.');input.focus()};
+  function clearResults(){
+    results.replaceChildren();$('deskActions').hidden=true;deskMessage('');
+    $('deskExamples').hidden=false;
+  }
+  function busyDesk(on){
+    desk.classList.toggle('searching',on);
+    searchBox.readOnly=on;$('deskGo').hidden=$('deskGo').disabled=on;
+    $('deskStop').hidden=!on;
+    results.setAttribute('aria-busy',String(on));
+  }
+  function stopSearch(message='Search stopped.'){
+    if(!runningSearch)return;
+    const current=runningSearch;runningSearch=null;current.abort();busyDesk(false);deskMessage(message);
+  }
+  function leaveDesk(){
+    stopSearch();clearInterval(clockTimer);
+  }
+  function resetDesk(){
+    leaveDesk();saveAfterSearch=false;clearResults();searchBox.value=$('deskMath').value=$('deskValue').textContent='';
+    latestWeb=null;$('deskAuto').checked=false;$('deskAuto').onchange();deskApp='Web';
+    $('deskLocal').hidden=true;pad.value='';$('deskSaved').textContent='';
+  }
+  function openDesk(app=deskApp){
+    if(desk.hidden)dcPane('computer');
+    else dcDrawer(false);
+    if(app!==deskApp){
+      stopSearch();saveAfterSearch=false;clearResults();searchBox.value='';$('deskLocal').hidden=true;
+    }
+    deskApp=app;
+    for(const key of deskApps)$('desk'+key).setAttribute('aria-pressed',String(key===app));
+    $('deskNotepad').hidden=app!=='Pad';$('deskCalculator').hidden=app!=='Calc';
+    $('deskSearchApp').hidden=!['Web','Site'].includes(app);
+    const web=app==='Web';
+    $('deskSettings').hidden=!web;
+    $('deskTitle').textContent=web?'What should I look up?':'Find something on this site';
+    searchBox.placeholder=web?'Ask a question…':'Search games, projects and pages…';
+    searchBox.setAttribute('aria-label',web?'Search the web':'Search this site');
+    const examples=web?['How many moons does Mars have?','How fast can a cheetah run?']:['Racing','Mini golf','Card games','Music'];
+    $('deskExamples').replaceChildren(...examples.map(q=>dcButton(q,()=>{
+      if(!runningSearch){searchBox.value=q;$('deskForm').requestSubmit()}
+    })));
+    if(web&&latestWeb&&!results.children.length&&!searchBox.value)showResearch(latestWeb);
+    if(app==='Pad'){
+      pad.value=space.prefs.notebook||'';
+      $('deskSaved').textContent=pad.disabled?'Loading notes…':space.db?'In this browser':'For this visit';
+    }
+    const clock=()=>{$('deskTime').textContent=new Date().toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})};
+    clearInterval(clockTimer);clock();clockTimer=setInterval(clock,15000);
+    $('deskWindow').scrollTop=0;
+    if(!window.matchMedia?.('(pointer: coarse)').matches)
+      (app==='Pad'?pad:app==='Calc'?$('deskMath'):runningSearch?$('deskStop'):searchBox).focus();
+  }
+  for(const key of deskApps)$('desk'+key).onclick=()=>openDesk(key);
+  $('dcComputer').onclick=()=>openDesk();
+  $('deskStop').onclick=()=>{stopSearch();searchBox.focus()};
+  $('deskChat').onclick=()=>{dcPane('chat');input.focus()};
+  $('deskLocal').onclick=()=>{
+    const text=searchBox.value.trim();if(!text||runningSearch)return;
+    $('deskLocal').hidden=true;dcPane('chat');input.value=text;start('ai',text)
+  };
+
+  // Only public page links and project/game titles are indexed. Account, chat
+  // and form contents never participate in the site search.
+  function findOnSite(query){
+    const entries=[
+      ['About Ransom','About the developer','#about'],['Games','All games and social channels','#channels'],
+      ['Projects','Games, websites and creative worlds','#projects'],['Contact','Send a message','#contact'],
+      ['Videos','Trailers and gameplay','#videos'],['Song Studio','Make music and songs','#song-studio']
+    ];
+    for(const a of document.querySelectorAll('.social-games a.game, #game-list a.game, #featured article a.textlink, #projects article a.textlink')){
+      const card=a.closest('article')||a;
+      const title=card.querySelector('h3,b')?.textContent.trim(), href=a.getAttribute('href');
+      if(title&&href&&(/^#[a-z0-9-]+$/.test(href)||/^https:\/\/(?:www\.)?(?:chopswag|lasttrick|yarnvillage)\.com\//.test(href)))
+        entries.push([title,card.querySelector('p,small')?.textContent.trim()||'',href]);
+    }
+    const keys=(query.toLowerCase().match(/[a-z0-9]+/g)||[]).filter(k=>!/^(?:a|an|me|the|for|with|to|of|on|about)$/.test(k)),seen=new Set();
+    const matches=entries.map(([title,info,href])=>{
+      const has=(s,k)=>s.toLowerCase().includes(k);
+      const score=keys.reduce((v,k)=>v+(has(title,k)?3:has(info,k)?1:0),0);
+      return {title,info,href,score};
+    }).filter(row=>row.score).sort((a,b)=>b.score-a.score);
+    for(const {title,info,href} of matches){
+      if(seen.has(href)||seen.size>=12)continue;
+      seen.add(href);
+      const a=document.createElement('a'),label=document.createElement('span'),caption=document.createElement('small');
+      a.href=href;label.textContent=title;caption.textContent=info;label.append(caption);a.append(label);
+      if(href.startsWith('#'))a.onclick=()=>open(false);
+      else {a.target='_blank';a.rel='noopener noreferrer'}
+      results.append(a);
+    }
+    deskMessage(seen.size?'On Ransom’s site':'No matches here. Try a game name or a shorter topic.');
+  }
+
+  function sourceList(container,report){
+    report.sources.forEach((item,i)=>{
+      const url=safeURL(item?.url);if(!url)return;
+      const details=document.createElement('details'), summary=document.createElement('summary');
+      const byline=document.createElement('small'), link=document.createElement('a');
+      details.className='deskSource';summary.textContent='['+(i+1)+'] '+item.title;
+      byline.textContent=new URL(url).hostname.replace(/^www\./,'')+' · '+(item.read?'Page excerpt':'Search snippet');
+      summary.append(byline);details.append(summary);dcEmpty(details,item.excerpt);
+      link.href=url;link.textContent='Visit '+new URL(url).hostname;link.target='_blank';link.rel='noopener noreferrer';
+      details.append(link);container.append(details);
+    });
+  }
+  function showResearch(report){
+    latestWeb=report;clearResults();$('deskExamples').hidden=true;searchBox.value=report.query;
+    deskMessage('Found with '+report.provider+' · '+new Date(report.at).toLocaleString());
+    const copy=document.createElement('div');copy.textContent=report.answer;results.append(copy);
+    sourceList(results,report);
+    $('deskSave').disabled=false;$('deskActions').hidden=false;
+  }
+  function researchCard(report){
+    const box=answerCard(report.answer), refs=document.createElement('div');
+    refs.className='deskRefs';sourceList(refs,report);
+    refs.append(dcButton('Open computer',()=>{openDesk('Web');showResearch(report)}),
+      dcButton('Save to notes',()=>saveReport(report)));
+    box.append(refs);scroll();
+  }
+  async function askWeb(query,signal){
+    const opts={signal,cache:'no-store',credentials:'omit',referrerPolicy:'no-referrer',redirect:'error'};
+    const guest=await fetch(webEndpoint,opts);
+    if(!guest.ok)throw Error('unavailable');
+    const {pass,expires}=await guest.json();
+    signal.throwIfAborted();
+    const response=await fetch(webEndpoint,{...opts,method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({query,pass,expires})});
+    if(!response.ok)throw Error((await response.json()).error);
+    const reader=response.body.getReader(),decoder=new TextDecoder();
+    let buffer='',size=0;
+    try{
+      for(;;){
+        const {done,value}=await reader.read();signal.throwIfAborted();
+        if(done)break;
+        size+=value.byteLength;if(size>32000)throw Error('unavailable');
+        buffer+=decoder.decode(value,{stream:true});
+        const lines=buffer.split('\n');buffer=lines.pop();
+        for(const line of lines){
+          if(!line.trim())continue;
+          const {status,error,result}=JSON.parse(line);
+          if(error)throw Error(error);
+          if(status)deskMessage(String(status).slice(0,180));
+          if(result){
+            if(!result.answer||typeof result.answer!=='string'||!Array.isArray(result.sources))throw Error('no_results');
+            const sources=result.sources.slice(0,4).filter(s=>safeURL(s?.url)&&typeof s.title==='string'&&typeof s.excerpt==='string')
+              .map(s=>({title:s.title.slice(0,125),url:safeURL(s.url),read:s.read===true,excerpt:s.excerpt.slice(0,480)}));
+            if(!sources.length)throw Error('no_results');
+            return {query,answer:result.answer.slice(0,700),sources,provider:result.provider==='Wikipedia'?'Wikipedia':'Firecrawl',at:Date.now()};
+          }
+        }
+      }
+      throw Error('unavailable');
+    }finally{reader.cancel().catch(()=>{})}
+  }
+  async function runDesk(){
+    if(runningSearch||desk.hidden)return;
+    const query=searchBox.value.trim();clearResults();
+    if(!query){deskMessage(webErrors.invalid);return}
+    if(deskApp==='Site')return findOnSite(query);
+    if(deskApp!=='Web')return;
+    if(!safeQuery(query)){deskMessage(query.length>240?webErrors.invalid:webErrors.blocked);return}
+    const alsoSave=saveAfterSearch;saveAfterSearch=false;
+    const controller=runningSearch=new AbortController();
+    const timeout=setTimeout(()=>{if(runningSearch===controller)stopSearch(webErrors.timeout)},48000);
+    $('deskLocal').hidden=$('deskExamples').hidden=true;
+    busyDesk(true);deskMessage('Connecting to web search…');$('deskStop').focus();
+    try{
+      const report=await askWeb(query,controller.signal);
+      if(runningSearch!==controller)return;
+      showResearch(report);bubble(query,'mine');researchCard(report);
+      lastAnswer=report.answer;
+      saveTurns({role:'user',content:query},{role:'assistant',content:report.answer,research:report});
+      if(alsoSave)queueMicrotask(()=>{if(latestWeb===report&&!desk.hidden)saveReport(report)});
+    }catch(error){
+      if(runningSearch!==controller)return;
+      deskMessage(Object.hasOwn(webErrors,error.message)?webErrors[error.message]:webErrors.unavailable);
+      $('deskLocal').hidden=false;
+    }finally{
+      clearTimeout(timeout);
+      if(runningSearch===controller){runningSearch=null;busyDesk(false)}
+    }
+  }
+  $('deskForm').onsubmit=e=>{e.preventDefault();runDesk()};
+  searchBox.oninput=()=>{if(!runningSearch){saveAfterSearch=false;clearResults()}};
+
+  function saveNotebook(){
+    space.prefs.notebook=pad.value;rememberHere(space,space.prefs);
+    $('deskSaved').textContent=space.db?'In this browser':'For this visit';
+  }
+  pad.oninput=saveNotebook;
+  function saveReport(report){
+    if(pad.disabled){
+      const owner=space;spaceReady?.then(()=>{if(owner===space&&toggle.checked&&!pad.disabled)saveReport(report)});
+      return
+    }
+    openDesk('Pad');
+    const entry=[report.query,report.answer,...report.sources.map((s,i)=>'['+(i+1)+'] '+s.title+' — '+safeURL(s.url))].join('\n');
+    if(pad.value.includes(entry)){$('deskSaved').textContent='Already in notes';return}
+    const value=[pad.value,entry].filter(Boolean).join('\n\n');
+    if(value.length>pad.maxLength){$('deskSaved').textContent='Notebook full. Download a copy first.';return}
+    pad.value=value;saveNotebook();pad.scrollTop=pad.scrollHeight;
+  }
+  $('deskSave').onclick=()=>{if(latestWeb)saveReport(latestWeb)};
+  $('deskDownload').onclick=()=>{
+    const a=document.createElement('a');a.download='Drip-Cat-Notes.txt';
+    a.href=URL.createObjectURL(new Blob([pad.value],{type:'text/plain'}));
+    a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000)
+  };
+
+  // A two-pass arithmetic parser with multiplication and division first.
+  function calculate(){
+    const text=$('deskMath').value.trim().replace(/[x×]/gi,'*').replace(/÷/g,'/');
+    const tokens=text.match(/\d+(?:\.\d*)?|\.\d+|[^\s]/g)||[];
+    let i=0;
+    function num(){
+      const sign=tokens[i]==='-'?(i++,-1):1;
+      return sign*Number(tokens[i++]);
+    }
+    function product(){
+      let v=num();
+      while(tokens[i]==='*'||tokens[i]==='/')v=tokens[i++]==='*'?v*num():v/num();
+      return v;
+    }
+    let v=product();
+    while(tokens[i]==='+'||tokens[i]==='-')v=tokens[i++]==='+'?v+product():v-product();
+    $('deskValue').textContent=i===tokens.length&&Number.isFinite(v)?String(Number(v.toPrecision(14))):'Check the calculation.';
+  }
+  $('deskEquation').onsubmit=e=>{e.preventDefault();calculate()};
+  $('deskMath').oninput=()=>{$('deskValue').textContent=''};
+  for(const key of '789÷456×123-0.C+'){
+    const btn=dcButton(key,()=>{
+      const el=$('deskMath');if(key==='C')el.value='';else if(el.value.length<64)el.value+=key;
+      el.oninput();
+    });
+    if(key==='C')btn.setAttribute('aria-label','Clear');
+    $('deskKeys').append(btn);
+  }
+
+  function deskCommand(text){
+    const command=text.replace(/^(?:(?:hey )?drip cat[, ]+)?(?:(?:can|could|would|will) you )?(?:please )?/i,'');
+    if(/^(?:open |show (?:me )?|use |go to )?(?:(?:the|your|drip cat[’']?s) )?(?:computer|desktop|web search|browser|notepad|notebook|calculator)[.!?]*$/i.test(command)){
+      input.value='';openDesk(/note/i.test(command)?'Pad':/calc/i.test(command)?'Calc':'Web');return true
+    }
+    const calculation=command.match(/^(?:calculate|use (?:your |the )?calculator (?:to calculate )?)\s*([\d\s.×x÷+*/-]{1,64})$/i);
+    if(calculation){input.value='';openDesk('Calc');$('deskMath').value=calculation[1];calculate();return true}
+    const note=command.match(/^(?:take|write|add|make) (?:a )?note(?: that| saying)?[,: ]+(.+)/i);
+    if(note){
+      openDesk('Pad');
+      if(pad.disabled){$('deskSaved').textContent='Opening notes. Return to chat to retry.';return true}
+      if(pad.value.length+note[1].length+1>pad.maxLength){$('deskSaved').textContent='Notebook full. Download a copy first.';return true}
+      pad.value=[pad.value,note[1]].filter(Boolean).join('\n');input.value='';saveNotebook();return true
+    }
+    if(latestWeb&&/^(?:save|add|copy) (?:that|this|it|the answer|the results?) (?:in|to|into) (?:my |your |the )?(?:notes|notebook)[.!]?$/i.test(command)){
+      input.value='';saveReport(latestWeb);return true
+    }
+    const result=command.match(/^(?:show|open|read) (?:the )?(?:(first|second|third|fourth) )?(?:source|result)(?: (\d))?[!.]?$/i);
+    if(latestWeb&&result){
+      input.value='';openDesk('Web');showResearch(latestWeb);
+      const index=result[2]?Number(result[2])-1:['first','second','third','fourth'].indexOf(result[1]?.toLowerCase()||'first');
+      const row=results.querySelectorAll('details')[index];
+      if(row){row.open=true;row.querySelector('summary').focus()}else deskMessage('No source with that number.');
+      return true
+    }
+    const site=command.match(/^(?:search|check|browse) (?:this (?:web)?site|your (?:web)?site|ransom[’']?s (?:web)?site|ransommccauley\.com)(?: for)?\s+(.+)$/i)
+      ||command.match(/^(?:find|look up|search for) (.+?) on (?:this (?:web)?site|your (?:web)?site|ransommccauley\.com)[.!?]*$/i);
+    if(site){input.value='';openDesk('Site');searchBox.value=site[1];runDesk();return true}
+    if(/^(?:remember|forget|make|draw|build|create|animate|edit|type|tell me a|record|write|change|generate|compose|paint|design|show me (?:a |an |my )?(?:photo|image|video|picture))\b/i.test(command))return false;
+    const explicit=command.match(/^(?:use (?:the |your )?computer to )?(?:search(?: (?:the )?(?:web|internet|websites?|online))?(?: for)?|look (?:up|online for)|research|google|browse (?:the )?web for|find (?:out|online))\s+(.+)$/i)
+      ||command.match(/^((?:what|why|when|where|how|who|which|find|check)\b.+?) (?:on the (?:web|internet)|online)[.!?]*$/i);
+    const fresh=/\b(?:latest|current|live scores?|news|weather|forecast|today|yesterday|tomorrow|this week|right now|newest)\b/i.test(command);
+    const factual=/^(?:who|what|which|where|when|why|how|tell me about|find|explain|is there|are there|compare|give me (?:some |\d+ )?facts)\b/i.test(command);
+    if(!explicit&&(!factual&&!/^(?:the )?(?:latest|current|live scores?|news|weather|forecast|today.s|newest)\b/i.test(command)||/\b(?:my|mine|our|your|you|we|remember|forget|i|me and|you[’']re|quiz|joke|draw|create|make me|write|imagine)\b/i.test(command)))return false;
+    const toNotes=/\s+and (?:save|copy|add) (?:it |that |the answer |the results? )?(?:in|to|into) (?:my |your |the )?(?:notes|notebook)[!.]?$/i;
+    const query=(explicit?explicit[1].trim():text).replace(toNotes,'');
+    if(!explicit&&(!safeQuery(query)||/\b(?:diary|notes?|saved|chat|story|song|picture|image|video|lyrics|photos?|uploads?)\b/i.test(query)))return false;
+    // Use local math, memory, site answers and safety replies first, unless a
+    // web lookup or up-to-date answer was specifically requested.
+    if(!explicit&&!fresh&&quickAnswer(text))return false;
+    if(!explicit&&!fresh&&ready.ai&&!$('deskAuto').checked)return false;
+    input.value='';openDesk('Web');clearResults();searchBox.value=query;
+    saveAfterSearch=toNotes.test(command);
+    if($('deskAuto').checked&&safeQuery(query))runDesk();
+    else{
+      $('deskLocal').hidden=false;$('deskExamples').hidden=true;
+      deskMessage(safeQuery(query)?saveAfterSearch?'Press Search to look this up and save the answer in Notes.':'Press Search to check the web or keep this question on your device.':query.length>240?webErrors.invalid:webErrors.blocked);
+      $('deskGo').focus();
+    }
+    return true
+  }
+
   function dcPane(page){
+    if(page!=='computer')leaveDesk();
+    desk.hidden=page!=='computer';$('dcComputer').setAttribute('aria-current',String(!desk.hidden));
     dcDrawer(false);
     if(page!=='movie'){drawingScenes++;cancelMovie();pauseTake()}
     $('dcReturn').hidden=page==='chat';
@@ -8316,7 +8837,7 @@ function createRansomMicrophone({context, status, changed, setup, transcript, fa
   });
   function selectThread(t,found){
     stopSongs();
-    abort();history=[];mathValue=quiz=null;lastAnswer=input.value='';thread=t;
+    resetDesk();abort();history=[];mathValue=quiz=null;lastAnswer=input.value='';thread=t;
     log.replaceChildren(greetings,starters);
     let match;
     if(t){
@@ -8324,10 +8845,11 @@ function createRansomMicrophone({context, status, changed, setup, transcript, fa
         if(m.songs)songCard(m);
         else if(m.media)drawAttachment(m,bubble(''));
         else if(m.role==='user')bubble(m.content,'mine');
+        else if(m.research){latestWeb=m.research;researchCard(latestWeb)}
         else answerCard(m.content);
         if(m===found)match=log.lastElementChild;
       }
-      history=t.turns.filter(m=>!m.media&&!m.songs).slice(-12).map(m=>({role:m.role,content:clean(m.content)}));
+      history=t.turns.filter((m,i,list)=>!m.media&&!m.songs&&!m.research&&!list[i+1]?.research).slice(-12).map(m=>({role:m.role,content:clean(m.content)}));
       lastAnswer=history.at(-1)?.content||'';
       if(t.math!=null)mathValue=t.math;
       quiz=t.quiz||null;
@@ -8456,6 +8978,7 @@ function createRansomMicrophone({context, status, changed, setup, transcript, fa
       $('dcTimeline').replaceChildren();$('dcCards').replaceChildren();$('dcFrames').replaceChildren();$('dcFilms').replaceChildren();$('dcNotes').replaceChildren();
       selectThread(null);releaseAI()
     }
+    if(space.user!==user)resetDesk();pad.disabled=true;
     const s=space=freshSpace(user);s.started=true;dcWarning('');dcSidebar();
     dcWindow.inert=false;studio.inert=false;$('dcLoading')?.remove();
     $('cat-privacy').textContent=user?'Saved in this browser. AI can make mistakes.':'Guest chats and media are shared in this browser.';
@@ -8477,9 +9000,16 @@ function createRansomMicrophone({context, status, changed, setup, transcript, fa
       s.media.sort(byRecent);
       for(const [id,blob] of s.volatile){const item=s.media.find(x=>x.id===id);if(item)rememberHere(s,item,blob)}
       if(s.dirty){rememberHere(s,s.prefs);for(const t of s.chats)rememberHere(s,t)}
+      if(!desk.hidden&&deskApp==='Pad'&&!s.dirty)pad.value=s.prefs.notebook||'';
       dcSidebar();showMemories();if(!$('dcMovie').hidden)showMovies();
       if(studio.open&&!$('dcGallery').hidden)showCards()
     }catch{if(s===space)dcWarning('Storage unavailable. Changes last only for this visit.')}
+    finally{
+      if(s===space){
+        pad.disabled=false;
+        if(!desk.hidden&&deskApp==='Pad')$('deskSaved').textContent=s.db?'In this browser':'For this visit'
+      }
+    }
   }
   $('dcNew').onclick=$('dcPlus').onclick=()=>{dcSearch.value='';selectThread(null);input.focus()};
   $('dcHide').onclick=$('dcShade').onclick=()=>dcDrawer(false);
@@ -10989,6 +11519,7 @@ function depthWorker(){
   function sendMessage(fromVoice=false) {
     const text = input.value.trim();
     if (!text || job) return;
+    if(deskCommand(text))return;
     if(/^(?:(?:hey )?(?:drip )?cat[, ]+)?(?:(?:can|could|will|would) you |i (?:want|need)(?: you)? to )?(?:please )?(?:make|create|generate|compose|write|record|start|build|produce)\b.{0,75}\b(?:song|track|beat|music|rap)\b/i.test(text)&&
       !/\b(?:music video|picture|photo|image|movie|drawing|slideshow|playlist)\b/i.test(text)){
       stopAudio();stopMic();beginSong(text);return
@@ -11059,11 +11590,12 @@ function depthWorker(){
     toggle.checked = value;
     launch.setAttribute('aria-expanded',String(value));
     if (!value) {
-      stopSongs();drawingScenes++;abort();microphone.dispose();cancelMovie();pauseTake();releaseIdleImage();dcDrawer(false);
+      leaveDesk();stopSongs();drawingScenes++;abort();microphone.dispose();cancelMovie();pauseTake();releaseIdleImage();dcDrawer(false);
       if(studio.open)closeStudio();if(viewer.open)viewer.close();
-      if(['#drip-cat','#images','#videos-studio'].includes(location.hash))window.history.replaceState(null,'',location.pathname+location.search+'#home');
+      if(['#drip-cat','#computer','#images','#videos-studio'].includes(location.hash))window.history.replaceState(null,'',location.pathname+location.search+'#home');
       return
     }
+    if(!desk.hidden)openDesk();
     scroll();
     refresh();
   }
@@ -11112,9 +11644,10 @@ function depthWorker(){
   document.addEventListener('drip-account',e=>{spaceReady=loadSpace(e.detail)});
   window.addEventListener('pagehide',()=>{drawingScenes++;stopSlides();stopPainter()});
   function routeDrip(){
-    if(['#drip-cat','#images','#videos-studio'].includes(location.hash)){
+    if(['#drip-cat','#computer','#images','#videos-studio'].includes(location.hash)){
       open(true);
-      if(location.hash==='#images')openImages();
+      if(location.hash==='#computer')openDesk('Web');
+      else if(location.hash==='#images')openImages();
       else dcPane(location.hash==='#videos-studio'?'movie':'chat')
     }else if(toggle.checked)open(false)
   }
@@ -11128,9 +11661,9 @@ function depthWorker(){
     }
   }catch{}
   document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&!viewer.open&&!studio.open&&toggle.checked&&!$('crew')?.open){
-    if(dcWindow.classList.contains('dcOpen'))dcDrawer(false);else open(false)
+    if(dcWindow.classList.contains('dcOpen'))dcDrawer(false);else if(!desk.hidden)dcPane('chat');else open(false)
   } });
-  window.addEventListener('pagehide',()=>{abort();cancelMovie();releaseAI();releaseVoice()});
+  window.addEventListener('pagehide',()=>{leaveDesk();abort();cancelMovie();releaseAI();releaseVoice()});
   // Keep the question field above the on-screen keyboard on mobile browsers.
   function fitKeyboard() {
     const vv = window.visualViewport;
