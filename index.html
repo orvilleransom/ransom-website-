@@ -6652,7 +6652,7 @@ navigate()
  <div id="dcLocation"></div>
 </div>
 <div id="dcMain">
-<div class="cat-head"><button id="dcMenu" aria-label="Chats and menu" title="Chats and menu" class="dcMobile" aria-expanded="false" aria-controls="dcSide"><span data-icon="menu"></span></button><div aria-hidden="true" class="cat-avatar">🐱</div><div class="cat-name"><strong>Cat</strong><small>On this device</small></div><button id="dcReturn" aria-label="Back to chat" hidden>Chat</button><button id="dcShortImages" aria-label="Images" title="Images" ><span data-icon="images"></span></button><button id="dcPlus" aria-label="New chat" title="New chat" ><span data-icon="new"></span></button><label aria-label="Close chat" class="cat-icon" for="cat-open" id="cat-close" role="button" tabindex="0">×</label></div><div class="drip-stage" id="drip-stage" data-state="idle">
+<div class="cat-head"><button id="dcMenu" aria-label="Chats and menu" title="Chats and menu" class="dcMobile" aria-expanded="false" aria-controls="dcSide"><span data-icon="menu"></span></button><div aria-hidden="true" class="cat-avatar">🐱</div><div class="cat-name"><strong>Cat</strong><small>On this device</small></div><button id="dcReturn" aria-label="Back to chat" hidden>Chat</button><button type="button" id="dcChatBrowser" aria-label="Open browser" title="Open browser"><span data-icon="computer"></span><span class="dcTabText">Browser</span><span id="dcTabCount" hidden></span></button><button id="dcShortImages" aria-label="Images" title="Images" ><span data-icon="images"></span></button><button id="dcPlus" aria-label="New chat" title="New chat" ><span data-icon="new"></span></button><label aria-label="Close chat" class="cat-icon" for="cat-open" id="cat-close" role="button" tabindex="0">×</label></div><div class="drip-stage" id="drip-stage" data-state="idle">
 <svg class="drip-cat" viewBox="0 0 180 145" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
 <defs><linearGradient id="dc-fur" x2="0" y2="1"><stop stop-color="#ffc46e"/><stop offset="1" stop-color="#e9852d"/></linearGradient><linearGradient id="dc-blue" x2=".8" y2="1"><stop stop-color="#5573ff"/><stop offset=".55" stop-color="#203bc2"/><stop offset="1" stop-color="#14217d"/></linearGradient><linearGradient id="dc-gold" x2=".5" y2="1"><stop stop-color="#fff0a0"/><stop offset=".5" stop-color="#ffc13a"/><stop offset="1" stop-color="#b86b10"/></linearGradient></defs>
 <ellipse cx="90" cy="136" rx="51" ry="5" fill="#000" opacity=".18"/>
@@ -6670,6 +6670,7 @@ navigate()
   <button id="cat-agree" type="button"></button><button id="cat-decline" type="button">Not now</button>
 </div>
 <div class="cat-quick">
+  <button type="button" id="dcWebSearch" aria-pressed="false">Web search</button>
   <button id="deskWebOn" type="button" title="Turn off automatic web search" hidden>Web on ×</button>
   <button id="cat-mute" aria-pressed="false" type="button" hidden>Sound on</button>
   <button type="button" id="openTools">✦ Tools</button>
@@ -6678,7 +6679,7 @@ navigate()
   <button id="cat-stop" type="button" hidden>Cancel</button>
   <button id="cat-talk" aria-pressed="false" type="button">Voice chat</button>
   <button id="cat-end" type="button">End chat</button>
-</div><div aria-label="Message Cat" class="cat-form" role="group"><button id="dcPhoto" aria-label="Upload photos" title="Upload photos" ><span data-icon="upload"></span></button><button aria-label="Use microphone" aria-pressed="false" id="cat-mic" title="Use microphone" type="button"><svg aria-hidden="true" fill="none" height="24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" viewbox="0 0 24 24" width="24"><rect height="13" rx="3" width="6" x="9" y="2"></rect><path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3M9 22h6"></path></svg></button><input aria-label="Type a message" autocomplete="off" id="cat-input" spellcheck="false" autocorrect="off" enterkeyhint="send" maxlength="500" placeholder="Ask Cat anything…" type="text"/><button aria-label="Send message" id="cat-send" title="Send message" type="button"><svg aria-hidden="true" fill="none" height="25" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" viewbox="0 0 24 24" width="25"><path d="m22 2-7 20-4-9-9-4 20-7ZM22 2 11 13"></path></svg></button></div>
+</div><div id="dcWebHint" role="status" hidden></div><div aria-label="Message Cat" class="cat-form" role="group"><button id="dcPhoto" aria-label="Upload photos" title="Upload photos" ><span data-icon="upload"></span></button><button aria-label="Use microphone" aria-pressed="false" id="cat-mic" title="Use microphone" type="button"><svg aria-hidden="true" fill="none" height="24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" viewbox="0 0 24 24" width="24"><rect height="13" rx="3" width="6" x="9" y="2"></rect><path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3M9 22h6"></path></svg></button><input aria-label="Type a message" autocomplete="off" id="cat-input" spellcheck="false" autocorrect="off" enterkeyhint="send" maxlength="500" placeholder="Ask Cat anything…" type="text"/><button aria-label="Send message" id="cat-send" title="Send message" type="button"><svg aria-hidden="true" fill="none" height="25" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" viewbox="0 0 24 24" width="25"><path d="m22 2-7 20-4-9-9-4 20-7ZM22 2 11 13"></path></svg></button></div>
 <div id="cat-mic-setup" hidden>
   <p>Enable speech on this device. The first download is about 80 MB. Your microphone audio stays here.</p>
   <button id="cat-mic-download" type="button">Enable microphone</button>
@@ -6696,7 +6697,14 @@ navigate()
  <div class="brStrip">
   <div id="brTabs" role="group" aria-label="Browser tabs"></div>
   <button id="brNew" aria-label="New tab" title="New tab"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></svg></button>
+  <button type="button" id="brRecent" title="Recent chats" aria-label="Recent chats"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M3 4v6h6M3 10a9 9 0 1 1 1 7M12 7v5l3 2"/></svg><span>Recent chats</span></button>
  </div>
+ <section id="brSaved" hidden aria-label="Recent chats">
+  <header><h2>Recent chats</h2><button type="button" id="brSavedClose">Done</button></header>
+  <p>Reopen websites and search results saved with a chat on this device.</p>
+  <div id="brSavedList"></div>
+  <p id="brSavedEmpty">Open a site or search the web to start a list.</p>
+ </section>
  <form id="brForm" role="search">
   <button type="button" id="brBack" aria-label="Back" title="Back"><svg width="21" height="21" viewBox="0 0 24 24"><path d="M20 12H4m7-7-7 7 7 7"/></svg></button>
   <button type="button" id="brForward" aria-label="Forward" title="Forward"><svg width="21" height="21" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></button>
@@ -7407,6 +7415,44 @@ body:has(#cat-open:checked){overflow:hidden}
 #dcMain #dcDesk #deskBrowse{display:flex;width:100%;min-height:48px;margin-bottom:20px;gap:9px;background:#e9f1ff;color:#1b355c;border-radius:16px;font-size:16px}
 #dcMain #dcDesk #deskBrowse:hover{background:#cfdef6}
 #dcMain #dcBrowser #brCat>.drip-cat .dc-computer{display:block}
+
+/* Tabs and one-shot searches in normal chat */
+#dcMain .cat-head #dcChatBrowser{position:relative;padding:10px;gap:7px;border-radius:22px;min-width:42px}
+#dcTabCount[hidden]{display:none}
+#dcTabCount{display:grid;place-items:center;background:#ec3e54;color:white;border-radius:18px;font-size:12px;min-width:19px;height:19px}
+#dcMain #dcWebSearch{display:inline-flex;align-items:center;gap:5px;color:#cbdfff;font-weight:600}
+#dcMain #dcWebSearch[aria-pressed=true]{color:#1f314d;background:#d7e7ff;padding-inline:12px;border-radius:22px}
+#dcWebHint{margin:0 16px 6px;color:#c1d9ff;text-align:center;font:500 13px/1.4 system-ui}
+#dcSide #dcList .dcResume{width:auto;min-width:45px;display:inline-flex;color:#c4d9ff;gap:4px;align-items:center;justify-content:center;padding:7px 6px;font:600 13px system-ui}
+#dcList .dcResume svg{width:16px;height:16px}
+#dcMain #cat-log .dcWebsite{width:min(100%,440px)}
+#dcMain :is(#cat-log,#deskResults) button.dcOpenSite{display:flex;width:min(100%,540px);gap:12px;align-items:center;text-align:left;padding:13px 15px;background:#222a38;border:1px solid #41516b;color:#eef5ff;margin:8px 0 0;border-radius:17px;white-space:normal;cursor:pointer}
+#dcMain :is(#cat-log,#deskResults) button.dcOpenSite:hover{background:#303e52}
+#dcMain button.dcOpenSite>span:first-child{display:grid;flex:none;place-items:center;width:35px;height:35px;color:#cfe4ff;background:#3b5377;border-radius:12px}
+#dcMain button.dcOpenSite>span:nth-child(2){flex:1;min-width:0;overflow-wrap:anywhere}
+#dcMain button.dcOpenSite>span:last-child{font:500 24px system-ui;color:#b8cef1}
+#dcMain button.dcOpenSite strong{display:block;font:650 15px/1.35 system-ui}
+#dcMain button.dcOpenSite small{display:block;font:450 13px/1.4 system-ui;color:#bed1f3;margin-top:3px}
+#dcMain #cat-log .deskRefs .deskSource summary{min-height:38px;padding:7px 0;border:0;color:#c4bfcb;font:500 13px system-ui}
+#dcMain #cat-log .deskRefs .deskSource summary small{display:inline}
+#dcMain #cat-log .cat-message:has(.deskRefs){width:min(100%,610px);max-width:100%}
+#dcBrowser #brRecent{gap:6px;flex:none;margin-left:auto;color:#283f62;padding:0 9px;font-size:14px}
+#dcBrowser:has(#brSaved:not([hidden])) :is(.brPaper,#brForm,.brStrip){display:none}
+#brSaved{flex:1;overflow:auto;color:#1b283c;background:#f3f7fd;padding:18px max(15px,calc((100% - 650px)/2)) 40px}
+#brSaved header{position:static;display:flex;align-items:center;justify-content:space-between;background:transparent;box-shadow:none;border:0;padding:0}
+#brSaved h2{font:700 23px/1.2 system-ui;margin:0;letter-spacing:-.02em;text-transform:none;color:#243551}
+#brSaved p{font:400 15px/1.5 system-ui;color:#425577}
+#dcBrowser #brSavedClose{background:#dbe7f8;font-size:14px;padding-inline:15px}
+#dcBrowser #brSavedList button{width:100%;display:flex;align-items:flex-start;flex-direction:column;gap:4px;padding:14px 17px;margin-top:9px;border-radius:17px;background:white;border:1px solid #d0dceb;white-space:normal;overflow-wrap:anywhere;text-align:left}
+#dcBrowser #brSavedList button:hover{background:#e7eef9}
+#brSavedList span{font:400 14px/1.4 system-ui;color:#475f7f}
+@media(max-width:670px){
+ #dcMain #dcChatBrowser .dcTabText,#dcBrowser #brRecent span{display:none}
+ #dcMain #dcChatBrowser #dcTabCount{position:absolute;right:-4px;top:-3px}
+ #dcMain .cat-head .cat-name{min-width:0;overflow:hidden}
+ #dcBrowser #brRecent::after{content:'Recent';font-size:13px}
+ #dcBrowser #brRecent{padding:0 4px;gap:4px}
+}
 
 #dcGif{width:100%;max-height:50dvh;object-fit:contain}
 
@@ -8323,7 +8369,7 @@ function createRansomMicrophone({context, status, changed, setup, transcript, fa
    }
    return null
   }
-  function answerCard(text){
+  function answerCard(text,withLinks=true){
     const box=bubble(text),again=document.createElement('button');
     again.className='readAgain';again.type='button';again.textContent='▶ Replay';
     again.onclick=()=>{
@@ -8333,7 +8379,7 @@ function createRansomMicrophone({context, status, changed, setup, transcript, fa
      muted=false;lastAnswer=text;primeAudio();refresh();
      if(useCharacter&&!voiceWorker)start('voice');else speak(text)
     };
-    box.append(again);return box
+    box.append(again);if(withLinks)chatLinks(box,text);return box
   }
   document.addEventListener('drip-audio',e=>{
    for(const btn of log.querySelectorAll('.readAgain')){
@@ -8556,6 +8602,7 @@ function createRansomMicrophone({context, status, changed, setup, transcript, fa
   const deskMessage=message=>{
     $('deskStatus').textContent=message;
     if($('brProgress'))$('brProgress').textContent=message;
+    if(chatLookup&&message)$('dcWebHint').textContent=message;
   };
   const webErrors={
     invalid:'Use a short question of up to 240 characters.',
@@ -8778,14 +8825,14 @@ async function lookupScores(query,{signal,fetcher=fetch,progress=()=>{},now=Date
   }
   function stopSearch(message='Search stopped.'){
     if(!runningSearch)return;
-    const pending=runningSearch;runningSearch=null;pending.abort();busyDesk(false);deskMessage(message);
+    const pending=runningSearch;runningSearch=null;pending.abort();busyDesk(false);endInline();deskMessage(message);
     if(!br.hidden&&here().kind==='working')visit({kind:'stopped',query:here().query,message},true);
   }
-  function leaveDesk(){
-    closeBrowser();stopSearch();clearInterval(clockTimer);
+  function leaveDesk(keep=false){
+    closeBrowser(keep);stopSearch();clearInterval(clockTimer);
   }
   function resetDesk(){
-    leaveDesk();resetBrowser();saveAfterSearch=false;clearResults();searchBox.value=$('deskMath').value=$('deskValue').textContent='';
+    leaveDesk();resetBrowser();saveAfterSearch=false;confirmInChat=false;webMode(false);clearResults();searchBox.value=$('deskMath').value=$('deskValue').textContent='';
     latestWeb=null;$('deskAuto').checked=false;$('deskAuto').onchange();deskApp='Web';
     $('deskLocal').hidden=true;pad.value='';$('deskSaved').textContent='';
   }
@@ -8861,7 +8908,7 @@ async function lookupScores(query,{signal,fetcher=fetch,progress=()=>{},now=Date
     deskMessage(seen.size?'On Ransom’s site':'No matches here. Try a game name or a shorter topic.');
   }
 
-  function sourceList(container,report){
+  function sourceList(container,report,inChat=false){
     report.sources.forEach((item,i)=>{
       const url=safeURL(item?.url);if(!url)return;
       const details=document.createElement('details'), summary=document.createElement('summary');
@@ -8869,6 +8916,10 @@ async function lookupScores(query,{signal,fetcher=fetch,progress=()=>{},now=Date
       details.className='deskSource';summary.textContent='['+(i+1)+'] '+item.title;
       byline.textContent=new URL(url).hostname.replace(/^www\./,'')+' · '+(item.read?'Page excerpt':'Search snippet');
       summary.append(byline);details.append(summary);dcEmpty(details,item.excerpt);
+      const action=siteButton(url,report,item.title);
+      if(inChat){
+        container.append(action);summary.replaceChildren('Source '+(i+1)+' · '+(item.read?'Page excerpt':'Search snippet'));
+      }else details.append(action);
       link.href=url;link.textContent='Visit '+new URL(url).hostname;link.target='_blank';link.rel='noopener noreferrer';
       details.append(link);container.append(details);
     });
@@ -8881,11 +8932,11 @@ async function lookupScores(query,{signal,fetcher=fetch,progress=()=>{},now=Date
     $('deskSave').disabled=false;$('deskActions').hidden=false;
   }
   function researchCard(report){
-    const box=answerCard(report.answer), refs=document.createElement('div');
-    refs.className='deskRefs';sourceList(refs,report);
+    const box=answerCard(report.answer,false), refs=document.createElement('div');
+    refs.className='deskRefs';sourceList(refs,report,true);
     refs.append(dcButton('Open browser',()=>{
-      openDesk('Web');showResearch(report);openBrowser();
-      if(here().report!==report)visit({kind:'results',query:report.query,report});
+      openDesk('Web');showResearch(report);
+      openTab({kind:'results',query:report.query,report});
     }),
       dcButton('Save to notes',()=>saveReport(report)));
     box.append(refs);scroll();
@@ -8935,13 +8986,48 @@ async function lookupScores(query,{signal,fetcher=fetch,progress=()=>{},now=Date
       throw Error('unavailable');
     }finally{reader.cancel().catch(()=>{})}
   }
-  async function runDesk(){
-    if(runningSearch||desk.hidden)return;
+  // A single search from the composer leaves the rest of the conversation local.
+  let chatWeb=false,chatLookup=null,confirmInChat=false;
+  let defaultHint=input.placeholder;
+  function webMode(on){
+    if(on&&!chatWeb)defaultHint=input.placeholder;
+    if(on||chatWeb)input.placeholder=on?'Search the web…':defaultHint;
+    chatWeb=on;
+    $('dcWebSearch').setAttribute('aria-pressed',String(on));
+    $('dcWebHint').hidden=!on;
+    $('dcWebHint').textContent='One search with Firecrawl, Wikipedia or ESPN. Keep personal details out.';
+  }
+  function endInline(){
+    if(!chatLookup)return;
+    chatLookup=null;webMode(false);refresh();
+    $('dcWebSearch').textContent='Web search'
+  }
+  $('dcWebSearch').onclick=()=>{
+    if(chatLookup)stopSearch();
+    else if(!job)webMode(!chatWeb);
+    input.focus();
+  };
+  function searchFromChat(text){
+    const query=text.replace(/^(?:search(?: the web)?(?: for)?|look up|google)\s+/i,'').trim();
+    if(websiteMenu.test(query)){input.value='';webMode(false);openTab({kind:'directory'});return}
+    const url=requestedSite(query);
+    if(url&&(openRequest.test(query)||/^(?:https?:\/\/)?[\w.-]+\.[a-z]{2,}(?:[/?#]|$)/i.test(query))){
+      input.value='';webMode(false);rememberVisit(url,query);openChatSite(url);return
+    }
+    if(!safeQuery(query)){
+      $('dcWebHint').textContent=query.length>240?webErrors.invalid:webErrors.blocked;
+      return
+    }
+    status('');searchBox.value=query;saveAfterSearch=false;runDesk(true);
+  }
+  async function runDesk(inChat=false){
+    if(runningSearch||(!inChat&&desk.hidden))return;
+    const returnToChat=confirmInChat;confirmInChat=false;
     const query=searchBox.value.trim();clearResults();
     if(!query){deskMessage(webErrors.invalid);return}
-    if(deskApp==='Site')return findOnSite(query);
-    if(deskApp!=='Web')return;
-    if(br.hidden&&(websiteMenu.test(query)||requestedSite(query))){
+    if(!inChat&&deskApp==='Site')return findOnSite(query);
+    if(!inChat&&deskApp!=='Web')return;
+    if(!inChat&&br.hidden&&(websiteMenu.test(query)||requestedSite(query))){
       saveAfterSearch=false;openBrowser();browserSearch(query);return
     }
     if(!safeQuery(query)){deskMessage(query.length>240?webErrors.invalid:webErrors.blocked);return}
@@ -8950,23 +9036,33 @@ async function lookupScores(query,{signal,fetcher=fetch,progress=()=>{},now=Date
     const timeout=setTimeout(()=>{if(runningSearch===controller)stopSearch(webErrors.timeout)},48000);
     $('deskLocal').hidden=$('deskExamples').hidden=true;
     busyDesk(true);deskMessage('Connecting to web search…');
-    if(br.hidden)$('deskStop').focus();
+    if(inChat){
+      chatLookup=controller;input.readOnly=true;send.disabled=true;
+      $('dcWebHint').textContent='Searching the web…';$('dcWebSearch').textContent='Stop search';
+    }else if(br.hidden)$('deskStop').focus();
     else{beginBrowse(query);$('brControl').focus({preventScroll:true})}
     try{
       const report=await askWeb(query,controller.signal);
       if(runningSearch!==controller)return;
+      if(inChat)input.value='';
       showResearch(report);finishBrowse(report);bubble(query,'mine');researchCard(report);
       lastAnswer=report.answer;
       saveTurns({role:'user',content:query},{role:'assistant',content:report.answer,research:report});
+      if((inChat||returnToChat)&&br.hidden&&!alsoSave){
+        keepReportTab(report);
+        if(returnToChat){runningSearch=null;busyDesk(false);dcPane('chat',true)}
+        scroll()
+      }
       if(alsoSave)queueMicrotask(()=>{if(latestWeb===report&&!desk.hidden)saveReport(report)});
     }catch(error){
       if(runningSearch!==controller)return;
       deskMessage(Object.hasOwn(webErrors,error.message)?webErrors[error.message]:webErrors.unavailable);
+      if(inChat){status($('deskStatus').textContent);return}
       if(!br.hidden)visit({kind:'error',query,message:$('deskStatus').textContent},true);
       $('deskLocal').hidden=false;
     }finally{
       clearTimeout(timeout);
-      if(runningSearch===controller){runningSearch=null;busyDesk(false)}
+      if(runningSearch===controller){runningSearch=null;busyDesk(false);endInline()}
     }
   }
   $('deskForm').onsubmit=e=>{e.preventDefault();runDesk()};
@@ -9027,13 +9123,240 @@ async function lookupScores(query,{signal,fetcher=fetch,progress=()=>{},now=Date
 
   // Each chat gets its own in-memory browser. Navigation uses immutable snapshots,
   // so going back doesn't resubmit a search or change anyone else's chat.
-  const br=$('dcBrowser'), address=$('brAddress'), task=$('brTask'), page=$('brPage');
+  const br=$('dcBrowser'), address=$('brAddress'), task=$('brTask');
+  let page=$('brPage');
   const blankTab=()=>({pages:[{kind:'home'}],index:0});
   let tabs=[blankTab()], current=tabs[0], manual=false, readingTimer, returnFocus;
   const here=()=>current.pages[current.index];
   const announce=message=>{$('brStatus').textContent=message};
   const hostOf=url=>new URL(url).hostname.replace(/^www\./,'');
-  const labelFor=view=>view.url?hostOf(view.url):view.kind==='directory'?'Websites':view.query||'New tab';
+  const labelFor=view=>view.url?games.find(([,url])=>url===view.url)?.[0]||view.item?.title||hostOf(view.url):view.kind==='directory'?'Websites':view.query||'New tab';
+  // Save only the page each tab shows. Search tabs reference the existing
+  // answer in this chat. Frames, form entries and search passes stay out.
+  const tabLimit=8;
+  const tabView=tab=>tab.pages[tab.index];
+  const siteName=url=>games.find(([,link])=>url===link)?.[0]||sites.find(([,link])=>url===link)?.[0]||hostOf(url);
+  function publicPage(raw){
+    if(typeof raw!=='string'||!/^https:\/\//i.test(raw))return '';
+    const url=directAddress(raw);
+    if(!url)return '';
+    const pageURL=new URL(url);
+    // A pasted query string or fragment may be a private share link.
+    if(pageURL.search||pageURL.hash||/\b[\w-]{36,}\b/.test(pageURL.pathname))return '';
+    return url;
+  }
+  function snapshotTabs(chat){
+    const views=tabs.map(tab=>{
+      const view=tabView(tab);
+      if(view.report){
+        const turn=chat.turns.findLastIndex(m=>m.research===view.report);
+        if(turn>=0){
+          const source=view.report.sources.findIndex(s=>s===view.item||s.url===view.url);
+          return {kind:view.kind,turn,source}
+        }
+      }
+      if(view.kind==='site'){
+        const url=publicPage(view.url);
+        if(url)return {kind:'site',url}
+      }
+      return {kind:view.kind==='directory'?'directory':'home'}
+    });
+    return views.some(v=>v.kind!=='home')?{views,selected:tabs.indexOf(current)}:null
+  }
+  function savedViews(chat){
+    const saved=chat?.browser;
+    if(!Array.isArray(saved?.views))return [];
+    return saved.views.slice(0,tabLimit).map(view=>{
+      const home={kind:'home'};
+      if(view?.kind==='directory')return {kind:'directory'};
+      if(Number.isInteger(view?.turn)){
+        const report=chat.turns[view.turn]?.research;
+        if(!report||!Array.isArray(report.sources)||typeof report.query!=='string')return home;
+        const item=Number.isInteger(view.source)&&report.sources[view.source];
+        const url=safeURL(item?.url);
+        if(url&&view.kind==='site')return {kind:'site',url,report};
+        if(url&&view.kind==='source')return sourceView(report,item);
+        if(url&&view.kind==='game')return {kind:'game',url,item,report};
+        return {kind:'results',query:report.query,report}
+      }
+      const url=view?.kind==='site'&&publicPage(view.url);
+      return url?{kind:'site',url}:home
+    })
+  }
+  function restoreTabs(chat){
+    const views=savedViews(chat);
+    if(views.length){
+      tabs=views.map(view=>({pages:[view],index:0}));
+      current=tabs[chat.browser.selected]||tabs[0];
+    }
+    updateTabBadge();
+  }
+  function updateTabBadge(){
+    const count=tabs.length===1&&here().kind==='home'?0:tabs.length;
+    $('dcTabCount').textContent=String(count);$('dcTabCount').hidden=!count;
+    const label=count?'Open browser · '+count+(count===1?' tab':' tabs'):'Open browser';
+    $('dcChatBrowser').title=label;$('dcChatBrowser').setAttribute('aria-label',label);
+  }
+  function saveTabs(){
+    updateTabBadge();
+    if(!thread||!space.chats.includes(thread)||here().kind==='working')return;
+    const next=snapshotTabs(thread);
+    if(JSON.stringify(next)===JSON.stringify(thread.browser||null))return;
+    thread.browser=next;thread.at=Date.now();rememberHere(space,thread);dcSidebar()
+  }
+  // Keep live pages mounted when returning to chat or switching tabs. Retire
+  // older background pages on small devices and reload their saved address.
+  let displayed, livePages=[];
+  function discardPage(tab){
+    if(!tab?.node)return;
+    tab.node.replaceChildren();
+    if(tab.node!==page)tab.node.remove();
+    delete tab.node;delete tab.mounted;
+    livePages=livePages.filter(t=>t!==tab);
+  }
+  function clearPages(){
+    for(const tab of tabs)discardPage(tab);
+    displayed=null;page.replaceChildren();
+  }
+  function switchPage(view){
+    if(displayed!==current){
+      if(displayed?.node===page){
+        page.hidden=true;page.removeAttribute('id');
+        page.querySelector('iframe').inert=true;
+      }else page.remove();
+      page=current.node||document.createElement('div');
+      page.id='brPage';if(!page.isConnected)$('brScroll').append(page);
+      displayed=current;
+    }
+    if(current.node&&current.mounted!==view)discardPage(current);
+    if(current.node){
+      livePages=livePages.filter(t=>t!==current);livePages.push(current);
+      page.querySelector('iframe').inert=!manual;
+      return true
+    }
+    return false
+  }
+  function mountedPage(){
+    current.node=page;current.mounted=here();livePages.push(current);
+    if(livePages.length>3)discardPage(livePages[0])
+  }
+  function keepReportTab(report){
+    const view={kind:'results',query:report.query,report};
+    if(here().kind==='home')current.pages.splice(++current.index,Infinity,view);
+    else if(tabs.length<tabLimit){current={pages:[view],index:0};tabs.push(current)}
+    saveTabs();
+  }
+  function openTab(view,you=true){
+    interrupt();
+    let target=tabs.find(t=>{
+      const v=tabView(t);
+      return v.kind===view.kind&&(view.url?v.url===view.url:view.report?v.report===view.report:true)
+    });
+    if(!target){
+      target=here().kind==='home'?current:tabs.find(t=>tabView(t).kind==='home');
+      if(!target){
+        if(tabs.length>=tabLimit){openBrowser();announce('Close a tab with ×, then try again.');return false}
+        target=blankTab();tabs.push(target);
+      }
+      target.pages.splice(++target.index,Infinity,view);
+    }
+    current=target;setControl(you);
+    if(br.hidden)openBrowser();else renderBrowser();
+    return true
+  }
+  function openChatSite(url,report,you=true){
+    const href=report?safeURL(url):directAddress(url);
+    if(!href)return;
+    if(!openTab({kind:'site',url:href,report},you))return;
+    if(!canFrame(href)&&navigator.userActivation?.isActive)window.open(href,'_blank','noopener,noreferrer');
+  }
+  function siteButton(url,report,title){
+    const inside=canFrame(url);
+    const button=dcButton('',()=>openChatSite(url,report));
+    button.className='dcOpenSite';
+    const icon=$('deskWeb').firstElementChild.cloneNode(true);
+    const copy=document.createElement('span'),label=document.createElement('strong'),detail=document.createElement('small');
+    label.textContent=title||siteName(url);
+    detail.textContent=(title?hostOf(url)+' · ':'')+(inside?'Open in Drip Cat’s browser':'Open in a new tab');
+    const arrow=document.createElement('span');arrow.textContent='›';arrow.setAttribute('aria-hidden','true');
+    copy.append(label,detail);button.append(icon,copy,arrow);
+    return button
+  }
+  function websiteCard(m){
+    const url=publicPage(m.site);
+    if(!url)return bubble(m.content);
+    const box=bubble('');box.classList.add('dcWebsite');
+    box.append(siteButton(url));scroll();return box
+  }
+  function rememberVisit(raw,command){
+    const url=publicPage(raw);
+    if(!url||(!command&&thread))return;
+    const site=siteName(url);
+    const request={role:'user',content:command||'Open '+site};
+    const response={role:'assistant',content:site,site:url};
+    bubble(request.content,'mine');websiteCard(response);saveTurns(request,response);
+  }
+  function replyLinks(text){
+    const found=new Set();
+    for(const match of text.matchAll(/(?:^|[\s(])((?:https:\/\/[^\s<>"']+|(?:www\.)?(?:chopswag|lasttrick)\.com(?:\/[^\s<>"']*)?))(?=$|[\s.,!?)])/gi)){
+      const raw=match[1].replace(/[.,!?)]+$/,'');
+      const url=safeURL(/^https:/i.test(raw)?raw:'https://'+raw);
+      if(url)found.add(url)
+      if(found.size===3)break;
+    }
+    return [...found]
+  }
+  function chatLinks(box,text){
+    // Only add buttons. Text in a reply can never start a navigation.
+    for(const url of replyLinks(text))box.append(siteButton(url));
+  }
+  function lastDestination(chat){
+    for(let i=chat.turns.length-1;i>=0;i--){
+      const message=chat.turns[i];
+      if(message.role!=='assistant')continue;
+      if(message.research)return {report:message.research};
+      const url=message.site?publicPage(message.site):replyLinks(message.content)[0];
+      if(url)return {url};
+    }
+  }
+  function resumeChat(chat){
+    if(!space.chats.includes(chat))return;
+    hideRecent();
+    if(thread!==chat)selectThread(chat);
+    else dcDrawer(false);
+    if(here().kind==='home'&&!thread.browser){
+      const last=lastDestination(chat);
+      if(last?.report)return openTab({kind:'results',query:last.report.query,report:last.report});
+      if(last?.url)return openTab({kind:'site',url:last.url});
+    }
+    ownBrowser();openBrowser()
+  }
+  function recentChats(){
+    const rows=[];
+    for(const chat of space.chats.slice().sort(byRecent)){
+      const views=savedViews(chat).filter(v=>v.kind!=='home');
+      const last=!views.length&&lastDestination(chat);
+      if(!views.length&&!last)continue;
+      const button=dcButton('',()=>resumeChat(chat));button.className='brCard';
+      const title=document.createElement('b'),sub=document.createElement('span');
+      title.textContent=chat.title;
+      sub.textContent=views.length?views.length+(views.length===1?' tab · ':' tabs · ')+views.map(labelFor).join(' · '):last.url?siteName(last.url):'Search · '+last.report.query;
+      button.append(title,sub);rows.push(button);
+    }
+    $('brSavedList').replaceChildren(...rows);
+    $('brSavedEmpty').hidden=!!rows.length;
+    $('brSaved').hidden=false;$('brSavedClose').focus()
+  }
+  function hideRecent(){
+    $('brSaved').hidden=true;$('brSavedList').replaceChildren();
+  }
+  $('brRecent').onclick=recentChats;
+  $('brSavedClose').onclick=()=>{hideRecent();$('brRecent').focus()};
+  $('dcChatBrowser').onclick=()=>{
+    if(thread&&!thread.browser&&here().kind==='home'&&latestWeb)resumeChat(thread);
+    else{ownBrowser();openBrowser()}
+  };
+
   function browserTime(){
     const now=new Date();
     $('brTime').textContent=now.toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'}).split(/\s/)[0];
@@ -9059,14 +9382,14 @@ async function lookupScores(query,{signal,fetcher=fetch,progress=()=>{},now=Date
     $('brSpeech').textContent=manual?'You’re in control. Search above, open a tab, or pick a topic below.':'This is my browser. Watch me work, or take control whenever you want.';
     browserBusy(false);
   }
-  function closeBrowser(){
-    if(br.hidden)return;
-    clearTimeout(readingTimer);stopSearch();
-    br.hidden=true;dcWindow.classList.remove('brActive');page.replaceChildren();
+  function closeBrowser(keep=false){
+    clearTimeout(readingTimer);stopSearch();hideRecent();
+    br.hidden=true;dcWindow.classList.remove('brActive');
+    if(!keep)clearPages();
   }
   function resetBrowser(){
     closeBrowser();tabs=[blankTab()];current=tabs[0];address.value=task.value='';
-    $('brTabs').replaceChildren();page.replaceChildren();announce('');setControl(false);
+    $('brTabs').replaceChildren();page.replaceChildren();announce('');setControl(false);updateTabBadge();
   }
   function openBrowser(){
     if(desk.hidden||deskApp!=='Web')openDesk('Web');
@@ -9093,7 +9416,7 @@ async function lookupScores(query,{signal,fetcher=fetch,progress=()=>{},now=Date
     renderBrowser();
   }
   function addTab(view={kind:'home'}){
-    if(tabs.length>=8){announce('Close a tab before opening another.');return}
+    if(tabs.length>=tabLimit){announce('Close a tab before opening another.');return}
     current=blankTab();tabs.push(current);visit(view,true);
   }
   function drawTabs(){
@@ -9109,7 +9432,7 @@ async function lookupScores(query,{signal,fetcher=fetch,progress=()=>{},now=Date
       jump.append($('deskWeb').firstElementChild.cloneNode(true),title);
       jump.title=name;jump.setAttribute('aria-pressed',String(tab===current));
       const close=dcButton('×',()=>{
-        ownBrowser();const i=tabs.indexOf(tab);tabs.splice(i,1);
+        ownBrowser();const i=tabs.indexOf(tab);discardPage(tab);tabs.splice(i,1);
         if(!tabs.length)tabs.push(blankTab());
         if(tab!==current&&here().kind==='site'){drawTabs();$('brNew').focus({preventScroll:true});return}
         if(tab===current)current=tabs[Math.min(i,tabs.length-1)];
@@ -9121,6 +9444,7 @@ async function lookupScores(query,{signal,fetcher=fetch,progress=()=>{},now=Date
     strip.querySelector('[aria-pressed=true]')?.scrollIntoView?.({block:'nearest',inline:'nearest'});
     $('brBack').disabled=current.index===0;
     $('brForward').disabled=current.index===current.pages.length-1;
+    saveTabs();
   }
   function brText(tag,copy){
     const node=document.createElement(tag);node.textContent=copy;page.append(node);return node
@@ -9235,6 +9559,7 @@ async function lookupScores(query,{signal,fetcher=fetch,progress=()=>{},now=Date
   function liveView(url,report){
     const href=report?safeURL(url):directAddress(url);
     if(!href)return;
+    if(!report&&!thread&&space.started)rememberVisit(href);
     visit({kind:'site',url:href,report});
   }
   function original(url,label){
@@ -9299,7 +9624,7 @@ async function lookupScores(query,{signal,fetcher=fetch,progress=()=>{},now=Date
     frame.setAttribute('allow',"camera 'none'; microphone 'none'; geolocation 'none'; payment 'none'");
     frame.referrerPolicy='no-referrer';frame.setAttribute('credentialless','');
     frame.onload=()=>pending.remove();
-    frame.inert=!manual;frame.src=url;page.append(frame);
+    frame.inert=!manual;frame.src=url;page.append(frame);mountedPage();
     announce(manual?'If the page stays blank, tap Full site.':'Take control to use this page.');
   }
   function sourceView(report,item){
@@ -9355,9 +9680,13 @@ async function lookupScores(query,{signal,fetcher=fetch,progress=()=>{},now=Date
     if(br.hidden)return;
     const view=here(), {kind,url,query,report,item}=view;
     const working=kind==='working';
-    br.classList.remove('brExpanded');drawTabs();browserBusy(working);
+    hideRecent();br.classList.remove('brExpanded');
+    const reused=switchPage(view);
+    drawTabs();browserBusy(working);
     $('brWelcome').hidden=kind!=='home';page.hidden=kind==='home';
-    $('brScroll').scrollTop=0;page.replaceChildren();address.value=url||query||'';
+    $('brScroll').scrollTop=0;address.value=url||query||'';
+    if(reused){announce(manual?'You can use this page or type in the address bar.':'Take control to use this page.');return}
+    page.replaceChildren();
     page.classList.toggle('brSiteView',kind==='site'&&canFrame(url));
     announce(manual?'Type a website above or pick a shortcut.':'Search uses Firecrawl, Wikipedia or ESPN. Keep personal details out.');
     if(kind==='home')return;
@@ -9406,7 +9735,12 @@ async function lookupScores(query,{signal,fetcher=fetch,progress=()=>{},now=Date
     if(websiteMenu.test(query)){task.value='';$('brSites').click();return}
     const url=requestedSite(query);
     if(url){
-      task.value='';liveView(url);
+      task.value='';
+      if(!manual){
+        if(!thread&&space.started)rememberVisit(url);
+        openChatSite(url,null,false);return
+      }
+      liveView(url);
       if(!canFrame(url)&&navigator.userActivation?.isActive)window.open(url,'_blank','noopener,noreferrer');
       return
     }
@@ -9419,6 +9753,7 @@ async function lookupScores(query,{signal,fetcher=fetch,progress=()=>{},now=Date
   $('deskBrowse').onclick=()=>{
     openBrowser();
     if(runningSearch)return;
+    if(here().kind!=='home')return;
     if(latestWeb&&results.children.length&&here().report!==latestWeb)visit({kind:'results',query:latestWeb.query,report:latestWeb});
     else if(searchBox.value&&!results.children.length){
       if(manual){address.value=searchBox.value;address.focus()}
@@ -9428,7 +9763,10 @@ async function lookupScores(query,{signal,fetcher=fetch,progress=()=>{},now=Date
   $('brClose').onclick=()=>{
     closeBrowser();(returnFocus?.closest?.('#deskWindow')?returnFocus:$('deskBrowse')).focus({preventScroll:true});
   };
-  $('brChat').onclick=()=>{dcPane('chat');input.focus()};
+  $('brChat').onclick=()=>{
+    if(!thread&&here().kind==='site'&&!here().report)rememberVisit(here().url);
+    dcPane('chat',true);input.focus();scroll()
+  };
   $('brControl').onclick=()=>{
     if(manual&&runningSearch){interrupt();return}
     if(manual){
@@ -9452,7 +9790,7 @@ async function lookupScores(query,{signal,fetcher=fetch,progress=()=>{},now=Date
   $('brForward').onclick=()=>{if(current.index+1<current.pages.length){ownBrowser();current.index++;renderBrowser()}};
   $('brReload').onclick=()=>{
     const view=here();if(runningSearch)return;
-    if(view.kind==='site'||view.kind==='directory')renderBrowser();
+    if(view.kind==='site'||view.kind==='directory'){discardPage(current);renderBrowser()}
     else if(view.query||view.report)browserSearch(view.query||view.report.query);
   };
   address.onclick=()=>{if(!manual)$('brControl').click()};
@@ -9463,7 +9801,7 @@ async function lookupScores(query,{signal,fetcher=fetch,progress=()=>{},now=Date
   $('brChop').onclick=()=>{ownBrowser();liveView(arcade)};
   $('brScores').onclick=()=>browserSearch('Recent NFL games');
   $('brMars').onclick=()=>browserSearch('Open Mars on Wikipedia');
-  br.addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();e.stopPropagation();if(br.classList.contains('brExpanded'))page.querySelector('[aria-pressed=true]').click();else $('brClose').click()}});
+  br.addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();e.stopPropagation();if(!$('brSaved').hidden)$('brSavedClose').click();else if(br.classList.contains('brExpanded'))page.querySelector('[aria-pressed=true]').click();else $('brClose').click()}});
 
   function deskCommand(text){
     const command=text.replace(/^(?:(?:hey )?drip cat[, ]+)?(?:(?:can|could|would|will) you )?(?:please )?/i,'');
@@ -9473,7 +9811,18 @@ async function lookupScores(query,{signal,fetcher=fetch,progress=()=>{},now=Date
       return true
     }
     if(websiteMenu.test(command)||((openRequest.test(command)||/^(?:https?:\/\/)?[\w.-]+\.[a-z]{2,}(?:[/?#]|$)/i.test(command))&&requestedSite(command))){
-      input.value='';openDesk('Web');setControl(false);openBrowser();browserSearch(command);return true
+      input.value='';
+      if(websiteMenu.test(command))openTab({kind:'directory'});
+      else{
+        const url=requestedSite(command);
+        rememberVisit(url,command);openChatSite(url,null,false)
+      }
+      return true
+    }
+    if(/^(?:(?:show|open|resume|go back to) )?(?:my |your |the )?(?:recent chats|recent tabs|recent websites|tabs|browser tabs)[.?!]*$/i.test(command)){
+      input.value='';ownBrowser();openBrowser();
+      if(/recent/i.test(command))recentChats();
+      return true
     }
     const calculation=command.match(/^(?:calculate|use (?:your |the )?calculator (?:to calculate )?)\s*([\d\s.×x÷+*/-]{1,64})$/i);
     if(calculation){input.value='';openDesk('Calc');$('deskMath').value=calculation[1];calculate();return true}
@@ -9487,12 +9836,20 @@ async function lookupScores(query,{signal,fetcher=fetch,progress=()=>{},now=Date
     if(latestWeb&&/^(?:save|add|copy) (?:that|this|it|the answer|the results?) (?:in|to|into) (?:my |your |the )?(?:notes|notebook)[.!]?$/i.test(command)){
       input.value='';saveReport(latestWeb);return true
     }
+    if(thread&&/^(?:open|visit|show me|go to) (?:it|that|the site|the website|that website|that site|that link|the link)(?: (?:in|on) (?:your|the) (?:browser|computer))?[.!?]*$/i.test(command)){
+      const last=lastDestination(thread);
+      const url=last?.url||last?.report?.sources[0]?.url;
+      if(url){input.value='';openChatSite(url,last.report);return true}
+    }
     const result=command.match(/^(?:show|open|read) (?:the )?(?:(first|second|third|fourth) )?(?:source|result)(?: (\d))?[!.]?$/i);
     if(latestWeb&&result){
       input.value='';openDesk('Web');showResearch(latestWeb);
       const index=result[2]?Number(result[2])-1:['first','second','third','fourth'].indexOf(result[1]?.toLowerCase()||'first');
       const row=results.querySelectorAll('details')[index];
-      if(row){row.open=true;row.querySelector('summary').focus()}else deskMessage('No source with that number.');
+      if(row){
+        row.open=true;row.querySelector('summary').focus();
+        openChatSite(latestWeb.sources[index]?.url,latestWeb)
+      }else deskMessage('No source with that number.');
       return true
     }
     const site=command.match(/^(?:search|check|browse) (?:this (?:web)?site|your (?:web)?site|ransom[’']?s (?:web)?site|ransommccauley\.com)(?: for)?\s+(.+)$/i)
@@ -9514,19 +9871,20 @@ async function lookupScores(query,{signal,fetcher=fetch,progress=()=>{},now=Date
     input.value='';openDesk('Web');clearResults();searchBox.value=query;
     saveAfterSearch=toNotes.test(command);
     if($('deskAuto').checked&&safeQuery(query)){
-      if(!saveAfterSearch){setControl(false);openBrowser()}
+      if(!saveAfterSearch&&!openTab({kind:'home'},false))return true;
       runDesk();
     }
     else{
-      $('deskLocal').hidden=false;$('deskExamples').hidden=true;
+      $('deskLocal').hidden=false;$('deskExamples').hidden=true;confirmInChat=true;
       deskMessage(safeQuery(query)?saveAfterSearch?'Press Search to look this up and save the answer in Notes.':'Press Search to check the web or keep this question on your device.':query.length>240?webErrors.invalid:webErrors.blocked);
       $('deskGo').focus();
     }
     return true
   }
 
-  function dcPane(page){
-    if(page!=='computer')leaveDesk();
+  function dcPane(page,keep=false){
+    if(page!=='computer'){leaveDesk(keep);confirmInChat=false}
+    if(page!=='chat'&&chatWeb&&!chatLookup)webMode(false);
     desk.hidden=page!=='computer';$('dcComputer').setAttribute('aria-current',String(!desk.hidden));
     dcDrawer(false);
     if(page!=='movie'){drawingScenes++;cancelMovie();pauseTake()}
@@ -9562,7 +9920,15 @@ async function lookupScores(query,{signal,fetcher=fetch,progress=()=>{},now=Date
         });
         row.replaceChildren(edit,remove,dcButton('×',dcSidebar))
       });
-      more.setAttribute('aria-label','Manage '+t.title);row.append(go,more);list.append(row)
+      more.setAttribute('aria-label','Manage '+t.title);row.append(go);
+      const count=t.browser?.views?.length;
+      if(count){
+        const resume=dcButton(String(count),()=>resumeChat(t));
+        resume.className='dcResume';resume.prepend($('deskWeb').firstElementChild.cloneNode(true));
+        resume.title='Reopen '+count+(count===1?' tab':' tabs')+' from '+t.title;
+        resume.setAttribute('aria-label',resume.title);row.append(resume)
+      }
+      row.append(more);list.append(row)
     }
     if(query)for(const item of space.media.filter(x=>x.title.toLowerCase().includes(query))){
       list.append(dcButton((item.kind==='film'?'Video · ':'Image · ')+item.title,()=>{dcDrawer(false);viewMedia(item)}))
@@ -9643,6 +10009,7 @@ async function lookupScores(query,{signal,fetcher=fetch,progress=()=>{},now=Date
   function selectThread(t,found){
     stopSongs();
     resetDesk();abort();history=[];mathValue=quiz=null;lastAnswer=input.value='';thread=t;
+    restoreTabs(t);
     log.replaceChildren(greetings,starters);
     let match;
     if(t){
@@ -9650,11 +10017,12 @@ async function lookupScores(query,{signal,fetcher=fetch,progress=()=>{},now=Date
         if(m.songs)songCard(m);
         else if(m.media)drawAttachment(m,bubble(''));
         else if(m.role==='user')bubble(m.content,'mine');
+        else if(m.site)websiteCard(m);
         else if(m.research){latestWeb=m.research;researchCard(latestWeb)}
         else answerCard(m.content);
         if(m===found)match=log.lastElementChild;
       }
-      history=t.turns.filter((m,i,list)=>!m.media&&!m.songs&&!m.research&&!list[i+1]?.research).slice(-12).map(m=>({role:m.role,content:clean(m.content)}));
+      history=t.turns.filter((m,i,list)=>!m.media&&!m.songs&&!m.research&&!m.site&&!list[i+1]?.site&&!list[i+1]?.research).slice(-12).map(m=>({role:m.role,content:clean(m.content)}));
       lastAnswer=history.at(-1)?.content||'';
       if(t.math!=null)mathValue=t.math;
       quiz=t.quiz||null;
@@ -9668,6 +10036,7 @@ async function lookupScores(query,{signal,fetcher=fetch,progress=()=>{},now=Date
       space.chats.push(thread)
     }
     thread.turns.push(...turns);thread.at=Date.now();thread.math=mathValue;thread.quiz=quiz;
+    thread.browser=snapshotTabs(thread);
     rememberHere(space,thread);dcSidebar()
   }
   function attachItem(item){
@@ -12323,7 +12692,8 @@ function depthWorker(){
 
   function sendMessage(fromVoice=false) {
     const text = input.value.trim();
-    if (!text || job) return;
+    if (!text || job || chatLookup) return;
+    if(chatWeb){searchFromChat(text);return}
     if(deskCommand(text))return;
     if(/^(?:(?:hey )?(?:drip )?cat[, ]+)?(?:(?:can|could|will|would) you |i (?:want|need)(?: you)? to )?(?:please )?(?:make|create|generate|compose|write|record|start|build|produce)\b.{0,75}\b(?:song|track|beat|music|rap)\b/i.test(text)&&
       !/\b(?:music video|picture|photo|image|movie|drawing|slideshow|playlist)\b/i.test(text)){

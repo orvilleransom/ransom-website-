@@ -364,3 +364,180 @@ test('Direct web form opens the requested address, and an external-only site has
   assert.equal($('brPage').querySelector('a').href,'https://www.youtube.com/');
   assert.equal(calls.length,0);
 });
+
+async function sendChat($,text){
+  assert.equal($('cat-log').hidden,false);
+  $('cat-input').value=text;
+  $('cat-send').click();
+  await tick();
+}
+
+test('Normal chat opens sites in separate tabs and a chat button revisits the right tab',async t=>{
+  const {$,tabs,calls}=browser(t,undefined,'#drip-cat');
+  const frame=()=>$('brPage').querySelector('iframe');
+  await sendChat($,'Open Chop Swag');
+  assert.equal($('dcBrowser').hidden,false);
+  assert.equal(tabs().length,1);
+  checkFrame(frame(),'https://chopswag.com/');
+  $('brChat').click();
+  assert.equal($('dcBrowser').hidden,true);
+  await sendChat($,'Open Last Trick');
+  assert.equal(tabs().length,2);
+  checkFrame(frame(),'https://lasttrick.com/');
+  $('brChat').click();
+  const buttons=$('cat-log').querySelectorAll('button.dcOpenSite');
+  assert.equal(buttons.length,2);
+  buttons[0].click();
+  assert.equal($('dcBrowser').hidden,false);
+  assert.equal(tabs().length,2);
+  checkFrame(frame(),'https://chopswag.com/');
+  tabs()[1].click();
+  checkFrame(frame(),'https://lasttrick.com/');
+  assert.equal(calls.length,0);
+});
+
+test('Recent chats restore their own browser tabs while a new chat or account starts empty',async t=>{
+  const {$,w,launch,tabs,calls}=browser(t,undefined,'#drip-cat');
+  const emptyBrowser=()=>{
+    launch();
+    assert.equal(tabs().length,1);
+    assert.equal($('brAddress').value,'');
+    assert.equal($('brPage').querySelector('iframe'),null);
+  };
+  await sendChat($,'Open Chop Swag');
+  $('brChat').click();
+  await sendChat($,'Open Last Trick');
+  $('brChat').click();
+  $('dcNew').click();
+  assert.equal($('cat-log').querySelector('.dcOpenSite'),null);
+  emptyBrowser();
+  $('brChat').click();
+  $('dcMenu').click();
+  const recent=$('dcList').querySelector('div > button:first-child');
+  assert.ok(recent);
+  assert.match(recent.textContent,/Chop Swag/i);
+  recent.click();
+  assert.equal($('cat-log').querySelectorAll('button.dcOpenSite').length,2);
+  launch();
+  assert.equal(tabs().length,2);
+  checkFrame($('brPage').querySelector('iframe'),'https://lasttrick.com/');
+  tabs()[0].click();
+  checkFrame($('brPage').querySelector('iframe'),'https://chopswag.com/');
+  w.document.dispatchEvent(new w.CustomEvent('drip-account',{detail:'Two'}));
+  await tick();
+  assert.equal($('cat-log').querySelector('.dcOpenSite'),null);
+  assert.doesNotMatch($('dcList').textContent,/Chop Swag|Last Trick/i);
+  emptyBrowser();
+  assert.equal(calls.length,0);
+});
+
+test('A research answer offers multiple in-chat site buttons and opens a Wikipedia source without another search',async t=>{
+  const sources=['Phobos_(moon)','Deimos_(moon)'].map(title=>({
+    title,url:'https://en.wikipedia.org/wiki/'+title,read:true,excerpt:'A moon of Mars.'
+  }));
+  const result={provider:'Wikipedia',answer:'Phobos and Deimos orbit Mars.',sources};
+  const {$,calls}=browser(t,()=>new Response(JSON.stringify({result})+'\n'),'#drip-cat');
+  $('dcComputer').click();
+  $('deskAuto').click();
+  $('dcReturn').click();
+  await sendChat($,'Search the web for Mars moons');
+  assert.equal(calls.length,2);
+  $('brChat').click();
+  const buttons=$('cat-log').querySelectorAll('button.dcOpenSite');
+  assert.equal(buttons.length,2);
+  const details=buttons[0].closest('details');
+  if(details&&!details.open)details.querySelector('summary').click();
+  buttons[0].click();
+  assert.equal($('dcBrowser').hidden,false);
+  checkFrame($('brPage').querySelector('iframe'),sources[0].url);
+  assert.equal(calls.length,2);
+});
+
+test('A one-time chat search keeps the answer in chat and restores its results without fetching again',async t=>{
+  const {$,calls,tabs}=browser(t,undefined,'#drip-cat');
+  $('dcWebSearch').click();
+  await sendChat($,'How many moons does Mars have?');
+  assert.equal($('dcWebSearch').getAttribute('aria-pressed'),'false');
+  assert.equal($('dcBrowser').hidden,true);
+  assert.equal($('cat-log').hidden,false);
+  assert.match($('cat-log').textContent,/Phobos and Deimos/);
+  assert.equal($('dcTabCount').textContent,'1');
+  assert.equal(calls.length,2);
+  $('dcNew').click();
+  $('dcChatBrowser').click();
+  $('brRecent').click();
+  const row=$('brSavedList').querySelector('button');
+  assert.match(row.textContent,/Mars/);
+  row.click();
+  assert.equal($('brSaved').hidden,true);
+  assert.equal(tabs().length,1);
+  assert.match($('brPage').textContent,/Phobos and Deimos/);
+  assert.equal(calls.length,2);
+});
+
+test('A private prompt stays in chat and changing chats cancels unfinished web searches',async t=>{
+  const pending=Promise.withResolvers();
+  const {$,calls}=browser(t,()=>pending.promise,'#drip-cat');
+  $('dcWebSearch').click();
+  await sendChat($,'What is my password?');
+  assert.equal(calls.length,0);
+  assert.equal($('cat-input').value,'What is my password?');
+  await sendChat($,'Find facts about Saturn');
+  assert.equal(calls.length,2);
+  $('dcNew').click();
+  assert.equal(calls[1].init.signal.aborted,true);
+  pending.resolve(reply('Late search text'));
+  await tick();
+  assert.equal($('cat-input').readOnly,false);
+  assert.equal($('dcWebSearch').getAttribute('aria-pressed'),'false');
+  assert.doesNotMatch($('cat-log').textContent,/Late search text/);
+  assert.equal($('dcList').querySelector('.dcResume'),null);
+});
+
+test('Live pages survive tab switches and chat, and closing a tab removes its saved page',async t=>{
+  const {$,tabs,launch}=browser(t,undefined,'#drip-cat');
+  await sendChat($,'Open Chop Swag');
+  const first=$('brPage').querySelector('iframe');
+  $('brChat').click();
+  await sendChat($,'Open Last Trick');
+  const second=$('brPage').querySelector('iframe');
+  tabs()[0].click();
+  assert.equal($('brPage').querySelector('iframe'),first);
+  assert.equal(second.inert,true);
+  tabs()[1].nextElementSibling.click();
+  assert.equal(second.isConnected,false);
+  assert.equal($('brPage').querySelector('iframe'),first);
+  $('brChat').click();
+  $('dcNew').click();
+  assert.equal(first.isConnected,false);
+  $('dcList').querySelector('div > button:first-child').click();
+  launch();
+  assert.equal(tabs().length,1);
+  checkFrame($('brPage').querySelector('iframe'),'https://chopswag.com/');
+});
+
+test('Ordinary on-device game answers offer a website action without needing a web search',async t=>{
+  const {$,calls}=browser(t,undefined,'#drip-cat');
+  await sendChat($,'What is Last Trick?');
+  const launch=$('cat-log').querySelector('button.dcOpenSite');
+  assert.match(launch.textContent,/Last Trick/);
+  launch.click();
+  checkFrame($('brPage').querySelector('iframe'),'https://lasttrick.com/');
+  assert.equal(calls.length,0);
+});
+
+test('An ordinary chat with a website can be found in the browser and opened by a follow-up',async t=>{
+  const {$,calls,tabs}=browser(t,undefined,'#drip-cat');
+  await sendChat($,'What is Last Trick?');
+  $('dcNew').click();
+  await sendChat($,'Show recent chats');
+  const recent=$('brSavedList').querySelector('button');
+  assert.match(recent.textContent,/Last Trick/);
+  recent.click();
+  checkFrame($('brPage').querySelector('iframe'),'https://lasttrick.com/');
+  $('brChat').click();
+  await sendChat($,'Open that website');
+  assert.equal(tabs().length,1);
+  checkFrame($('brPage').querySelector('iframe'),'https://lasttrick.com/');
+  assert.equal(calls.length,0);
+});
