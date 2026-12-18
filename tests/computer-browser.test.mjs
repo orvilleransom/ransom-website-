@@ -541,3 +541,22 @@ test('An ordinary chat with a website can be found in the browser and opened by 
   checkFrame($('brPage').querySelector('iframe'),'https://lasttrick.com/');
   assert.equal(calls.length,0);
 });
+
+test('ESA results open the full page separately and keep the source excerpt in the chat',async t=>{
+  const source={title:'Mars moons',url:'https://www.esa.int/media/ten-things-you-did-not-know-about-mars-10-moons',read:true,excerpt:'Two satellites orbit Mars.'};
+  const {$,w,calls}=browser(t,()=>new Response(JSON.stringify({result:{answer:'Two moons.',sources:[source]}})+'\n'),'#drip-cat');
+  $('dcWebSearch').click();
+  await sendChat($,'How many moons does Mars have?');
+  const card=$('cat-log').querySelector('button.dcOpenSite');
+  assert.match(card.textContent,/Open in a new tab/);
+  const opened=[];
+  Object.defineProperty(w.navigator,'userActivation',{value:{isActive:true}});
+  w.open=(...args)=>opened.push(args);
+  card.click();
+  assert.deepEqual(opened,[[source.url,'_blank','noopener,noreferrer']]);
+  assert.equal($('brPage').querySelector('iframe'),null);
+  assert.match($('brPage').textContent,/Two satellites/);
+  $('brChat').click();
+  assert.match($('cat-log').textContent,/Two satellites/);
+  assert.equal(calls.length,2);
+});

@@ -9500,7 +9500,8 @@ async function lookupScores(query,{signal,fetcher=fetch,progress=()=>{},now=Date
   // These sites restrict frames or need a full browser. Keep their own browser navigation intact.
   const externalSites=[
     ['YouTube','https://www.youtube.com/'],['Google','https://www.google.com/'],
-    ['NASA','https://www.nasa.gov/'],['ESPN','https://www.espn.com/'],
+    ['NASA','https://www.nasa.gov/'],['European Space Agency','https://www.esa.int/'],
+    ['ESPN','https://www.espn.com/'],
     ['NFL','https://www.nfl.com/'],['Scratch','https://scratch.mit.edu/'],
     ['Roblox','https://www.roblox.com/'],['LEGO','https://www.lego.com/'],
     ['PBS Kids','https://pbskids.org/'],['Khan Academy','https://www.khanacademy.org/'],
@@ -9515,7 +9516,7 @@ async function lookupScores(query,{signal,fetcher=fetch,progress=()=>{},now=Date
   for(const [alias,key] of [['daredevilrace','daredevilraces'],['walkietalkie','thewalkietalkie'],
     ['wikipediaorg','wikipedia'],['enwikipediaorg','wikipedia'],['wwwwikipediaorg','wikipedia'],['npsgov','nationalparks'],
     ['chopswagarcade','chopswag'],['chopswaggames','chopswag'],['goos','thegoos'],
-    ['chopswagcom','chopswag'],['chopswagdotcom','chopswag'],['lasttrickdotcom','lasttrick']]){
+    ['esa','europeanspaceagency'],['chopswagcom','chopswag'],['chopswagdotcom','chopswag'],['lasttrickdotcom','lasttrick']]){
     destinations.set(alias,destinations.get(key));
   }
   function directAddress(raw){
