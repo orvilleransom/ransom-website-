@@ -13,7 +13,7 @@ const reply = (answer='Phobos and Deimos orbit Mars.') => {
     {headers:{'Content-Type':'application/x-ndjson; charset=utf-8'}});
 };
 
-function browser(t,respond=()=>reply(),hash='') {
+function browser(t,respond=()=>reply(),hash='',setup) {
   const dom=new JSDOM(html,{url:'https://ransommccauley.com/'+hash,runScripts:'outside-only',pretendToBeVisual:true});
   t.after(()=>dom.window.close());
   const w=dom.window, $=id=>w.document.getElementById(id), calls=[];
@@ -26,6 +26,7 @@ function browser(t,respond=()=>reply(),hash='') {
     if(init.method==='POST')return respond();
     return Response.json({pass:'a'.repeat(64),expires:Date.now()+90000});
   };
+  setup?.(w);
   w.eval(runtime);
   w.eval(main);
   const launch=()=>{$('dcComputer').click();$('deskBrowse').click()};
@@ -559,4 +560,281 @@ test('ESA results open the full page separately and keep the source excerpt in t
   $('brChat').click();
   assert.match($('cat-log').textContent,/Two satellites/);
   assert.equal(calls.length,2);
+});
+
+test('Handoff asks for a task on the current page and opens the requested game directly',async t=>{
+  const {$,w,ask,calls}=browser(t,undefined,'#computer/chopswag');
+  const frame=$('brPage').querySelector('iframe');
+  $('brControl').click();
+  assert.match($('brOwner').textContent,/Drip Cat has control/);
+  assert.equal($('brPage').querySelector('iframe'),frame);
+  assert.equal(frame.inert,true);
+  assert.ok($('brTaskPrompt'));
+  assert.equal($('brTaskPrompt').closest('[hidden]'),null);
+  assert.match($('brTaskPrompt').textContent,/what (?:should|can|would you like) (?:I|me to|Drip Cat) do/i);
+  assert.equal(w.document.activeElement,$('brTask'));
+  assert.equal($('brSend').textContent.trim(),'Do it');
+  assert.equal(calls.length,0);
+  ask('Open Daredevil Race');
+  await tick();
+  checkFrame($('brPage').querySelector('iframe'),'https://chopswag.com/daredevil-races/index.html');
+  assert.ok($('brTaskPrompt').closest('[hidden]'));
+  assert.equal(calls.length,0);
+});
+
+test('Handoff can be cancelled before sending a task without changing the live page',async t=>{
+  const {$,w,calls,tabs}=browser(t,undefined,'#computer/chopswag');
+  const frame=$('brPage').querySelector('iframe');
+  $('brControl').click();
+  $('brTask').value='Open Last Trick';
+  $('brTask').dispatchEvent(new w.Event('input',{bubbles:true}));
+  $('brControl').click();
+  await tick();
+  assert.match($('brOwner').textContent,/You have control/);
+  assert.equal($('brPage').querySelector('iframe'),frame);
+  assert.equal(frame.inert,false);
+  assert.equal(tabs().length,1);
+  assert.ok($('brTaskPrompt').closest('[hidden]'));
+  assert.equal(calls.length,0);
+});
+
+test('Handoff opens a new tab and switches back by number without refreshing the arcade',async t=>{
+  const {$,ask,calls,tabs}=browser(t,undefined,'#computer/chopswag');
+  const frame=$('brPage').querySelector('iframe');
+  $('brControl').click();
+  ask('Open a new tab');
+  await tick();
+  assert.equal(tabs().length,2);
+  assert.equal(tabs()[1].getAttribute('aria-pressed'),'true');
+  assert.equal($('brAddress').value,'');
+  assert.ok(frame.isConnected);
+  if(!$('brAddress').readOnly)$('brControl').click();
+  ask('Switch to tab 1');
+  await tick();
+  assert.equal(tabs()[0].getAttribute('aria-pressed'),'true');
+  assert.equal($('brPage').querySelector('iframe'),frame);
+  assert.equal(calls.length,0);
+});
+
+test('Handoff uses back and forward history in the selected tab without searching',async t=>{
+  const {$,go,ask,tabs,calls}=browser(t,undefined,'#computer/chopswag');
+  go('lasttrick.com');
+  for(const [request,url] of [['Go back','https://chopswag.com/'],['Go forward','https://lasttrick.com/']]){
+    if(!$('brAddress').readOnly)$('brControl').click();
+    ask(request);
+    await tick();
+    checkFrame($('brPage').querySelector('iframe'),url);
+    assert.equal(tabs().length,1);
+  }
+  assert.equal(calls.length,0);
+});
+
+test('Handoff opens the requested result from the displayed search without submitting another query',async t=>{
+  const sources=['Phobos_(moon)','Deimos_(moon)'].map(title=>({
+    title,url:'https://en.wikipedia.org/wiki/'+title,read:true,excerpt:'A moon of Mars.'
+  }));
+  const result={provider:'Wikipedia',answer:'Phobos and Deimos orbit Mars.',sources};
+  const {$,go,ask,calls}=browser(t,()=>new Response(JSON.stringify({result})+'\n'));
+  $('brControl').click();
+  go('Mars moons');
+  await tick();
+  assert.equal(calls.length,2);
+  assert.match($('brPage').textContent,/Deimos/);
+  $('brControl').click();
+  ask('Open the second result');
+  await tick();
+  checkFrame($('brPage').querySelector('iframe'),sources[1].url);
+  assert.equal(calls.length,2);
+});
+
+test('Handoff keeps unsupported site actions local and tells the visitor to take control',async t=>{
+  const {$,ask,calls}=browser(t,undefined,'#computer/chopswag');
+  const frame=$('brPage').querySelector('iframe');
+  $('brControl').click();
+  ask('Click the login button');
+  await tick();
+  assert.equal(calls.length,0);
+  assert.equal($('brPage').querySelector('iframe'),frame);
+  assert.match($('brStatus').textContent,/take control/i);
+  assert.doesNotMatch($('brStatus').textContent,/\b(?:done|clicked|successfully|signed in|logged in)\b/i);
+});
+
+const testContact=['demo-contact','example.invalid'].join('@');
+function setContact(w,contact=testContact){
+  w.document.querySelector('meta[name="drip-cat-contact"]').content=contact;
+}
+
+test('Email shortcut opens a configured contact and copies only after a visitor asks',async t=>{
+  const copied=[];
+  const {$,calls}=browser(t,undefined,'#computer/email',w=>{
+    setContact(w);
+    Object.defineProperty(w.navigator,'clipboard',{value:{writeText:async value=>copied.push(value)}});
+  });
+  assert.equal($('dcDesk').hidden,false);
+  assert.equal($('deskMail').getAttribute('aria-pressed'),'true');
+  assert.equal($('deskEmail').closest('[hidden]'),null);
+  assert.equal($('deskEmailAddress').textContent,testContact);
+  assert.equal($('deskWrite').getAttribute('href'),'mailto:'+testContact);
+  assert.deepEqual(copied,[]);
+  $('deskCopy').click();
+  await tick();
+  assert.deepEqual(copied,[testContact]);
+  assert.match($('deskCopyStatus').textContent,/copied/i);
+  assert.equal(calls.length,0);
+});
+
+test('Email requests from chat and a browser task open the contact locally without sending mail',async t=>{
+  const {$,calls,ask}=browser(t,undefined,'#drip-cat',setContact);
+  let opened=0;
+  $('deskWrite').addEventListener('click',e=>{e.preventDefault();opened++});
+  await sendChat($,'What is your email address?');
+  assert.equal($('deskEmail').closest('[hidden]'),null);
+  assert.equal($('deskEmailAddress').textContent,testContact);
+  $('deskWeb').click();
+  $('deskBrowse').click();
+  ask('Show your email');
+  await tick();
+  assert.equal($('dcBrowser').hidden,true);
+  assert.equal($('deskEmail').closest('[hidden]'),null);
+  assert.equal(opened,0);
+  assert.equal(calls.length,0);
+});
+
+test('Email rejects contact metadata that tries to attach extra mail headers',async t=>{
+  const {$,calls}=browser(t,undefined,'#drip-cat',w=>setContact(w,testContact+'?bcc='+testContact));
+  await sendChat($,'Open email');
+  assert.equal($('deskMailActions').hidden,true);
+  assert.equal($('deskWrite').hasAttribute('href'),false);
+  assert.ok(!$('deskEmailAddress').textContent.includes(testContact));
+  assert.equal(calls.length,0);
+});
+
+function voiceHandoff(t){
+  const sessions=[];
+  const app=browser(t,undefined,'#computer/chopswag',w=>{
+    class Speech {
+      static async available(){return 'available'}
+      start(){sessions.push(this);this.onstart()}
+      abort(){this.aborted=true;this.onend()}
+      say(transcript){this.onresult({results:[{0:{transcript},isFinal:true}]})}
+    }
+    Speech.prototype.processLocally=false;
+    w.SpeechRecognition=Speech;
+  });
+  app.$('brControl').click();
+  app.$('brMic').click();
+  return {...app,sessions}
+}
+
+test('Task voice fills an editable instruction and waits for Do it before navigating',async t=>{
+  const {$,calls,sessions,tabs}=voiceHandoff(t);
+  const frame=$('brPage').querySelector('iframe');
+  await tick();
+  assert.equal(sessions[0].processLocally,true);
+  sessions[0].say('Open Last Trick');
+  await tick();
+  assert.equal(sessions[0].aborted,true);
+  assert.equal($('brTask').value,'Open Last Trick');
+  assert.equal($('brTask').readOnly,false);
+  assert.equal($('brPage').querySelector('iframe'),frame);
+  assert.equal(tabs().length,1);
+  assert.equal(calls.length,0);
+  $('brTask').value='Open Daredevil Race';
+  $('brSend').click();
+  await tick();
+  checkFrame($('brPage').querySelector('iframe'),'https://chopswag.com/daredevil-races/index.html');
+  assert.equal(calls.length,0);
+});
+
+test('Task voice stops on take control and ignores a late transcript',async t=>{
+  const {$,calls,sessions}=voiceHandoff(t);
+  const frame=$('brPage').querySelector('iframe');
+  await tick();
+  assert.equal($('brMic').getAttribute('aria-pressed'),'true');
+  $('brControl').click();
+  assert.equal(sessions[0].aborted,true);
+  sessions[0].say('Open Last Trick');
+  await tick();
+  assert.equal($('brMic').getAttribute('aria-pressed'),'false');
+  assert.equal($('brTask').value,'');
+  assert.equal($('brPage').querySelector('iframe'),frame);
+  assert.equal(frame.inert,false);
+  assert.equal(calls.length,0);
+});
+
+function movieApp(t,hash='#drip-cat',fail=false){
+  let plays=0;
+  const app=browser(t,undefined,hash,w=>{
+    w.matchMedia=()=>({matches:false});
+    w.HTMLDialogElement.prototype.showModal=function(){this.open=true};
+    const video=w.document.getElementById('deskFilm');
+    video.canPlayType=()=>'probably';
+    video.play=async()=>{plays++;if(fail)throw new Error('Playback blocked')};
+    video.pause=()=>{};
+  });
+  return {...app,plays:()=>plays};
+}
+
+test('Entering the computer from chat shows the bundled movie, with skip and no repeat between apps',t=>{
+  const {$,w,plays,calls}=movieApp(t);
+  const intro=$('deskBoot'),video=$('deskFilm');
+  assert.equal(plays(),0);
+  $('dcComputer').click();
+  assert.equal(intro.open,true);
+  assert.ok(video.src.startsWith('data:video/mp4;base64,'));
+  assert.equal(video.muted,true);
+  assert.equal(video.playsInline,true);
+  $('deskSkip').click();
+  assert.equal(intro.open,false);
+  assert.equal($('dcDesk').hidden,false);
+  $('deskPad').click();$('deskWeb').click();$('deskBrowse').click();
+  assert.equal(plays(),1);
+  $('brChat').click();$('dcChatBrowser').click();
+  assert.equal(plays(),2);
+  video.dispatchEvent(new w.Event('ended'));
+  assert.equal(intro.open,false);
+  assert.equal($('dcBrowser').hidden,false);
+  assert.equal(calls.length,0);
+});
+
+test('Blocked video playback, reduced motion and direct links keep the destination accessible',async t=>{
+  const blocked=movieApp(t,'#drip-cat',true);
+  blocked.$('dcChatBrowser').click();
+  await tick();
+  assert.equal(blocked.plays(),1);
+  assert.equal(blocked.$('deskBoot').open,false);
+  assert.equal(blocked.$('dcBrowser').hidden,false);
+  const reduced=movieApp(t);
+  reduced.w.matchMedia=()=>({matches:true});
+  reduced.$('dcComputer').click();
+  assert.equal(reduced.plays(),0);
+  assert.equal(reduced.$('dcDesk').hidden,false);
+  const direct=movieApp(t,'#computer/chopswag');
+  assert.equal(direct.plays(),0);
+  assert.equal(direct.$('dcBrowser').hidden,false);
+});
+
+test('The mouse follows Drip Cat and vanishes immediately on takeover, recent chats and close',async t=>{
+  const {$,w,ask}=browser(t,undefined,'#computer',win=>{
+    win.HTMLElement.prototype.getBoundingClientRect=function(){
+      return {left:this.id==='brTask'?40:100,bottom:220,width:100,height:40};
+    };
+  });
+  const paint=()=>new Promise(resolve=>w.requestAnimationFrame(resolve));
+  const mouse=$('deskPointer');
+  await paint();
+  assert.equal(mouse.hidden,false);
+  assert.ok(mouse.src.startsWith('data:image/png;base64,'));
+  const original=mouse.style.transform;
+  $('brControl').click();
+  assert.equal(mouse.hidden,true);
+  $('brControl').click();await paint();
+  assert.equal(mouse.hidden,false);
+  assert.notEqual(mouse.style.transform,original);
+  ask('Open Daredevil Race');await paint();
+  assert.equal(mouse.hidden,false);
+  assert.equal($('brPage').querySelector('iframe').inert,true);
+  $('brRecent').click();assert.equal(mouse.hidden,true);
+  $('brSavedClose').click();await paint();assert.equal(mouse.hidden,false);
+  $('brChat').click();await paint();assert.equal(mouse.hidden,true);
 });

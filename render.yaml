@@ -4,7 +4,7 @@ services:
     runtime: static
     repo: https://github.com/orvilleransom/ransom-website-
     branch: main
-    buildCommand: mkdir -p dist && cp index.html dist/index.html
+    buildCommand: node scripts/build-static.mjs
     staticPublishPath: dist
     autoDeployTrigger: commit
     renderSubdomainPolicy: disabled
