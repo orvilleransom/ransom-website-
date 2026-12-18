@@ -7130,13 +7130,13 @@ body:has(#cat-open:checked){overflow:hidden}
 @media(prefers-reduced-motion:reduce){.dcTile>i,.dcTile>img{transition:none}}
 
 /* Drip Cat's computer */
-#cat-window #dcDesk{isolation:isolate;position:relative;display:flex;flex-direction:column;align-items:center;gap:18px;min-height:0;max-width:none;padding:0 18px 18px;overflow:hidden;background:#141431}
+#cat-window #dcDesk{isolation:isolate;position:relative;display:flex;flex-direction:column;align-items:center;gap:18px;min-height:0;max-width:none;--deskInset:36px;padding:0 0 18px;overflow:hidden;background:#141431}
 #deskSky{position:absolute;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}
-#dcDesk .deskBar{width:calc(100% + 36px);display:flex;align-items:center;gap:10px;padding:11px 22px;background:#0b0d22aa;color:#f6efff;font-size:14px}
+#dcDesk .deskBar{width:100%;display:flex;align-items:center;gap:10px;padding:11px 22px;background:#0b0d22aa;color:#f6efff;font-size:14px}
 #deskTime{margin-left:auto;font-variant-numeric:tabular-nums;color:#ddd9ee}
 #deskWindow,#deskDock{border:1px solid #ffffff38;box-shadow:0 14px 52px #0c062a50,inset 0 1px #ffffff0f;background:#181623f7;border-radius:24px}
 #deskWindow{padding:clamp(16px,3vw,32px);overflow:auto;overscroll-behavior:contain;width:100%;min-height:0;scrollbar-width:thin}
-#deskFrame{width:min(660px,100%);min-height:0;display:flex;position:relative;margin:auto 0;flex-direction:column}
+#deskFrame{width:min(660px,100% - var(--deskInset));min-height:0;display:flex;position:relative;margin:auto 0;flex-direction:column}
 #cat-window #dcDesk h2{margin:0 0 18px;font-size:clamp(22px,3.5vw,30px);line-height:1.18;letter-spacing:-.7px}
 #cat-window #dcDesk p,#deskSaved{font-size:14px;color:#c3bfce;margin:6px 0;line-height:1.45}
 #deskForm,#deskEquation,#deskActions,#deskExamples{display:flex;align-items:center;gap:8px}
@@ -7169,7 +7169,7 @@ body:has(#cat-open:checked){overflow:hidden}
 #deskKeys{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}
 #dcMain #deskKeys button{font-size:18px;font-variant-numeric:tabular-nums}
 #dcMain #deskKeys button:nth-child(4n){color:#ffb499}
-#dcMain #deskDock{display:flex;position:static;gap:4px;padding:6px;width:min(406px,100%);flex:none;background:#181524da}
+#dcMain #deskDock{display:flex;position:static;gap:4px;padding:6px;width:min(406px,100% - var(--deskInset));flex:none;background:#181524da}
 #dcMain #deskDock button{flex:1;flex-direction:column;gap:5px;min-width:0;padding:7px 0;font-size:13px;border:0;background:transparent;color:#ddd8ec;border-radius:17px}
 #dcMain #deskDock button:is(:hover,[aria-pressed=true]){background:#ffffff1e;color:#fff}
 #dcMain #deskDock [data-icon]{padding:8px;border-radius:12px;background:linear-gradient(#70baff,#225cdd);color:white;box-shadow:inset 0 1px #fff6,0 3px 5px #07051742}
@@ -7177,8 +7177,8 @@ body:has(#cat-open:checked){overflow:hidden}
 #dcMain #deskPad [data-icon]{background:linear-gradient(#ffcf6c,#c57a08)}
 #dcMain #deskCalc [data-icon]{background:linear-gradient(#ac93ff,#633bc9)}
 @media(max-width:540px),(max-height:600px){
- #cat-window #dcDesk{gap:10px;padding:0 10px 10px}
- #dcDesk .deskBar{width:calc(100% + 20px);padding:10px 14px}
+ #cat-window #dcDesk{--deskInset:20px;gap:10px;padding:0 0 10px}
+ #dcDesk .deskBar{padding:10px 14px}
  #dcMain #deskDock button{font-size:12px}
  #dcMain #dcDesk #deskExamples button{flex-grow:1}
  #dcMain #deskWindow{border-radius:19px}
