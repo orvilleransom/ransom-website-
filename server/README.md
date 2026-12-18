@@ -46,3 +46,13 @@ Run `npm test` with Node 24. The music connection tests mock the provider and sp
 ## Secret Santa multiplayer
 
 Apply `secret-santa-rooms.sql` in the same Supabase project after `contact.sql` has created the private `ransom_site` schema. Run `node server/secret-santa-bundle.mjs` and deploy its output as the `secret-santa-rooms` Edge Function with gateway JWT verification off. The function uses the existing `SUPABASE_URL` and service-role secret. It accepts only `https://ransommccauley.com` as its browser origin. Room state expires after 20 minutes and contains hashed per-tab seat keys, player display names, assignments and guesses. The browser never receives another player's gift choice or the giver mapping before the reveal. Rooms support three or four players. Run `node --test tests/secret-santa-rooms.test.mjs` to test the room flow without live credentials.
+
+## Drip Cat’s computer
+
+Deploy `computer-index.ts` with `computer.mjs` and `research.mjs` as the separate `ransom-computer` function in the same project as `ransom-contact`. Guest use is intentional. Gateway JWT verification is off, and the handler issues and verifies its own short-lived, site-bound search passes. These are public guest passes, not proof of identity. Allow only the production origins specified in the handler.
+
+The only service-role RPC used is the existing `arcade_account_rate_limit(key_hash, maximum)`. Give it separate HMAC-derived buckets for this feature. Limit requests to 24 per network and 180 overall in an hour. Keep the service secret in the runtime. No schema changes, account sessions, new packages or paid API credentials are needed. The function does not persist questions, pages or answers.
+
+Only the current web question goes to keyless Firecrawl search. Wikipedia article search can receive keywords from that question as a fallback for general facts. SafeSearch, a source allowlist and best-effort filters limit results. Provider limits can reduce availability. Never send a paid key or switch to a paid endpoint when the free quota runs out. Remote content is untrusted text. Do not execute it, use it for tool instructions or accept arbitrary fetch destinations.
+
+The static page includes the search policy from `research.mjs` between the marker comments with exports removed. Keep both in sync. Run `npm test`, verify a guest lookup on the deployed endpoint, and test the route `/#computer` after publishing the HTML. Local site search, the calculator and the browser notebook do not call the function. As with chat history, guests share local storage within a browser profile.
