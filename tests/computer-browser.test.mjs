@@ -1488,3 +1488,16 @@ test('A store can launch on request, shopping lists stay for review, and web que
   assert.ok($('cat-log').querySelector('a[href="https://example.org/"]'));
   assert.equal($('dcBrowser').hidden,true);
 });
+
+test('Open my tab offers a new tab directly and keeps the original page available',async t=>{
+  const {$,tabs,calls}=browser(t,undefined,'#drip-cat');
+  await sendChat($,'Open my tab');
+  assert.equal($('brSharePanel').open,true);
+  assert.equal($('dcBrowser').hidden,true);
+  $('shareNew').click();
+  assert.equal($('brSharePanel').open,false);
+  assert.equal($('dcBrowser').hidden,false);
+  assert.equal(tabs().length,2);
+  assert.equal(tabs()[1].getAttribute('aria-pressed'),'true');
+  assert.equal(calls.length,0);
+});
