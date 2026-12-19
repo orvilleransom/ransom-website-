@@ -270,20 +270,26 @@ test('creative studio starts from chat with one consent and no model picker',asy
  $('dcModelCancel').click();assert.equal($('artConfirm').hidden,true);
  await start();assert.match(scripts[0],/IDKiro\/sdxs-512-dreamshaper/);
  assert.match(workers[0].message.prompt,/^a realistic photo of an orange kitten in a blue astronaut suit on the moon/);
+ assert.equal($('dcLive').hidden,false);assert.equal($('dcLivePrompt').textContent,workers[0].message.prompt);
+ assert.match($('dcLiveStatus').textContent,/SDXS is drawing/);
  workers[0].onmessage({data:{note:'Loading',percent:37}});assert.equal($('dcLoadBar').value,37);
  await finish(workers[0]);assert.equal(workers[0].terminated,true);
+ assert.equal($('dcLiveDrafts').querySelectorAll('canvas').length,1);assert.match($('dcLiveDrafts').textContent,/SDXS/);
  assert.match(scripts[1],/stabilityai\/sd-turbo/);assert.match(scripts[1],/"steps":2/);
  assert.match(workers[1].message.prompt,/orange kitten/);
  await finish(workers[1]);await tick();
  assert.ok(workers[1].terminated);
  assert.match($('artMsg').textContent,/Creative Studio.*SDXS.*SD-Turbo/);
+ assert.equal($('dcLiveDrafts').querySelectorAll('canvas').length,2);assert.equal($('dcLiveDrafts').querySelectorAll('[data-chosen=true]').length,1);
+ assert.match($('dcLiveStatus').textContent,/Final image ready/);
  assert.equal($('artActions').hidden,false);
  assert.equal($('artSave').textContent,'Save PNG');
  $('artAgain').click();await tick();assert.equal($('artConfirm').hidden,true);
  assert.equal(workers.length,3);
  $('artStop').click();assert.equal(workers[2].terminated,true);
  assert.equal($('artPrompt').readOnly,false);
- assert.match($('artPrompt').value,/orange kitten/);
+ assert.match($('dcLiveStatus').textContent,/Stopped/);assert.equal($('dcLiveDrafts').children.length,0);
+ assert.match($('artPrompt').value,/orange kitten/);$('artPrompt').oninput();assert.equal($('dcLive').hidden,true);
 });
 test('creative studio validates prompts and prevents late storage checks from starting workers',async t=>{
  const {w,$,workers,start}=imageApp(t);
