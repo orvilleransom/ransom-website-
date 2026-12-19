@@ -1,36 +1,58 @@
 const el = id => document.getElementById(id);
 const button = el('share'), statusText = el('message'), select = el('owner');
-const errors = {
-  missing:'Open Drip Cat at ransommccauley.com, reload it, then try again on the tab you want to share.',
-  blocked:'Open a public HTTPS page you want to share, then click Drip Cat Tabs there.',
-  expired:'The tab changed. Reopen Drip Cat Tabs to share the new page.',
-  unavailable:'Couldn’t connect. Reload both pages and try again.'
-};
+const picker = el('nativePicker');
 async function send(message) {
   try { return await chrome.runtime.sendMessage(message) }
   catch { return {error:'unavailable'} }
 }
-function showError(error) {
-  button.hidden = el('chooser').hidden = true;
-  statusText.textContent = errors[error] || errors.unavailable;
+function setBusy(busy) {
+  picker.disabled = button.disabled = select.disabled = busy;
 }
+
+// The native picker works even when no Drip Cat website is open.
+picker.onclick = async event => {
+  if (!event.isTrusted || picker.disabled) return;
+  setBusy(true);
+  el('pickerMessage').textContent = '';
+  const result = await send({type:'nativePicker'});
+  if (result?.ok) {
+    window.close();
+    return;
+  }
+  setBusy(false);
+  el('pickerMessage').textContent = 'Couldn’t open the tab picker. Try again or reload the extension.';
+  picker.focus();
+};
+
 async function start() {
   const info = await send({type:'inspect'});
-  if (!info?.ok) return showError(info?.error);
-  const {origin,tab,owners,shared} = info;
-  el('host').textContent = origin;
-  for (const item of owners) select.add(new Option(item.label,item.doc));
-  el('chooser').hidden = shared || owners.length < 2;
+  if (!info?.ok) return;
+  const {origin,tab,owners=[],shared} = info;
+  if (!shared && !owners.length) return;
+  el('host').textContent = origin.replace(/^https:\/\//,'');
+  if (!shared) {
+    for (const item of owners) select.add(new Option(item.label,item.doc));
+    el('chooser').hidden = owners.length < 2;
+  }
   statusText.textContent = shared
-    ? 'This tab is shared with Drip Cat. You can stop at any time.'
-    : 'Drip Cat gets the site name and can switch here, scroll or find text. Only share a public page. Sharing ends after 30 minutes, navigation or closing either tab.';
+    ? 'Drip Cat can switch to this tab, scroll and find text.'
+    : 'Share this public tab with Drip Cat to switch here, scroll or find text. He sees the site name. Sharing ends after 30 minutes, navigation or closing either tab.';
   button.textContent = shared ? 'Stop sharing' : 'Share this tab';
-  button.hidden = false;
+  el('sharing').hidden = button.hidden = false;
   button.onclick = async () => {
     if (button.disabled) return;
-    button.disabled = true;
+    setBusy(true);
     const result = await send({type:shared?'stop':'share',tab,origin,doc:select.value});
-    if (!result?.ok) return showError(result?.error);
+    setBusy(false);
+    if (!result?.ok) {
+      if (result?.error==='unavailable') {
+        statusText.textContent = 'Couldn’t connect. Try again.';
+        return;
+      }
+      button.hidden = el('chooser').hidden = true;
+      statusText.textContent = 'This connection changed. Reopen Drip Cat Tabs on the page you want to share.';
+      return;
+    }
     button.hidden = el('chooser').hidden = true;
     statusText.textContent = shared ? 'Sharing stopped.' : 'Shared. Switch back to Drip Cat.';
   };

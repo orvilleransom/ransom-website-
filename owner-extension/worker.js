@@ -122,7 +122,7 @@ async function groupCopy(link,enabled){
     if(!await chrome.permissions.contains({permissions:['tabGroups']}))return;
     const tab=await chrome.tabs.get(link.tab);
     if(tab.pinned||tab.incognito||tab.groupId!==-1)return;
-    id=await chrome.tabs.group({tabIds:[link.tab]});
+    id=await chrome.tabs.group({tabIds:[link.tab],createProperties:{windowId:tab.windowId}});
     await chrome.tabGroups.update(id,{title:chipTitle,color:'cyan'});
     link.group=id;
   }catch{
@@ -253,13 +253,13 @@ async function launch(m,picker,docId){
       if(!found||!await connected(found))return null;
       if(found.native){
         if(!docId||found.doc!==docId)return null;
-        return {doc:docId,windowId:found.windowId,index:-2,native:true};
+        return {doc:docId,windowId:found.windowId,native:true};
       }
       const t=await chrome.tabs.get(found.tab);
-      return {doc:found.doc,windowId:t.windowId,index:t.groupId>=0?-2:t.index};
+      return {doc:found.doc,windowId:t.windowId,index:t.groupId>=0?undefined:t.index};
     });
     if(!owner?.doc)return fail('expired');
-    const tab=await chrome.tabs.create({windowId:owner.windowId,index:owner.index+1,url,active:true});
+    const tab=await chrome.tabs.create({windowId:owner.windowId,...(owner.index===undefined?{}:{index:owner.index+1}),url,active:true});
     await chrome.windows.update(owner.windowId,{focused:true});
     await loaded(tab.id,url);
     const target={tabId:tab.id,frameIds:[0]};

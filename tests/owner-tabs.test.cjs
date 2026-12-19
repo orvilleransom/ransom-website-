@@ -187,8 +187,8 @@ test('Picker keeps tab data local, releases the list grant and only launches the
   assert.deepEqual(calls,[{type:'pickerReady'}]);
   $('task').value='Please find “game news” on this page';
   $('launch').click();$('launch').click();await tick();
-  assert.deepEqual(grants.at(-1),{origins:['https://fortnite.com/*']});
-  assert.deepEqual(released.at(-1),grants.at(-1));
+  assert.deepEqual(grants.at(-1),{origins:['https://fortnite.com/*'],permissions:['tabGroups']});
+  assert.deepEqual(released.at(-1),{origins:['https://fortnite.com/*']});
   assert.deepEqual(calls.slice(1),[{type:'launch',url:'https://fortnite.com/news',action:'find',text:'game news'}]);
   assert.match($('status').textContent,/connection ended/);
   assert.match($('task').value,/game news/);
@@ -218,10 +218,10 @@ test('New tab opens from a typed address without any Chrome tab listing permissi
   assert.equal(closed,false);
   assert.equal(launched.length,0);
   assert.match($('status').textContent,/declined/);
-  allow=true;
+  allow=true;$('rainbow').checked=false;
   $('launch').click();await tick();
-  assert.deepEqual(grants,[{origins:['https://en.wikipedia.org/*']},{origins:['https://en.wikipedia.org/*']}]);
-  assert.deepEqual(launched,[{type:'launch',url:'https://en.wikipedia.org/wiki/Mars',action:'bottom'}]);
+  assert.deepEqual(grants,[{origins:['https://en.wikipedia.org/*'],permissions:['tabGroups']},{origins:['https://en.wikipedia.org/*']}]);
+  assert.deepEqual(launched,[{type:'launch',url:'https://en.wikipedia.org/wiki/Mars',action:'bottom',group:false}]);
   assert.equal(closed,true);
 });
 

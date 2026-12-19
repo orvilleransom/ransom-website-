@@ -1,25 +1,75 @@
 <!doctype html>
 <html lang="en">
+<head>
 <meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Drip Cat Tabs</title>
 <style>
-  * {box-sizing:border-box}
-  body {width:320px;margin:0;padding:18px;font:14px/1.45 system-ui,sans-serif;background:#f6faeb;color:#26381c}
-  h1 {font-size:19px;margin:0 0 8px}
-  strong {display:block;overflow-wrap:anywhere}
-  p {margin:8px 0 13px}
-  select,button {font:inherit;border-radius:12px;width:100%;min-height:42px;padding:6px 10px}
-  select {margin:4px 0 12px;background:white;border:1px solid #657953;color:inherit}
-  button {border:none;background:#385523;color:white;font-weight:650;cursor:pointer}
-  button:disabled {opacity:.65;cursor:wait}
-  :focus-visible {outline:3px solid #157a94;outline-offset:2px}
+  :root{color-scheme:dark;--ink:#f8f9ff;--soft:#bec6da;--edge:#383e53;--rim:linear-gradient(110deg,#24faff 5%,#8c9bff 52%,#fb5dff 94%)}
+  *{box-sizing:border-box}
+  [hidden],p:empty{display:none}
+  body{width:330px;margin:0;background:#10121a;color:var(--ink);font:14px/1.45 system-ui,sans-serif}
+  main{padding:20px;border:2px solid transparent;background:radial-gradient(ellipse at 90% 0,#b941fe14,transparent 63%) padding-box,linear-gradient(135deg,#172234,#10121a 55%) padding-box,var(--rim) border-box}
+  .strip{display:flex;align-items:center;position:relative;gap:9px;min-height:50px;margin-bottom:16px}
+  .strip::before{content:'';position:absolute;inset:auto 0 0;height:2px;background:var(--rim)}
+  h1{position:relative;display:flex;align-items:center;gap:9px;letter-spacing:-.04em;font-size:21px;line-height:1.2;margin:0;padding:10px 19px 11px 14px;border:2px solid transparent;border-bottom:none;border-radius:17px 17px 0 0;background:linear-gradient(#252b40,#191c2c) padding-box,var(--rim) border-box;box-shadow:0 -4px 18px #6978ff22}
+  svg{flex:none;stroke:currentColor;stroke-width:1.8;fill:none;stroke-linejoin:round;stroke-linecap:round}
+  .plus{color:#b5bacf;width:25px;height:25px;padding:4px;margin-top:3px;border-radius:50%;background:#ffffff10}
+  .cursor{position:absolute;right:12px;bottom:-8px;width:45px;height:54px;filter:drop-shadow(0 2px 7px #64cdff51)}
+  p{margin:0 0 14px;color:var(--soft);overflow-wrap:anywhere}
+  select,button{font:inherit;color:inherit;border-radius:13px;width:100%;min-height:44px;padding:9px 10px;background:#24293b;border:1px solid var(--edge)}
+  button{display:flex;align-items:center;justify-content:center;gap:9px;font-weight:640;cursor:pointer}
+  button:hover:enabled{background:#343c56}
+  button:active:enabled{transform:translateY(1px)}
+  button:disabled,select:disabled{opacity:.6;cursor:wait}
+  :focus-visible{outline:2px solid #55f5f8;outline-offset:3px}
+  #nativePicker{min-height:46px;background:linear-gradient(106deg,#71f7f8,#a1d3ff);font-size:15px;font-weight:735;color:#0d1725;border:none}
+  #nativePicker:hover:enabled{background:#b8faff}
+  #pickerMessage{color:#ffccac;margin:12px 0 0;font-size:13px}
+  section{border-top:1px solid var(--edge);margin-top:18px;padding-top:15px}
+  h2{font-size:15px;letter-spacing:-.02em;overflow-wrap:anywhere;margin:0 0 6px}
+  #message{font-size:13px}
+  section:has(#share[hidden]) p{margin-bottom:0}
+  label{display:block;font-size:13px;color:var(--soft);margin-bottom:12px}
+  select{display:block;margin-top:6px;color:var(--ink);background:#141722;font-size:14px}
+  @media(prefers-reduced-motion:no-preference){
+    .cursor{animation:float 5s ease-in-out infinite}
+    @keyframes float{50%{transform:translate(-5px,-4px)}}
+  }
 </style>
-<h1>Drip Cat Tabs</h1>
-<strong id="host"></strong>
-<p id="message" role="status">Checking this tab…</p>
-<label id="chooser" hidden>Choose your Drip Cat tab
-  <select id="owner"></select>
-</label>
-<button id="share" type="button" hidden>Share this tab</button>
+</head>
+<body>
+<main>
+  <div class="strip">
+    <h1><svg width="25" height="25" viewBox="0 0 30 30" stroke-width="2.8" aria-hidden="true">
+      <path stroke="#ff66e0" d="M2 22a13 13 0 0 1 26 0"/>
+      <path stroke="#ffb761" d="M5.6 22a9.4 9.4 0 0 1 18.8 0"/>
+      <path stroke="#64ffbc" d="M9.2 22a5.8 5.8 0 0 1 11.6 0"/>
+      <path stroke="#65e7ff" d="M12.8 22a2.2 2.2 0 0 1 4.4 0"/>
+    </svg>Drip Cat</h1>
+    <svg class="plus" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16M12 4v16"/></svg>
+    <svg class="cursor" viewBox="0 0 54 64" aria-hidden="true">
+      <defs>
+        <linearGradient id="glow" x2="98%" y2="14%"><stop stop-color="#11fffc"/><stop offset=".36" stop-color="#54ccff"/><stop offset=".7" stop-color="#c349ff"/><stop offset="1" stop-color="#fc3aff"/></linearGradient>
+        <path id="arrow" d="M7 6 47 39 30 40 41 56 30 60 20 44 11 53Z"/>
+      </defs>
+      <use href="#arrow" stroke="#090b12" stroke-width="9"/>
+      <use href="#arrow" stroke="url(#glow)" stroke-width="6"/>
+      <use href="#arrow" stroke="#090b12" stroke-width="3" fill="#fff"/>
+    </svg>
+  </div>
+  <p>Pick a recent Chrome tab or enter a website. Drip Cat works in a new tab.</p>
+  <button type="button" id="nativePicker">Open my tab<svg width="17" height="17" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M8 5h11v11"/></svg></button>
+  <p role="status" id="pickerMessage"></p>
+  <section hidden id="sharing" aria-labelledby="host">
+    <h2 id="host"></h2>
+    <p id="message" role="status"></p>
+    <label id="chooser" hidden>Choose your Drip Cat tab
+      <select id="owner"></select>
+    </label>
+    <button id="share" type="button" hidden>Share this tab</button>
+  </section>
+</main>
 <script src="popup.js"></script>
+</body>
 </html>

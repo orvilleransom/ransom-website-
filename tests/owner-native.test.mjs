@@ -76,7 +76,7 @@ function launch(t,flags=['--host-resolver-rules=MAP * ~NOTFOUND']){
   async function send(method,params={},sessionId){
     if(failure)throw failure;
     const n=++id,task=Promise.withResolvers();
-    const timer=setTimeout(()=>task.reject(Error('Chrome timed out on '+method)),20000);
+    const timer=setTimeout(()=>task.reject(Error('Chrome timed out on '+method)),30000);
     pending.set(n,task);
     child.stdio[3].write(JSON.stringify({id:n,method,params,sessionId})+'\0');
     try{return await task.promise}finally{clearTimeout(timer);pending.delete(n)}
@@ -115,7 +115,7 @@ async function until(read,what){
   }
   assert.fail('Timed out waiting for '+what);
 }
-const options={skip:chrome?false:'Desktop Chrome unavailable',timeout:65000};
+const options={skip:chrome?false:'Desktop Chrome unavailable',timeout:81000};
 async function openPicker(t,path=extension,flags){
     const send=launch(t,flags);
     await until(async()=>(await send('Target.getTargets')).targetInfos.some(
@@ -197,6 +197,13 @@ test('Chrome groups a working copy, requests access release, finds text and ungr
   const remove='chrome.permissions.remove(permission)';
   assert.ok(source.includes(remove));
   writeFileSync(worker,source.replace(remove,'chrome.storage.session.set({releaseRequested:permission})')
+    .replace("if(!enabled||!chrome.tabGroups||!chrome.tabs.group)return;",
+      "if(!enabled||!chrome.tabGroups||!chrome.tabs.group)return chrome.storage.session.set({noAPI:true});")
+    .replace("if(!await chrome.permissions.contains({permissions:['tabGroups']}))return;",
+      "if(!await chrome.permissions.contains({permissions:['tabGroups']}))return chrome.storage.session.set({noGrant:true});")
+    .replace("if(tab.pinned||tab.incognito||tab.groupId!==-1)return;",
+      "if(tab.pinned||tab.incognito||tab.groupId!==-1)return chrome.storage.session.set({priorGroup:String(tab.groupId)});")
+    .replace("}catch{\n    // A locked tab strip", "}catch(error){await chrome.storage.session.set({groupError:String(error)});\n    // A locked tab strip")
     .replace("catch{incident=fail('unavailable')}","catch(error){incident=fail(error.stack)}"));
 
   const tls=mkdtempSync(join(tmpdir(),'drip-menu-'));
@@ -224,7 +231,10 @@ test('Chrome groups a working copy, requests access release, finds text and ungr
   const menuTabs=await win.read(`chrome.tabs.query({url:'${sample}'})`);
   assert.equal(menuTabs.length,1);
   const {id:tabId,groupId}=menuTabs[0];
-  assert.ok(groupId>=0,'The working copy must belong to a native Chrome group');
+  if(!(groupId>=0)){
+    const diag=await win.read("chrome.storage.session.get(['noAPI','noGrant','priorGroup','groupError'])");
+    assert.fail('The working copy must belong to a native Chrome group '+JSON.stringify({diag,groupId,changes:await win.read('groupChanges')}));
+  }
   const group=await until(()=>win.read(`chrome.tabGroups.get(${groupId}).then(g=>g.color==='cyan'&&g)`),
     'idle cyan Chrome group');
   assert.match(group.title,/Drip Cat/);

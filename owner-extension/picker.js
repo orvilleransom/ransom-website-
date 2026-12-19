@@ -3,6 +3,7 @@
 // approved URL and command go to the worker, never the site's page.
 const el = id => document.getElementById(id);
 const tabsPermission = {permissions:['tabs']};
+let copyId;
 let snapshot = [], selected = null, busy = false, ready = false, last = null;
 function status(message='') {
   el('status').textContent = message;
@@ -129,11 +130,49 @@ function instruction(input) {
   if (!text || text.length>80 || /[\p{C}@]|(?:\d[ -]*){6}/u.test(text)) return;
   return {action:'find',text};
 }
+function outcome(code){
+  if(code==='not_found')return 'I couldn’t find that text on this page.';
+  if(code==='interrupted')return 'Stopped when you took over.';
+  if(code==='done')return 'Done. What should I do next?';
+  return 'This connection ended. Close this window and open the picker again.';
+}
+function controlCopy(reply,url) {
+  copyId=reply.id;
+  selected=null;snapshot=[];
+  el('results').replaceChildren();
+  for(const id of ['browse','enter','access','selected','back','groupOption'])el(id).hidden=true;
+  el('connected').hidden=el('stop').hidden=false;
+  el('close').setAttribute('aria-label','Close and stop sharing');
+  document.querySelector('h1').textContent='Your Chrome tab';
+  el('label').textContent=(reply.grouped?'🌈 ':'')+new URL(url).hostname;
+  el('liveInfo').textContent='Use the cursor button on the page to return here. Closing this window stops sharing and leaves the tab open.';
+  el('address').value=el('task').value='';
+  el('launch').textContent='Do it';
+  setBusy(false);
+  status(outcome(reply.outcome));
+}
+async function command(task){
+  if(busy||!copyId)return;
+  setBusy(true);
+  status('Drip Cat is working…');
+  try{
+    const response=await chrome.runtime.sendMessage({type:'nativeAction',id:copyId,...task});
+    if(task.action==='unshare'&&response?.ok){window.close();return}
+    if(response?.ok)el('task').value='';
+    status(outcome(response?.ok?'done':response?.error));
+    if(response?.error==='expired'){
+      el('command').hidden=el('stop').hidden=true;
+      copyId=null;
+    }
+  }catch{status('Couldn’t connect to Chrome. Close the window and try again.')}
+  finally{setBusy(false)}
+}
+el('stop').onclick=()=>command({action:'unshare'});
 async function launch(e) {
   e.preventDefault();
   if (busy || !ready) return;
-  const url = destination();
-  if (!url) {
+  const url = copyId?'':destination();
+  if (!copyId&&!url) {
     el('address').focus();
     status('Use a public HTTPS address without private pages, ? or #.');
     return;
@@ -144,28 +183,34 @@ async function launch(e) {
     status('Try “Scroll down” or “Find pizza”. Use a short public phrase, or leave the task blank to open the page.');
     return;
   }
+  if(copyId)return command(task);
   const permission = {origins:[new URL(url).origin+'/*']};
+  const group=el('rainbow').checked;
+  const request=group?{...permission,permissions:['tabGroups']}:permission;
   let granted = false, launched = false;
   setBusy(true);
   status();
   try {
-    granted = await chrome.permissions.request(permission);
+    granted = await chrome.permissions.request(request);
     if (!granted) {
-      status('Site access was declined. Choose another site or try again.');
+      status(group?'Access was declined. Uncheck the rainbow group to request only site access, or try again.':'Site access was declined. Choose another site or try again.');
       return;
     }
     status('Opening your new tab…');
-    const reply = await chrome.runtime.sendMessage({type:'launch',url,...task});
+    const options={};
+    if(!group)options.group=false;
+    if(window.matchMedia?.('(prefers-reduced-motion: reduce)').matches)options.reduced=true;
+    const reply = await chrome.runtime.sendMessage({type:'launch',url,...task,...options});
     if (reply?.ok) {
       launched = true;
-      window.close();
+      if(reply.native)controlCopy(reply,url);else window.close();
     } else {
       status(reply?.error==='expired'||reply?.error==='missing'
-        ? 'The connection ended. Reopen My tabs from Drip Cat.'
+        ? 'The connection ended. Reopen the picker from the Drip Cat toolbar button.'
         : 'Drip Cat couldn’t connect to that page. Try a different public website.');
     }
   } catch {
-    status('Couldn’t connect. Reopen My tabs from Drip Cat and try again.');
+    status('Couldn’t connect. Reopen the picker from the Drip Cat toolbar button and try again.');
   } finally {
     if (!launched) {
       if (granted) await chrome.permissions.remove(permission).catch(()=>{});
@@ -188,12 +233,17 @@ document.querySelectorAll('.chips button').forEach(button=>{
 el('command').onsubmit = launch;
 document.addEventListener('keydown',e=>{
   if (busy || e.key!=='Escape') return;
-  if (!el('setup').hidden) back();
+  if(copyId)window.close();
+  else if (!el('setup').hidden) back();
   else if (!el('filter').value) window.close();
 });
 (async()=>{
-  try { ready = !!(await chrome.runtime.sendMessage({type:'pickerReady'}))?.ok }
+  try {
+    const reply=await chrome.runtime.sendMessage({type:'pickerReady'});
+    ready=!!reply?.ok;
+    if(reply?.native)el('details').textContent='Your original stays open. Keep this window open to give Drip Cat more tasks.';
+  }
   catch { ready = false }
-  if (!ready) status('Open My tabs from Drip Cat to connect this window.');
+  if (!ready) status('Open the picker from the Drip Cat toolbar button.');
   setBusy(false);
 })();
