@@ -160,7 +160,7 @@ async function openPicker(t,path=extension,flags){
     assert.equal(await win.read('document.querySelector("#results").childElementCount'),0);
     await win.read('document.querySelector("#newTab").click()');
     assert.ok(await win.read('document.querySelector("#address").offsetWidth'));
-    return {send,id,attach,page,win,picker};
+    return {send,id,attach,page,win,picker,webId:targetId,pickerId:target.targetId};
 }
 test('Desktop Chrome opens its private tab picker only on request and closes without sharing',
   options,async t=>{
@@ -180,7 +180,7 @@ test('Desktop Chrome opens its private tab picker only on request and closes wit
 // fixture origin in an isolated copy, record the release request at the exact
 // API boundary and keep the actual tab creation, injection and messaging native.
 // This test cannot verify the OS permission prompt or browser revocation itself.
-test('Chrome groups a working copy, requests access release, finds text and ungroups on disconnect',options,async t=>{
+test('Chrome groups a working copy, finds text, disconnects and runs from the toolbar with the site closed',options,async t=>{
   const dir=mkdtempSync(join(tmpdir(),'drip-extension-'));
   cpSync(extension,dir,{recursive:true});
   t.after(()=>rmSync(dir,{force:true,recursive:true,maxRetries:5}));
@@ -243,4 +243,47 @@ test('Chrome groups a working copy, requests access release, finds text and ungr
   await until(()=>win.read(`chrome.tabs.get(${tabId}).then(t=>t.groupId===chrome.tabGroups.TAB_GROUP_ID_NONE)`),
     'the same Chrome tab to leave the group');
   assert.equal(await copy.read('document.title'),'Local menu');
+  // Close both the website and its picker. Invoke the actual Chrome action
+  // from the extension service worker in this isolated test profile.
+  await send('Target.closeTarget',{targetId:session.webId});
+  await send('Target.closeTarget',{targetId:session.pickerId});
+  await copy.call('Page.bringToFront');
+  const targets=async()=> (await send('Target.getTargets')).targetInfos;
+  const find=async path=>(await targets()).find(t=>t.url==='chrome-extension://'+session.id+'/'+path);
+  await until(async()=>!(await find('picker.html')),'closing the website picker');
+  const service=await attach((await until(()=>find('worker.js'),'the extension service worker')).targetId);
+  assert.ok(!(await targets()).some(t=>t.url.includes('ransommccauley.com')));
+  await service.read('chrome.action.openPopup()',true);
+  const toolbar=await attach((await until(()=>find('popup.html'),'the native toolbar action')).targetId);
+  const point=await until(()=>toolbar.read(`(()=>{
+    const rect=document.querySelector('#nativePicker:enabled')?.getBoundingClientRect();
+    return rect?.width && {x:rect.x+rect.width/2,y:rect.y+rect.height/2};
+  })()`),'the toolbar button');
+  for(const type of ['mousePressed','mouseReleased'])
+    await toolbar.call('Input.dispatchMouseEvent',{type,...point,button:'left',clickCount:1}).catch(async error=>{
+      if(type!=='mouseReleased'||!await find('picker.html'))throw error;
+    });
+  const independent=await attach((await until(()=>find('picker.html'),'standalone picker')).targetId);
+  await until(()=>independent.read('document.querySelector("#newTab:enabled")?.offsetWidth'),'new native tab');
+  await independent.read(`document.querySelector('#newTab').click();
+    document.querySelector('#address').value='${sample}';
+    document.querySelector('#task').value='Find pizza';
+    document.querySelector('#launch').click()`,true);
+  const opened=await until(()=>independent.read(`document.querySelector('#connected').offsetWidth?'connected':
+    !document.querySelector('#setup').inert&&document.querySelector('#status').textContent`),'standalone result');
+  assert.equal(opened,'connected');
+  const another=(await targets()).find(t=>t.url===sample&&t.targetId!==target.targetId);
+  assert.ok(another,'A new copy must exist alongside the original');
+  const second=await attach(another.targetId);
+  assert.equal(await second.read('getSelection().toString()'),'Pizza');
+  await independent.call('Page.bringToFront');
+  await independent.read(`document.querySelector('#task').value='Scroll to top';
+    document.querySelector('#launch').click()`,true);
+  await until(()=>independent.read("!document.querySelector('#setup').inert"),'second task');
+  assert.equal(await second.read('scrollY'),0);
+  assert.ok(await copy.read('scrollY>1000'),'Other tabs are untouched');
+  await independent.read("setTimeout(()=>document.querySelector('#stop').click(),0)");
+  await until(async()=>!await find('picker.html'),'standalone stop');
+  await until(()=>second.read('!document.querySelector("html > div")'),'standalone disconnect');
+  assert.equal(await second.read('document.title'),'Local menu');
 });
