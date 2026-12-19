@@ -503,3 +503,23 @@ test('A multi-step task is checked in full and stops on interruption or missing 
     assert.equal(state.actions.length,0);
   }
 });
+test('Picker understands a site name followed by ordered page instructions without listing any tabs',async t=>{
+  const {JSDOM}=require('jsdom');
+  const {window:w}=new JSDOM(data('picker.html'),{runScripts:'outside-only'});
+  const $=id=>w.document.getElementById(id),tick=()=>new Promise(r=>setImmediate(r)),calls=[],permissions=[];
+  t.after(()=>w.close());w.HTMLElement.prototype.scrollIntoView=()=>{};
+  w.chrome={permissions:{request:async r=>{permissions.push(structuredClone(r));return true}},
+    runtime:{sendMessage:async m=>{calls.push(structuredClone(m));return {ok:true,native:true,id:'q',outcome:'done'}}}};
+  w.eval(data('safe.js')+'\n'+data('picker.js'));await tick();
+  $('newTab').click();
+  async function submit(text){$('task').value=text;$('task').oninput();$('launch').click();await tick()}
+  await submit('Open DoorDash and find pizza then place my order');
+  assert.equal(permissions.length,0);
+  await submit('Open DoorDash, scroll down and then find pizza');
+  assert.deepEqual(calls.at(-1),{type:'launch',url:'https://www.doordash.com/',action:'down',next:[{action:'find',text:'pizza'}]});
+  await submit('Go to the top then find and highlight the word Pizza');
+  assert.deepEqual(calls.at(-1),{type:'nativeAction',id:'q',action:'top',next:[{action:'find',text:'Pizza'}]});
+  await submit('Open example dot org then scroll all the way to the bottom');
+  assert.deepEqual(calls.at(-1),{type:'launch',previous:'q',url:'https://example.org/',action:'bottom'});
+  assert.deepEqual(permissions.map(p=>p.origins),[['https://www.doordash.com/*'],['https://example.org/*']]);
+});

@@ -91,12 +91,25 @@ async function list() {
 }
 const guest='https://chopswag.com/twisty/drip-cat.html';
 let currentUrl='';
+function publicSite(input) {
+  const known={
+    chopswag:'chopswag.com',lasttrick:'lasttrick.com',wikipedia:'en.wikipedia.org/wiki/Main_Page',
+    doordash:'www.doordash.com',ubereats:'www.ubereats.com',grubhub:'www.grubhub.com',
+    instacart:'www.instacart.com',safeway:'www.safeway.com',target:'www.target.com',
+    costco:'www.costco.com',walmart:'www.walmart.com',wholefoods:'www.wholefoodsmarket.com',
+    github:'github.com',youtube:'www.youtube.com',espn:'www.espn.com',nfl:'www.nfl.com'
+  };
+  const key=input.toLowerCase().replace(/ /g,'');
+  const site=Object.hasOwn(known,key)?known[key]:input.replace(/^chop swag dot com$/i,'chopswag.com')
+    .replace(/^([a-z0-9-]+) dot (com|org|net|io|edu)$/i,'$1.$2');
+  return pickerURL(site);
+}
 function plan(){
   const address=selected||copyId?'':el('address').value.trim();
   let raw=el('task').value.trim();
-  const namedSite=/^(?:(?:can|could|would|will) you )?(?:please )?(?:open|go to|visit|load|show me) ((?:https:\/\/)?[a-z0-9.-]+\.[a-z]{2,}(?:\/[^\s,]*)?)(?:,? (?:and then|and|then) (.+))?$/i;
+  const namedSite=/^(?:(?:can|could|would|will) you )?(?:please )?(?:open|go to|visit|load|show me|go on|take me to) (.+?)(?:(?:, ?(?:(?:and )?then |and )?| (?:and then|and|then) )(.+))?$/i;
   const first=address.match(namedSite);
-  let url=selected?.url||currentUrl||pickerURL(first?.[1]||address);
+  let url=selected?.url||currentUrl||publicSite(first?.[1]||address);
   const context=/^https:\/\/(?:www\.)?chopswag\.com\/twisty\/(?:index\.html|drip-cat\.html)?$/.test(url)?'Twisty':'';
   if(currentUrl===guest){
     if(/^(?:take (?:over|control)|let me play)$/i.test(raw))return {url,action:'take'};
@@ -113,16 +126,23 @@ function plan(){
     return {url:game.url,action:'focus',hint:'Open '+game.name+' on Chop Swag.'+(game.playing?' You’ll play this game yourself.':'')};
   }
   if(!raw&&first)raw=first[2]||'';
-  if(!url&&!address){
+  if(!selected&&!address){
     const match=raw.match(namedSite);
-    if(match){url=pickerURL(match[1]);raw=match[2]||''}
+    if(match&&publicSite(match[1])){
+      url=publicSite(match[1]);raw=match[2]||'';
+    }else if(!url&&publicSite(raw)){
+      url=publicSite(raw);raw='';
+    }
   }
   if(!url)return {error:'Use a public HTTPS address without private pages, ? or #. Or ask me to play Twisty.'};
   if(/^https:\/\/(?:www\.)?chopswag\.com\//.test(url)&&/^(?:please )?(?:find|look for|search for) /i.test(raw)){
     const found=arcadeTask('open chopswag.com and '+raw);
     if(found?.action==='game')return {url:found.url,action:'focus',hint:'Open '+found.name+' on Chop Swag.'};
   }
-  const parts=raw.split(/\s*(?:,\s*(?:(?:and )?then )?|; ?| (?:and )?then | and (?=(?:scroll|go to|move|find|look for|highlight|search for|click|tap|press|play|open|buy|order|submit|send|pay)\b))/i);
+  // Never send an unparsed action chain as a literal search term.
+  if(/\b(?:play|start)\b/i.test(raw)&&/\btwisty\b/i.test(raw))
+    return {error:'Try “Play Twisty twice”. I can play the first level in guest practice.'};
+  const parts=raw.replace(/find and highlight /gi,'find ').split(/\s*(?:,\s*(?:(?:and )?then )?|; ?| (?:and )?then | and (?=(?:scroll|go to|move|find|look for|highlight|search for|click|tap|press|play|open|buy|order|submit|send|pay)\b))/i);
   const steps=parts.map(s=>instruction(s.replace(/^and /i,'')));
   if(steps.length>4||steps.some((step,i)=>!step||(parts.length>1&&(!parts[i].trim()||step.action==='focus'))))
     return {error:'Try “Play Twisty” or “Scroll down then find pizza”. I can’t click arbitrary buttons or place orders.'};
@@ -133,8 +153,9 @@ function plan(){
 function destination() {
   const {url,hint}=plan();
   el('destination').textContent = url ? new URL(url).hostname : 'this site';
-  el('plan').textContent=hint||'';
-  el('plan').hidden=!hint;
+  const label=copyId&&url&&url!==currentUrl&&!hint?'New tab · '+new URL(url).hostname:'';
+  el('plan').textContent=label||hint||'';
+  el('plan').hidden=!el('plan').textContent;
   return url;
 }
 function choose(item,button) {
@@ -167,7 +188,7 @@ function instruction(input) {
     return {action:'focus'};
   const direction = s.match(/^(?:(?:scroll|move|go|jump)(?: (?:the )?page)? )?(?:(?:all the way )?(?:to )?(?:the )?)(top|bottom|up|down)(?: (?:a bit|of (?:the )?page))?$/i);
   if (direction) return {action:direction[1].toLowerCase()};
-  const match = s.match(/^(?:find|highlight|search for|look for|scroll to) (?:the (?:word|phrase) )?(.+?)(?: (?:on|in) (?:this|the) (?:tab|page))?$/i);
+  const match = s.match(/^(?:find(?: and highlight)?|highlight|search(?: the page)? for|look for|scroll to|show me|locate) (?:the (?:word|phrase) )?(.+?)(?: (?:on|in) (?:this|the) (?:tab|page))?$/i);
   if (!match) return;
   const text = match[1].replace(/^["'“‘](.+)["'”’]$/u,'$1').trim();
   if (!text || text.length>80 || /[\p{C}@]|(?:\d[ -]*){6}/u.test(text)) return;

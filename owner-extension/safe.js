@@ -20,45 +20,7 @@ function pickerURL(raw) {
 // Consume the full instruction so unrelated requests cannot start a game.
 function arcadeTask(raw,context='') {
   if(typeof raw!=='string'||raw.length>500||/[\p{C}@#]/u.test(raw))return null;
-  const games={
-    "Animal Adventure":"animal-adventure/index.html",
-    "Animal Kingdom":"animal-kingdom/index.html",
-    "Backgammon":"backgammon/index.html",
-    "Big Family Big House":"big-family-big-house/index.html",
-    "Chop Swag Cards":"cards/",
-    "Chop Swag Game":"chopswag/index.html",
-    "Classic Cards":"classic-cards/index.html",
-    "Cook the Meal":"cook-the-meal/index.html",
-    "Daredevil Races":"daredevil-races/index.html",
-    "Dinosaur Survivor":"dinosaur-survivor/index.html",
-    "Education Pro":"education-pro/index.html",
-    "Elfz Wuz Here!":"elfz/index.html",
-    "Escape the Orphanage":"escape-the-orphanage/index.html",
-    "Gideon's Hide & Seek":"gideons-hide-and-seek/index.html",
-    "Go Build":"go-build/index.html",
-    "Gymnastics OK":"gymnastics/index.html",
-    "Jewelry":"jewelry/index.html",
-    "Mountains":"mountains/index.html",
-    "Park Hopper":"park-hopper/index.html",
-    "Recorder Jam":"recorder-jam/index.html",
-    "Rise of Civilization":"rise-of-civilization/index.html",
-    "SS Shapeshift":"m-n/index.html",
-    "Safe Eater":"star-eater/index.html",
-    "Sneak Attack":"sneak-attack/index.html",
-    "Squishy Trading":"squishy-trading/index.html",
-    "Take Me Out":"take-me-out/index.html",
-    "The Goos":"goo-grab/index.html",
-    "The Walkie-Talkie":"walkie-talkie/index.html",
-    "Twisty":"twisty/index.html",
-    "Yarn Village":"yarn/village-play.html",
-    "Zoo Escape":"zoo-escape/index.html",
-    "Sphere of Fame":"sphere-of-fame/index.html",
-    "Cloudy":"cloudy/index.html",
-    "Pool Dive":"pool-dive/index.html",
-    "Street Heroes":"street-heroes/index.html",
-    "Life Skills":"life-skills/index.html",
-    "Shapes":"shapes/index.html"
-  };
+  const games=arcadeGames();
   const aliases={'twistie':'twisty','twistee':'twisty','twisty game':'twisty','the twisty game':'twisty','twisty level one':'twisty','twisty level 1':'twisty','twisty checking':'twisty','goo grab':'the goos','the goos':'the goos','star eater':'safe eater','walkie talkie':'the walkie talkie','goos':'the goos'};
   const key=s=>s.toLowerCase().replace(/['’!]/g,'').replace(/&/g,' and ').replace(/[\s-]+/g,' ').trim();
   const words=['zero','one','two','three','four','five','six','seven','eight','nine','ten'];
@@ -103,4 +65,45 @@ function arcadeTask(raw,context='') {
   const pilot=playing&&name==='Twisty';
   return {action:pilot?'twisty':'game',name,viaArcade,count,playing,
     url:'https://chopswag.com/'+(pilot?'twisty/drip-cat.html':games[name])};
+}
+function arcadeGames(){
+  return {
+    "Animal Adventure":"animal-adventure/index.html",
+    "Animal Kingdom":"animal-kingdom/index.html",
+    "Backgammon":"backgammon/index.html",
+    "Big Family Big House":"big-family-big-house/index.html",
+    "Chop Swag Cards":"cards/",
+    "Chop Swag Game":"chopswag/index.html",
+    "Classic Cards":"classic-cards/index.html",
+    "Cook the Meal":"cook-the-meal/index.html",
+    "Daredevil Races":"daredevil-races/index.html",
+    "Dinosaur Survivor":"dinosaur-survivor/index.html",
+    "Education Pro":"education-pro/index.html",
+    "Elfz Wuz Here!":"elfz/index.html",
+    "Escape the Orphanage":"escape-the-orphanage/index.html",
+    "Gideon's Hide & Seek":"gideons-hide-and-seek/index.html",
+    "Go Build":"go-build/index.html",
+    "Gymnastics OK":"gymnastics/index.html",
+    "Jewelry":"jewelry/index.html",
+    "Mountains":"mountains/index.html",
+    "Park Hopper":"park-hopper/index.html",
+    "Recorder Jam":"recorder-jam/index.html",
+    "Rise of Civilization":"rise-of-civilization/index.html",
+    "SS Shapeshift":"m-n/index.html",
+    "Safe Eater":"star-eater/index.html",
+    "Sneak Attack":"sneak-attack/index.html",
+    "Squishy Trading":"squishy-trading/index.html",
+    "Take Me Out":"take-me-out/index.html",
+    "The Goos":"goo-grab/index.html",
+    "The Walkie-Talkie":"walkie-talkie/index.html",
+    "Twisty":"twisty/index.html",
+    "Yarn Village":"yarn/village-play.html",
+    "Zoo Escape":"zoo-escape/index.html",
+    "Sphere of Fame":"sphere-of-fame/index.html",
+    "Cloudy":"cloudy/index.html",
+    "Pool Dive":"pool-dive/index.html",
+    "Street Heroes":"street-heroes/index.html",
+    "Life Skills":"life-skills/index.html",
+    "Shapes":"shapes/index.html"
+  };
 }
