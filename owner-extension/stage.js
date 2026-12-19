@@ -59,6 +59,13 @@
   }
   layout();
   window.addEventListener('resize',layout,{signal});
+  if(url==='https://chopswag.com/twisty/drip-cat.html'){
+    // Leave Pause, Stop, Jump and Take control reachable at all sizes.
+    host.style.setProperty('top','auto','important');
+    host.style.setProperty('bottom','4px','important');
+    host.style.setProperty('right','50%','important');
+    host.style.setProperty('transform','translateX(50%)','important');
+  }
   doc.documentElement.append(host);
 
   // Only ever exchange run events with Twisty's dedicated guest document.

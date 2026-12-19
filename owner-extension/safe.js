@@ -59,16 +59,19 @@ function arcadeTask(raw,context='') {
     "Life Skills":"life-skills/index.html",
     "Shapes":"shapes/index.html"
   };
-  const aliases={'twistie':'twisty','twistee':'twisty','twisty game':'twisty','the twisty game':'twisty','goo grab':'the goos','the goos':'the goos','star eater':'safe eater','walkie talkie':'the walkie talkie','goos':'the goos'};
+  const aliases={'twistie':'twisty','twistee':'twisty','twisty game':'twisty','the twisty game':'twisty','twisty level one':'twisty','twisty level 1':'twisty','twisty checking':'twisty','goo grab':'the goos','the goos':'the goos','star eater':'safe eater','walkie talkie':'the walkie talkie','goos':'the goos'};
   const key=s=>s.toLowerCase().replace(/['’!]/g,'').replace(/&/g,' and ').replace(/[\s-]+/g,' ').trim();
   const words=['zero','one','two','three','four','five','six','seven','eight','nine','ten'];
-  let s=raw.normalize('NFKC').trim().toLowerCase().replace(/[,;:](?=\s)|["“”]/g,' ').replace(/\s+/g,' ')
+  let s=raw.normalize('NFKC').trim().toLowerCase().replace(/[,;:.](?=\s)|["“”]/g,' ').replace(/\s+/g,' ')
     .replace(/^(?:(?:hey |ok |okay )?(?:drip ?cat )?)?(?:can you |could you |would you |will you |i want you to |i need you to )?(?:please )?/,'')
-    .replace(/[?!.]+$/,'').replace(/(?: for me| please| in a new tab| in your browser| on your computer)+$/,'').trim()
+    .replace(/[?!.]+$/,'').replace(/(?: for me| please| in a new tab| in your browser| on your computer| in a row| in a new chrome tab)+$/,'').trim()
+    .replace(/(?:^| )(?:https?:\/\/)?(?:www\.)?chopswag\.com\/twisty\/?(?:index\.html)?(?= |$)/g,' twisty on @arcade ')
     .replace(/(?:^| )(?:(?:https?:\/\/)?(?:www\.)?chop ?swag(?:\.com| dot com)?\/?)(?= |$)/g,' @arcade ').replace(/\s+/g,' ').trim();
   // Avoid interpreting "Chop Swag Cards" or "Chop Swag Game" as a site prefix.
-  s=s.replace(/@arcade (cards|game)$/,'chop swag $1').replace(/@arcade (?:and (?:then )?)?last trick$/,'@arcade chop swag cards');
-  const viaArcade=s.includes('@arcade');
+  s=s.replace(/(twisty|twistie|twistee) (?:on|at|from|in) @arcade (?=(?:and |then |to )?(?:then )?(?:play|start|click|press|hit|tap)\b)/,'$1 ')
+    .replace(/ (?:and (?:then )?)?(?:try to )?(?:win(?: it)?|beat (?:it|the level|the game))$/,'')
+    .replace(/@arcade (cards|game)$/,'chop swag $1').replace(/@arcade (?:and (?:then )?)?last trick$/,'@arcade chop swag cards');
+  const viaArcade=s.includes('@arcade')||/chop ?swag/i.test(raw);
   s=s.replace(/ (?:on|at|from|in) @arcade$/,'');
   const suffix=s.match(/ (once|twice|thrice|(?:(?:for )?(?:another )?(\d+|zero|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|twenty|hundred)(?: more)?(?: (?:times?|runs?|rounds?|games?)|x)|x ?(\d+)))$/);
   let count=1;
@@ -78,16 +81,21 @@ function arcadeTask(raw,context='') {
     s=s.slice(0,-suffix[0].length);
   }
   s=s.replace(/ (?:on|at|from|in) @arcade$/,'').replace(/ (?:again|for me|please)$/,'');
-  const prefix=s.match(/^(?:(?:open up|open|go (?:to|on|onto|into)|visit|load|launch|play(?: on)?|get on|head (?:to|over to)|browse to) )?@arcade(?: (?:(?:and )?then|and|to))? /);
+  const prefix=s.match(/^(?:(?:open up|open|go (?:to|on|on to|onto|into)|visit|load|launch|play(?: on)?|get on|head (?:to|over to)|browse to) )?@arcade(?: (?:(?:and )?then|and|to))? /);
   if(prefix)s=s.slice(prefix[0].length);
+  s=s
+    .replace(/^(?:play|beat|complete|win) (?:the )?(?:first level|level (?:1|one)) (?:of|in|on) twisty$/,'play twisty')
+    .replace(/^(?:beat|complete|win) twisty$/,'play twisty');
   const playEnd=/ (?:and then |and |then |to )?(?:(?:hit|click(?: on)?|press|tap) (?:the )?(?:play|start)(?: button)?|(?:start(?: playing)?|play)(?: it| that| the game| this game| a round)?(?: again)?)(?: for me)?$/;
+  if(context==='Twisty' && /^(?:(?:hit|click(?: on)?|press|tap) (?:the )?(?:play|start)(?: button)?|play this game|play another|one more|go|try again)$/.test(s))s='play twisty';
   const trailing=playEnd.test(s);
-  if(trailing)s=s.replace(playEnd,'');
+  if(trailing)s=s.replace(playEnd,'').replace(/ (?:and then |then |and )?(?:open|click(?: on)?|tap|select) (?:it|that|the game)$/,'');
   if(context==='Twisty' && /^(?:play|do it|try|retry|replay|start|restart|run|play it|play the game|start it|play that|press play|click play|hit play|play another round|go again|one more time)$/.test(s))s='play twisty';
-  const verb=s.match(/^(?:go (?:ahead and )?)?(start playing|play(?: a (?:round|game) of)?|start|open(?: up)?|go to|visit|load|launch|find|search for|click(?: on)?|select|choose|pick|tap(?: on)?|pull up|look for) /)?.[1];
+  s=s.replace(/^go ahead and /,'');
+  const verb=s.match(/^(start playing|play(?: a (?:round|game) of)?|start|open(?: up)?|go to|visit|load|launch|find|search for|click(?: on)?|select|choose|pick|tap(?: on)?|pull up|look for) /)?.[1];
   const playing=trailing||/^(?:play|start)/.test(verb||'');
   if(!viaArcade&&!playing&&/^(?:find|look for|search for)$/.test(verb||''))return null;
-  const title=key(s.replace(/^(?:go (?:ahead and )?)?/,'').slice(verb?verb.length+1:0)
+  const title=key(s.slice(verb?verb.length+1:0)
     .replace(/^(?:(?:the )?game (?:called |named )?|some )/,''));
   const name=Object.keys(games).find(k=>key(k)===(Object.hasOwn(aliases,title)?aliases[title]:title));
   if(!name||name==='Daredevil Races'||(!verb&&!trailing&&!viaArcade&&name!=='Twisty'))return null;
