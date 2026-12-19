@@ -265,7 +265,7 @@ test('creative studio starts from chat with one consent and no model picker',asy
  assert.equal($('dcModelChoices').hidden,true);
  assert.equal($('dcModelChoices').querySelectorAll('input').length,0);
  assert.equal($('artConfirm').hidden,false);
- assert.match($('dcModelSize').textContent,/5\.8 GB/);
+ assert.match($('dcModelSize').textContent,/6 GB/);
  assert.equal(workers.length,0);
  $('dcModelCancel').click();assert.equal($('artConfirm').hidden,true);
  await start();assert.match(scripts[0],/IDKiro\/sdxs-512-dreamshaper/);
@@ -350,6 +350,16 @@ test('creative studio reuses cached capacity and does not replace high-resolutio
  });
  assert.deepEqual(calls,['sdxs','turbo','sana']);assert.equal(result.width,128);
  assert.equal(result.pixels,larger.pixels);
+});
+test('creative brief preserves the subject and makes surfing and space visible; semantic review favors prompt fidelity',async()=>{
+ const {renderCreative}=fusionRuntime(),frames=[draft(1),draft()],calls=[];
+ const result=await renderCreative('a cat surfing in space',new AbortController().signal,()=>{},5,{
+  memory:4,generate:async(key,prompt)=>{calls.push(prompt);return frames[key==='sdxs'?0:1]},
+  review:async(candidates,prompt)=>{assert.match(prompt,/cat surfing in space/);return candidates.map(frame=>frame===frames[1]?.95:.05)},
+  refine:async()=>frames[0]
+ });
+ assert.ok(calls.every(p=>p.includes('surfboard')&&p.includes('star field')&&p.includes('cat surfing in space')));
+ assert.equal(result.pixels,frames[1].pixels);
 });
 test('video and character tools expose the same automatic creative mode',async t=>{
  const {w,$,workers,scripts}=imageApp(t);
