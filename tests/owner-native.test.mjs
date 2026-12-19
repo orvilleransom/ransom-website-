@@ -76,7 +76,7 @@ function launch(t,flags=['--host-resolver-rules=MAP * ~NOTFOUND']){
   async function send(method,params={},sessionId){
     if(failure)throw failure;
     const n=++id,task=Promise.withResolvers();
-    const timer=setTimeout(()=>task.reject(Error('Chrome timed out on '+method)),20000);
+    const timer=setTimeout(()=>task.reject(Error('Chrome timed out on '+method)),30000);
     pending.set(n,task);
     child.stdio[3].write(JSON.stringify({id:n,method,params,sessionId})+'\0');
     try{return await task.promise}finally{clearTimeout(timer);pending.delete(n)}
@@ -115,7 +115,7 @@ async function until(read,what){
   }
   assert.fail('Timed out waiting for '+what);
 }
-const options={skip:chrome?false:'Desktop Chrome unavailable',timeout:65000};
+const options={skip:chrome?false:'Desktop Chrome unavailable',timeout:81000};
 async function openPicker(t,path=extension,flags){
     const send=launch(t,flags);
     await until(async()=>(await send('Target.getTargets')).targetInfos.some(
@@ -160,7 +160,7 @@ async function openPicker(t,path=extension,flags){
     assert.equal(await win.read('document.querySelector("#results").childElementCount'),0);
     await win.read('document.querySelector("#newTab").click()');
     assert.ok(await win.read('document.querySelector("#address").offsetWidth'));
-    return {send,id,attach,page,win,picker};
+    return {send,id,attach,page,win,picker,webId:targetId,pickerId:target.targetId};
 }
 test('Desktop Chrome opens its private tab picker only on request and closes without sharing',
   options,async t=>{
@@ -176,16 +176,19 @@ test('Desktop Chrome opens its private tab picker only on request and closes wit
     assert.ok(after.ok);assert.deepEqual(after.tabs,[]);
   });
 
-// Chrome cannot remove required manifest grants. Pre-grant one intercepted
+// Chrome cannot remove required manifest grants. Pre-grant tabGroups and one
 // fixture origin in an isolated copy, record the release request at the exact
 // API boundary and keep the actual tab creation, injection and messaging native.
 // This test cannot verify the OS permission prompt or browser revocation itself.
-test('Chrome opens a working copy, requests access release, finds text and disconnects',options,async t=>{
+test('Chrome groups a working copy, finds text, disconnects and runs from the toolbar with the site closed',options,async t=>{
   const dir=mkdtempSync(join(tmpdir(),'drip-extension-'));
   cpSync(extension,dir,{recursive:true});
   t.after(()=>rmSync(dir,{force:true,recursive:true,maxRetries:5}));
   const mask=new URL(sample).origin+'/*';
   const manifest=JSON.parse(readFileSync(join(dir,'manifest.json')));
+  if(!manifest.permissions.includes('tabGroups'))manifest.permissions.push('tabGroups');
+  if(manifest.optional_permissions)
+    manifest.optional_permissions=manifest.optional_permissions.filter(name=>name!=='tabGroups');
   manifest.host_permissions=[mask];
   delete manifest.optional_host_permissions;
   writeFileSync(join(dir,'manifest.json'),JSON.stringify(manifest));
@@ -201,6 +204,12 @@ test('Chrome opens a working copy, requests access release, finds text and disco
   const session=await openPicker(t,dir,await server(t,tls));
   if(!session)return;
   const {send,attach,page,win}=session;
+  // Observe the actual browser strip from the extension window. Record events
+  // before launch so fast motion does not depend on the timing of a screenshot.
+  await win.read(`window.groupChanges=[];
+    chrome.tabGroups.onUpdated.addListener(({id,title,color})=>{
+      if(title?.includes('Drip Cat'))groupChanges.push({id,color});
+    })`);
   const result=await win.read(`chrome.runtime.sendMessage({type:'launch',url:'${sample}',action:'find',text:'Pizza'})`,true);
   assert.ok(result.ok,result.error+' '+JSON.stringify(
     (await send('Target.getTargets')).targetInfos.filter(item=>item.type==='page').map(item=>[item.url,item.title])));
@@ -212,6 +221,17 @@ test('Chrome opens a working copy, requests access release, finds text and disco
   assert.equal(await copy.read('document.title'),'Local menu');
   assert.ok(await copy.read('cursorSeen && scrollY>1000'));
   assert.equal(await copy.read('getSelection().toString()'),'Pizza');
+  const menuTabs=await win.read(`chrome.tabs.query({url:'${sample}'})`);
+  assert.equal(menuTabs.length,1);
+  const {id:tabId,groupId}=menuTabs[0];
+  assert.ok(groupId>=0,'The working copy must belong to a native Chrome group');
+  const group=await until(()=>win.read(`chrome.tabGroups.get(${groupId}).then(g=>g.color==='cyan'&&g)`),
+    'idle cyan Chrome group');
+  assert.match(group.title,/Drip Cat/);
+  assert.match(group.title,/🌈/u);
+  const colors=await win.read(`groupChanges.filter(g=>g.id===${groupId}).map(g=>g.color)`);
+  assert.ok(colors.some(color=>color!=='cyan'),'Expected a working color before idle cyan, got '+colors);
+  assert.deepEqual(await win.read(`chrome.tabs.query({groupId:${groupId}}).then(tabs=>tabs.map(t=>t.id))`),[tabId]);
   await page.read('delete replies.list;ask("list")');
   const {tabs}=await until(()=>page.read('replies.list'),'copy registration');
   assert.equal(tabs.length,1);
@@ -220,5 +240,50 @@ test('Chrome opens a working copy, requests access release, finds text and disco
   const stop=await until(()=>page.read('replies.unshare'),'sharing stopped');
   assert.ok(stop.ok);assert.deepEqual(stop.tabs,[]);
   await until(()=>copy.read('!document.querySelector("html > div")'),'Drip Cat overlay cleanup');
+  await until(()=>win.read(`chrome.tabs.get(${tabId}).then(t=>t.groupId===chrome.tabGroups.TAB_GROUP_ID_NONE)`),
+    'the same Chrome tab to leave the group');
   assert.equal(await copy.read('document.title'),'Local menu');
+  // Close both the website and its picker. Invoke the actual Chrome action
+  // from the extension service worker in this isolated test profile.
+  await send('Target.closeTarget',{targetId:session.webId});
+  await send('Target.closeTarget',{targetId:session.pickerId});
+  await copy.call('Page.bringToFront');
+  const targets=async()=> (await send('Target.getTargets')).targetInfos;
+  const find=async path=>(await targets()).find(t=>t.url==='chrome-extension://'+session.id+'/'+path);
+  await until(async()=>!(await find('picker.html')),'closing the website picker');
+  const service=await attach((await until(()=>find('worker.js'),'the extension service worker')).targetId);
+  assert.ok(!(await targets()).some(t=>t.url.includes('ransommccauley.com')));
+  await service.read('chrome.action.openPopup()',true);
+  const toolbar=await attach((await until(()=>find('popup.html'),'the native toolbar action')).targetId);
+  const point=await until(()=>toolbar.read(`(()=>{
+    const rect=document.querySelector('#nativePicker:enabled')?.getBoundingClientRect();
+    return rect?.width && {x:rect.x+rect.width/2,y:rect.y+rect.height/2};
+  })()`),'the toolbar button');
+  for(const type of ['mousePressed','mouseReleased'])
+    await toolbar.call('Input.dispatchMouseEvent',{type,...point,button:'left',clickCount:1}).catch(async error=>{
+      if(type!=='mouseReleased'||!await find('picker.html'))throw error;
+    });
+  const independent=await attach((await until(()=>find('picker.html'),'standalone picker')).targetId);
+  await until(()=>independent.read('document.querySelector("#newTab:enabled")?.offsetWidth'),'new native tab');
+  await independent.read(`document.querySelector('#newTab').click();
+    document.querySelector('#address').value='${sample}';
+    document.querySelector('#task').value='Find pizza';
+    document.querySelector('#launch').click()`,true);
+  const opened=await until(()=>independent.read(`document.querySelector('#connected').offsetWidth?'connected':
+    !document.querySelector('#setup').inert&&document.querySelector('#status').textContent`),'standalone result');
+  assert.equal(opened,'connected');
+  const another=(await targets()).find(t=>t.url===sample&&t.targetId!==target.targetId);
+  assert.ok(another,'A new copy must exist alongside the original');
+  const second=await attach(another.targetId);
+  assert.equal(await second.read('getSelection().toString()'),'Pizza');
+  await independent.call('Page.bringToFront');
+  await independent.read(`document.querySelector('#task').value='Scroll to top';
+    document.querySelector('#launch').click()`,true);
+  await until(()=>independent.read("!document.querySelector('#setup').inert"),'second task');
+  assert.equal(await second.read('scrollY'),0);
+  assert.ok(await copy.read('scrollY>1000'),'Other tabs are untouched');
+  await independent.read("setTimeout(()=>document.querySelector('#stop').click(),0)");
+  await until(async()=>!await find('picker.html'),'standalone stop');
+  await until(()=>second.read('!document.querySelector("html > div")'),'standalone disconnect');
+  assert.equal(await second.read('document.title'),'Local menu');
 });

@@ -6801,12 +6801,13 @@ navigate()
   <p id="shareInfo"></p>
   <details id="shareSetup">
    <summary>Connect Chrome or Edge on a computer</summary>
-   <p>Use Drip Cat Tabs 1.1 to pick an open public page on desktop. Chrome asks before showing tabs locally and before giving access to the selected site. You can decline either request.</p>
+   <p>Drip Cat Tabs 1.2 works directly from your desktop Chrome toolbar, even with this site closed. You can allow a local tab list or type a public address. Chrome asks before granting access to that site.</p>
    <ol>
     <li><a href="/Drip-Cat-Tabs.zip" download>Download Drip-Cat-Tabs.zip</a> and unzip it.</li>
     <li>Open <b>chrome://extensions</b> or <b>edge://extensions</b>. Turn on <b>Developer mode</b> and choose <b>Load unpacked</b>.</li>
     <li>Select the folder containing <b>manifest.json</b>. If you already have Drip Cat Tabs, replace the old files and reload the extension. Reload this page.</li>
-    <li>Say “Open my tab” or press <b>Chrome tabs</b>. Choose a page or type a new address, then try “Find pizza” or “Scroll down”.</li>
+    <li>Pin <b>Drip Cat Tabs</b> in Chrome’s Extensions menu. Click it and choose <b>Open my tab</b>. Pick an open page or enter an address, then try “Find pizza” or “Scroll down”.</li>
+    <li>Allow the optional <b>🌈 Drip Cat tab group</b> to see its label change color in Chrome as he works. Use the cursor button on the copy to give another task. Closing the control window ends sharing.</li>
    </ol>
    <p>The new tab uses your browser’s sign-in. Only choose public pages. To share the original instead, click the extension on that page and choose <b>Share this tab</b>. Sharing ends on navigation, when you stop or after 30 minutes.</p>
   </details>
@@ -11261,7 +11262,7 @@ async function lookupScores(query,{signal,fetcher=fetch,progress=()=>{},now=Date
       }
       if(!supportsPick){
         $('shareSetup').open=true;
-        $('shareFeedback').textContent='Chrome tabs need Drip Cat Tabs 1.1 on a computer. On a phone, paste a public link or choose a page here.';
+        $('shareFeedback').textContent='Chrome tabs need Drip Cat Tabs 1.2 on a computer. On a phone, paste a public link or choose a page here.';
         $('shareSetup').scrollIntoView?.({block:'nearest'});return
       }
       waitingForCopy=true;

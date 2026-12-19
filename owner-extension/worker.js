@@ -2,8 +2,10 @@ importScripts('safe.js','motion.js');
 const sites = ['https://ransommccauley.com','https://www.ransommccauley.com'];
 const fail = error => ({ok:false,error,tabs:[]});
 const ok = {ok:true};
-const connected = owner => chrome.tabs.sendMessage(owner.tab,{type:'ping'},{documentId:owner.doc}).catch(()=>false);
-const notify = owner => chrome.tabs.sendMessage(owner.tab,{type:'changed'},{documentId:owner.doc}).catch(()=>{});
+const connected = owner => owner.native
+  ? chrome.tabs.get(owner.tab).then(t=>!t.incognito&&t.windowId===owner.controlWindow).catch(()=>false)
+  : chrome.tabs.sendMessage(owner.tab,{type:'ping'},{documentId:owner.doc}).catch(()=>false);
+const notify = owner => !owner.native && chrome.tabs.sendMessage(owner.tab,{type:'changed'},{documentId:owner.doc}).catch(()=>{});
 const scope = (owner, result) => ({
   ...result, tabs:owner.links.map(({id,origin,copy}) => copy?{id,origin,copy:true}:{id,origin})
 });
@@ -41,7 +43,8 @@ chrome.tabs.onUpdated.addListener((id,info) => {
   if (info.status === 'loading' || info.url) {
     transaction(async owners=>{
       const owner = owners.find(o=>o.tab === id);
-      remove(owners,id,!!owner && !(await connected(owner)));
+      const left=owner?.native?!!owner.doc&&info.status==='loading':!!owner&&!await connected(owner);
+      remove(owners,id,left);
     });
   }
 });
@@ -64,6 +67,17 @@ async function activate(tab) {
 // the user clicks the extension and script access is pinned to that document.
 async function popup(owners, m) {
   const [current] = await chrome.tabs.query({active:true,lastFocusedWindow:true});
+  if(m.type==='nativePicker'){
+    // This message is accepted only from our toolbar popup. The extension
+    // window itself owns the session and never registers it with a website.
+    if(!current||current.incognito||!Number.isInteger(current.windowId))return fail('blocked');
+    const owner={native:true,windowId:current.windowId,links:[]};
+    const opened=await pick(owner);
+    if(!opened.ok)return opened;
+    owner.tab=owner.picker;
+    owners.push(owner);
+    return ok;
+  }
   const origin = publicOrigin(current);
   if (!origin) return fail('blocked');
   const tab = current.id;
@@ -71,17 +85,18 @@ async function popup(owners, m) {
   if (m.type === 'inspect') {
     const choices = [];
     for (const owner of owners) {
+      if(owner.native)continue;
       const t = await chrome.tabs.get(owner.tab).catch(()=>null);
       if (!t || !await connected(owner)) continue;
       const where = t.windowId === current.windowId ? 'this window' : 'window '+t.windowId;
       choices.push({doc:owner.doc,label:'Tab '+(t.index+1)+' · '+where+' · '+new URL(owner.origin).hostname});
     }
-    return choices.length ? {ok:true,tab,origin,owners:choices,shared} : fail('missing');
+    return choices.length || shared ? {ok:true,tab,origin,owners:choices,shared} : fail('missing');
   }
   if (tab !== m.tab || origin !== m.origin) return fail('expired');
   if (m.type === 'stop') { remove(owners,tab,false);return ok }
   if (m.type !== 'share' || shared) return fail('blocked');
-  const owner = owners.find(o=>o.doc===m.doc);
+  const owner = owners.find(o=>!o.native&&o.doc===m.doc);
   if (!owner || !await connected(owner)) return fail('missing');
   const [result] = await chrome.scripting.executeScript({
     target:{tabId:tab,frameIds:[0]}, func:()=>location.origin
@@ -96,7 +111,65 @@ async function popup(owners, m) {
 // The extension page owns the list of recent open tabs. The HTTPS site can
 // open the picker with a gesture but cannot submit a choice, title or URL.
 const pickerPage=chrome.runtime.getURL('picker.html');
+// Chrome draws the chip in the tab strip. Attach it only to the newly
+// created copy. If the user edits the group, it belongs to them from then on.
+const chipTitle='🌈 Drip Cat', workingTitle=chipTitle+' ↖';
+const hues=['purple','pink','red','yellow','green','cyan','blue'];
+async function groupCopy(link,enabled){
+  if(!enabled||!chrome.tabGroups||!chrome.tabs.group)return;
+  let id;
+  try{
+    if(!await chrome.permissions.contains({permissions:['tabGroups']}))return;
+    const tab=await chrome.tabs.get(link.tab);
+    if(tab.pinned||tab.incognito||tab.groupId!==-1)return;
+    id=await chrome.tabs.group({tabIds:[link.tab],createProperties:{windowId:tab.windowId}});
+    await chrome.tabGroups.update(id,{title:chipTitle,color:'cyan'});
+    link.group=id;
+  }catch{
+    // A locked tab strip or a declined permission must not prevent browsing.
+    if(id!==undefined&&await soleMember(link.tab,id))await chrome.tabs.ungroup(link.tab).catch(()=>{});
+  }
+}
+async function soleMember(tab,id){
+  try{
+    const members=await chrome.tabs.query({groupId:id});
+    return members.length===1&&members[0].id===tab;
+  }catch{return false}
+}
+async function ownedGroup(link){
+  if(!Number.isInteger(link.group)||!await soleMember(link.tab,link.group))return;
+  const g=await chrome.tabGroups.get(link.group);
+  if(g.title===chipTitle||g.title===workingTitle)return g;
+}
+async function releaseGroup(link){
+  try{if(await ownedGroup(link))await chrome.tabs.ungroup(link.tab)}catch{}
+}
+async function inGroup(link,run){
+  if(!Number.isInteger(link.group))return run();
+  let timer,pending,stopped=false,index=0;
+  let title=chipTitle,color='cyan';
+  async function paint(done){
+    try{
+      const g=await ownedGroup(link);
+      if(!g||g.title!==title||g.color!==color)return;
+      title=done?chipTitle:workingTitle;
+      color=done?'cyan':hues[index++%hues.length];
+      await chrome.tabGroups.update(link.group,{title,color});
+      if(!done&&!stopped&&!link.reduced)
+        timer=setTimeout(()=>{pending=paint(false)},270);
+    }catch{} // Group deletion or a user drag ends the effect.
+  }
+  await paint(false);
+  try{return await run()}
+  finally{
+    stopped=true;
+    clearTimeout(timer);
+    await pending;
+    await paint(true);
+  }
+}
 function retire(link){
+  if(link.group!==undefined)releaseGroup(link);
   if(link.copy)chrome.tabs.sendMessage(link.tab,{type:'retire'},{documentId:link.doc}).catch(()=>{});
 }
 function releaseOwner(owner){
@@ -115,6 +188,7 @@ async function pick(owner){
   const [tab]=popup.tabs?.length?popup.tabs:await chrome.tabs.query({windowId:popup.id});
   if(!tab||tab.incognito)return fail('blocked');
   owner.picker=tab.id;
+  if(owner.native)owner.controlWindow=popup.id;
   return ok
 }
 const pilot=(link,type,extra={})=>chrome.tabs.sendMessage(link.tab,{type,origin:link.origin,...extra},{documentId:link.doc});
@@ -133,7 +207,7 @@ async function moved(link,action,text,first=false){
   }
   if(!first)await activate(link.tab);
   let result;
-  if(link.copy)result=await pilot(link,'pilot',{action,text});
+  if(link.copy)result=await inGroup(link,()=>pilot(link,'pilot',{action,text}));
   else{
     const [res]=await chrome.scripting.executeScript({target,func:operate,args:[link.origin,action,text]});
     if(res?.documentId===link.doc)result=res.result;
@@ -164,7 +238,7 @@ function loaded(tab,url){
     },()=>finish(false))
   })
 }
-async function launch(m,picker){
+async function launch(m,picker,docId){
   const url=pickerURL(m.url);
   if(!url)return fail('blocked');
   const origin=new URL(url).origin, permission={origins:[origin+'/*']};
@@ -177,11 +251,15 @@ async function launch(m,picker){
     owner=await transaction(async owners=>{
       const found=owners.find(o=>o.picker===picker);
       if(!found||!await connected(found))return null;
+      if(found.native){
+        if(!docId||found.doc!==docId)return null;
+        return {doc:docId,windowId:found.windowId,native:true};
+      }
       const t=await chrome.tabs.get(found.tab);
-      return {doc:found.doc,windowId:t.windowId,index:t.index};
+      return {doc:found.doc,windowId:t.windowId,index:t.groupId>=0?undefined:t.index};
     });
     if(!owner?.doc)return fail('expired');
-    const tab=await chrome.tabs.create({windowId:owner.windowId,index:owner.index+1,url,active:true});
+    const tab=await chrome.tabs.create({windowId:owner.windowId,...(owner.index===undefined?{}:{index:owner.index+1}),url,active:true});
     await chrome.windows.update(owner.windowId,{focused:true});
     await loaded(tab.id,url);
     const target={tabId:tab.id,frameIds:[0]};
@@ -200,6 +278,8 @@ async function launch(m,picker){
     const entry=owners.find(o=>o.doc===owner.doc&&o.picker===picker);
     if(!entry||!await connected(entry))return fail('expired');
     if(await pilot(link,'probe')!=='ready')return fail('expired');
+    if(m.reduced)link.reduced=true;
+    await groupCopy(link,m.group!==false);
     delete entry.picker;
     entry.links.push(link);
     return {ok:true,tab:entry.tab};
@@ -207,11 +287,12 @@ async function launch(m,picker){
   if(!enrolled.ok){retire(link);return enrolled}
   // Allow the controller to list the new copy during its first movement.
   // Closing the tab or revoking access can interrupt that movement.
-  const inform=(working,outcome)=>chrome.tabs.sendMessage(enrolled.tab,
+  const inform=(working,outcome)=>!owner.native&&chrome.tabs.sendMessage(enrolled.tab,
     {type:'copy',id:link.id,working,outcome},{documentId:owner.doc}).catch(()=>{});
   await inform(true);
   try{
     const result=await moved(link,m.action,m.action==='find'?m.text:'',true);
+    if(owner.native)return {ok:true,native:true,id:link.id,grouped:link.group!==undefined,outcome:result.error||'done'};
     await inform(false,result.error||'done');
     return ok;
   }catch{
@@ -242,8 +323,22 @@ chrome.runtime.onMessage.addListener((m,sender,respond) => {
   if (sender.id !== chrome.runtime.id || !m) return;
   if(sender.url===pickerPage&&sender.tab&&!sender.tab.incognito&&sender.frameId===0){
     if(m.type==='pickerReady'){
-      transaction(owners=>owners.some(o=>o.picker===sender.tab.id)?ok:fail('expired')).then(respond);
-    }else if(m.type==='launch')launch(m,sender.tab.id).then(respond,()=>respond(fail('unavailable')));
+      transaction(owners=>{
+        const owner=owners.find(o=>o.picker===sender.tab.id);
+        if(!owner)return fail('expired');
+        if(!owner.native)return ok;
+        if(!sender.documentId||owner.doc&&owner.doc!==sender.documentId)return fail('expired');
+        owner.doc=sender.documentId;
+        return {ok:true,native:true};
+      }).then(respond);
+    }else if(m.type==='nativeAction'){
+      transaction(owners=>{
+        const owner=owners.find(o=>o.native&&o.tab===sender.tab.id&&o.doc&&o.doc===sender.documentId);
+        if(!owner||!owner.links.some(link=>link.id===m.id))return fail('expired');
+        if(!allowed(m.action,m.text)&&m.action!=='unshare')return fail('blocked');
+        return command(owners,owner,m);
+      }).then(respond);
+    }else if(m.type==='launch')launch(m,sender.tab.id,sender.documentId).then(respond,()=>respond(fail('unavailable')));
     else return;
     return true;
   }
@@ -276,3 +371,26 @@ chrome.runtime.onMessage.addListener((m,sender,respond) => {
   }).then(respond);
   return true;
 });
+// The pinned Chrome button uses the same arrow as the on-page pointer.
+function toolbarIcon(){
+  if(!chrome.action?.setIcon || typeof OffscreenCanvas==='undefined')return;
+  const imageData={};
+  for(const size of [16,24,32,48]){
+    const ctx=new OffscreenCanvas(size,size).getContext('2d');
+    if(!ctx)return;
+    ctx.scale(size/56,size/56);
+    ctx.translate(4,0);
+    const edge=ctx.createLinearGradient(8,36,38,10);
+    ['#16ffdb','#0defff','#647aff','#fb47ff','#ff6f80'].forEach((color,i)=>edge.addColorStop(i/4,color));
+    ctx.lineJoin='round';
+    const tip=new Path2D('M6 6L40 31L27 32L35 45L28 49L19 35L10 43Z');
+    for(const [width,stroke] of [[11,'#111325'],[8,edge],[3,'#111325']]){
+      ctx.lineWidth=width;ctx.strokeStyle=stroke;ctx.stroke(tip);
+    }
+    ctx.fillStyle='white';ctx.fill(tip);
+    imageData[size]=ctx.getImageData(0,0,size,size);
+  }
+  chrome.action.setIcon({imageData}).catch(()=>{});
+}
+chrome.runtime.onInstalled?.addListener(toolbarIcon);
+chrome.runtime.onStartup?.addListener(toolbarIcon);

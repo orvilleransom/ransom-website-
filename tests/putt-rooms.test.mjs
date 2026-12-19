@@ -22,7 +22,8 @@ function setup(){
     const body={v:3,code,secret,action,seq:snapshot?.seq,match:snapshot?.match,...extra};
     const res=await handle(new Request('https://project.invalid',{method:'POST',headers:{origin,'Content-Type':'application/json'},body:JSON.stringify(body)}));
     const data=await res.json();
-    assert.equal(res.status,status,action+' '+data.error);
+    if(Array.isArray(status))assert.ok(status.includes(res.status),action+' '+data.error);
+    else assert.equal(res.status,status,action+' '+data.error);
     assert.doesNotMatch(JSON.stringify(data),/secret|"key"|[a-f\d]{64}/);
     if(data.code){code=data.code;snapshot=data}
     return data;
@@ -105,16 +106,22 @@ test('duplicate sends charge one stroke and a double tap cannot sit out a moving
 test('concurrent join cannot overfill a room and reconnect retains the seat',async()=>{
   const {request}=setup();
   await request(1,'create',{size:2,level:100});
-  await Promise.all([request(2,'join'),request(3,'join',{},409)]);
-  assert.equal((await request(2,'join')).me,1);
+  const joined=await Promise.all([request(2,'join',{},[200,409]),request(3,'join',{},[200,409])]);
+  assert.equal(joined.filter(r=>r.code).length,1);
+  assert.equal(joined.filter(r=>r.error).length,1);
+  const winner=joined[0].code?2:3,loser=winner===2?3:2;
+  assert.match(joined[loser-2].error,/full/);
+  const reconnect=await request(winner,'join');
+  assert.equal(reconnect.me,1);assert.equal(reconnect.players.length,2);
+  await request(loser,'join',{},409);
   await request(1,'ready',{ready:true});
-  const state=await request(2,'sync');
+  const state=await request(winner,'sync');
   assert.equal(state.phase,'lobby');
   await request(1,'leave');
-  const left=await request(2,'sync');
+  const left=await request(winner,'sync');
   assert.equal(left.host,1);assert.equal(left.players.length,1);
-  await request(2,'leave');
-  await request(3,'join',{},404);
+  await request(winner,'leave');
+  await request(loser,'join',{},404);
 });
 test('only idle golfers sit out and a departure does not interrupt another player',async()=>{
   const {room,request,advance}=setup();
