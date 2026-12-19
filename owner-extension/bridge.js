@@ -8,6 +8,7 @@ if (window === top && ['https://ransommccauley.com','https://www.ransommccauley.
   chrome.runtime.onMessage.addListener((message,_sender,respond) => {
     if (message?.type === 'ping') respond(true);
     if (message?.type === 'changed') changed();
+    if(message?.type==='copy')post({type:'copy',id:message.id,working:message.working,outcome:message.outcome});
   });
   register();
   addEventListener('pageshow', e => { if (e.persisted) register() });

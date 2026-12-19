@@ -18,7 +18,7 @@ function fixture(t) {
   copyFileSync(new URL('../scripts/build-static.mjs', import.meta.url), join(cwd, 'scripts/build-static.mjs'));
   copyFileSync(new URL('../scripts/bundle-tabs.mjs', import.meta.url), join(cwd, 'scripts/bundle-tabs.mjs'));
   mkdirSync(join(cwd, 'owner-extension'));
-  for(const file of ['manifest.json','popup.html','popup.js','bridge.js','worker.js'])
+  for(const file of ['manifest.json','popup.html','popup.js','bridge.js','worker.js','picker.html','picker.js','motion.js','safe.js','stage.js'])
     copyFileSync(new URL('../owner-extension/'+file,import.meta.url),join(cwd,'owner-extension',file));
   writeFileSync(join(cwd, 'owner-extension/unrelated.txt'), 'must-not-leak');
   mkdirSync(join(cwd, 'server'));
@@ -31,9 +31,9 @@ function fixture(t) {
     assert.deepEqual(readdirSync(dist).sort(), ['Drip-Cat-Tabs.zip','index.html']);
     const zip=readFileSync(join(dist,'Drip-Cat-Tabs.zip'));
     assert.equal(zip.readUInt32LE(0),0x04034b50);
-    assert.equal(zip.readUInt16LE(zip.length-12),5);
+    assert.equal(zip.readUInt16LE(zip.length-12),10);
     assert.ok(!zip.includes('must-not-leak'));
-    for(const file of ['manifest.json','popup.html','popup.js','bridge.js','worker.js'])
+    for(const file of ['manifest.json','popup.html','popup.js','bridge.js','worker.js','picker.html','picker.js','motion.js','safe.js','stage.js'])
       assert.ok(zip.includes(readFileSync(join(cwd,'owner-extension',file))));
     return readFileSync(join(dist, 'index.html'));
   };

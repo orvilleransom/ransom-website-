@@ -12,7 +12,7 @@ function fixtures() {
  let now=0,store={},listeners={},results=[],switched=[],executions=[],doc='bb',gone=false;
  const register=k=>({addListener:f=>listeners[k]=f});
  const chrome={
-  runtime:{id:'ourtest',getURL:()=>pop,onMessage:register('msg')},
+  runtime:{id:'ourtest',getURL:file=>'chrome-extension://ourtest/'+file,onMessage:register('msg')},
   storage:{session:{get:async()=>structuredClone(store),set:async v=>{store=structuredClone(v)}}},
   windows:{update:async()=>{}},
   tabs:{onUpdated:register('update'),onRemoved:register('remove'),onReplaced:register('replace'),
@@ -24,7 +24,9 @@ function fixtures() {
     return [{documentId:doc,result:args?(args[2]==='pizza'?'found':args[1]==='find'?'not_found':'ok'):new URL(target.url).origin}]
   }}
  };
- vm.runInNewContext(data('worker.js'),{chrome,URL,crypto:{randomUUID},Date:{now:()=>now}});
+ const sandbox=vm.createContext({chrome,URL,crypto:{randomUUID},Date:{now:()=>now},setTimeout,clearTimeout});
+ sandbox.importScripts=(...files)=>files.forEach(file=>vm.runInContext(data(file),sandbox));
+ vm.runInContext(data('worker.js'),sandbox);
  const dispatch=(m,s=controller)=>new Promise(resolve=>{if(!listeners.msg(m,s,v=>resolve(structuredClone(v))))resolve(null)});
  const popup = m=>dispatch(m,{id:'ourtest',url:pop});
  const command=(action,id,text,owner)=>dispatch({type:'command',action,id,text},owner);
@@ -34,12 +36,14 @@ function fixtures() {
     assert((await share()).ok);
     return (await command('list')).tabs[0].id;
  };
- return {controller,controller2,dispatch,popup,command,target,share,enroll,listeners,results,switched,executions,
+ return {chrome,sandbox,controller,controller2,dispatch,popup,command,target,share,enroll,listeners,results,switched,executions,
    expire:()=>now=1800001,replace:()=>doc='xx',gone:()=>gone=true,storage:()=>JSON.stringify(store)};
 }
 test('Manifest has only minimum permissions',()=>{
  const m=JSON.parse(data('manifest.json'));
  assert.deepEqual(m.permissions,['activeTab','scripting','storage']);assert(!m.host_permissions);
+ assert.deepEqual(m.optional_permissions,['tabs']);
+ assert.deepEqual(m.optional_host_permissions,['https://*/*']);
  assert.deepEqual(m.content_scripts[0].matches,['https://ransommccauley.com/*','https://www.ransommccauley.com/*']);
 });
 test('Wrong host, subframe, fake sender, missing document and forged popup all fail',async()=>{
@@ -73,7 +77,7 @@ test('Only approved commands on explicitly shared document',async()=>{
  for(const action of ['focus','top','bottom','up','down'])assert((await command(action,id)).ok);
  assert.equal((await command('find',id,'pizza')).found,true);
  assert.equal((await command('find',id,'nope')).error,'not_found');
- assert(!storage().includes('pizza'));assert(!storage().includes('nope'));assert.deepEqual(switched,[1,2,2,2,2,2,2]);
+ assert(!storage().includes('pizza'));assert(!storage().includes('nope'));assert.deepEqual(switched,[1,2,2,2,2,2,2,2]);
  assert(executions.slice(1).every(t=>t.documentIds[0]==='bb'&&t.tabId===2));
 });
 test('Reject private hosts and non-HTTPS, changed tab and missing owner',async()=>{
@@ -141,4 +145,119 @@ test('Bridge requires a fresh trusted gesture for each operation except list and
  sandbox.document.hasFocus=()=>false;
  await act('disconnect');assert.equal(requests.at(-1).action,'disconnect');
  await act('unshare');assert.equal(requests.at(-1).action,'unshare');
+});
+
+test('Picker keeps tab data local, releases the list grant and only launches the selected public page',async t=>{
+  const {JSDOM}=require('jsdom');
+  const {window:w}=new JSDOM(data('picker.html'),{runScripts:'outside-only'});
+  t.after(()=>w.close());
+  const $=id=>w.document.getElementById(id),tick=()=>new Promise(r=>setImmediate(r));
+  const calls=[],grants=[],released=[];
+  let allow=false,queries=0,failQuery=false;
+  w.HTMLElement.prototype.scrollIntoView=()=>{};
+  w.chrome={
+    runtime:{sendMessage:async m=>{calls.push(structuredClone(m));return m.type==='pickerReady'?{ok:true}:{ok:false,error:'expired'}}},
+    permissions:{request:async p=>{grants.push(structuredClone(p));return allow},remove:async p=>{released.push(structuredClone(p));return true}},
+    tabs:{query:async()=>{queries++;if(failQuery)throw Error();return [
+      {url:'https://en.wikipedia.org/wiki/Mars',lastAccessed:1,title:'Mars'},
+      {url:'https://fortnite.com/news',lastAccessed:2,title:'<img src=x> News'},
+      {url:'https://en.wikipedia.org/wiki/Mars?token=private'},
+      {url:'https://en.wikipedia.org/wiki/Secret',incognito:true},
+      {url:'https://shop.org/checkout'},{url:'chrome://settings'}
+    ]}}
+  };
+  w.eval(data('safe.js')+'\n'+data('picker.js'));await tick();
+  assert.equal(grants.length,0);
+  $('showTabs').click();await tick();
+  assert.equal(queries,0);
+  allow=failQuery=true;
+  $('showTabs').click();await tick();
+  assert.deepEqual(released,[{permissions:['tabs']}]);
+  failQuery=false;
+  $('showTabs').click();await tick();
+  assert.equal(queries,2);
+  assert.equal(released.length,2);
+  assert.equal($('results').childElementCount,2);
+  assert.equal($('results').querySelector('img'),null);
+  assert.match($('results').firstChild.textContent,/News/);
+  $('filter').value='fortnite';$('filter').oninput();
+  assert.equal($('results').childElementCount,1);
+  $('results').firstChild.click();
+  $('task').value='buy a bike';$('launch').click();await tick();
+  assert.deepEqual(calls,[{type:'pickerReady'}]);
+  $('task').value='Please find “game news” on this page';
+  $('launch').click();$('launch').click();await tick();
+  assert.deepEqual(grants.at(-1),{origins:['https://fortnite.com/*']});
+  assert.deepEqual(released.at(-1),grants.at(-1));
+  assert.deepEqual(calls.slice(1),[{type:'launch',url:'https://fortnite.com/news',action:'find',text:'game news'}]);
+  assert.match($('status').textContent,/connection ended/);
+  assert.match($('task').value,/game news/);
+});
+
+test('New tab opens from a typed address without any Chrome tab listing permission',async t=>{
+  const {JSDOM}=require('jsdom');
+  const {window:w}=new JSDOM(data('picker.html'),{runScripts:'outside-only'});
+  const close=w.close.bind(w),$=id=>w.document.getElementById(id),tick=()=>new Promise(r=>setImmediate(r));
+  t.after(close);
+  const launched=[],grants=[];
+  let closed=false,allow=false;
+  w.close=()=>{closed=true};
+  w.HTMLElement.prototype.scrollIntoView=()=>{};
+  w.chrome={
+    runtime:{sendMessage:async m=>{if(m.type==='launch')launched.push(structuredClone(m));return {ok:true}}},
+    permissions:{request:async p=>{grants.push(structuredClone(p));return allow}}
+  };
+  w.eval(data('safe.js')+'\n'+data('picker.js'));await tick();
+  $('newTab').click();
+  $('address').value='https://shop.org/?secret=1';$('launch').click();await tick();
+  assert.equal(grants.length,0);
+  $('address').value='en.wikipedia.org/wiki/Mars';$('address').oninput();
+  assert.equal($('destination').textContent,'en.wikipedia.org');
+  $('task').value='Could you scroll to the bottom please?';
+  $('launch').click();await tick();
+  assert.equal(closed,false);
+  assert.equal(launched.length,0);
+  assert.match($('status').textContent,/declined/);
+  allow=true;
+  $('launch').click();await tick();
+  assert.deepEqual(grants,[{origins:['https://en.wikipedia.org/*']},{origins:['https://en.wikipedia.org/*']}]);
+  assert.deepEqual(launched,[{type:'launch',url:'https://en.wikipedia.org/wiki/Mars',action:'bottom'}]);
+  assert.equal(closed,true);
+});
+
+test('Picker URL policy excludes local, private, credential, action and token links',()=>{
+  const {sandbox}=fixtures();
+  assert.equal(sandbox.pickerURL('wikipedia.org/wiki/Volcano'),'https://wikipedia.org/wiki/Volcano');
+  for(const v of ['http://example.org','https://user:secret@example.org','example.org/?access_token=abc',
+    'https://localhost','192.168.0.1','https://127.1','ftp://example.org','example.org:4000','chrome://history',
+    'example.org/checkout','example.org/%61ccount','example.org/profiles','example.org/login',
+    'example.org/unsubscribe','example.org/settings','example.org/invite','example.org/payments',
+    'example.org/foo.pdf','mail.google.com','example.org/#secret','ransommccauley.com']){
+    assert.equal(sandbox.pickerURL(v),'',v);
+  }
+});
+test('Only the picker Chrome opened for a registered controller can request a working copy',async()=>{
+  const {chrome,dispatch,command,controller,storage}=fixtures();
+  await dispatch({type:'register'});
+  const source={id:'ourtest',url:'chrome-extension://ourtest/picker.html',tab:{id:73},frameId:0};
+  const ready=()=>dispatch({type:'pickerReady'},source);
+  const url='https://example.org/menu';
+  const m={type:'launch',url,action:'find',text:'pancakes'};
+  let released=[],created=0;
+  chrome.permissions={contains:async()=>true,remove:async p=>released.push(p.origins[0])};
+  chrome.windows.create=async p=>{assert.equal(p.type,'popup');assert.equal(p.url,source.url);return {tabs:[{id:73}]}};
+  chrome.tabs.create=async()=>{created++;throw Error('simulated unavailable page')};
+  assert.equal((await ready()).ok,false);
+  assert.equal((await command('pick')).ok,true);
+  assert.equal((await ready()).ok,true);
+  assert.equal((await dispatch(m,controller)).error,'blocked');
+  assert.equal((await dispatch(m,{...source,tab:{id:74}})).error,'expired');
+  assert.equal((await dispatch({...m,action:'click'},source)).error,'blocked');
+  assert.equal(created,0);
+  assert.equal((await dispatch(m,source)).error,'unavailable');
+  assert.equal(created,1);
+  assert.deepEqual(released,['https://example.org/*','https://example.org/*','https://example.org/*']);
+  assert.doesNotMatch(storage(),/pancakes|menu|example/);
+  await command('disconnect');
+  assert.equal((await ready()).ok,false);
 });

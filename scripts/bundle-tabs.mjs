@@ -4,7 +4,7 @@ import {readFileSync} from 'node:fs';
 import {crc32} from 'node:zlib';
 
 export function bundleTabs(){
-  const files=['manifest.json','popup.html','popup.js','bridge.js','worker.js'];
+  const files=['manifest.json','popup.html','popup.js','bridge.js','worker.js','picker.html','picker.js','motion.js','safe.js','stage.js'];
   const entries=[],directory=[];
   let start=0;
   for(const filename of files){

@@ -1488,3 +1488,99 @@ test('A store can launch on request, shopping lists stay for review, and web que
   assert.ok($('cat-log').querySelector('a[href="https://example.org/"]'));
   assert.equal($('dcBrowser').hidden,true);
 });
+
+test('Open my tab offers a new tab directly and keeps the original page available',async t=>{
+  const {$,tabs,calls}=browser(t,undefined,'#drip-cat');
+  await sendChat($,'Open my tab');
+  assert.equal($('brSharePanel').open,true);
+  assert.equal($('dcBrowser').hidden,true);
+  $('shareNew').click();
+  assert.equal($('brSharePanel').open,false);
+  assert.equal($('dcBrowser').hidden,false);
+  assert.equal(tabs().length,2);
+  assert.equal(tabs()[1].getAttribute('aria-pressed'),'true');
+  assert.equal(calls.length,0);
+});
+
+test('A recent Drip Cat page opens as a second independent working tab and takeover clears the neon marker',async t=>{
+  const {w,$,tabs}=browser(t,undefined,'#drip-cat');
+  await sendChat($,'Open example.org/menu');
+  const original=$('brPage').querySelector('iframe');
+  assert.equal(original.src,'https://example.org/menu');
+  $('brChat').click();
+  await sendChat($,'Show my Chrome tabs');
+  assert.ok($('brSharePanel').open);
+  assert.match($('shareHistory').textContent,/example.org\/menu/);
+  $('shareHistory').querySelector('button').click();
+  assert.equal(tabs().length,2);
+  const selected=tabs()[1];
+  assert.equal(selected.parentElement.classList.contains('catPilot'),true);
+  assert.ok(selected.querySelector('img'));
+  assert.notEqual($('brPage').querySelector('iframe'),original);
+  assert.equal($('brPage').querySelector('iframe').src,original.src);
+  $('brControl').click();
+  assert.equal($('brTabs').querySelector('.catPilot'),null);
+  assert.equal($('deskPointer').hidden,true);
+  tabs()[0].click();
+  assert.equal($('brPage').querySelector('iframe'),original);
+  assert.equal(w.document.querySelectorAll('#deskPointer').length,1);
+});
+
+test('Chrome picker command is gesture driven, pins the approved copy and accepts follow-up instructions',async t=>{
+  const {w,$,tabs,calls,ask}=browser(t,undefined,'#drip-cat'),requests=[];
+  const tab={origin:'https://example.org',id:'selected-a1',copy:true};
+  let selected=[];
+  const message=data=>w.dispatchEvent(new w.MessageEvent('message',{source:w,origin:w.location.origin,data:{channel:'drip-tabs-v1',...data}}));
+  w.postMessage=m=>{
+    if(m.type!=='command')return;
+    requests.push(m);
+    if(m.action==='unshare')selected=[];
+    message({type:'reply',requestId:m.requestId,picker:true,ok:true,tabs:selected});
+  };
+  message({type:'copy',id:tab.id,working:false});
+  assert.equal(requests.length,0);
+  await sendChat($,'Open my tab');
+  assert.deepEqual(requests.map(m=>m.action),['list','pick']);
+  assert.equal(tabs().length,0);
+  selected=[tab];message({type:'copy',id:'not-selected',working:false});await tick();
+  assert.equal($('dcBrowser').hidden,true);
+  message({type:'copy',id:tab.id,working:false});await tick();
+  assert.equal($('brSharePanel').open,false);
+  assert.equal($('dcBrowser').hidden,false);
+  assert.equal(tabs().length,2);
+  assert.match($('brPage').textContent,/Working copy/);
+  ask('Scroll down');await tick();
+  assert.equal(requests.at(-1).action,'down');
+  assert.equal(requests.at(-1).id,tab.id);
+  ask('find pizza');await tick();
+  assert.equal(requests.at(-1).action,'find');
+  assert.equal(requests.at(-1).text,'pizza');
+  ask('Unshare');await tick();
+  assert.match($('brPage').textContent,/Sharing ended/);
+  assert.doesNotMatch(JSON.stringify(w.localStorage),/selected-a1|pizza|example\.org/);
+  assert.equal(calls.length,0);
+});
+
+test('The tab button watches work without cancelling it and closing the copy stops sharing',async t=>{
+  const {w,$,tabs}=browser(t,undefined,'#drip-cat');
+  const tab={id:'live-one',origin:'https://example.org',copy:true},actions=[];
+  const message=data=>w.dispatchEvent(new w.MessageEvent('message',{source:w,origin:w.location.origin,data:{channel:'drip-tabs-v1',...data}}));
+  w.postMessage=m=>{
+    if(m.type!=='command')return;
+    actions.push(m.action);
+    message({type:'reply',requestId:m.requestId,picker:true,ok:true,tabs:m.action==='unshare'?[]:[tab]});
+  };
+  await sendChat($,'Open my tab');
+  message({type:'copy',id:tab.id,working:true});await tick();
+  assert.ok($('brTabs').querySelector('.catWorking'));
+  tabs()[1].click();await tick();
+  assert.ok($('brTabs').querySelector('.catWorking'));
+  message({type:'copy',id:tab.id,working:false,outcome:'done'});await tick();
+  assert.equal(tabs().length,2);
+  assert.equal($('brTabs').querySelector('.catWorking'),null);
+  tabs()[1].click();await tick();
+  assert.equal(actions.at(-1),'focus');
+  tabs()[1].parentElement.lastElementChild.click();await tick();
+  assert.equal(tabs().length,1);
+  assert.equal(actions.at(-1),'unshare');
+});
