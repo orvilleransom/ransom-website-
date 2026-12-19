@@ -2,7 +2,7 @@
   "name": "ransom-portfolio-checks",
   "private": true,
   "scripts": {
-    "test": "node --test server/handler.test.mjs tests/voice.test.mjs tests/star-putt.test.mjs tests/putt-rooms.test.mjs tests/dominoes.test.mjs tests/domino-rooms.test.mjs tests/song-studio.test.mjs tests/suno.test.mjs tests/secret-santa-rooms.test.mjs tests/secret-santa-ui.test.mjs tests/vercel-config.test.mjs tests/owner-tabs.test.cjs tests/computer-server.test.mjs tests/research.test.mjs tests/computer-ui.test.mjs tests/computer-browser.test.mjs tests/christmas-game.test.mjs"
+    "test": "node --test server/handler.test.mjs tests/voice.test.mjs tests/star-putt.test.mjs tests/putt-rooms.test.mjs tests/dominoes.test.mjs tests/domino-rooms.test.mjs tests/song-studio.test.mjs tests/suno.test.mjs tests/secret-santa-rooms.test.mjs tests/secret-santa-ui.test.mjs tests/vercel-config.test.mjs tests/owner-tabs.test.cjs tests/owner-native.test.mjs tests/computer-server.test.mjs tests/research.test.mjs tests/computer-ui.test.mjs tests/computer-browser.test.mjs tests/christmas-game.test.mjs"
   },
   "devDependencies": {
     "jsdom": "26.1.0"

@@ -1,10 +1,11 @@
+importScripts('safe.js','motion.js');
 const sites = ['https://ransommccauley.com','https://www.ransommccauley.com'];
 const fail = error => ({ok:false,error,tabs:[]});
 const ok = {ok:true};
 const connected = owner => chrome.tabs.sendMessage(owner.tab,{type:'ping'},{documentId:owner.doc}).catch(()=>false);
 const notify = owner => chrome.tabs.sendMessage(owner.tab,{type:'changed'},{documentId:owner.doc}).catch(()=>{});
 const scope = (owner, result) => ({
-  ...result, tabs:owner.links.map(({id,origin}) => ({id,origin}))
+  ...result, tabs:owner.links.map(({id,origin,copy}) => copy?{id,origin,copy:true}:{id,origin})
 });
 
 // Serialize changes, including tab events. No URLs, page content or find
@@ -14,7 +15,7 @@ function transaction(run) {
   const step = pending.then(async () => {
     const {owners=[]} = await chrome.storage.session.get('owners');
     const before = JSON.stringify(owners);
-    for (const owner of owners) owner.links = owner.links.filter(x=>x.expires > Date.now());
+    for (const owner of owners) owner.links = owner.links.filter(x=>{if(x.expires>Date.now())return true;retire(x);return false});
     const result = await run(owners);
     if (JSON.stringify(owners) !== before) await chrome.storage.session.set({owners});
     return result;
@@ -26,9 +27,10 @@ function transaction(run) {
 function remove(owners, tab, controller = true) {
   for (let i=owners.length-1;i>=0;i--) {
     const owner = owners[i];
-    if (controller && owner.tab === tab) owners.splice(i,1);
+    if(controller&&owner.picker===tab)delete owner.picker;
+    if (controller && owner.tab === tab) {releaseOwner(owner);owners.splice(i,1)}
     else if (owner.links.some(x=>x.tab === tab)) {
-      owner.links = owner.links.filter(x=>x.tab !== tab);
+      owner.links = owner.links.filter(x=>{if(x.tab!==tab)return true;retire(x);return false});
       notify(owner);
     }
   }
@@ -39,7 +41,7 @@ chrome.tabs.onUpdated.addListener((id,info) => {
   if (info.status === 'loading' || info.url) {
     transaction(async owners=>{
       const owner = owners.find(o=>o.tab === id);
-      remove(owners,id,owner && !(await connected(owner)));
+      remove(owners,id,!!owner && !(await connected(owner)));
     });
   }
 });
@@ -58,7 +60,7 @@ async function activate(tab) {
   await chrome.windows.update(item.windowId,{focused:true});
 }
 
-// Only the extension's own popup can enroll a tab. activeTab is granted when
+// activeTab is granted when
 // the user clicks the extension and script access is pinned to that document.
 async function popup(owners, m) {
   const [current] = await chrome.tabs.query({active:true,lastFocusedWindow:true});
@@ -91,57 +93,140 @@ async function popup(owners, m) {
   return ok;
 }
 
-// Runs in the isolated world of one explicitly shared, unchanged document.
-// Find only highlights visible ordinary text and returns a yes/no result.
-function operate(origin,action,text) {
-  if (location.origin !== origin || window !== top) return 'expired';
-  if (action === 'find') {
-    const word = text.toLowerCase();
-    const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
-    let node;
-    while ((node = walker.nextNode())) {
-      const index = node.data.toLowerCase().indexOf(word);
-      if (index < 0) continue;
-      const el = node.parentElement;
-      if (!el || el.isContentEditable || el.closest('script,style,textarea,input,select,[hidden],[aria-hidden="true"],[role="textbox"]') ||
-          !el.getClientRects().length || getComputedStyle(el).visibility !== 'visible') continue;
-      const range = new Range();
-      range.setStart(node,index);
-      range.setEnd(node,Math.min(index+text.length,node.length));
-      const selection = window.getSelection();
-      selection.removeAllRanges();
-      selection.addRange(range);
-      el.scrollIntoView({block:'center'});
-      return 'found';
+// The extension page owns the list of recent open tabs. The HTTPS site can
+// open the picker with a gesture but cannot submit a choice, title or URL.
+const pickerPage=chrome.runtime.getURL('picker.html');
+function retire(link){
+  if(link.copy)chrome.tabs.sendMessage(link.tab,{type:'retire'},{documentId:link.doc}).catch(()=>{});
+}
+function releaseOwner(owner){
+  owner.links.forEach(retire);
+  owner.links=[];
+  delete owner.picker;
+}
+async function pick(owner){
+  if(owner.picker){
+    const existing=await chrome.tabs.get(owner.picker).catch(()=>null);
+    if(existing&&existing.url===pickerPage){
+      await chrome.windows.update(existing.windowId,{focused:true});return ok
     }
-    return 'not_found';
   }
-  if (action === 'top' || action === 'bottom') scrollTo(0,action==='top'?0:document.scrollingElement.scrollHeight);
-  if (action === 'up' || action === 'down') scrollBy(0, Math.round(innerHeight*.8)*(action==='up'?-1:1));
-  return 'ok';
+  const popup=await chrome.windows.create({type:'popup',focused:true,url:pickerPage,width:416,height:656});
+  const [tab]=popup.tabs?.length?popup.tabs:await chrome.tabs.query({windowId:popup.id});
+  if(!tab||tab.incognito)return fail('blocked');
+  owner.picker=tab.id;
+  return ok
+}
+const pilot=(link,type,extra={})=>chrome.tabs.sendMessage(link.tab,{type,origin:link.origin,...extra},{documentId:link.doc});
+function allowed(action,text) {
+  if(!['focus','find','up','down','top','bottom'].includes(action))return false;
+  return action!=='find'||(typeof text==='string'&&!!text.trim()&&text.length<=80&&!/[\p{C}@]|(?:\d[ -]*){6}/u.test(text))
+}
+async function moved(link,action,text,first=false){
+  if(!allowed(action,text))return fail('blocked');
+  const target={tabId:link.tab,documentIds:[link.doc]};
+  if(link.copy){
+    if(await pilot(link,'probe')!=='ready')throw Error('expired');
+  }else{
+    const [check]=await chrome.scripting.executeScript({target,func:()=>location.origin});
+    if(check?.documentId!==link.doc||check.result!==link.origin)throw Error('expired');
+  }
+  if(!first)await activate(link.tab);
+  let result;
+  if(link.copy)result=await pilot(link,'pilot',{action,text});
+  else{
+    const [res]=await chrome.scripting.executeScript({target,func:operate,args:[link.origin,action,text]});
+    if(res?.documentId===link.doc)result=res.result;
+  }
+  if(result==='not_found')return {...fail('not_found'),found:false};
+  if(result==='interrupted')return fail('interrupted');
+  if(result==='found')return {ok:true,found:true};
+  if(result==='ok')return ok;
+  throw Error('expired');
+}
+function loaded(tab,url){
+  return new Promise((resolve,reject)=>{
+    const finish=success=>{
+      clearTimeout(timer);
+      chrome.tabs.onUpdated.removeListener(change);
+      chrome.tabs.onRemoved.removeListener(closed);
+      if(success)resolve();else reject(Error('unavailable'));
+    };
+    const change=(id,info,current)=>{
+      if(id===tab&&info.status==='complete')finish(!current.incognito&&current.url===url);
+    };
+    const closed=id=>{if(id===tab)finish(false)};
+    const timer=setTimeout(()=>finish(false),16000);
+    chrome.tabs.onUpdated.addListener(change);
+    chrome.tabs.onRemoved.addListener(closed);
+    chrome.tabs.get(tab).then(t=>{
+      if(t.status==='complete'&&t.url===url)finish(!t.incognito)
+    },()=>finish(false))
+  })
+}
+async function launch(m,picker){
+  const url=pickerURL(m.url);
+  if(!url)return fail('blocked');
+  const origin=new URL(url).origin, permission={origins:[origin+'/*']};
+  // Never hold the state queue while a merchant page loads. Recheck the
+  // controlling document before enrollment and again when work begins.
+  let grant,link,owner,incident;
+  try{
+    grant=await chrome.permissions.contains(permission);
+    if(!grant||!allowed(m.action,m.text))return fail('blocked');
+    owner=await transaction(async owners=>{
+      const found=owners.find(o=>o.picker===picker);
+      if(!found||!await connected(found))return null;
+      const t=await chrome.tabs.get(found.tab);
+      return {doc:found.doc,windowId:t.windowId,index:t.index};
+    });
+    if(!owner?.doc)return fail('expired');
+    const tab=await chrome.tabs.create({windowId:owner.windowId,index:owner.index+1,url,active:true});
+    await chrome.windows.update(owner.windowId,{focused:true});
+    await loaded(tab.id,url);
+    const target={tabId:tab.id,frameIds:[0]};
+    const [doc]=await chrome.scripting.executeScript({target,func:expected=>location.href===expected,args:[url]});
+    if(!doc?.documentId||doc.result!==true)return fail('expired');
+    link={tab:tab.id,origin,id:crypto.randomUUID(),doc:doc.documentId,copy:true,expires:Date.now()+1800000};
+    await chrome.scripting.executeScript({target:{tabId:tab.id,documentIds:[doc.documentId]},files:['motion.js','stage.js']});
+  }catch{incident=fail('unavailable')}
+  finally{
+    // All later commands use messages pinned to one document, never a
+    // persistent host grant. Never leave an origin permission on failure.
+    if(grant)await chrome.permissions.remove(permission);
+  }
+  if(incident){if(link)retire(link);return incident}
+  const result=await transaction(async owners=>{
+    const entry=owners.find(o=>o.doc===owner.doc&&o.picker===picker);
+    if(!entry||!await connected(entry))return fail('expired');
+    if(await pilot(link,'probe')!=='ready')return fail('expired');
+    delete entry.picker;
+    entry.links.push(link);
+    const inform=(working,outcome)=>chrome.tabs.sendMessage(entry.tab,
+      {type:'copy',id:link.id,working,outcome},{documentId:entry.doc}).catch(()=>{});
+    inform(true);
+    let result;
+    try{result=await moved(link,m.action,m.action==='find'?m.text:'',true)}
+    catch{remove(owners,link.tab,false);return fail('expired')}
+    inform(false,result.error||'done');
+    return ok;
+  });
+  if(!result.ok)retire(link);
+  return result;
 }
 async function command(owners,owner,m) {
   if (m.action === 'disconnect') {
-    owner.links = [];
+    releaseOwner(owner);
     return scope(owner,ok);
   }
+  if (m.action === 'pick')return pick(owner);
   if (m.action === 'list') return scope(owner,ok);
   const link = owner.links.find(l=>l.id===m.id);
   if (!link) return scope(owner,fail('expired'));
   if (m.action === 'unshare') {remove(owners,link.tab,false);return scope(owner,ok)}
-  if (!['focus','up','down','top','bottom','find'].includes(m.action)) return scope(owner,fail('blocked'));
-  const text = m.action === 'find' ? m.text : '';
-  if (m.action === 'find' && (typeof text !== 'string' || !text.trim() || text.length>80 || /[\p{C}@]|(?:\d[ -]*){6}/u.test(text))) {
-    return scope(owner,fail('blocked'));
-  }
+  const text=m.action==='find'?m.text:'';
   try {
-    const [res] = await chrome.scripting.executeScript({
-      target:{tabId:link.tab,documentIds:[link.doc]},func:operate,args:[link.origin,m.action,text]
-    });
-    if (!res || res.documentId !== link.doc || res.result === 'expired') throw Error();
-    if (res.result === 'not_found') return scope(owner,{...fail('not_found'),found:false});
-    await activate(link.tab);
-    return scope(owner,res.result === 'found' ? {ok:true,found:true} : ok);
+    return scope(owner,await moved(link,m.action,text));
   } catch {
     remove(owners,link.tab,false);
     return scope(owner,fail('expired'));
@@ -150,6 +235,23 @@ async function command(owners,owner,m) {
 
 chrome.runtime.onMessage.addListener((m,sender,respond) => {
   if (sender.id !== chrome.runtime.id || !m) return;
+  if(sender.url===pickerPage&&sender.tab&&!sender.tab.incognito&&sender.frameId===0){
+    if(m.type==='pickerReady'){
+      transaction(owners=>owners.some(o=>o.picker===sender.tab.id)?ok:fail('expired')).then(respond);
+    }else if(m.type==='launch')launch(m,sender.tab.id).then(respond,()=>respond(fail('unavailable')));
+    else return;
+    return true;
+  }
+  if((m.type==='returnToCat'||m.type==='unshareCopy')&&sender.tab&&sender.frameId===0){
+    transaction(async owners=>{
+      const owner=owners.find(o=>o.links.some(l=>l.copy&&l.tab===sender.tab.id&&l.doc===sender.documentId&&l.origin===sender.origin));
+      if(!owner)return fail('expired');
+      if(m.type==='unshareCopy')remove(owners,sender.tab.id,false);
+      else await activate(owner.tab);
+      return ok;
+    }).then(respond);
+    return true;
+  }
   if (sender.url === chrome.runtime.getURL('popup.html') && !sender.tab) {
     transaction(owners=>popup(owners,m)).then(respond);
     return true;

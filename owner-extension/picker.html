@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Open my tab · Drip Cat</title>
+<style>
+  :root{color-scheme:dark;--ink:#f7f8ff;--muted:#b2b8cc;--edge:#323748;--cyan:#55f5f8;--panel:#191c27;--neon:linear-gradient(115deg,#56faff 3%,#8898ff 48%,#ed63ff 96%)}
+  *{box-sizing:border-box}
+  [hidden]{display:none!important}
+  body{margin:0;min-height:100dvh;display:flex;color:var(--ink);background:#10121a;font:14px/1.45 system-ui,sans-serif}
+  body::before{content:"";position:fixed;z-index:2;inset:0;pointer-events:none;background:var(--neon);padding:2px;mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);mask-composite:exclude}
+  main{flex:auto;min-width:0;display:flex;flex-direction:column;gap:16px;padding:22px;background:radial-gradient(ellipse at 0 0,#25e9ff14,transparent 49%),radial-gradient(ellipse at 100% 25%,#c853ff0e,transparent 56%)}
+  h1,h2,p{margin:0}
+  h1{font-size:28px;letter-spacing:-.045em;line-height:1.2}
+  h2{font-size:17px;letter-spacing:-.025em;line-height:1.25}
+  svg{width:20px;height:20px;flex:none;stroke:currentColor;stroke-width:1.8;fill:none;stroke-linejoin:round;stroke-linecap:round}
+  button,input{font:inherit;color:inherit;border:1px solid var(--edge);border-radius:13px;min-height:44px}
+  button{display:flex;align-items:center;justify-content:center;gap:8px;font-weight:630;padding:9px 14px;background:#232736;cursor:pointer}
+  button:hover:enabled{background:#30364a}
+  button:active:enabled{transform:translateY(1px)}
+  button:disabled{cursor:default;opacity:.52}
+  button:focus-visible,input:focus-visible{outline:2px solid var(--cyan);outline-offset:3px}
+  input{width:100%;min-width:0;padding:12px 14px;background:#10131e;font-size:16px}
+  input::placeholder{color:#9ea5bc}
+  header,.row,.tabsHead{display:flex;align-items:center;gap:10px}
+  header,.tabsHead{justify-content:space-between}
+  .brand{font-size:11px;letter-spacing:.16em;text-transform:uppercase;font-weight:750;color:var(--cyan);margin-bottom:4px}
+  .icon{width:42px;min-height:42px;padding:0;border-radius:50%;background:transparent;color:#d1d6e5}
+  .primary{background:linear-gradient(105deg,#72f7f9,#9dd8ff);color:#0a1925;border:0;font-weight:720;min-height:48px;width:100%;font-size:15px}
+  .primary:hover:enabled{background:#b8faff}
+  .muted,#details,.sub{color:var(--muted);font-size:13px;line-height:1.5}
+  .stack{display:flex;flex-direction:column;gap:14px;min-width:0}
+  #browse,#setup{flex:auto}
+  #start{flex:auto;justify-content:center;gap:16px}
+  .intro{display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center;padding:24px 14px 19px;border:1px solid #353b51;border-radius:20px;background:linear-gradient(150deg,#242a3c,#191b28)}
+  .intro .muted{max-width:30ch}
+  .intro button{margin-top:5px}
+  .art{width:156px;height:94px;margin-bottom:2px;filter:drop-shadow(0 2px 13px #595cff35)}
+  .tip{animation:drift 5s ease-in-out infinite}
+  @keyframes drift{0%,100%{transform:translate(0,0)}50%{transform:translate(-8px,-6px)}}
+  .wide{width:100%;min-height:50px;border-radius:15px;justify-content:start;padding:12px 16px}
+  .wide svg:last-child,.arrow{margin-left:auto;color:var(--muted)}
+  #details{display:flex;align-items:flex-start;gap:8px}
+  #details svg{margin-top:2px;width:16px;height:16px}
+  .search{display:flex;align-items:center;position:relative}
+  .search svg{position:absolute;left:12px;color:var(--muted);pointer-events:none}
+  #filter{padding-left:40px}
+  #recent{gap:10px}
+  #results{margin:0 -5px;padding:3px 5px 6px;min-height:120px;max-height:calc(100dvh - 268px);overflow:auto;scrollbar-width:thin;scrollbar-color:#44516b transparent}
+  .tab{justify-content:flex-start;gap:11px;padding:11px;text-align:left;min-width:0;width:100%;border-radius:14px;background:var(--panel)}
+  .tab+.tab{margin-top:7px}
+  .tab:hover:enabled{background:#252c42;border-color:#676e9a}
+  .tile{flex:none;display:grid;place-items:center;width:36px;height:36px;border-radius:11px;font-weight:750;font-size:16px;color:#b0f7ff;background:#1c404c}
+  .tab:nth-child(3n+2) .tile{color:#efc3ff;background:#452a56}
+  .tab:nth-child(3n) .tile{color:#c3d1ff;background:#303960}
+  .copy{min-width:0;flex:auto}
+  .copy b,.sub{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .sub{font-weight:440;font-size:12px;margin-top:2px}
+  .arrow{font-size:12px;font-weight:500;flex:none;white-space:nowrap}
+  .back{display:inline-flex;align-self:flex-start;background:none;border:0;padding:5px;color:#9cecff;margin-left:-5px}
+  .back svg{width:16px}
+  label{display:block;font-weight:650;margin-bottom:7px}
+  .chips{display:flex;flex-wrap:wrap;gap:7px;margin-top:9px}
+  .chips button{font-size:13px;padding:7px 11px;min-height:38px}
+  #command{min-width:0;gap:19px;flex:auto}
+  #selected,#destination{overflow-wrap:anywhere}
+  #selected{display:flex;gap:11px;align-items:center;padding:12px;border:1px solid transparent;border-radius:15px;background:linear-gradient(#191e2e,#191e2e) padding-box,var(--neon) border-box;box-shadow:0 0 20px #8879ff18}
+  #consent{margin-top:auto;gap:10px}
+  #destination{color:var(--ink)}
+  #status:not(:empty){color:#ffd6be;background:#382a2a;padding:11px 13px;border-radius:12px;font-size:13px}
+  #status:empty{display:none}
+  @media(max-height:545px),(max-width:355px){
+    main{padding:16px;gap:12px}
+    h1{font-size:25px}
+    .intro{padding:15px;gap:8px}
+    .art{height:72px}
+    #command{gap:13px}
+    #results{max-height:calc(100dvh - 245px)}
+  }
+  @media(prefers-reduced-motion:reduce){.tip{animation:none}}
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <div><p class="brand">Drip Cat</p><h1>Open my tab</h1></div>
+    <button type="button" class="icon" id="close" aria-label="Close picker"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
+  </header>
+  <div class="stack" id="browse">
+    <div id="start" class="stack">
+      <section class="intro">
+        <svg viewBox="0 0 156 94" class="art" aria-hidden="true">
+          <defs>
+            <linearGradient id="glow" x2="100%" y2="25%"><stop stop-color="#32f9ff"/><stop offset=".53" stop-color="#8692ff"/><stop offset="1" stop-color="#fa45fb"/></linearGradient>
+            <path id="pointer" d="m90 34 37 35-16 1 10 17-10 5-10-18-10 10Z"/>
+          </defs>
+          <rect x="31" y="4" width="112" height="66" rx="11" stroke="#565f7c" fill="#30354a"/>
+          <rect x="14" y="15" width="112" height="66" rx="11" fill="#151a2b" stroke="url(#glow)" stroke-width="2"/>
+          <path stroke="#3c4762" d="M16 35h107"/>
+          <path fill="#35425c" stroke="none" d="M22 35v-7q0-7 7-7h39q7 0 7 7v7"/>
+          <path stroke="#88e8ff" stroke-width="3" d="M31 28h2"/>
+          <path stroke="#97a6c9" d="M41 28h21M83 28h6m-3-3v6"/>
+          <path stroke="#343d5a" stroke-width="5" d="M29 48h54M29 59h42M29 70h25"/>
+          <g class="tip" transform="translate(0 -7)">
+            <use href="#pointer" stroke="#090b12" stroke-width="9"/>
+            <use href="#pointer" stroke="url(#glow)" stroke-width="6"/>
+            <use href="#pointer" stroke="#090b12" fill="white" stroke-width="3.2"/>
+          </g>
+        </svg>
+        <h2>Pick an open tab</h2>
+        <p class="muted">See your open public pages, most recent first. This list stays in the extension.</p>
+        <button class="primary" type="button" id="showTabs" disabled>Show Chrome tabs</button>
+      </section>
+    </div>
+    <section id="recent" class="stack" hidden>
+      <div class="tabsHead"><h2>Recent tabs</h2><button class="icon" id="refresh" aria-label="Refresh Chrome tabs"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.2-5.6L20 9M20 3v6h-6"/></svg></button></div>
+      <div class="search"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg><input type="search" aria-label="Filter tabs" id="filter" placeholder="Filter tabs" autocomplete="off" spellcheck="false"></div>
+      <p id="empty" class="muted" role="status" hidden></p>
+      <div id="results"></div>
+    </section>
+    <button class="wide" type="button" id="newTab" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16M12 4v16"/></svg>New tab<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>
+    <p id="details"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="3"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>Drip Cat works in a new tab. Your original stays open.</p>
+  </div>
+  <section class="stack" id="setup" hidden>
+    <button class="back" type="button" id="back"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M19 12H4m7-7-7 7 7 7"/></svg>Back to tabs</button>
+    <form id="command" class="stack" autocomplete="off">
+      <div id="selected" hidden></div>
+      <div id="enter">
+        <label for="address">New tab</label>
+        <input type="text" id="address" autocapitalize="off" inputmode="url" spellcheck="false" placeholder="Enter a public website" maxlength="600">
+      </div>
+      <div>
+        <label for="task">What should Drip Cat do?</label>
+        <input type="text" id="task" maxlength="150" placeholder="Try “Find pizza” or leave blank" spellcheck="false">
+        <div class="chips"><button type="button">Scroll down</button><button type="button">Go to top</button><button type="button">Find text</button></div>
+      </div>
+      <div class="stack" id="consent">
+        <p class="muted">Chrome will ask for access to <strong id="destination">this site</strong> so Drip Cat can switch to the copy, scroll and find visible text. Share public pages only.</p>
+        <button class="primary" type="submit" id="launch">Open in new tab <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5m-11 0h11v11"/></svg></button>
+      </div>
+    </form>
+  </section>
+  <p id="status" role="status"></p>
+</main>
+<script src="safe.js"></script>
+<script src="picker.js"></script>
+</body>
+</html>

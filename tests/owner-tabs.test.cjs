@@ -12,7 +12,7 @@ function fixtures() {
  let now=0,store={},listeners={},results=[],switched=[],executions=[],doc='bb',gone=false;
  const register=k=>({addListener:f=>listeners[k]=f});
  const chrome={
-  runtime:{id:'ourtest',getURL:()=>pop,onMessage:register('msg')},
+  runtime:{id:'ourtest',getURL:file=>'chrome-extension://ourtest/'+file,onMessage:register('msg')},
   storage:{session:{get:async()=>structuredClone(store),set:async v=>{store=structuredClone(v)}}},
   windows:{update:async()=>{}},
   tabs:{onUpdated:register('update'),onRemoved:register('remove'),onReplaced:register('replace'),
@@ -24,7 +24,9 @@ function fixtures() {
     return [{documentId:doc,result:args?(args[2]==='pizza'?'found':args[1]==='find'?'not_found':'ok'):new URL(target.url).origin}]
   }}
  };
- vm.runInNewContext(data('worker.js'),{chrome,URL,crypto:{randomUUID},Date:{now:()=>now}});
+ const sandbox=vm.createContext({chrome,URL,crypto:{randomUUID},Date:{now:()=>now},setTimeout,clearTimeout});
+ sandbox.importScripts=(...files)=>files.forEach(file=>vm.runInContext(data(file),sandbox));
+ vm.runInContext(data('worker.js'),sandbox);
  const dispatch=(m,s=controller)=>new Promise(resolve=>{if(!listeners.msg(m,s,v=>resolve(structuredClone(v))))resolve(null)});
  const popup = m=>dispatch(m,{id:'ourtest',url:pop});
  const command=(action,id,text,owner)=>dispatch({type:'command',action,id,text},owner);
@@ -34,12 +36,14 @@ function fixtures() {
     assert((await share()).ok);
     return (await command('list')).tabs[0].id;
  };
- return {controller,controller2,dispatch,popup,command,target,share,enroll,listeners,results,switched,executions,
+ return {chrome,sandbox,controller,controller2,dispatch,popup,command,target,share,enroll,listeners,results,switched,executions,
    expire:()=>now=1800001,replace:()=>doc='xx',gone:()=>gone=true,storage:()=>JSON.stringify(store)};
 }
 test('Manifest has only minimum permissions',()=>{
  const m=JSON.parse(data('manifest.json'));
  assert.deepEqual(m.permissions,['activeTab','scripting','storage']);assert(!m.host_permissions);
+ assert.deepEqual(m.optional_permissions,['tabs']);
+ assert.deepEqual(m.optional_host_permissions,['https://*/*']);
  assert.deepEqual(m.content_scripts[0].matches,['https://ransommccauley.com/*','https://www.ransommccauley.com/*']);
 });
 test('Wrong host, subframe, fake sender, missing document and forged popup all fail',async()=>{
@@ -73,7 +77,7 @@ test('Only approved commands on explicitly shared document',async()=>{
  for(const action of ['focus','top','bottom','up','down'])assert((await command(action,id)).ok);
  assert.equal((await command('find',id,'pizza')).found,true);
  assert.equal((await command('find',id,'nope')).error,'not_found');
- assert(!storage().includes('pizza'));assert(!storage().includes('nope'));assert.deepEqual(switched,[1,2,2,2,2,2,2]);
+ assert(!storage().includes('pizza'));assert(!storage().includes('nope'));assert.deepEqual(switched,[1,2,2,2,2,2,2,2]);
  assert(executions.slice(1).every(t=>t.documentIds[0]==='bb'&&t.tabId===2));
 });
 test('Reject private hosts and non-HTTPS, changed tab and missing owner',async()=>{
