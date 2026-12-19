@@ -220,7 +220,7 @@ async function command(owners,owner,m) {
     return scope(owner,ok);
   }
   if (m.action === 'pick')return pick(owner);
-  if (m.action === 'list') return scope(owner,ok);
+  if (m.action === 'list') return scope(owner,{...ok,picker:true});
   const link = owner.links.find(l=>l.id===m.id);
   if (!link) return scope(owner,fail('expired'));
   if (m.action === 'unshare') {remove(owners,link.tab,false);return scope(owner,ok)}

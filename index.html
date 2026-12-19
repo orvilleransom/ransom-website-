@@ -6782,26 +6782,33 @@ navigate()
 }
 </script>
  <dialog id="brSharePanel" aria-labelledby="sharedTitle">
-  <header><h2 id="sharedTitle">My tabs</h2><button type="button" id="shareDone">Done</button></header>
-  <p>Copy a public link from your browser to open a copy here. Your sign-in and cart stay in the original tab.</p>
+  <header>
+   <div><span class="shareBrand">DRIP CAT</span><h2 id="sharedTitle">Open my tab</h2></div>
+   <button type="button" id="shareDone" aria-label="Done" title="Done">×</button>
+  </header>
+  <div class="shareChoices">
+   <button type="button" id="shareNew"><span aria-hidden="true">＋</span>New tab</button>
+   <button type="button" id="shareChrome"><i aria-hidden="true"></i>Chrome tabs</button>
+  </div>
   <form id="shareForm">
    <input id="shareUrl" inputmode="url" enterkeyhint="go" type="text" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="Paste a public link" aria-label="Public website link" maxlength="600" required>
    <button type="submit">Open</button>
   </form>
   <div id="shareFeedback" role="status"></div>
-  <h3>Live tabs</h3>
-  <div id="shareInfo" role="status"></div>
-  <div id="shareRows"></div>
+  <div id="shareLive" hidden><h3>Shared with me</h3><div id="shareRows"></div></div>
+  <h3 id="shareHeading">Recent in Drip Cat</h3>
+  <div id="shareHistory"></div>
+  <p id="shareInfo"></p>
   <details id="shareSetup">
    <summary>Connect Chrome or Edge on a computer</summary>
-   <p>The optional Drip Cat Tabs extension lets you share one page at a time. Drip Cat can switch to it, scroll and find text. Sharing ends when you leave the page, stop sharing or after 30 minutes.</p>
+   <p>Use Drip Cat Tabs 1.1 to pick an open public page on desktop. Chrome asks before showing tabs locally and before giving access to the selected site. You can decline either request.</p>
    <ol>
     <li><a href="/Drip-Cat-Tabs.zip" download>Download Drip-Cat-Tabs.zip</a> and unzip it.</li>
     <li>Open <b>chrome://extensions</b> or <b>edge://extensions</b>. Turn on <b>Developer mode</b> and choose <b>Load unpacked</b>.</li>
-    <li>Select the folder containing <b>manifest.json</b>. Reload this page.</li>
-    <li>On the website you want to share, choose <b>Extensions → Drip Cat Tabs → Share this tab</b>.</li>
+    <li>Select the folder containing <b>manifest.json</b>. If you already have Drip Cat Tabs, replace the old files and reload the extension. Reload this page.</li>
+    <li>Say “Open my tab” or press <b>Chrome tabs</b>. Choose a page or type a new address, then try “Find pizza” or “Scroll down”.</li>
    </ol>
-   <p>Only share public pages. You choose what to buy and confirm payment on the store’s site.</p>
+   <p>The new tab uses your browser’s sign-in. Only choose public pages. To share the original instead, click the extension on that page and choose <b>Share this tab</b>. Sharing ends on navigation, when you stop or after 30 minutes.</p>
   </details>
  </dialog>
 <section id="dcBrowser" aria-label="Drip Cat’s browser" hidden>
@@ -7581,26 +7588,73 @@ body:has(#cat-open:checked){overflow:hidden}
 #dcMain #deskWebOn[aria-pressed=true]::before{background:#84e5b3}
 #dcMain #dcBrowser #brShare{flex:none;margin-left:auto;gap:5px;padding:0 8px;min-width:40px;font:600 14px system-ui}
 #dcMain #dcBrowser #brRecent{margin-left:0}
-#dcMain #brSharePanel{width:min(470px,100vw - 24px);max-height:calc(100dvh - 36px);border:0;background:#fff;color:#21354c;border-radius:24px;padding:20px;margin:auto;overflow:auto;text-align:left;box-shadow:0 18px 80px #07142e40;font:450 15px/1.46 system-ui;color-scheme:light;overscroll-behavior:contain}
-#brSharePanel::backdrop{background:#14284280;backdrop-filter:blur(5px)}
-#brSharePanel header,#brSharePanel form,#brSharePanel .shareActions{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0}
-#brSharePanel header{justify-content:space-between}
-#brSharePanel #sharedTitle{font:720 24px/1.22 system-ui;letter-spacing:-.04em;text-transform:none;color:inherit;margin:0}
-#brSharePanel h3{font:700 17px system-ui;margin:20px 0 5px;text-transform:none;letter-spacing:0;color:inherit}
-#brSharePanel p,#brSharePanel ol{font:inherit;color:#475a72;margin:10px 0 14px}
-#brSharePanel ol{padding-left:22px}
-#brSharePanel li{margin-bottom:8px}
-#dcMain #brSharePanel input{font:450 16px system-ui;border:1px solid #bccbe0;border-radius:14px;min-height:46px;flex:1;min-width:110px;padding:10px;background:#f6f9fe;color:#162436}
-#dcMain #brSharePanel button,#dcMain #brSharePanel a{background:#e6eefb;color:#254367;min-height:44px;padding:10px 14px;font:630 14px system-ui;border-radius:14px}
-#dcMain #brSharePanel a{display:inline-flex;align-items:center;text-decoration:underline}
-#dcMain #brSharePanel form button{background:#254f9e;color:white}
-#dcMain #brSharePanel :focus-visible{outline:3px solid #497ade;outline-offset:2px}
-#brSharePanel details{margin-top:14px;border-top:1px solid #d6e0eb}
-#brSharePanel summary{font:620 15px system-ui;padding:15px 0 4px;cursor:pointer}
-#shareRows section{border:1px solid #d7e2ef;padding:13px;border-radius:15px;margin-top:9px;overflow-wrap:anywhere}
-#shareRows .shareActions{gap:6px;margin-top:10px}
-#shareRows form{padding-top:10px}
-#shareFeedback:not(:empty),#shareInfo{color:#495d75;font:470 14px/1.5 system-ui;margin-top:8px}
+#dcMain #brSharePanel{
+ width:min(418px,100vw - 22px);max-height:calc(100dvh - 24px);margin:auto;padding:20px;border:1.5px solid transparent;
+ background:linear-gradient(155deg,#181926,#10121c 72%) padding-box,linear-gradient(118deg,#00f5ed,#52aaff 35%,#ab76ff 70%,#f325ef) border-box;
+ color:#f6f7ff;border-radius:25px;text-align:left;font:450 15px/1.45 system-ui;overflow:auto;overscroll-behavior:contain;
+ color-scheme:dark;box-shadow:0 18px 70px #04041985,0 0 30px #7849ff38;scrollbar-width:thin
+}
+#brSharePanel::backdrop{background:#080b19a1;backdrop-filter:blur(7px)}
+#dcMain #brSharePanel:not([open]),#dcMain #brSharePanel [hidden]{display:none}
+#dcMain #brSharePanel header{display:flex;align-items:center;justify-content:space-between;position:static;min-height:0;inset:auto;margin:0;padding:0;background:none;border:0;box-shadow:none;backdrop-filter:none}
+#brSharePanel .shareBrand{font:750 11px/1 system-ui;letter-spacing:.18em;color:#4ff4ef}
+#brSharePanel #sharedTitle{font:720 27px/1.25 system-ui;letter-spacing:-.04em;text-transform:none;color:inherit;margin:1px 0 0}
+#brSharePanel h3{font:650 16px system-ui;text-transform:none;letter-spacing:0;color:inherit;margin:18px 0 8px}
+#dcMain #brSharePanel :is(button,a){display:inline-flex;justify-content:center;align-items:center;gap:7px;cursor:pointer;border:1px solid #383c52;background:#242738;border-radius:14px;min-height:44px;padding:9px 13px;font:620 14px/1.35 system-ui;color:#f5f7ff;letter-spacing:0;box-shadow:none;text-transform:none;white-space:normal}
+#dcMain #brSharePanel #shareDone{width:44px;min-height:44px;border-radius:50%;background:transparent;font:300 28px/1 system-ui}
+#dcMain #brSharePanel :is(button,a):hover{filter:brightness(1.18)}
+#dcMain #brSharePanel :focus-visible{outline:2px solid #53ecef;outline-offset:2px}
+#dcMain #brSharePanel input{min-height:46px;min-width:60px;flex:1;border-radius:13px;padding:10px 12px;background:#0f111d;border:1px solid #393e52;color:#fff;font:440 16px system-ui}
+#dcMain #brSharePanel input::placeholder{color:#9fa7c2}
+#dcMain #brSharePanel form button{background:#8bf6f0;color:#06252d;border-color:transparent}
+#dcMain #brSharePanel form,#brSharePanel .shareActions,.shareChoices{display:flex;align-items:stretch;gap:7px;margin:0}
+#brSharePanel .shareChoices{margin:18px 0 9px}
+#dcMain #brSharePanel .shareChoices button{flex:1;min-width:0;padding:10px 5px}
+#dcMain #brSharePanel #shareChrome{flex:1.2}
+#shareChrome i{width:18px;height:18px;background:radial-gradient(circle,#5b8eff 28%,white 30% 37%,transparent 40%),conic-gradient(from -60deg,#eb5153 33%,#f8ce4d 33% 66%,#6bc882 66%);border-radius:50%;flex:none}
+#shareNew span{font-size:20px;line-height:1}
+#dcMain #brSharePanel #shareHistory{display:grid;gap:6px;max-height:200px;overflow:auto;margin:-3px;padding:3px}
+#dcMain #brSharePanel #shareHistory button{background:#1c1f2d;justify-content:start;text-align:left;gap:11px;padding:9px 11px;min-height:54px;min-width:0}
+#shareHistory button span{flex:1;min-width:0}
+#shareHistory button b,#shareHistory button small{display:block;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+#shareHistory button small,#brSharePanel p,#brSharePanel ol{color:#bac2da;font:450 14px/1.45 system-ui}
+#shareHistory button small{font-size:12px}
+#shareHistory button i{display:grid;place-items:center;width:34px;height:34px;background:#123945;color:#95f9fa;border-radius:11px;font:720 17px system-ui;flex:none}
+#shareHistory button:nth-child(2n) i{color:#e0caff;background:#382749}
+#shareHistory button:after{content:'›';font-size:22px;color:#aeb7d2}
+#brSharePanel p{margin:13px 0}
+#shareFeedback:not(:empty){color:#abf8f5;font:500 14px system-ui;margin:11px 0}
+#brSharePanel details{border-top:1px solid #34384c;margin-top:13px}
+#brSharePanel summary{cursor:pointer;color:#c3cafa;font:620 14px/1.4 system-ui;padding:15px 0 3px}
+#brSharePanel ol{padding-left:20px}
+#brSharePanel li{margin-bottom:10px}
+#dcMain #brSharePanel a{color:#9bf6f6;overflow-wrap:anywhere;text-decoration:underline}
+#dcMain #brSharePanel #shareRows section{display:block;padding:12px;min-height:0;border:1px solid #383f59;border-radius:16px;margin-top:8px;overflow-wrap:anywhere}
+#brSharePanel .shareActions{flex-wrap:wrap}
+#dcMain #brSharePanel #shareRows :is(form,.shareActions){margin-top:8px}
+#dcMain #brSharePanel #shareRows button{min-width:40px;padding:8px}
+#dcMain #brSharePanel #shareRows .shareActions button:first-child{flex:1}
+@media(max-width:360px){#dcMain #brSharePanel{padding:14px}#dcMain #brSharePanel .shareChoices button{font-size:13px}}
+/* The marker follows the active task, and never catches clicks over the page. */
+#dcBrowser #brTabs>div.catPilot{
+ background:linear-gradient(115deg,#062b44,#23205a 55%,#56155e) padding-box,linear-gradient(110deg,#19fff2,#329afa 42%,#ad64fa 70%,#ff28d8) border-box;
+ color:#fff;border:2px solid transparent;border-bottom:0;box-shadow:0 0 10px #505dff5c;
+}
+#dcBrowser #brTabs>div.catPilot:before{display:none}
+#dcBrowser #brTabs>div.catPilot button{color:white}
+#dcBrowser #brTabs>div.catPilot button:first-child{padding-left:7px;gap:4px}
+#dcBrowser #brTabs>div.catPilot img{width:24px;height:25px;object-fit:contain;flex:none;filter:drop-shadow(0 0 3px #15faffad)}
+#dcBrowser #brTabs>div.catWorking{box-shadow:0 0 14px #4179efab,inset 0 -2px #14f6ff;background:linear-gradient(118deg,#094559,#2b2884,#862188) padding-box,linear-gradient(100deg,#39fff9,#399af5,#ff39f3) border-box}
+#dcMain #dcBrowser.pilotWorking .brPaper::after{content:'';position:absolute;z-index:7;inset:0;pointer-events:none;border:2px solid;border-image:linear-gradient(116deg,#1efef2,#519fff,#e63dec) 1;box-shadow:inset 0 0 14px #524af438}
+#cat-window #deskPointer.tracking{transition:transform .55s cubic-bezier(.21,.66,.26,1);width:49px;height:49px;filter:drop-shadow(0 3px 3px #07082960) drop-shadow(0 0 6px #26f8fa)}
+@media(prefers-reduced-motion:no-preference){
+ #dcBrowser #brTabs .catWorking img{animation:pilotPointer 1.35s ease-in-out infinite}
+ @keyframes pilotPointer{0%,100%{transform:translate(-1px,-1px)}50%{transform:translate(3px,3px) scale(.88)}}
+}
+#brPage .liveControls,#brPage .liveFind{display:flex;flex-wrap:wrap;gap:8px;margin-top:15px}
+#dcBrowser #brPage .liveControls button,#dcBrowser #brPage .liveFind button{margin:0;min-height:44px;background:#e2edff;color:#193d72;border-radius:14px;padding:10px 14px}
+#dcBrowser #brPage .liveControls button:first-child,#dcBrowser #brPage .liveFind button{background:#274cac;color:#fff}
+#brPage .liveFind input{min-width:110px;flex:1;min-height:44px;border:1px solid #bdc9dc;background:white;color:#13253d;font:450 16px system-ui;border-radius:14px;padding:10px}
 #dcMain #cat-log .cat-message:has(.storeCard){width:min(100%,460px);max-width:100%}
 #dcMain .storeCard{display:flex;flex-direction:column;align-items:stretch;gap:10px;color:#f8f8ff;background:#202638;border:1px solid #ffffff26;border-radius:21px;padding:16px;font:450 15px/1.5 system-ui;white-space:normal;overflow-wrap:anywhere}
 #dcBrowser #brPage .storeCard{background:white;color:#182b40;border-color:#d7dece;text-align:left}
@@ -7622,12 +7676,6 @@ body:has(#cat-open:checked){overflow:hidden}
  #dcBrowser #brShare span{display:none}
 }
 
-#dcMain #brSharePanel button{display:inline-flex;align-items:center;justify-content:center;border:0;cursor:pointer}
-#dcMain #brSharePanel button:hover{filter:brightness(.96)}
-#dcMain #brSharePanel #shareDone{color:#205fc0;background:#e9f2ff}
-#dcMain #brSharePanel:not([open]){display:none}
-#dcMain #brSharePanel #shareRows section{display:block;min-height:0}
-#dcMain #brSharePanel header{background:transparent;position:static;inset:auto;border:0;box-shadow:none;padding:0;backdrop-filter:none;min-height:0}
 #dcMain .storeCard a::after{content:'';width:14px;height:14px;flex:none;background:currentColor;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='black' stroke-width='2'%3E%3Cpath d='M2 14L14 2M4 2H14V12'/%3E%3C/svg%3E") center/contain no-repeat}
 #dcMain .storeCard a.dcFeed{background:none;color:#bcd9ff;min-height:40px;text-decoration:underline;text-underline-offset:3px;justify-content:flex-start;padding:4px}
 #dcMain #dcBrowser .storeCard a.dcFeed{color:#274b82}
@@ -9256,10 +9304,11 @@ async function lookupScores(query,{signal,fetcher=fetch,progress=()=>{},now=Date
   }
   function pointMouse(){
     if(desk.hidden||manual||!$('brSaved').hidden||br.hidden&&deskApp!=='Web')return hideMouse();
-    if(series||mouse.classList.contains('brDriving'))return;
+    if(series||tracking||mouse.classList.contains('brDriving'))return;
     if(mouseFrame)return;
     mouseFrame=requestAnimationFrame(()=>{
       mouseFrame=0;
+      if(tracking||series)return;
       if(desk.hidden||manual||!$('brSaved').hidden)return hideMouse();
       const kind=here().kind;
       const target=br.hidden?$('deskBrowse'):handoff?task:kind==='home'?$('brSpeech'):
@@ -9676,7 +9725,7 @@ async function lookupScores(query,{signal,fetcher=fetch,progress=()=>{},now=Date
   const here=()=>current.pages[current.index];
   const announce=message=>{$('brStatus').textContent=message};
   const hostOf=url=>new URL(url).hostname.replace(/^www\./,'');
-  const labelFor=view=>view.kind==='shop'?view.shop.label:view.url===practice?'Daredevil Races':view.url?games.find(([,url])=>url===view.url)?.[0]||view.item?.title||hostOf(view.url):view.kind==='directory'?'Websites':view.query||'New tab';
+  const labelFor=view=>view.kind==='connected'?hostOf(view.connection.origin):view.kind==='shop'?view.shop.label:view.url===practice?'Daredevil Races':view.url?games.find(([,url])=>url===view.url)?.[0]||view.item?.title||hostOf(view.url):view.kind==='directory'?'Websites':view.query||'New tab';
   // Save only the page each tab shows. Search tabs reference the existing
   // answer in this chat. Frames, form entries and search passes stay out.
   const tabLimit=8;
@@ -10142,6 +10191,7 @@ async function lookupScores(query,{signal,fetcher=fetch,progress=()=>{},now=Date
     const currentSite=view.url&&hostOf(view.url);
     $('brTaskContext').textContent='Tab '+(tabs.indexOf(current)+1)+' · '+(currentSite||labelFor(view));
     const suggestions=[];
+    if(view.kind==='connected')suggestions.push('Show the copy','Scroll down','Scroll to the top');
     if(currentSite==='chopswag.com')suggestions.push('Open Daredevil Race','Play Sneak Attack','Play Daredevil Races 5 times');
     if(view.kind==='home')suggestions.push('Play Daredevil Races 5 times');
     if(report?.sources.length)suggestions.push('Open the first result','Save to notes');
@@ -10395,6 +10445,7 @@ async function lookupScores(query,{signal,fetcher=fetch,progress=()=>{},now=Date
   function handleTask(raw){
     if(series||manual||runningSearch||!raw.trim())return;
     clearTimeout(readingTimer);mouse.classList.remove('brDriving');
+    stopTrail();
     const request=raw.trim().replace(/^(?:(?:hey )?drip cat[, ]+)?(?:(?:can|could|would|will) you )?(?:please )?/i,'').replace(/(?: please)?[.!?]*$/i,'');
     const view=here(), report=view.report||latestWeb;
     const positions=['first','second','third','fourth','fifth','sixth','seventh','eighth'];
@@ -10475,11 +10526,11 @@ async function lookupScores(query,{signal,fetcher=fetch,progress=()=>{},now=Date
     $('brSend').textContent=on?'Searching…':'Do it';
     $('brAsk').hidden=manual||on;
     $('brControl').textContent=manual?(on?'Stop search':'Give control to Drip Cat'):'Take control';
-    page.setAttribute('aria-busy',String(on));
+    page.setAttribute('aria-busy',String(on));pilotState();
   }
   function setControl(you){
-    endHandoff();
-    manual=you;
+    stopTrail();endHandoff();
+    manual=you;pilotState();
     pointMouse();
     const frame=page.querySelector('iframe');
     if(frame)frame.inert=!manual;
@@ -10490,12 +10541,13 @@ async function lookupScores(query,{signal,fetcher=fetch,progress=()=>{},now=Date
     browserBusy(false);
   }
   function closeBrowser(keep=false){
+    stopTrail();br.classList.remove('pilotWorking');
     mouse.classList.remove('brDriving');endRace();
     if(wallPicker.open)cancelWall();
     hideMouse();
     endHandoff();
     clearTimeout(readingTimer);stopSearch();hideRecent();
-    br.hidden=true;dcWindow.classList.remove('brActive');
+    br.hidden=true;dcWindow.classList.remove('brActive');pilotState();
     if(!keep)clearPages();
   }
   function resetBrowser(){
@@ -10513,6 +10565,7 @@ async function lookupScores(query,{signal,fetcher=fetch,progress=()=>{},now=Date
     br.tabIndex=-1;br.focus({preventScroll:true});
   }
   function interrupt(){
+    stopTrail();
     mouse.classList.remove('brDriving');endRace();
     clearTimeout(readingTimer);
     if(runningSearch)stopSearch();
@@ -10553,6 +10606,7 @@ async function lookupScores(query,{signal,fetcher=fetch,progress=()=>{},now=Date
       close.setAttribute('aria-label','Close tab '+name);
       group.append(jump,close);strip.append(group);
     }
+    pilotState();
     strip.querySelector('[aria-pressed=true]')?.scrollIntoView?.({block:'nearest',inline:'nearest'});
     $('brBack').disabled=current.index===0;
     $('brForward').disabled=current.index===current.pages.length-1;
@@ -10904,10 +10958,15 @@ async function lookupScores(query,{signal,fetcher=fetch,progress=()=>{},now=Date
   function renderBrowser(){
     if(br.hidden)return;
     const view=here(), {kind,url,query,report,item}=view;
+    stopTrail();
     const working=kind==='working';
     hideRecent();br.classList.remove('brExpanded');
     const reused=switchPage(view);
     drawTabs();browserBusy(working);
+    if(!manual&&!series&&!reducedMotion()&&kind!=='home'&&kind!=='connected'&&!reused){
+      const opened=current;
+      queueMicrotask(()=>{if(opened===current&&here()===view&&!handoff&&!series)showWork()});
+    }
     pointMouse();
     $('brWelcome').hidden=kind!=='home';page.hidden=kind==='home';
     showHomeWall(kind==='home');
@@ -10917,6 +10976,7 @@ async function lookupScores(query,{signal,fetcher=fetch,progress=()=>{},now=Date
     page.classList.toggle('brSiteView',kind==='site'&&canFrame(url));
     announce(manual?'Type a website above or pick a shortcut.':'Search uses Firecrawl, Wikipedia or ESPN. Keep personal details out.');
     if(kind==='home')return;
+    if(kind==='connected'){linkedPage(view);return}
     if(kind==='shop'){showShop(page,view.shop);announce('Review your order on the store’s site.');return}
     if(working){
       const progress=brText('div','');progress.id='brWorking';
@@ -11053,28 +11113,209 @@ async function lookupScores(query,{signal,fetcher=fetch,progress=()=>{},now=Date
   window.addEventListener('message',event=>{
     const m=event.data;
     if(event.source!==window||event.origin!==location.origin||m?.channel!==channelTabs)return;
-    if(m.type==='changed'&&sharePanel.open)loadShared();
+    if(m.type==='copy')copyNotice(m);
+    if(m.type==='changed'){
+      if(sharePanel.open)loadShared();
+      else if(tabs.some(t=>tabView(t).kind==='connected')){
+        const version=sharingVersion;
+        sendTab('list').then(result=>{if(result.ok&&version===sharingVersion)setOwnerTabs(result)})
+      }
+    }
     if(m.type!=='reply'||!tabMessages.has(m.requestId))return;
     const finish=tabMessages.get(m.requestId);tabMessages.delete(m.requestId);finish(m);
   });
   function resetSharing(){
     sharingVersion++;ownerTabs=[];shopContext='';linked=false;
+    waitingForCopy=false;supportsPick=false;$('shareHistory').replaceChildren();
     if(sharePanel.open)sharePanel.close();
     $('shareUrl').value='';$('shareRows').replaceChildren();$('shareFeedback').textContent='';
     if(window===window.top&&location.protocol==='https:')
       window.postMessage({channel:channelTabs,type:'command',action:'disconnect',requestId:crypto.randomUUID()},location.origin);
   }
+  // The glowing tab tracks the real controller. Only mark it busy while an
+  // action is pending. The separate pointer never sends synthetic site input.
+  let pathTimers=[],tracking=false;
+  function pilotState(){
+    const inControl=!br.hidden&&!manual,active=inControl&&!!(tracking||runningSearch||series||here().busy);
+    br.classList.toggle('pilotWorking',active&&!series);
+    const selected=$('brTabs').querySelector('[aria-pressed=true]');
+    if(!selected)return;
+    const group=selected.parentElement;
+    group.classList.toggle('catPilot',inControl);
+    group.classList.toggle('catWorking',active);
+    selected.title=labelFor(here())+(active?' · Drip Cat is working':inControl?' · Drip Cat has control':'');
+    const icon=selected.firstElementChild;
+    if(inControl&&icon?.tagName!=='IMG'){
+      const pointer=mouse.cloneNode(false);
+      pointer.removeAttribute('id');pointer.removeAttribute('class');pointer.removeAttribute('style');pointer.hidden=false;
+      icon?.replaceWith(pointer);
+    }else if(!inControl&&icon?.tagName==='IMG')icon.replaceWith($('deskWeb').firstElementChild.cloneNode(true))
+  }
+  function stopTrail(){
+    for(const id of pathTimers)clearTimeout(id);
+    pathTimers=[];tracking=false;mouse.classList.remove('tracking');pilotState()
+  }
+  function followTargets(steps){
+    if(manual||br.hidden||series||reducedMotion()||!steps.length)return;
+    stopTrail();
+    const tab=current,view=here();
+    tracking=true;mouse.classList.add('tracking');pilotState();
+    let i=0;
+    const advance=()=>{
+      if(manual||br.hidden||current!==tab||view!==here()||series||!$('brSaved').hidden)return stopTrail();
+      if(i>=steps.length){stopTrail();return}
+      const [node,x,y]=steps[i++];
+      if(node?.isConnected){
+        steerMouse(node,x,y);
+        mouse.classList.remove('brDriving');
+      }
+      pathTimers.push(setTimeout(advance,610))
+    };
+    advance();
+  }
+  function showWork(){
+    if(manual||br.hidden||series||reducedMotion()||here().kind==='home')return;
+    const view=here(),strip=$('brTabs').querySelector('[aria-pressed=true]');
+    const steps=[[strip,.58,.55],[address,.45,.56]];
+    const target=page.querySelector('.brCard,.storeCard a,.brBar button,.brButton,#brProgress,h2');
+    if(target)steps.push([target,.53,.6]);
+    if(view.kind==='site'&&page.querySelector('iframe'))steps.push([page.querySelector('iframe'),.31,.23]);
+    followTargets(steps);
+  }
+  // Choosing a page is a copy operation, even if its URL is already open.
+  function freshTab(view={kind:'home'}){
+    if(tabs.length>=tabLimit){
+      $('shareFeedback').textContent='All eight tabs are open. Close one first.';
+      if(!sharePanel.open)sharedStatus('All eight tabs are open. Close one first.',false);
+      return false
+    }
+    if(sharePanel.open)sharePanel.close();
+    interrupt();setControl(false);
+    addTab(view);
+    if(br.hidden)openBrowser();
+    if(view.kind==='home'){
+      startHandoff();task.focus({preventScroll:true});
+      followTargets([[$('brTabs').querySelector('[aria-pressed=true]'),.64,.5],[task,.7,.55]]);
+    }
+    return true
+  }
+  function recentPages(){
+    const list=$('shareHistory'),seen=new Set(),items=[];
+    function add(view){
+      if(items.length>=6||!view||view.ephemeral)return;
+      const report=view.report, key=report&&view.kind==='results'?'search:'+report.query:publicPage(view.url);
+      if(!key||seen.has(key)||view.kind==='site'&&!publicLink(view.url)||!['site','results','source'].includes(view.kind))return;
+      seen.add(key);items.push(view)
+    }
+    add(here());
+    for(const tab of tabs.slice().reverse())add(tabView(tab));
+    for(const chat of space.chats.slice().sort(byRecent).slice(0,16)){
+      savedViews(chat).forEach(add);
+      const last=lastDestination(chat);
+      if(last?.url)add({kind:'site',url:last.url});
+      if(last?.report)add({kind:'results',query:last.report.query,report:last.report})
+    }
+    const fresh=!items.length;
+    $('shareHeading').textContent=fresh?'Quick picks':'Recent in Drip Cat';
+    if(fresh)for(const [label,url] of sites.slice(0,3))items.push({kind:'site',url,label});
+    list.replaceChildren();
+    for(const view of items){
+      const button=dcButton('',()=>freshTab({...view,ephemeral:true}));
+      const icon=document.createElement('i'),desc=document.createElement('span'),title=document.createElement('b'),sub=document.createElement('small');
+      title.textContent=view.label||view.item?.title||view.query||siteName(view.url);
+      sub.textContent=view.kind==='results'?'Saved search':view.url.replace(/^https?:\/\/(?:www\.)?/,'').replace(/\/$/,'');
+      icon.textContent=title.textContent[0]?.toUpperCase()||'D';icon.setAttribute('aria-hidden','true');
+      desc.append(title,sub);button.append(icon,desc);list.append(button)
+    }
+  }
+  function publicLink(raw){
+    const url=publicPage(directAddress(raw));
+    if(!url)return '';
+    return /\b(?:accounts?|payments?|checkout|orders?|cart|settings|inbox|private|billing|invite)\b/i.test(decodeURIComponent(new URL(url).pathname))?'':url
+  }
+  let supportsPick=false, openingPicker=false, waitingForCopy=false;
+  async function chromePicker(){
+    if(openingPicker||!sharePanel.open)return;
+    const version=sharingVersion;
+    openingPicker=true;
+    try{
+      if(!supportsPick){
+        $('shareFeedback').textContent='Checking Chrome…';
+        const state=await sendTab('list');
+        if(!sharePanel.open||version!==sharingVersion)return;
+        setOwnerTabs(state);drawShared()
+      }
+      if(!supportsPick){
+        $('shareSetup').open=true;
+        $('shareFeedback').textContent='Chrome tabs need Drip Cat Tabs 1.1 on a computer. On a phone, paste a public link or choose a page here.';
+        $('shareSetup').scrollIntoView?.({block:'nearest'});return
+      }
+      waitingForCopy=true;
+      const reply=await sendTab('pick');
+      if(!reply.ok){
+        waitingForCopy=false;
+        if(version===sharingVersion)$('shareFeedback').textContent='Couldn’t open Chrome. Click Chrome tabs to try again.';
+      }else if(sharePanel.open)$('shareFeedback').textContent='Choose a page in the Chrome window. Your original tab stays open.'
+    }finally{openingPicker=false}
+  }
+  $('shareChrome').onclick=chromePicker;
+  $('shareNew').onclick=()=>freshTab();
+  function linkedPage(view){
+    const tab=view.connection;
+    brText('small','Chrome · '+hostOf(tab.origin));
+    brText('h2',view.closed?'Sharing ended':'Working copy');
+    if(view.closed){brAction('Choose a tab',()=>myTabs());return}
+    brText('p','Watch Drip Cat in the new Chrome tab. Use the Drip Cat button there to come back.');
+    const buttons=brText('div','');buttons.className='liveControls';
+    for(const [text,action] of [['View tab','focus'],['Scroll up','up'],['Scroll down','down'],['Unshare','unshare']]){
+      buttons.append(dcButton(text,()=>controlShared(tab,action)))
+    }
+    const form=brText('form',''),field=document.createElement('input'),submit=document.createElement('button');
+    form.className='liveFind';field.type='search';field.autocomplete='off';field.maxLength=80;field.required=true;
+    field.placeholder='Find on this page';field.setAttribute('aria-label',field.placeholder);
+    submit.textContent='Find';submit.type='submit';form.append(field,submit);
+    form.onsubmit=e=>{e.preventDefault();controlShared(tab,'find',field.value.trim())};
+    announce(view.busy?'Drip Cat is working…':'Ask me to find text or scroll.');
+  }
+  async function copyNotice(m){
+    if(!waitingForCopy||m.working||typeof m.id!=='string')return;
+    const version=sharingVersion;
+    const response=await sendTab('list');
+    if(version!==sharingVersion||!waitingForCopy)return;
+    setOwnerTabs(response);
+    const selected=ownerTabs.find(t=>t.copy===true&&t.id===m.id);
+    if(!selected)return;
+    waitingForCopy=false;
+    if(freshTab({kind:'connected',connection:selected,ephemeral:true}))
+      announce(m.outcome==='not_found'?'No matching text on this page.':m.outcome==='interrupted'?'Stopped when you took over.':'Your copy is open. What should I do next?')
+  }
+  function linkedIntent(command){
+    if(here().kind!=='connected'||here().closed)return false;
+    const match=command.replace(/[.!?]+$/,'').match(/^(?:scroll (up|down|to (?:the )?(?:top|bottom))|(?:find|highlight|look for) (.+?)(?: (?:in|on) (?:this|the) (?:tab|page))?|(?:open|show|switch to) (?:the |this )?(?:copy|chrome tab)|unshare(?: this tab)?)$/i);
+    if(!match)return false;
+    return {action:match[1]?match[1].toLowerCase().split(' ').at(-1):match[2]?'find':/^unshare/i.test(command)?'unshare':'focus',text:match[2]||''}
+  }
+
   const sharedInstructions='On a public page, choose Drip Cat Tabs → Share this tab. Then ask me to find a word or scroll.';
-  const sharedHelp='On a phone, paste a public link above. To control a live tab, connect a desktop browser below.';
+  const sharedHelp='Choose a page or paste a link to open a copy. Chrome tabs need the desktop extension.';
   function setOwnerTabs(reply){
+    if(reply.ok&&typeof reply.picker==='boolean')supportsPick=reply.picker;
     linked=!!reply.ok||['expired','not_found'].includes(reply.error);
     ownerTabs=(Array.isArray(reply.tabs)?reply.tabs:[]).filter(t=>{
       if(!t||typeof t.id!=='string'||!/^[a-z0-9-]{8,64}$/i.test(t.id)||typeof t.origin!=='string')return false;
       return publicPage(t.origin)===t.origin+'/';
     }).slice(0,20);
+    if(reply.ok)for(const tab of tabs){
+      const v=tabView(tab);
+      if(v.kind==='connected'&&!v.closed&&!ownerTabs.some(t=>t.id===v.connection.id)){
+        v.closed=true;
+        if(tab===current&&!br.hidden)renderBrowser()
+      }
+    }
   }
   function drawShared(){
-    $('shareInfo').textContent=ownerTabs.length?'Try “find pizza in my first tab” or “scroll down in my tab”.':linked?sharedInstructions:sharedHelp;
+    $('shareLive').hidden=!ownerTabs.length;
+    $('shareInfo').textContent=ownerTabs.length?'Try “find pizza in my first tab” or “scroll down in my tab”.':supportsPick?'Chrome shows open tabs in a private window. Only your choice opens here.':linked?sharedInstructions:sharedHelp;
     const list=$('shareRows');list.replaceChildren();
     ownerTabs.forEach((t,i)=>{
       const row=document.createElement('section'),title=document.createElement('strong'),actions=document.createElement('div');
@@ -11092,33 +11333,33 @@ async function lookupScores(query,{signal,fetcher=fetch,progress=()=>{},now=Date
       row.append(title,actions,form);list.append(row);
     })
   }
-  async function loadShared(){
+  async function loadShared(pick=false){
     const version=++sharingVersion;
     const reply=await sendTab('list');
     if(version!==sharingVersion||!sharePanel.open)return;
     setOwnerTabs(reply);drawShared();
+    if(pick&&supportsPick)chromePicker();
   }
-  function myTabs(message=''){
+  function myTabs(message='',pick=false){
     if(!sharePanel.open){
       if(sharePanel.showModal)sharePanel.showModal();else sharePanel.open=true;
       $('shareRows').replaceChildren();$('shareInfo').textContent='Checking for the desktop extension…';
-      $('shareSetup').open=false;
-      loadShared();
+      $('shareSetup').open=false;$('shareLive').hidden=true;
+      recentPages();loadShared(pick);
     }
     $('shareFeedback').textContent=message;
   }
-  $('brShare').onclick=()=>myTabs();
+  $('brShare').onclick=()=>myTabs('',true);
   $('shareDone').onclick=()=>sharePanel.close();
   sharePanel.addEventListener('keydown',e=>e.stopPropagation());
-  sharePanel.addEventListener('close',()=>{$('shareUrl').value='';$('shareRows').replaceChildren()});
+  sharePanel.addEventListener('close',()=>{$('shareUrl').value='';$('shareRows').replaceChildren();$('shareHistory').replaceChildren()});
   $('shareForm').onsubmit=e=>{
     e.preventDefault();
-    const link=$('shareUrl').value.trim(), url=publicPage(directAddress(link));
-    if(!url||/\b(?:accounts?|payments?|checkout|orders?|cart|settings|inbox|private|billing|invite)\b/i.test(decodeURIComponent(new URL(url).pathname))){
+    const url=publicLink($('shareUrl').value.trim());
+    if(!url){
       $('shareFeedback').textContent='Use a public link without private pages, sign-in codes, ? or #.';return
     }
-    sharePanel.close();$('shareUrl').value='';
-    openTab({kind:'site',url,ephemeral:true},true);
+    if(freshTab({kind:'site',url,ephemeral:true}))$('shareUrl').value='';
   };
   function sharedStatus(message,panel){
     if(panel)$('shareFeedback').textContent=message;
@@ -11128,7 +11369,12 @@ async function lookupScores(query,{signal,fetcher=fetch,progress=()=>{},now=Date
   async function controlShared(tab,action,text='',panel=false){
     if(action==='find'&&(!safeQuery(text)||text.length>80))return sharedStatus('Use a short, public phrase to find.',panel);
     const version=sharingVersion;
+    const view=here().kind==='connected'&&here().connection.id===tab.id?here():null;
+    if(view?.busy)return;
+    if(view){view.busy=true;pilotState()}
+    sharedStatus('Drip Cat is working…',panel);
     const reply=await sendTab(action,tab.id,text);
+    if(view){view.busy=false;pilotState()}
     if(version!==sharingVersion){
       if(panel&&sharePanel.open&&action==='unshare'&&reply.ok)sharedStatus('Stopped sharing this tab.',true);
       return
@@ -11138,7 +11384,7 @@ async function lookupScores(query,{signal,fetcher=fetch,progress=()=>{},now=Date
     const info=reply.ok?({
       focus:'Switched to your tab.',up:'Scrolled up.',down:'Scrolled down.',top:'At the top.',bottom:'At the bottom.',
       find:'Highlighted the match.',unshare:'Stopped sharing this tab.'
-    })[action]:reply.error==='not_found'?'I couldn’t find that text.':reply.error==='blocked'?'Press the button again to allow this action.':'That tab is no longer connected. Share it again.';
+    })[action]:reply.error==='interrupted'?'Stopped when you took over.':reply.error==='not_found'?'I couldn’t find that text.':reply.error==='blocked'?'Press the button again to allow this action.':'That tab is no longer connected. Share it again.';
     sharedStatus(info,panel)
   }
   async function targetShared(intent){
@@ -11157,6 +11403,7 @@ async function lookupScores(query,{signal,fetcher=fetch,progress=()=>{},now=Date
   function sharedIntent(text){
     const s=text.toLowerCase().replace(/[!.?]+$/,'').trim();
     if(/^(?:(?:show|open|connect|use|share|list|import)(?: me)? )?(?:(?:my|the owner.s|owner.s|shared|my shared|my browser|my computer.s) tabs|a tab from my (?:computer|browser)|a shared tab|share a tab)$/.test(s))return {};
+    if(/^(?:(?:open|show|pick|choose|select|use|bring up|connect)(?: me)? )?(?:(?:one of )?my (?:recent )?(?:chrome |browser |desktop |computer )?tabs?|(?:the )?chrome tabs?|(?:the )?tab picker)$/.test(s))return {picker:true};
     const parts=s.match(/^(open|show|go to|switch to|focus|unshare|scroll (?:up|down|to (?:the )?(?:top|bottom))|find (.+?))(?: (?:in|on|of))? (?:my |the shared |the owner.s |owner.s )(?:shared )?(?:(.{1,55}) )?tab(?: (?:number )?(\d+))?$/);
     if(!parts)return;
     const action=parts[2]?'find':parts[1].startsWith('scroll ')?parts[1].split(' ').at(-1):parts[1]==='unshare'?'unshare':'focus';
@@ -11211,10 +11458,14 @@ async function lookupScores(query,{signal,fetcher=fetch,progress=()=>{},now=Date
       if(navigator.userActivation?.isActive)window.open(url,'_blank','noopener,noreferrer');
       return true
     }
+    const directTask=source!=='address'&&linkedIntent(command);
+    if(directTask){
+      clear();controlShared(here().connection,directTask.action,directTask.text);return true
+    }
     const shared=sharedIntent(command);
     if(shared){
       clear();shopContext='';
-      if(!shared.action)myTabs();else targetShared(shared);
+      if(!shared.action)myTabs('',true);else targetShared(shared);
       return true
     }
     if(/\b(?:my|owner.s|shared)\b.*\btabs?\b/i.test(command)&&!/^open (?:a )?new tab/i.test(command)){
@@ -11252,6 +11503,10 @@ async function lookupScores(query,{signal,fetcher=fetch,progress=()=>{},now=Date
       input.value='';
       if(!plan.error)rememberVisit(practice,command);
       beginRace(plan,command);return true
+    }
+    if(/^(?:open|make|create|add)(?: me)? (?:a |another )?new tab[.!?]*$/i.test(command)){
+      if(freshTab())input.value='';
+      return true
     }
     if(ownerTask(command,'chat'))return true;
     const sequence=browserPlan(command);

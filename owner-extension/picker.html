@@ -47,7 +47,7 @@
   .search svg{position:absolute;left:12px;color:var(--muted);pointer-events:none}
   #filter{padding-left:40px}
   #recent{gap:10px}
-  #results{margin:0 -5px;padding:3px 5px 6px;min-height:120px;max-height:calc(100dvh - 268px);overflow:auto;scrollbar-width:thin;scrollbar-color:#44516b transparent}
+  #results{margin:0 -5px;padding:3px 5px 6px;min-height:120px;max-height:calc(100dvh - 340px);overflow:auto;scrollbar-width:thin;scrollbar-color:#44516b transparent}
   .tab{justify-content:flex-start;gap:11px;padding:11px;text-align:left;min-width:0;width:100%;border-radius:14px;background:var(--panel)}
   .tab+.tab{margin-top:7px}
   .tab:hover:enabled{background:#252c42;border-color:#676e9a}
@@ -76,7 +76,17 @@
     .intro{padding:15px;gap:8px}
     .art{height:72px}
     #command{gap:13px}
-    #results{max-height:calc(100dvh - 245px)}
+    #results{max-height:calc(100dvh - 330px)}
+  }
+  @media(max-height:480px){
+    main{gap:6px;padding:12px 15px}
+    .stack,#start,#command{gap:9px}
+    #start .art{height:60px}
+    #recent{gap:7px}
+    #results{max-height:calc(100dvh - 305px)}
+    .back{min-height:36px}
+    .chips button{padding:6px 8px}
+    .muted,#details{font-size:12px}
   }
   @media(prefers-reduced-motion:reduce){.tip{animation:none}}
 </style>
@@ -93,7 +103,7 @@
         <svg viewBox="0 0 156 94" class="art" aria-hidden="true">
           <defs>
             <linearGradient id="glow" x2="100%" y2="25%"><stop stop-color="#32f9ff"/><stop offset=".53" stop-color="#8692ff"/><stop offset="1" stop-color="#fa45fb"/></linearGradient>
-            <path id="pointer" d="m90 34 37 35-16 1 10 17-10 5-10-18-10 10Z"/>
+            <path id="pointer" d="m90 29 37 35-16 1 10 17-10 5-10-18-10 10Z"/>
           </defs>
           <rect x="31" y="4" width="112" height="66" rx="11" stroke="#565f7c" fill="#30354a"/>
           <rect x="14" y="15" width="112" height="66" rx="11" fill="#151a2b" stroke="url(#glow)" stroke-width="2"/>
@@ -102,7 +112,7 @@
           <path stroke="#88e8ff" stroke-width="3" d="M31 28h2"/>
           <path stroke="#97a6c9" d="M41 28h21M83 28h6m-3-3v6"/>
           <path stroke="#343d5a" stroke-width="5" d="M29 48h54M29 59h42M29 70h25"/>
-          <g class="tip" transform="translate(0 -7)">
+          <g class="tip">
             <use href="#pointer" stroke="#090b12" stroke-width="9"/>
             <use href="#pointer" stroke="url(#glow)" stroke-width="6"/>
             <use href="#pointer" stroke="#090b12" fill="white" stroke-width="3.2"/>
@@ -136,7 +146,7 @@
         <div class="chips"><button type="button">Scroll down</button><button type="button">Go to top</button><button type="button">Find text</button></div>
       </div>
       <div class="stack" id="consent">
-        <p class="muted">Chrome will ask for access to <strong id="destination">this site</strong> so Drip Cat can switch to the copy, scroll and find visible text. Share public pages only.</p>
+        <p class="muted">Allow access to <strong id="destination">this site</strong> so Drip Cat can switch to the copy, scroll and find text. Public pages only.</p>
         <button class="primary" type="submit" id="launch">Open in new tab <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5m-11 0h11v11"/></svg></button>
       </div>
     </form>

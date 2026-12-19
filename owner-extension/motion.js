@@ -60,8 +60,9 @@ async function operate(origin,action,text,session) {
     doc.documentElement.append(host);
     return await new Promise((resolve,reject)=>{
       const cancel=()=>resolve('interrupted');
-      for(const event of ['pointerdown','wheel','touchstart','keydown','visibilitychange','blur'])
+      for(const event of ['pointerdown','wheel','touchstart','keydown','visibilitychange'])
         window.addEventListener(event,cancel,{signal,capture:true,passive:true});
+      window.addEventListener('blur',cancel,{signal});
       window.addEventListener('pagehide',()=>resolve('expired'),{signal});
       session?.addEventListener('abort',()=>resolve('expired'),{signal});
       timer=setTimeout(cancel,3000);
