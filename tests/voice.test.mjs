@@ -258,40 +258,33 @@ function imageApp(t){
  return {...a,scripts,finish,start};
 }
 
-test('creative studio starts from chat with one consent and no model picker',async t=>{
+test('Imager starts with one consent, one worker and one generation per request',async t=>{
  const {ask,$,workers,start,finish,scripts,w}=imageApp(t);
  w.fetch=async()=>{throw Error('offline')};
  await ask('Draw a realistic photo of an orange kitten in a blue astronaut suit on the moon');
  assert.equal($('dcModelChoices').hidden,true);
  assert.equal($('dcModelChoices').querySelectorAll('input').length,0);
  assert.equal($('artConfirm').hidden,false);
- assert.match($('dcModelSize').textContent,/6 GB/);
+ assert.match($('dcModelSize').textContent,/2\.6 GB/);
  assert.equal(workers.length,0);
  $('dcModelCancel').click();assert.equal($('artConfirm').hidden,true);
- await start();assert.match(scripts[0],/IDKiro\/sdxs-512-dreamshaper/);
+ await start();assert.match(scripts[0],/stabilityai\/sd-turbo/);assert.match(scripts[0],/"steps":2/);
  assert.match(workers[0].message.prompt,/^a realistic photo of an orange kitten in a blue astronaut suit on the moon/);
  assert.equal($('dcLive').hidden,false);assert.equal($('dcLivePrompt').textContent,workers[0].message.prompt);
- assert.match($('dcLiveStatus').textContent,/SDXS is drawing/);
+ assert.match($('dcLiveStatus').textContent,/Imager is drawing/);
  workers[0].onmessage({data:{note:'Loading',percent:37}});assert.equal($('dcLoadBar').value,37);
- await finish(workers[0]);assert.equal(workers[0].terminated,true);
- assert.equal($('dcLiveDrafts').querySelectorAll('canvas').length,1);assert.match($('dcLiveDrafts').textContent,/SDXS/);
- assert.match(scripts[1],/stabilityai\/sd-turbo/);assert.match(scripts[1],/"steps":2/);
- assert.match(workers[1].message.prompt,/orange kitten/);
- await finish(workers[1]);await tick();
- assert.ok(workers[1].terminated);
- assert.match($('artMsg').textContent,/Creative Studio.*SDXS.*SD-Turbo/);
- assert.equal($('dcLiveDrafts').querySelectorAll('canvas').length,2);assert.equal($('dcLiveDrafts').querySelectorAll('[data-chosen=true]').length,1);
- assert.match($('dcLiveStatus').textContent,/Final image ready/);
- assert.equal($('artActions').hidden,false);
- assert.equal($('artSave').textContent,'Save PNG');
+ await finish(workers[0]);await tick();
+ assert.equal(workers.length,1);assert.equal(scripts.length,1);
+ assert.match($('artMsg').textContent,/Imager/);
+ assert.equal($('dcLiveDrafts'),null);assert.match($('dcLiveStatus').textContent,/Final image ready/);
+ assert.equal($('artActions').hidden,false);assert.equal($('artSave').textContent,'Save PNG');
  $('artAgain').click();await tick();assert.equal($('artConfirm').hidden,true);
- assert.equal(workers.length,3);
- $('artStop').click();assert.equal(workers[2].terminated,true);
- assert.equal($('artPrompt').readOnly,false);
- assert.match($('dcLiveStatus').textContent,/Stopped/);assert.equal($('dcLiveDrafts').children.length,0);
+ assert.equal(workers.length,1);assert.equal(workers[0].terminated,undefined);
+ $('artStop').click();assert.equal(workers[0].terminated,true);
+ assert.equal($('artPrompt').readOnly,false);assert.match($('dcLiveStatus').textContent,/Stopped/);
  assert.match($('artPrompt').value,/orange kitten/);$('artPrompt').oninput();assert.equal($('dcLive').hidden,true);
 });
-test('creative studio validates prompts and prevents late storage checks from starting workers',async t=>{
+test('Imager validates prompts and prevents late storage checks from starting workers',async t=>{
  const {w,$,workers,start}=imageApp(t);
  $('dcImages').click();$('dcFree').click();
  for(const [text,reason] of [[' ',/Describe a scene/],['explicit gore',/family-friendly/]]){
@@ -308,77 +301,40 @@ test('creative studio validates prompts and prevents late storage checks from st
  assert.equal(workers.length,0);assert.equal($('artStop').hidden,true);
  assert.equal($('artPrompt').value,'A puppy');
 });
-function fusionRuntime(){
- const source=main.slice(main.indexOf('  function creativeScore('),main.indexOf('  async function refineCreative('));
- const models={sdxs:{name:'SDXS',label:'Fast'},turbo:{name:'SD-Turbo',label:'Detailed'},sana:{name:'SANA-Sprint',label:'Studio'}};
- return new Function('imageModels','releaseIdleImage','navigator','renderLocal','refineCreative',source+';return {renderCreative,creativeScore}')(models,()=>{},{},null,null);
+function imagerRuntime(){
+ const source=main.slice(main.indexOf('  function creativeBrief('),main.indexOf('  function pictureSubject('));
+ return new Function('navigator','renderLocal',source+';return {renderCreative}')({},null);
 }
-function draft(value=0){
- const width=64,height=64,pixels=new Uint8ClampedArray(width*height*4);
- for(let i=0;i<width*height;i++){const v=value?((i%width<32)?55:200):120;pixels.set([v,v,v,255],i*4)}
- return {pixels,width,height};
-}
-test('creative fusion combines all supported engines and refines the best actual pixels',async()=>{
- const {renderCreative}=fusionRuntime(),calls=[],flat=draft(),best=draft(1);
- const result=await renderCreative('fox at sunset',new AbortController().signal,()=>{},42,{
-  memory:8,storage:{estimate:async()=>({quota:20e9})},
-  generate:async(key,prompt,signal,notify,seed)=>{calls.push(key);assert.equal(prompt,'fox at sunset');assert.equal(seed,42);return key==='sana'?best:flat},
-  refine:async(frame,prompt)=>{assert.equal(frame,best);calls.push('redraw');return best}
- });
- assert.deepEqual(calls,['sdxs','turbo','sana','redraw']);
- assert.deepEqual(result.engines,['SDXS','SD-Turbo','SANA-Sprint','SD-Turbo redraw']);
- assert.equal(result.pixels,best.pixels);
+test('Imager calls one fixed model once, with action and setting explicit, on every supported device',async()=>{
+ const {renderCreative}=imagerRuntime(),frame={pixels:new Uint8ClampedArray(4),width:1,height:1};
+ for(const memory of [4,8,16]){
+  const calls=[],stages=[];
+  const result=await renderCreative('a cat surfing in space',new AbortController().signal,()=>{},42,{
+   memory,generate:async(key,prompt,signal,notify,seed)=>{calls.push(key);assert.equal(seed,42);assert.match(prompt,/cat surfing in space.*surfboard.*star field/);return frame},
+   stage:event=>stages.push(event.type)
+  });
+  assert.deepEqual(calls,['turbo']);assert.equal(result,frame);assert.deepEqual(stages,['plan','drawing','complete']);
+ }
 });
-test('creative fusion avoids the biggest model without capacity, preserves a good draft on failures, and honors cancel',async()=>{
- const {renderCreative}=fusionRuntime(),calls=[],best=draft(1),ctrl=new AbortController();
- const result=await renderCreative('fox',ctrl.signal,()=>{},5,{memory:8,storage:{estimate:async()=>({quota:6e9})},
-  generate:async key=>{calls.push(key);if(key==='turbo')throw Error('unavailable');return best},
-  refine:async()=>{throw Error('offline')}
- });
- assert.deepEqual(calls,['sdxs','turbo']);assert.equal(result.pixels,best.pixels);
- assert.deepEqual(result.engines,['SDXS']);
- const stopped=new AbortController();
- await assert.rejects(renderCreative('fox',stopped.signal,()=>{},5,{memory:4,generate:async()=>{stopped.abort();return best},refine:async()=>assert.fail('refine after cancel')}),/abort/i);
+test('Imager does not silently retry on model failure or cancellation',async()=>{
+ const {renderCreative}=imagerRuntime(),calls=[];
+ await assert.rejects(renderCreative('fox',new AbortController().signal,()=>{},5,{memory:4,generate:async key=>{calls.push(key);throw Error('offline')}}),/offline/);
+ assert.deepEqual(calls,['turbo']);
+ const ctrl=new AbortController();ctrl.abort();
+ await assert.rejects(renderCreative('fox',ctrl.signal,()=>{},5,{memory:4,generate:async()=>assert.fail('generation after cancel')}),/abort/i);
 });
-test('creative fusion rejects a poor refinement rather than replacing the strongest draft',async()=>{
- const {renderCreative}=fusionRuntime(),best=draft(1);
- const result=await renderCreative('fox',new AbortController().signal,()=>{},5,{memory:4,generate:async()=>best,refine:async()=>draft()});
- assert.equal(result.pixels,best.pixels);assert.deepEqual(result.engines,['SDXS','SD-Turbo']);
-});
-test('creative studio reuses cached capacity and does not replace high-resolution drafts with smaller refinements',async()=>{
- const {renderCreative}=fusionRuntime(),calls=[],best=draft(1);
- const larger={width:128,height:128,pixels:new Uint8ClampedArray(128*128*4)};
- for(let i=0;i<128*128;i++){const v=i%128<64?55:200;larger.pixels.set([v,v,v,255],i*4)}
- const result=await renderCreative('fox',new AbortController().signal,()=>{},5,{
-  memory:8,storage:{estimate:async()=>({quota:20e9,usage:16e9})},
-  generate:async key=>{calls.push(key);return key==='sana'?larger:draft()},
-  refine:async()=>best
- });
- assert.deepEqual(calls,['sdxs','turbo','sana']);assert.equal(result.width,128);
- assert.equal(result.pixels,larger.pixels);
-});
-test('creative brief preserves the subject and makes surfing and space visible; semantic review favors prompt fidelity',async()=>{
- const {renderCreative}=fusionRuntime(),frames=[draft(1),draft()],calls=[];
- const result=await renderCreative('a cat surfing in space',new AbortController().signal,()=>{},5,{
-  memory:4,generate:async(key,prompt)=>{calls.push(prompt);return frames[key==='sdxs'?0:1]},
-  review:async(candidates,prompt)=>{assert.match(prompt,/cat surfing in space/);return candidates.map(frame=>frame===frames[1]?.95:.05)},
-  refine:async()=>frames[0]
- });
- assert.ok(calls.every(p=>p.includes('surfboard')&&p.includes('star field')&&p.includes('cat surfing in space')));
- assert.equal(result.pixels,frames[1].pixels);
-});
-test('video and character tools expose the same automatic creative mode',async t=>{
+test('video and character tools use the same Imager engine',async t=>{
  const {w,$,workers,scripts}=imageApp(t);
  const crew=[...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].find(m=>m[1].includes("dialog=el('crew')"))[1];
  w.eval(crew);
  assert.equal($('characterModel').value,'auto');
  assert.equal($('dcSceneModel').value,'auto');assert.equal($('dcSceneModel').hidden,true);
- assert.match($('dcSceneAI').textContent,/Creative Studio/);
+ assert.match($('dcSceneAI').textContent,/Imager/);
  const controller=new w.AbortController(),detail={text:'Two foxes beside a castle at night',style:'Watercolor',signal:controller.signal,notify(){}};
  w.document.dispatchEvent(new w.CustomEvent('character-render',{detail}));await tick();
  assert.match(workers[0].message.prompt,/^Two foxes beside a castle at night, Watercolor/);
  assert.doesNotMatch(workers[0].message.prompt,/solo|studio|mascot|full body/);
- assert.match(scripts[0],/IDKiro/);controller.abort();
+ assert.match(scripts[0],/stabilityai\/sd-turbo/);controller.abort();
  await assert.rejects(detail.result);
 });
 test('preset sketches remain separate from AI and reject missing details',async t=>{
@@ -416,11 +372,11 @@ test('action prompts distinguish vehicles and respect a requested camera angle',
  $('artPrompt').value='A blue mountain bike racing downhill';
  await start();
  assert.match(workers[0].message.prompt,/blue mountain bicycle, full side view, action photography/);
- await finish(workers[0]);await finish(workers[1]);await tick();
+ await finish(workers[0]);await tick();assert.equal(workers.length,1);
  $('artPrompt').value='A red dirt bike jumping viewed from above';
  $('artPrompt').oninput();$('localArt').click();await tick();
- assert.doesNotMatch(workers[2].message.prompt,/side view/);
- await finish(workers[2]);await finish(workers[3]);await tick();
+ assert.doesNotMatch(workers[0].message.prompt,/side view/);
+ await finish(workers[0]);await tick();assert.equal(workers.length,1);
 });
 
 test('upload keeps the typed photo edit separate from captions and opens Redraw',async t=>{
