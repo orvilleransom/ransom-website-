@@ -360,3 +360,27 @@ test('Standalone picker keeps controls for follow-ups and offers stop sharing',a
   assert.equal(calls.at(-1).action,'unshare');
   assert.equal(closed,true);
 });
+
+test('Spoken requests identify the game, distinguish opening from playing, and bound replays',()=>{
+  const {sandbox:{arcadeTask:parse}}=fixtures();
+  for(const [input,count] of [
+    ['play chopswag.com and play twisty',1],
+    ['Hey Drip Cat, could you please go to Chop Swag dot com, find the game Twisty, and then play it for me?',1],
+    ['open https://www.chopswag.com/ and click on Twisty then hit play twice',2],
+    ['Play the game Twisty five times on Chop Swag.',5],
+    ['start twistie on chopswag.com',1],
+    ['play Twisty 3x',3]
+  ]){
+    const task=parse(input);
+    assert.equal(task?.action,'twisty',input);
+    assert.equal(task.count,count);
+    assert.equal(task.url,'https://chopswag.com/twisty/drip-cat.html');
+  }
+  assert.equal(parse('play it','Twisty').count,1);
+  assert.equal(parse('do it two more times','Twisty').count,2);
+  assert.match(parse('play Twisty 6 times').error,/five|5/);
+  assert.equal(parse('open Twisty').url,'https://chopswag.com/twisty/index.html');
+  assert.equal(parse('go to Chop Swag and open the game Pool Dive').url,'https://chopswag.com/pool-dive/index.html');
+  for(const input of ['play again','what is Twisty?','open email then play Twisty','buy Twisty','never play Twisty','play Twisty then place my order','play Twisty at chopswag.com.evil.net','play Daredevil Races five times'])
+    assert.equal(parse(input),null,input);
+});
