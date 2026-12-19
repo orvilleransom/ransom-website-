@@ -100,5 +100,8 @@
   window.addEventListener('popstate',active,{signal});
   window.addEventListener('hashchange',active,{signal});
   window.navigation?.addEventListener('currententrychange',active,{signal});
-  timer=setTimeout(retire,lifetime);
+  timer=setTimeout(()=>{
+    runtime.sendMessage({type:'unshareCopy'}).catch(()=>{});
+    retire();
+  },lifetime);
 })();
