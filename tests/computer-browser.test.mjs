@@ -1254,3 +1254,27 @@ test('The winter game leaves space and arrow keys alone while typing computer in
     assert.equal(prevented,active);
   }
 });
+
+test('Public topic questions stay in normal chat and personal questions never auto-search',async t=>{
+  const {$,calls}=browser(t,undefined,'#drip-cat');
+  await sendChat($,'What is my Fortnite username?');
+  assert.equal(calls.length,0);
+  await sendChat($,'How many moons does Mars have?');
+  assert.equal(calls.length,2);
+  assert.equal($('dcDesk').hidden,true);
+  assert.equal($('dcBrowser').hidden,true);
+  assert.match($('cat-log').textContent,/Phobos and Deimos/);
+  assert.ok($('cat-log').querySelector('.deskRefs a'));
+  assert.doesNotMatch(calls[1].init.body,/username|Fortnite/);
+});
+
+test('DoorDash opens as a merchant handoff from chat without entering the computer',async t=>{
+  const {$,calls}=browser(t,undefined,'#drip-cat');
+  await sendChat($,'Open DoorDash');
+  const link=$('cat-log').querySelector('a[href^="https://www.doordash.com/"]');
+  assert.ok(link);
+  assert.equal(link.target,'_blank');
+  assert.ok(link.relList.contains('noopener')&&link.relList.contains('noreferrer'));
+  assert.equal($('dcDesk').hidden,true);
+  assert.equal(calls.length,0);
+});
