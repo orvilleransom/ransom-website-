@@ -88,6 +88,12 @@
     .chips button{padding:6px 8px}
     .muted,#details{font-size:12px}
   }
+  .groupOption{display:flex;gap:10px;align-items:center;cursor:pointer;padding:10px 12px;margin:0;background:linear-gradient(110deg,#14313c,#251d3d);border:1px solid #40556e;border-radius:14px}
+  .groupOption input{width:19px;min-height:19px;height:19px;flex:none;accent-color:var(--cyan);padding:0;margin:0}
+  .groupOption small{display:block;font-size:12px;font-weight:430;color:#ccd1e0;margin-top:3px}
+  #connected{padding:14px;border-radius:15px;background:linear-gradient(#192237,#192237) padding-box,var(--neon) border-box;border:1px solid transparent}
+  #connected p{margin-top:5px}
+  #stop{margin-top:10px;width:100%}
   @media(prefers-reduced-motion:reduce){.tip{animation:none}}
 </style>
 </head>
@@ -134,6 +140,7 @@
   </div>
   <section class="stack" id="setup" hidden>
     <button class="back" type="button" id="back"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M19 12H4m7-7-7 7 7 7"/></svg>Back to tabs</button>
+    <div id="connected" hidden><h2 id="label">Drip Cat</h2><p class="muted" id="liveInfo"></p></div>
     <form id="command" class="stack" autocomplete="off">
       <div id="selected" hidden></div>
       <div id="enter">
@@ -146,10 +153,14 @@
         <div class="chips"><button type="button">Scroll down</button><button type="button">Go to top</button><button type="button">Find text</button></div>
       </div>
       <div class="stack" id="consent">
-        <p class="muted">Allow access to <strong id="destination">this site</strong> so Drip Cat can switch to the copy, scroll and find text. Public pages only.</p>
+        <label class="groupOption" id="groupOption"><input type="checkbox" checked id="rainbow">
+          <span>🌈 Drip Cat tab group<small>Let Drip Cat manage tab groups to change the label’s color while he works.</small></span>
+        </label>
+        <p id="access" class="muted">Allow access to <strong id="destination">this site</strong> so Drip Cat can switch to the copy, scroll and find text. Public pages only.</p>
         <button class="primary" type="submit" id="launch">Open in new tab <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5m-11 0h11v11"/></svg></button>
       </div>
     </form>
+    <button type="button" id="stop" hidden>Stop sharing</button>
   </section>
   <p id="status" role="status"></p>
 </main>
