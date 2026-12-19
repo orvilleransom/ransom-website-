@@ -94,6 +94,24 @@
   #connected{padding:14px;border-radius:15px;background:linear-gradient(#192237,#192237) padding-box,var(--neon) border-box;border:1px solid transparent}
   #connected p{margin-top:5px}
   #stop{margin-top:10px;width:100%}
+  /* Keep the task and launch button together in short Chrome popups. */
+  #plan{font-size:13px;line-height:1.4;overflow-wrap:anywhere}
+  @media(max-height:675px){
+    main:has(#setup:not([hidden])){padding:14px 16px;gap:4px}
+    #setup,#command{gap:10px}
+    #consent{gap:8px}
+    #setup input[type=text]{padding:9px 11px}
+    #setup label:not(.groupOption){margin-bottom:5px}
+    #setup .chips{gap:5px;margin-top:7px}
+    #setup .chips button{padding:6px 8px;min-height:38px}
+    #setup .groupOption{padding:8px 10px}
+    .back{min-height:38px}
+  }
+  @media(max-width:360px){
+    #setup .chips button{padding-inline:6px;font-size:12px}
+    #setup .groupOption{gap:7px;padding:7px 9px}
+    main:has(#setup:not([hidden])) h1{font-size:21px}
+  }
   @media(prefers-reduced-motion:reduce){.tip{animation:none}}
 </style>
 </head>
@@ -155,7 +173,7 @@
       <p id="plan" role="status" hidden style="color:var(--cyan)"></p>
       <div class="stack" id="consent">
         <label class="groupOption" id="groupOption"><input type="checkbox" checked id="rainbow">
-          <span>🌈 Drip Cat tab group<small>Let Drip Cat manage tab groups to change the label’s color while he works.</small></span>
+          <span>🌈 Drip Cat tab group<small>Let Drip Cat change his group’s color as he works.</small></span>
         </label>
         <p id="access" class="muted">Allow access to <strong id="destination">this site</strong> for this task. Public pages only.</p>
         <button class="primary" type="submit" id="launch">Open in new tab <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5m-11 0h11v11"/></svg></button>
