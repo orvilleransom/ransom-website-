@@ -7275,6 +7275,16 @@ body:has(#cat-open:checked){overflow:hidden}
 #abilities #artMsg{min-height:0}
 #abilities #artMsg:empty{display:none}
 #abilities #dcLoadBar{width:100%;height:8px;accent-color:#c3eb0a;margin:0 0 12px}
+#abilities #dcLive{margin:12px 0;padding:14px;border:1px solid #414147;border-radius:16px;background:#202024;color:#f5f5f5}
+#abilities #dcLive[hidden]{display:none}
+#abilities #dcLive summary{cursor:pointer;font-weight:700;min-height:36px;padding:6px 0}
+#abilities #dcLivePrompt{font-size:14px;line-height:1.45;white-space:pre-wrap;overflow-wrap:anywhere;color:#d2d2d6;margin:4px 0 12px}
+#abilities #dcLiveStatus{font-size:14px;color:#d5ec8c;margin:8px 0}
+#abilities #dcLiveDrafts{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px}
+#abilities #dcLiveDrafts figure{margin:0;padding:8px;background:#121215;border:1px solid #444;border-radius:12px;min-width:0}
+#abilities #dcLiveDrafts figure[data-chosen=true]{border-color:#c3eb0a;box-shadow:inset 0 0 0 1px #c3eb0a}
+#abilities #dcLiveDrafts canvas{display:block;width:100%;height:auto;aspect-ratio:1;object-fit:contain;background:#18181b;border-radius:8px}
+#abilities #dcLiveDrafts figcaption{font-size:12px;line-height:1.3;margin-top:6px;overflow-wrap:anywhere}
 #abilities #artOptions .box{margin:10px 0}
 #abilities #dcAiBox{background:none;padding:0}
 #abilities #localArt,#abilities #artGo{min-height:50px;width:100%}
@@ -7878,6 +7888,7 @@ body:has(#cat-open:checked){overflow:hidden}
 <label id="dcRefine" hidden><input type="checkbox" id="dcKeepLayout">Try to keep the last layout</label>
 <p id="artMsg" role="status"></p>
 <progress id="dcLoadBar" hidden max="100" aria-label="Image model progress"></progress>
+<details id="dcLive" hidden open><summary>Watch Drip Cat create</summary><div><strong>Image description sent to AI</strong><p id="dcLivePrompt"></p><p id="dcLiveStatus" role="status"></p><div id="dcLiveDrafts" aria-label="Generated previews"></div></div></details>
 <canvas width="512" height="512" id="artImage" hidden></canvas>
 <div id="dcCompare" hidden>
 <label id="dcStrength">Style strength · <output id="dcPower">80%</output><input id="dcIntensity" type="range" min="0" max="100" value="80"></label>
@@ -13689,13 +13700,13 @@ async function lookupScores(query,{signal,fetcher=fetch,progress=()=>{},now=Date
     stopPainter();resetImages();studio.close()
   }
   studio.addEventListener('cancel',e=>{e.preventDefault();closeStudio()});
-  $('artStop').onclick=()=>{stopPainter();artMsg.textContent=photo?'Stopped. Your original photo is unchanged.':'Stopped. Your description is still here.'};
+  $('artStop').onclick=()=>{stopPainter();if(!$('dcLive').hidden)$('dcLiveStatus').textContent='Stopped. Completed previews are shown below.';artMsg.textContent=photo?'Stopped. Your original photo is unchanged.':'Stopped. Your description is still here.'};
   artPrompt.oninput=event=>{
    if(photo&&photoMode==='redraw')updateRedrawButton();
    if(draft&&event?.target===$('dcCaption')){composeDraft();return}
    $('dcRedrawConfirm').hidden=true;$('dcInstant').hidden=false;
    $('dcRefine').hidden=photo!=null||!lastDrawing||lastDrawing.prompt===artPrompt.value.trim();
-   draft=null;$('dcCompare').hidden=true;$('artOptions').hidden=false;
+   clearCreativePreview();draft=null;$('dcCompare').hidden=true;$('artOptions').hidden=false;
    paintID++;resultItem=null;$('dcGif').hidden=imageCanvas.hidden=$('artActions').hidden=$('artConfirm').hidden=true;$('dcGif').removeAttribute('src');artMsg.textContent=''};
   $('dcCaption').oninput=artPrompt.oninput;
   $('dcChange').onchange=()=>artPrompt.oninput();
@@ -14005,7 +14016,7 @@ function depthWorker(){
     }finally{clearTimeout(timer);signal.removeEventListener('abort',abort);worker?.terminate();URL.revokeObjectURL(link)}
   }
   async function renderCreative(prompt,signal,notify,seed=crypto.getRandomValues(new Uint32Array(1))[0],
-      {generate=renderLocal,refine=refineCreative,review=null,memory=navigator.deviceMemory,storage=navigator.storage}={}){
+      {generate=renderLocal,refine=refineCreative,review=null,stage=()=>{},memory=navigator.deviceMemory,storage=navigator.storage}={}){
     const keys=['sdxs','turbo'];
     if(memory&&memory<4)throw Error('Creative Studio needs at least 4 GB of memory. Try a computer or the simple sketch tool.');
     if(memory>=8){
@@ -14016,21 +14027,25 @@ function depthWorker(){
     }
     let best=null,bestScore=-Infinity,lastError,used=[],drafts=[];
     const brief=creativeBrief(prompt);
+    stage({type:'plan',prompt:brief,keys});
     try{
       for(const key of keys){
         signal.throwIfAborted();
         try{
+          stage({type:'drawing',key,name:imageModels[key].name});
           notify('Creative Studio · '+imageModels[key].label+' composition');
           const frame=await generate(key,brief,signal,notify,seed);
           signal.throwIfAborted();
           const score=creativeScore(frame);
           used.push(imageModels[key].name);drafts.push(frame);
+          stage({type:'draft',key,name:imageModels[key].name,frame});
           if(score>bestScore){best=frame;bestScore=score}
-        }catch(error){signal.throwIfAborted();lastError=error}
+        }catch(error){signal.throwIfAborted();lastError=error;stage({type:'unavailable',key,name:imageModels[key].name})}
       }
       if(!best)throw lastError||Error('No image engine could run on this device.');
       let reviewed=false;
       if(review){
+        stage({type:'checking'});
         try{
           const scores=await review(drafts,prompt,signal,notify);
           signal.throwIfAborted();
@@ -14041,16 +14056,20 @@ function depthWorker(){
         }catch{signal.throwIfAborted()}
       }
       signal.throwIfAborted();
+      stage({type:'selected',key:keys.find(k=>imageModels[k].name===used[drafts.indexOf(best)]),reviewed});
       try{
         releaseIdleImage();
+        stage({type:'refining'});
         notify('Creative Studio · refining the strongest composition…');
         const polished=await refine(best,brief,signal,notify);
         signal.throwIfAborted();
+        stage({type:'draft',key:'redraw',name:'Refined preview',frame:polished});
         let matches=true;
         if(reviewed){const scores=await review([best,polished],prompt,signal,notify);matches=!!scores&&scores[1]>=scores[0]-.03}
         if(matches&&creativeScore(polished)>=bestScore-.12&&polished.width>=best.width&&polished.height>=best.height){best=polished;used.push('SD-Turbo redraw')}
         else notify('Creative Studio · keeping the stronger original composition');
       }catch(error){signal.throwIfAborted();notify('Creative Studio · keeping the best available draft')}
+      stage({type:'complete',key:used.includes('SD-Turbo redraw')?'redraw':keys.find(k=>imageModels[k].name===used[drafts.indexOf(best)]),reviewed});
       return {...best,engines:used};
     }finally{releaseIdleImage()}
   }
@@ -14154,6 +14173,33 @@ function depthWorker(){
   });
   document.addEventListener('release-creator',releaseIdleImage);
 
+  function clearCreativePreview(){
+    $('dcLive').hidden=true;$('dcLiveDrafts').replaceChildren();$('dcLivePrompt').textContent='';$('dcLiveStatus').textContent='';
+  }
+  function showCreativeStage(event){
+    const panel=$('dcLive'),status=$('dcLiveStatus'),previews=$('dcLiveDrafts');
+    if(event.type==='plan'){
+      clearCreativePreview();panel.hidden=false;panel.open=true;$('dcLivePrompt').textContent=event.prompt;
+      status.textContent=event.keys.includes('sana')?'Three models will create drafts.':'Two models will create drafts. SANA-Sprint needs more device capacity.';
+    }else if(event.type==='drawing')status.textContent=event.name+' is drawing…';
+    else if(event.type==='draft'){
+      const figure=document.createElement('figure'),canvas=document.createElement('canvas'),caption=document.createElement('figcaption');
+      figure.dataset.key=event.key;canvas.width=event.frame.width;canvas.height=event.frame.height;
+      canvas.setAttribute('role','img');canvas.setAttribute('aria-label',event.name+' generated preview');
+      canvas.getContext('2d').putImageData(new ImageData(event.frame.pixels,event.frame.width,event.frame.height),0,0);
+      caption.textContent=event.name+' · '+event.frame.width+' × '+event.frame.height;
+      figure.append(canvas,caption);previews.append(figure);status.textContent=event.name+' preview ready.';
+    }else if(event.type==='unavailable')status.textContent=event.name+' could not run. Continuing with the remaining models.';
+    else if(event.type==='checking')status.textContent='Checking the pictures against your description…';
+    else if(event.type==='refining')status.textContent='Refining the selected picture…';
+    else if(event.type==='selected'||event.type==='complete'){
+      for(const figure of previews.children){
+        figure.dataset.chosen=String(figure.dataset.key===event.key);
+        const caption=figure.querySelector('figcaption');caption.textContent=caption.textContent.replace(/ · (?:Selected|Final)$/,'')+(figure.dataset.chosen==='true'?(event.type==='complete'?' · Final':' · Selected'):'');
+      }
+      status.textContent=event.type==='complete'?'Final image ready below.':event.reviewed?'Selected using the visual prompt check.':'Selected using visual quality checks.';
+    }
+  }
   async function makeArt(){
     if(painter||photo||!studio.open||!allowedArt())return;
     const index=styleIndex??styleFor(artPrompt.value);
@@ -14171,7 +14217,7 @@ function depthWorker(){
       else $('dcLoadBar').removeAttribute('value')
     };
     try{
-      const frame=await renderCreative(prompt,ctrl.signal,notify,seed,{review:reviewCreative});
+      const frame=await renderCreative(prompt,ctrl.signal,notify,seed,{review:reviewCreative,stage:event=>{if(run===paintID)showCreativeStage(event)}});
       if(run!==paintID)return;
       putDrawing(imageCanvas,frame,index);
       await finishArt('ai');
@@ -14183,7 +14229,7 @@ function depthWorker(){
       }
     }catch(error){
       if(run!==paintID)return;
-      stopPainter();artMsg.textContent=error.message
+      stopPainter();if(!$('dcLive').hidden)$('dcLiveStatus').textContent='Could not finish. Completed previews are shown below.';artMsg.textContent=error.message
     }finally{if(painter===ctrl)painter=null}
   }
   $('localArt').onclick=()=>{
