@@ -12769,7 +12769,7 @@ async function lookupScores(query,{signal,fetcher=fetch,progress=()=>{},now=Date
     }
   }
   $('dcStoryboard').onclick=()=>buildScenes();
-  $('dcSceneAI').onclick=()=>{if(!creativeAllowed&&!confirm('Creative Studio may download up to 5.8 GB, or 13.5 GB on a capable computer. Continue on Wi-Fi?'))return;creativeAllowed=true;try{localStorage.setItem('rm-creative-v1','allow')}catch{}buildScenes(true)};
+  $('dcSceneAI').onclick=()=>{if(!creativeAllowed&&!confirm('Creative Studio may download up to 6 GB, or 13.7 GB on a capable computer. Continue on Wi-Fi?'))return;creativeAllowed=true;try{localStorage.setItem('rm-creative-v2','allow')}catch{}buildScenes(true)};
   // Photo effects and instant illustrations share the same offline canvas renderer.
   function styleCanvas(canvas,i,caption){
     const size=canvas.width,c=canvas.getContext('2d',{willReadFrequently:true});
@@ -13729,10 +13729,10 @@ async function lookupScores(query,{signal,fetcher=fetch,progress=()=>{},now=Date
    sana:'data:image/webp;base64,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'
   };
   let lastDrawing=null,creativeAllowed=false;
-  try{creativeAllowed=localStorage.getItem('rm-creative-v1')==='allow'}catch{}
+  try{creativeAllowed=localStorage.getItem('rm-creative-v2')==='allow'}catch{}
   const scenePicker=$('dcSceneModel');
   const creativeDetails='Drip Cat runs SDXS and SD-Turbo together in one workflow, adds SANA-Sprint on supported computers, and refines the strongest draft automatically.';
-  const creativeDownload='Up to 5.8 GB initially; up to 13.5 GB on a capable computer. Models run one at a time.';
+  const creativeDownload='Up to 6 GB initially; up to 13.7 GB on a capable computer, including optional local visual checking. Models run one at a time.';
   const automatic=new Option('Creative Studio · automatic','auto');
   automatic.dataset.details=creativeDetails+' '+creativeDownload;scenePicker.add(automatic);
   $('dcModelInfo').textContent=creativeDetails;
@@ -13936,8 +13936,76 @@ function depthWorker(){
     return Math.min(1,Math.sqrt(Math.max(0,sq/n-(sum/n)**2))/55)
       +Math.min(1,edges/n/42)-clipped/n;
   }
+  // Expand action and setting explicitly so short text encoders do not lose them.
+  function creativeBrief(prompt){
+    const details=[];
+    if(/\bsurf(?:ing|s)?\b/i.test(prompt)&&!/\b(?:internet|web|channel)\b/i.test(prompt))
+      details.push('standing balanced on a visible surfboard, riding it');
+    if(/\b(?:outer space|in space|through space|among the stars|in orbit)\b/i.test(prompt))
+      details.push('outer space, a dark star field and distant celestial bodies');
+    if(/\b(?:riding|jumping|flying|surfing|skating|dancing|running)\b/i.test(prompt)&&!/\b(?:close[- ]?up|portrait|pov|first person)\b/i.test(prompt))
+      details.push('wide composition showing the full action');
+    return [prompt,...details].join(', ');
+  }
+  function creativeChecks(prompt){
+    const base=prompt.split(', family friendly')[0].slice(0,350);
+    const pairs=[[base,'an unrelated generic picture']];
+    if(/\bsurf(?:ing|s)?\b/i.test(base)&&!/\b(?:internet|web|channel)\b/i.test(base))
+      pairs.push(['a subject actively riding a visible surfboard','a subject sitting or standing without a surfboard']);
+    if(/\b(?:outer space|in space|through space|among the stars|in orbit)\b/i.test(base))
+      pairs.push(['outer space with visible stars and celestial bodies','an ordinary earthbound landscape or indoor setting']);
+    return pairs;
+  }
+  async function creativeReviewWorker(){
+    const {pipeline,env,RawImage}=await import('https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.8.1/dist/transformers.min.js');
+    env.allowLocalModels=false;env.useBrowserCache=true;
+    self.onmessage=async({data:{frames,pairs}})=>{
+      let model;
+      try{
+        model=await pipeline('zero-shot-image-classification','Xenova/clip-vit-base-patch32',{
+          revision:'d15189d7028b43f1d3e65039190477f6af591c2a',device:'wasm',dtype:'q8'
+        });
+        const scores=[];
+        for(const frame of frames){
+          const image=new RawImage(frame.pixels,frame.width,frame.height,4).rgb();
+          const checks=[];
+          for(const pair of pairs){
+            const result=await model(image,pair,{hypothesis_template:'{}'});
+            checks.push(result.find(item=>item.label===pair[0])?.score??0);
+          }
+          // Give the weakest requested detail meaningful weight.
+          scores.push(.5*Math.min(...checks)+.5*checks.reduce((a,b)=>a+b,0)/checks.length);
+        }
+        self.postMessage({scores});
+      }catch{self.postMessage({error:true})}
+      finally{await model?.dispose()}
+    };
+    self.postMessage({ready:true});
+  }
+  async function reviewCreative(frames,prompt,signal,notify){
+    if(!window.isSecureContext||!navigator.storage||!window.Worker)return null;
+    releaseIdleImage();
+    notify('Creative Studio · checking the subject, action and setting…');
+    const link=objectURL('('+creativeReviewWorker.toString()+')().catch(()=>postMessage({error:true}))','text/javascript');
+    let worker,timer,abort;
+    try{
+      worker=new Worker(link,{type:'module'});
+      return await new Promise((resolve,reject)=>{
+        abort=()=>reject(signal.reason);
+        signal.addEventListener('abort',abort,{once:true});
+        if(signal.aborted)return abort();
+        timer=setTimeout(()=>resolve(null),45000);
+        worker.onerror=worker.onmessageerror=()=>resolve(null);
+        worker.onmessage=({data})=>{
+          if(data.ready)worker.postMessage({frames,pairs:creativeChecks(prompt)});
+          else if(data.error)resolve(null);
+          else if(Array.isArray(data.scores)&&data.scores.length===frames.length)resolve(data.scores);
+        };
+      })
+    }finally{clearTimeout(timer);signal.removeEventListener('abort',abort);worker?.terminate();URL.revokeObjectURL(link)}
+  }
   async function renderCreative(prompt,signal,notify,seed=crypto.getRandomValues(new Uint32Array(1))[0],
-      {generate=renderLocal,refine=refineCreative,memory=navigator.deviceMemory,storage=navigator.storage}={}){
+      {generate=renderLocal,refine=refineCreative,review=null,memory=navigator.deviceMemory,storage=navigator.storage}={}){
     const keys=['sdxs','turbo'];
     if(memory&&memory<4)throw Error('Creative Studio needs at least 4 GB of memory. Try a computer or the simple sketch tool.');
     if(memory>=8){
@@ -13946,27 +14014,41 @@ function depthWorker(){
       // three downloads is not required again on every generation.
       if(estimate&&estimate.quota>=13.5e9)keys.push('sana');
     }
-    let best=null,bestScore=-Infinity,lastError,used=[];
+    let best=null,bestScore=-Infinity,lastError,used=[],drafts=[];
+    const brief=creativeBrief(prompt);
     try{
       for(const key of keys){
         signal.throwIfAborted();
         try{
           notify('Creative Studio · '+imageModels[key].label+' composition');
-          const frame=await generate(key,prompt,signal,notify,seed);
+          const frame=await generate(key,brief,signal,notify,seed);
           signal.throwIfAborted();
           const score=creativeScore(frame);
-          used.push(imageModels[key].name);
+          used.push(imageModels[key].name);drafts.push(frame);
           if(score>bestScore){best=frame;bestScore=score}
         }catch(error){signal.throwIfAborted();lastError=error}
       }
       if(!best)throw lastError||Error('No image engine could run on this device.');
+      let reviewed=false;
+      if(review){
+        try{
+          const scores=await review(drafts,prompt,signal,notify);
+          signal.throwIfAborted();
+          if(scores?.length===drafts.length&&scores.every(Number.isFinite)){
+            const rank=scores.map((value,i)=>value*4+creativeScore(drafts[i])*.35);
+            best=drafts[rank.indexOf(Math.max(...rank))];bestScore=creativeScore(best);reviewed=true;
+          }
+        }catch{signal.throwIfAborted()}
+      }
       signal.throwIfAborted();
       try{
         releaseIdleImage();
         notify('Creative Studio · refining the strongest composition…');
-        const polished=await refine(best,prompt,signal,notify);
+        const polished=await refine(best,brief,signal,notify);
         signal.throwIfAborted();
-        if(creativeScore(polished)>=bestScore-.12&&polished.width>=best.width&&polished.height>=best.height){best=polished;used.push('SD-Turbo redraw')}
+        let matches=true;
+        if(reviewed){const scores=await review([best,polished],prompt,signal,notify);matches=!!scores&&scores[1]>=scores[0]-.03}
+        if(matches&&creativeScore(polished)>=bestScore-.12&&polished.width>=best.width&&polished.height>=best.height){best=polished;used.push('SD-Turbo redraw')}
         else notify('Creative Studio · keeping the stronger original composition');
       }catch(error){signal.throwIfAborted();notify('Creative Studio · keeping the best available draft')}
       return {...best,engines:used};
@@ -14015,7 +14097,7 @@ function depthWorker(){
   }
   async function drawCharacter({text,style,signal,notify,scene=false,modelKey='auto'}){
     if(!safePicture(text))throw Error('Please describe a family-friendly character.');
-    const frame=await renderCreative(picturePrompt(text,style,!scene),signal,notify);
+    const frame=await renderCreative(picturePrompt(text,style,!scene),signal,notify,undefined,{review:reviewCreative});
     const canvas=document.createElement('canvas');
     putDrawing(canvas,frame,scene?styleFor(text):styles.findIndex(([name])=>name===style));
     return scene?canvas:canvas.toDataURL('image/png')
@@ -14089,7 +14171,7 @@ function depthWorker(){
       else $('dcLoadBar').removeAttribute('value')
     };
     try{
-      const frame=await renderCreative(prompt,ctrl.signal,notify,seed);
+      const frame=await renderCreative(prompt,ctrl.signal,notify,seed,{review:reviewCreative});
       if(run!==paintID)return;
       putDrawing(imageCanvas,frame,index);
       await finishArt('ai');
@@ -14106,12 +14188,12 @@ function depthWorker(){
   }
   $('localArt').onclick=()=>{
     if(painter||photo||!allowedArt())return;
-    try{creativeAllowed=creativeAllowed||localStorage.getItem('rm-creative-v1')==='allow'}catch{}
+    try{creativeAllowed=creativeAllowed||localStorage.getItem('rm-creative-v2')==='allow'}catch{}
     if(creativeAllowed)return makeArt();
     $('artConfirm').hidden=false;$('artGo').scrollIntoView?.({block:'nearest'})
   };
   $('dcModelCancel').onclick=()=>{$('artConfirm').hidden=true;$('localArt').focus()};
-  $('artGo').onclick=()=>{if(!$('artConfirm').hidden){creativeAllowed=true;try{localStorage.setItem('rm-creative-v1','allow')}catch{}return makeArt()}};
+  $('artGo').onclick=()=>{if(!$('artConfirm').hidden){creativeAllowed=true;try{localStorage.setItem('rm-creative-v2','allow')}catch{}return makeArt()}};
   $('artAgain').onclick=()=>photo?photoAction():artKind==='ai'?$('localArt').click():instant();
   $('artSave').onclick=async()=>{
     const item=resultItem;if(!item)return;
@@ -14797,13 +14879,13 @@ const offer=el('aiOffer'),work=el('artWork'),progress=el('artProgress');
 const characterModel=el('characterModel');
 for(const option of el('dcSceneModel').options)characterModel.add(option.cloneNode(true));
 let making=null,permit=false;
-try{permit=localStorage.getItem('rm-creative-v1')==='allow'}catch{}
+try{permit=localStorage.getItem('rm-creative-v2')==='allow'}catch{}
 characterModel.value='auto';
 document.addEventListener('forget-artist',()=>{
  permit=false;
- try{localStorage.removeItem('rm-creative-v1')}catch{}
+ try{localStorage.removeItem('rm-creative-v2')}catch{}
 });
-window.addEventListener('storage',e=>{if(!e.key||e.key==='rm-creative-v1')permit=false});
+window.addEventListener('storage',e=>{if(!e.key||e.key==='rm-creative-v2')permit=false});
 function jobState(state){
  dialog.classList.toggle('painting',!!state);
  work.hidden=!state;
@@ -14828,7 +14910,7 @@ async function runMaker(request){
 }
 function rememberMaker(){
  permit=true;
- try{localStorage.setItem('rm-creative-v1','allow')}catch{}
+ try{localStorage.setItem('rm-creative-v2','allow')}catch{}
 }
 function closeOffer(){offer.hidden=true;dialog.classList.remove('offering')}
 function showOffer(depth){
@@ -14875,7 +14957,7 @@ function requestPicture(){
  if(making)return;
  promptBox.blur();editor.scrollTop=0;
  if(!promptBox.value.trim()){finishPreview();return}
- try{permit=permit||localStorage.getItem('rm-creative-v1')==='allow'}catch{}
+ try{permit=permit||localStorage.getItem('rm-creative-v2')==='allow'}catch{}
  if(!permit){showOffer(false);return}
  generatePicture()
 }
