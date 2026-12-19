@@ -196,23 +196,28 @@ async function launch(m,picker){
     if(grant)await chrome.permissions.remove(permission);
   }
   if(incident){if(link)retire(link);return incident}
-  const result=await transaction(async owners=>{
+  const enrolled=await transaction(async owners=>{
     const entry=owners.find(o=>o.doc===owner.doc&&o.picker===picker);
     if(!entry||!await connected(entry))return fail('expired');
     if(await pilot(link,'probe')!=='ready')return fail('expired');
     delete entry.picker;
     entry.links.push(link);
-    const inform=(working,outcome)=>chrome.tabs.sendMessage(entry.tab,
-      {type:'copy',id:link.id,working,outcome},{documentId:entry.doc}).catch(()=>{});
-    inform(true);
-    let result;
-    try{result=await moved(link,m.action,m.action==='find'?m.text:'',true)}
-    catch{remove(owners,link.tab,false);return fail('expired')}
-    inform(false,result.error||'done');
-    return ok;
+    return {ok:true,tab:entry.tab};
   });
-  if(!result.ok)retire(link);
-  return result;
+  if(!enrolled.ok){retire(link);return enrolled}
+  // Allow the controller to list the new copy during its first movement.
+  // Closing the tab or revoking access can interrupt that movement.
+  const inform=(working,outcome)=>chrome.tabs.sendMessage(enrolled.tab,
+    {type:'copy',id:link.id,working,outcome},{documentId:owner.doc}).catch(()=>{});
+  await inform(true);
+  try{
+    const result=await moved(link,m.action,m.action==='find'?m.text:'',true);
+    await inform(false,result.error||'done');
+    return ok;
+  }catch{
+    await transaction(owners=>remove(owners,link.tab,false));
+    return fail('expired');
+  }
 }
 async function command(owners,owner,m) {
   if (m.action === 'disconnect') {

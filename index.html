@@ -10589,6 +10589,12 @@ async function lookupScores(query,{signal,fetcher=fetch,progress=()=>{},now=Date
     for(const tab of tabs){
       const group=document.createElement('div'), name=labelFor(tab.pages[tab.index]);
       const jump=dcButton('',()=>{
+        if(tab===current&&!manual&&(tracking||series||runningSearch||here().busy))return;
+        const view=tabView(tab);
+        if(view.kind==='connected'&&!view.closed){
+          if(tab!==current){interrupt();current=tab;renderBrowser()}
+          controlShared(view.connection,'focus');return
+        }
         ownBrowser();
         if(tab===current&&here().kind==='site')return;
         current=tab;renderBrowser();
@@ -10597,7 +10603,9 @@ async function lookupScores(query,{signal,fetcher=fetch,progress=()=>{},now=Date
       jump.append($('deskWeb').firstElementChild.cloneNode(true),title);
       jump.title=name;jump.setAttribute('aria-pressed',String(tab===current));
       const close=dcButton('×',()=>{
-        ownBrowser();const i=tabs.indexOf(tab);discardPage(tab);tabs.splice(i,1);
+        ownBrowser();
+        for(const v of tab.pages)if(v.kind==='connected'&&!v.closed)sendTab('unshare',v.connection.id);
+        const i=tabs.indexOf(tab);discardPage(tab);tabs.splice(i,1);
         if(!tabs.length)tabs.push(blankTab());
         if(tab!==current&&here().kind==='site'){drawTabs();$('brNew').focus({preventScroll:true});return}
         if(tab===current)current=tabs[Math.min(i,tabs.length-1)];
@@ -11278,7 +11286,17 @@ async function lookupScores(query,{signal,fetcher=fetch,progress=()=>{},now=Date
     announce(view.busy?'Drip Cat is working…':'Ask me to find text or scroll.');
   }
   async function copyNotice(m){
-    if(!waitingForCopy||m.working||typeof m.id!=='string')return;
+    if(typeof m.id!=='string')return;
+    const summary=m.outcome==='not_found'?'No matching text on this page.':m.outcome==='interrupted'?'Stopped when you took over.':'Your copy is open. What should I do next?';
+    const existing=tabs.map(tabView).find(v=>v.kind==='connected'&&v.connection.id===m.id&&!v.closed);
+    if(existing){
+      if(existing.starting&&!m.working){
+        existing.starting=false;existing.busy=false;pilotState();
+        if(existing===here())announce(summary)
+      }
+      return
+    }
+    if(!waitingForCopy)return;
     const version=sharingVersion;
     const response=await sendTab('list');
     if(version!==sharingVersion||!waitingForCopy)return;
@@ -11286,8 +11304,9 @@ async function lookupScores(query,{signal,fetcher=fetch,progress=()=>{},now=Date
     const selected=ownerTabs.find(t=>t.copy===true&&t.id===m.id);
     if(!selected)return;
     waitingForCopy=false;
-    if(freshTab({kind:'connected',connection:selected,ephemeral:true}))
-      announce(m.outcome==='not_found'?'No matching text on this page.':m.outcome==='interrupted'?'Stopped when you took over.':'Your copy is open. What should I do next?')
+    const busy=!!m.working;
+    if(freshTab({kind:'connected',connection:selected,ephemeral:true,busy,starting:busy}))
+      announce(busy?'Drip Cat is working…':summary)
   }
   function linkedIntent(command){
     if(here().kind!=='connected'||here().closed)return false;
