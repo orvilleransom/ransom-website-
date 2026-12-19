@@ -261,3 +261,102 @@ test('Only the picker Chrome opened for a registered controller can request a wo
   await command('disconnect');
   assert.equal((await ready()).ok,false);
 });
+
+function standaloneFixture(){
+  const fx=fixtures(),{chrome,dispatch,popup}=fx;
+  const picker={id:'ourtest',url:'chrome-extension://ourtest/picker.html',tab:{id:73},frameId:0,documentId:'picker-document'};
+  const source={id:2,windowId:10,index:1,groupId:27,status:'complete',url:'https://www.example.org/menu'};
+  const copy={...source,id:74,groupId:-1};
+  const state={granted:true,members:[copy],requests:[],actions:[],colors:[],remove:[]};
+  const controller={id:73,windowId:11};
+  chrome.windows.create=async()=>({id:11,tabs:[controller]});
+  chrome.permissions={contains:async p=>!p.permissions||state.granted,remove:async()=>true};
+  chrome.tabs.onUpdated.removeListener=chrome.tabs.onRemoved.removeListener=()=>{};
+  chrome.tabs.query=async q=>q.groupId!==undefined?state.members:[source];
+  chrome.tabs.get=async id=>id===73?controller:id===74?copy:source;
+  chrome.tabs.create=async t=>{state.requests.push(t);return copy};
+  chrome.scripting.executeScript=async()=>[{documentId:'work',result:true}];
+  chrome.tabs.sendMessage=async (id,m)=>{
+    if(m.type==='pilot'){state.actions.push([id,m.action]);return 'ok'}
+    return m.type==='probe'?'ready':true;
+  };
+  chrome.tabs.group=async o=>{state.grouped=structuredClone(o);return copy.groupId=56};
+  chrome.tabGroups={get:async()=>state.group,update:async(id,details)=>{
+    state.group={id,...details};state.colors.push(details.color);
+  }};
+  chrome.tabs.ungroup=async id=>{state.remove.push(id);copy.groupId=-1};
+  const start=async(extra={})=>{
+    assert.ok((await popup({type:'nativePicker'})).ok);
+    assert.ok((await dispatch({type:'pickerReady'},picker)).native);
+    return dispatch({type:'launch',url:copy.url,action:'down',...extra},picker);
+  };
+  return {...fx,state,picker,start,copy,source};
+}
+test('Chrome toolbar opens a grouped working copy without a website controller and keeps commands local',async()=>{
+  const {start,source,copy,dispatch,picker,state,storage,controller,command}=standaloneFixture();
+  assert.equal((await dispatch({type:'nativePicker'},controller)).error,'missing');
+  const result=await start();
+  assert.equal(result.native,true);
+  assert.equal(result.grouped,true);
+  assert.equal(state.requests[0].windowId,10);
+  assert.deepEqual(state.grouped,{tabIds:[copy.id],createProperties:{windowId:10}});
+  assert.equal(source.groupId,27);
+  assert.equal(state.group.color,'cyan');
+  assert.match(state.group.title,/🌈 Drip Cat/);
+  assert.ok(state.colors.includes('purple'));
+  await dispatch({type:'register'});
+  assert.deepEqual((await command('list')).tabs,[]);
+  const move={type:'nativeAction',id:result.id,action:'top'};
+  assert.equal((await dispatch(move,{...picker,documentId:'different'})).ok,false);
+  assert.equal((await dispatch({...move,action:'buy'},picker)).ok,false);
+  assert.ok((await dispatch(move,picker)).ok);
+  assert.deepEqual(state.actions,[[74,'down'],[74,'top']]);
+  assert.ok((await dispatch({...move,action:'unshare'},picker)).ok);
+  await new Promise(r=>setImmediate(r));
+  assert.deepEqual(state.remove,[74]);
+  assert.equal(copy.groupId,-1);
+  assert.doesNotMatch(storage(),/menu|pizza|example\.org/);
+});
+test('Declined groups, pinned tabs and a visitor’s own groups are left alone',async()=>{
+  for(const kind of ['declined','off','pinned','grouped','locked','renamed','expanded']){
+    const {state,source,copy,start,chrome,picker,listeners}=standaloneFixture();
+    if(kind==='declined')state.granted=false;
+    if(kind==='pinned')copy.pinned=true;
+    if(kind==='grouped')copy.groupId=45;
+    if(kind==='locked')chrome.tabs.group=async()=>{throw Error('busy')};
+    const result=await start({group:kind!=='off'});
+    assert.ok(result.ok);
+    assert.equal(result.grouped,['renamed','expanded'].includes(kind));
+    if(kind==='renamed')state.group.title='My own group';
+    if(kind==='expanded')state.members.push(source);
+    await listeners.remove(picker.tab.id);
+    await new Promise(r=>setImmediate(r));
+    assert.deepEqual(state.remove,[]);
+    assert.equal(source.groupId,27);
+    assert.deepEqual(state.actions,[[74,'down']]);
+  }
+});
+test('Standalone picker keeps controls for follow-ups and offers stop sharing',async t=>{
+  const {JSDOM}=require('jsdom');
+  const {window:w}=new JSDOM(data('picker.html'),{runScripts:'outside-only'});
+  const close=w.close.bind(w),$=id=>w.document.getElementById(id);
+  t.after(close);
+  const tick=()=>new Promise(r=>setImmediate(r)),calls=[];
+  let closed=false;
+  w.close=()=>{closed=true};
+  w.HTMLElement.prototype.scrollIntoView=()=>{};
+  w.chrome={permissions:{request:async()=>true},runtime:{sendMessage:async m=>{
+    calls.push(structuredClone(m));
+    return {ok:true,native:true,id:'copy',grouped:true,outcome:'done'};
+  }}};
+  w.eval(data('safe.js')+'\n'+data('picker.js'));await tick();
+  $('newTab').click();$('address').value='example.org';$('launch').click();await tick();
+  assert.equal(closed,false);
+  assert.match($('label').textContent,/🌈 example.org/);
+  assert.equal($('stop').hidden,false);
+  $('task').value='Find pizza';$('launch').click();await tick();
+  assert.deepEqual(calls.at(-1),{type:'nativeAction',id:'copy',action:'find',text:'pizza'});
+  $('stop').click();await tick();
+  assert.equal(calls.at(-1).action,'unshare');
+  assert.equal(closed,true);
+});

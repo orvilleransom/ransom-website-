@@ -371,3 +371,26 @@ chrome.runtime.onMessage.addListener((m,sender,respond) => {
   }).then(respond);
   return true;
 });
+// The pinned Chrome button uses the same arrow as the on-page pointer.
+function toolbarIcon(){
+  if(!chrome.action?.setIcon || typeof OffscreenCanvas==='undefined')return;
+  const imageData={};
+  for(const size of [16,24,32,48]){
+    const ctx=new OffscreenCanvas(size,size).getContext('2d');
+    if(!ctx)return;
+    ctx.scale(size/56,size/56);
+    ctx.translate(4,0);
+    const edge=ctx.createLinearGradient(8,36,38,10);
+    ['#16ffdb','#0defff','#647aff','#fb47ff','#ff6f80'].forEach((color,i)=>edge.addColorStop(i/4,color));
+    ctx.lineJoin='round';
+    const tip=new Path2D('M6 6L40 31L27 32L35 45L28 49L19 35L10 43Z');
+    for(const [width,stroke] of [[11,'#111325'],[8,edge],[3,'#111325']]){
+      ctx.lineWidth=width;ctx.strokeStyle=stroke;ctx.stroke(tip);
+    }
+    ctx.fillStyle='white';ctx.fill(tip);
+    imageData[size]=ctx.getImageData(0,0,size,size);
+  }
+  chrome.action.setIcon({imageData}).catch(()=>{});
+}
+chrome.runtime.onInstalled?.addListener(toolbarIcon);
+chrome.runtime.onStartup?.addListener(toolbarIcon);
