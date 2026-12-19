@@ -1057,3 +1057,200 @@ test('A photo finishing after Cancel cannot change the next wallpaper preview',a
   assert.equal($('brWallPhoto').hidden,true);
   assert.deepEqual(revoked,['blob:local-photo']);
 });
+
+test('Race instructions accept dictation, repeat counts and rider and course choices',()=>{
+  const parse=Function('return '+main.match(/function raceIntent\([\s\S]*?\n  \}/)[0])();
+  const defaults={count:1,style:'auto',track:'1',difficulty:'medium',viaArcade:false};
+  for(const prompt of [
+    'Play open, open Chopswag dot com and then play the game Daredevil Races and then set up your own character that you like. And play the game five times.',
+    'Open Chop Swag and then play Daredevil Races and set up your own character that you like and play the game five times',
+    'Drip Cat, could you visit https://www.chopswag.com/ and play Dare Devil Race 5x?',
+    'Open chop swag, launch Daredevil Races, pick your own character and play 5 times',
+    'open chopswag.com then set up your character and play daredevil race five times',
+    'Please run five races in Daredevil Races on chopswag.com'
+  ])assert.deepEqual(parse(prompt),{...defaults,count:5,viaArcade:true},prompt);
+  assert.deepEqual(parse('Play Daredevil Races twice with a purple rider on track two on hard'),
+    {...defaults,count:2,style:'purple',track:'2',difficulty:'hard'});
+  assert.deepEqual(parse('Play Daredevil Races on Midnight Mayhem as a red character 10 times on expert'),
+    {...defaults,count:10,style:'red',track:'3',difficulty:'expert'});
+  assert.deepEqual(parse('Play Daredevil Races for me'),defaults);
+  assert.deepEqual(parse('Open Chop Swag then play Daredevil Races'),{...defaults,viaArcade:true});
+  assert.deepEqual(parse('Race for me',true),defaults);
+  assert.deepEqual(parse('Do it again',true),defaults);
+  assert.deepEqual(parse('Pick your own rider and race',true),defaults);
+  assert.deepEqual(parse('Race five times on hard',true),{...defaults,count:5,difficulty:'hard'});
+  assert.deepEqual(parse('Play it 5 more times',true),{...defaults,count:5});
+  assert.deepEqual(parse('Set up your character and play five times',true),{...defaults,count:5});
+  assert.deepEqual(parse('Choose a blue rider and race twice',true),{...defaults,count:2,style:'blue'});
+  assert.deepEqual(parse('You play',true),defaults);
+  assert.deepEqual(parse('Play the game five times',true),{...defaults,count:5});
+  for(const prompt of ['Open Daredevil Race','Play Daredevil Races','Play Daredevil Races on Chop Swag','Play Sneak Attack twice','Open Youtube and play a video',
+    'How do I play Daredevil Races five times?','Search Daredevil Races videos','Don’t play Daredevil Races twice'])
+    assert.equal(parse(prompt,true),null,prompt);
+  assert.equal(parse('Play the game five times'),null);
+  assert.equal(parse('Set up your character and play five times'),null);
+  assert.ok(parse('Play ranked five times',true)?.error);
+  for(const suffix of ['0 times','eleven times','11 races','twenty-five times','3-5 times','-2 times','1.5 times','forever',
+    'ranked','with my account','and sign up','on the leaderboard','in multiplayer','twice on track 4','twice online','twice and buy a bike','twice at example.com'])
+    assert.ok(parse('Play Daredevil Races '+suffix)?.error,suffix);
+});
+
+const practiceOrigin='https://chopswag.com';
+const practiceURL=practiceOrigin+'/daredevil-races/drip-cat.html';
+
+// Stand in for the frame's message endpoint, never the planner or tab lifecycle.
+function practiceFrame({w,$}){
+  const frame=$('brPage').querySelector('iframe');
+  checkFrame(frame,practiceURL+'?christmas=0');
+  const child=frame.contentWindow, sent=[];
+  child.postMessage=(data,target)=>sent.push({data,target});
+  frame.dispatchEvent(new w.Event('load'));
+  assert.equal(sent.length,1);
+  const {channel,run,type}=sent[0].data;
+  assert.equal(channel,'drip-race-v1');
+  assert.equal(type,'hello');
+  assert.equal(sent[0].target,practiceOrigin);
+  assert.ok(run);
+  const emit=(type,fields={},origin=practiceOrigin,source=child)=>{
+    w.dispatchEvent(new w.MessageEvent('message',{origin,source,data:{channel,run,type,...fields}}));
+  };
+  const finish=(index,place=1)=>emit('finish',{index,place,seconds:41.28});
+  return {frame,emit,finish,run,sent,types:()=>sent.map(x=>x.data.type)};
+}
+
+test('Practice accepts only its own live game and counts five distinct finishes in order',t=>{
+  const app=browser(t),{$,ask,calls}=app;
+  $('brControl').click();
+  $('brControl').click();
+  ask('Play Daredevil Races five times with a purple rider on track two on hard');
+  const {emit,finish,sent,types}=practiceFrame(app);
+  emit('ready',{},'https://chopswag.com.invalid');
+  emit('ready',{},practiceOrigin,app.w);
+  emit('ready',{run:app.w.crypto.randomUUID()});
+  emit('ready',{channel:'other'});
+  finish(1);
+  assert.deepEqual(types(),['hello']);
+  emit('ready');
+  emit('ready');
+  assert.deepEqual(types(),['hello','start']);
+  const {count,style,track,difficulty}=sent[1].data;
+  assert.deepEqual({count,style,track,difficulty},{count:5,style:'purple',track:'2',difficulty:'hard'});
+  assert.equal(sent[1].target,practiceOrigin);
+  finish(2);
+  emit('finish',{index:1,place:9,seconds:0});
+  finish(1,3);
+  finish(1,9);
+  finish(2,2);
+  finish(3);
+  finish(4,2);
+  emit('finish',{index:5,place:9,seconds:33,run:'stale'});
+  assert.equal($('brStopRace').hidden,false);
+  assert.doesNotMatch($('cat-log').textContent,/Finished 5 races/);
+  finish(5);
+  finish(5);
+  assert.equal($('brStopRace').hidden,true);
+  assert.match($('brStatus').textContent,/Finished 5 races.*3, 2, 1, 2, 1/);
+  assert.equal($('cat-log').textContent.match(/Finished 5 races/g)?.length,1);
+  assert.equal(calls.length,0);
+});
+
+test('Practice cursor follows game controls, survives rapid handoff, and stops on cancellation',t=>{
+  const app=browser(t),{$,ask,go,calls}=app;
+  const command='Play Daredevil Races twice';
+  ask(command);
+  const {frame,emit,finish,types}=practiceFrame(app);
+  frame.getBoundingClientRect=()=>({left:10,top:80,width:300,height:400});
+  const mouse=$('deskPointer');
+  emit('ready');
+  emit('click',{x:.2,y:.25,label:'Choosing Nova'});
+  const rider=mouse.style.transform;
+  assert.equal(mouse.hidden,false);
+  emit('aim',{x:.9,y:.8,label:'Boost'});
+  assert.notEqual(mouse.style.transform,rider);
+  assert.match($('brStatus').textContent,/Boost/);
+  $('brControl').click();
+  assert.equal(mouse.hidden,true);
+  emit('aim',{x:.3,y:.7,label:'Steering left'});
+  assert.equal(mouse.hidden,true);
+  $('brControl').click();
+  emit('taken'); // delayed acknowledgement from Take control
+  assert.match($('brOwner').textContent,/Drip Cat has control/);
+  emit('aim',{x:.3,y:.7,label:'Steering left'});
+  assert.equal(mouse.hidden,false);
+  assert.deepEqual(types(),['hello','start','take','resume']);
+  assert.equal($('brPage').querySelector('iframe'),frame);
+  finish(1);
+  $('brStopRace').click();
+  assert.deepEqual(types(),['hello','start','take','resume','stop']);
+  assert.equal(frame.isConnected,false);
+  assert.equal($('brTask').value,command);
+  finish(2);
+  assert.doesNotMatch($('cat-log').textContent,/Finished 2 races/);
+  $('brControl').click();
+  go(practiceURL);
+  const reopened=$('brPage').querySelector('iframe');
+  checkFrame(reopened,practiceURL+'?christmas=0');
+  const sent=[];
+  reopened.contentWindow.postMessage=data=>sent.push(data);
+  reopened.dispatchEvent(new app.w.Event('load'));
+  assert.deepEqual(sent,[]);
+  assert.equal($('brStopRace').hidden,true);
+  assert.equal(calls.length,0);
+});
+
+test('Normal chat repeats a finished series only on request and gives it a new run ID',async t=>{
+  const app=browser(t,undefined,'#drip-cat'),{$,calls}=app;
+  await sendChat($,'Play Daredevil Races five times on track 3 on hard with a blue rider');
+  const first=practiceFrame(app);
+  first.emit('ready');
+  for(let i=1;i<=5;i++)first.finish(i);
+  $('brChat').click();
+  assert.match($('cat-log').textContent,/Finished 5 races/);
+  await sendChat($,'Do it again');
+  const second=practiceFrame(app);
+  assert.notEqual(second.run,first.run);
+  second.emit('ready');
+  const {count,style,track,difficulty}=second.sent[1].data;
+  assert.deepEqual({count,style,track,difficulty},{count:5,style:'blue',track:'3',difficulty:'hard'});
+  $('brClose').click();
+  assert.equal(second.types().at(-1),'stop');
+  assert.equal(calls.length,0);
+});
+
+test('The browser follows a sequence of site and game requests and keeps both tabs',t=>{
+  const {$,ask,tabs,calls}=browser(t);
+  ask('Open chopswag.com then play the game Sneak Attack in a new tab');
+  assert.equal(tabs().length,2);
+  checkFrame($('brPage').querySelector('iframe'),'https://chopswag.com/sneak-attack/index.html');
+  ask('Switch to tab 1');
+  checkFrame($('brPage').querySelector('iframe'),'https://chopswag.com/');
+  ask('Open Wikipedia then open https://localhost/');
+  assert.equal(tabs().length,2);
+  assert.equal(calls.length,0);
+});
+
+test('Combined search and open uses only the requested query and matching result',async t=>{
+  const sources=['Phobos_(moon)','Deimos_(moon)'].map(title=>({
+    title,url:'https://en.wikipedia.org/wiki/'+title,read:true,excerpt:'A moon of Mars.'
+  }));
+  const result={provider:'Wikipedia',answer:'Phobos and Deimos orbit Mars.',sources};
+  const {$,ask,calls}=browser(t,()=>new Response(JSON.stringify({result})+'\n'));
+  ask('Search for Mars moons and then open the second result');
+  await tick();
+  assert.equal(calls.length,2);
+  assert.equal(JSON.parse(calls[1].init.body).query,'Mars moons');
+  checkFrame($('brPage').querySelector('iframe'),sources[1].url);
+});
+
+test('The winter game leaves space and arrow keys alone while typing computer instructions',()=>{
+  const listener=html.match(/const keys=\{\};addEventListener\('keydown',(e=>\{[^]*?\}),\{passive:false\}/)[1];
+  for(const active of [false,true]){
+    const keys={},player={jump:0};
+    const handler=Function('active','keys','player','return '+listener)(active,keys,player);
+    for(const key of [' ','ArrowLeft','ArrowUp'])handler({key,target:{closest:()=>true},preventDefault:()=>assert.fail(key)});
+    assert.deepEqual(keys,{});
+    let prevented=false;
+    handler({key:' ',target:{closest:()=>null},preventDefault:()=>{prevented=true}});
+    assert.equal(prevented,active);
+  }
+});
