@@ -7288,11 +7288,6 @@ body:has(#cat-open:checked){overflow:hidden}
 #abilities #dcLive summary{cursor:pointer;font-weight:700;min-height:36px;padding:6px 0}
 #abilities #dcLivePrompt{font-size:14px;line-height:1.45;white-space:pre-wrap;overflow-wrap:anywhere;color:#d2d2d6;margin:4px 0 12px}
 #abilities #dcLiveStatus{font-size:14px;color:#d5ec8c;margin:8px 0}
-#abilities #dcLiveDrafts{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px}
-#abilities #dcLiveDrafts figure{margin:0;padding:8px;background:#121215;border:1px solid #444;border-radius:12px;min-width:0}
-#abilities #dcLiveDrafts figure[data-chosen=true]{border-color:#c3eb0a;box-shadow:inset 0 0 0 1px #c3eb0a}
-#abilities #dcLiveDrafts canvas{display:block;width:100%;height:auto;aspect-ratio:1;object-fit:contain;background:#18181b;border-radius:8px}
-#abilities #dcLiveDrafts figcaption{font-size:12px;line-height:1.3;margin-top:6px;overflow-wrap:anywhere}
 #abilities #artOptions .box{margin:10px 0}
 #abilities #dcAiBox{background:none;padding:0}
 #abilities #localArt,#abilities #artGo{min-height:50px;width:100%}
@@ -7937,7 +7932,7 @@ body:has(#cat-open:checked){overflow:hidden}
 <label id="dcRefine" hidden><input type="checkbox" id="dcKeepLayout">Try to keep the last layout</label>
 <p id="artMsg" role="status"></p>
 <progress id="dcLoadBar" hidden max="100" aria-label="Image model progress"></progress>
-<details id="dcLive" hidden open><summary>Watch Drip Cat create</summary><div><strong>Image description sent to AI</strong><p id="dcLivePrompt"></p><p id="dcLiveStatus" role="status"></p><div id="dcLiveDrafts" aria-label="Generated previews"></div></div></details>
+<details id="dcLive" hidden open><summary>Watch Drip Cat create</summary><div><strong>Image description sent to AI</strong><p id="dcLivePrompt"></p><p id="dcLiveStatus" role="status"></p></div></details>
 <canvas width="512" height="512" id="artImage" hidden></canvas>
 <div id="dcCompare" hidden>
 <label id="dcStrength">Style strength · <output id="dcPower">80%</output><input id="dcIntensity" type="range" min="0" max="100" value="80"></label>
@@ -7946,7 +7941,7 @@ body:has(#cat-open:checked){overflow:hidden}
 <img id="dcGif" alt="Animated reaction" hidden><div id="artActions" hidden class="bar"><button id="dcToVideo">Add to video</button><button id="artSave">Save PNG</button><button id="artAgain">Remix</button><button id="artUse" class="bright">Use in chat</button><button style="width:100%" id="artAvatar">Make this my avatar</button><button style="width:100%" id="artToModel">Make 3D</button></div>
 <div id="artOptions">
 <div class="box" id="dcAiBox">
- <h3 id="dcModelHeading">Drip Cat Creative Studio</h3>
+ <h3 id="dcModelHeading">Imager</h3>
  <div id="dcModelChoices" hidden></div>
  <p id="dcModelInfo" aria-live="polite"></p>
  <button id="localArt" class="bright">Create image</button>
@@ -13016,7 +13011,7 @@ async function lookupScores(query,{signal,fetcher=fetch,progress=()=>{},now=Date
     const ideas=lines.length===1?[lines[0],lines[0]+' at sunset',lines[0]+' under the stars']:lines;
     const sketches=useAI?null:ideas.map(sketchSource);
     if(sketches?.some(scene=>!scene)){
-      progress.textContent='These scenes need AI. Use Creative Studio to draw them.';
+      progress.textContent='These scenes need AI. Use Imager to draw them.';
       $('dcSceneAI').scrollIntoView?.({block:'nearest'});return
     }
     const version=++drawingScenes,s=space,added=[];
@@ -13040,7 +13035,7 @@ async function lookupScores(query,{signal,fetcher=fetch,progress=()=>{},now=Date
         }
         const blob=await blobOf(canvas);
         if(!active())return;
-        added.push(saveMedia('art',useAI?'Creative Studio · '+idea:idea,blob,canvas).id)
+        added.push(saveMedia('art',useAI?'Imager · '+idea:idea,blob,canvas).id)
       }
       if(useAI)selected=added;
       else selected.push(...added);
@@ -13055,7 +13050,7 @@ async function lookupScores(query,{signal,fetcher=fetch,progress=()=>{},now=Date
     }
   }
   $('dcStoryboard').onclick=()=>buildScenes();
-  $('dcSceneAI').onclick=()=>{if(!creativeAllowed&&!confirm('Creative Studio may download up to 6 GB, or 13.7 GB on a capable computer. Continue on Wi-Fi?'))return;creativeAllowed=true;try{localStorage.setItem('rm-creative-v2','allow')}catch{}buildScenes(true)};
+  $('dcSceneAI').onclick=()=>{if(!creativeAllowed&&!confirm('Imager may download about 2.6 GB on first use. Continue on Wi-Fi?'))return;creativeAllowed=true;try{localStorage.setItem('rm-creative-v2','allow')}catch{}buildScenes(true)};
   // Photo effects and instant illustrations share the same offline canvas renderer.
   function styleCanvas(canvas,i,caption){
     const size=canvas.width,c=canvas.getContext('2d',{willReadFrequently:true});
@@ -13933,7 +13928,7 @@ async function lookupScores(query,{signal,fetcher=fetch,progress=()=>{},now=Date
     artKind=kind;
     const id=++paintID,index=kind==='photo'?(styleIndex??56):styleIndex,s=space;
     const description=photo&&kind!=='redraw'?$('dcCaption').value:artPrompt.value;
-    artTitle=(kind==='ai'?'Creative Studio · ':kind==='redraw'?'Redraw · ':'')+(kind==='cut'?(backdrop.value==='clear'?'Cutout':backdrop.selectedOptions[0].textContent):kind==='transfer'?(customStyle?'Custom style':artStyle)+' · AI':artStyle)+(description.trim()?' · '+description.trim():'');
+    artTitle=(kind==='ai'?'Imager · ':kind==='redraw'?'Redraw · ':'')+(kind==='cut'?(backdrop.value==='clear'?'Cutout':backdrop.selectedOptions[0].textContent):kind==='transfer'?(customStyle?'Custom style':artStyle)+' · AI':artStyle)+(description.trim()?' · '+description.trim():'');
     try{
       if(!['ai','redraw','transfer','cut'].includes(kind))styleCanvas(imageCanvas,index,kind==='photo'||[0,9,10,13,14,51].includes(index)?description:'');
       const gif=index===16&&kind!=='cut'&&kind!=='transfer';
@@ -13944,7 +13939,7 @@ async function lookupScores(query,{signal,fetcher=fetch,progress=()=>{},now=Date
       $('dcGif').hidden=!gif;imageCanvas.hidden=gif;
       $('artSave').textContent=gif?'Save GIF':'Save PNG';
       busyArt(false);
-      artMsg.textContent=(kind==='cut'?(backdrop.value==='clear'?'Cutout':'New background'):kind==='transfer'?'Colors':kind==='redraw'?'AI redraw':kind==='ai'?'Creative Studio':kind==='photo'?'Photo effect':'Simple sketch')+(space.db?' · Saved in My images':' · Available for this visit')+(kind==='ai'&&!gif?' · '+imageCanvas.width+' × '+imageCanvas.height:'');
+      artMsg.textContent=(kind==='cut'?(backdrop.value==='clear'?'Cutout':'New background'):kind==='transfer'?'Colors':kind==='redraw'?'AI redraw':kind==='ai'?'Imager':kind==='photo'?'Photo effect':'Simple sketch')+(space.db?' · Saved in My images':' · Available for this visit')+(kind==='ai'&&!gif?' · '+imageCanvas.width+' × '+imageCanvas.height:'');
       if(gif)$('artActions').scrollIntoView({block:'nearest'});else artMsg.scrollIntoView({block:'start'})
     }catch{if(id===paintID){stopPainter();artMsg.textContent='Could not finish. Try a smaller photo or free up space.'}}
   }
@@ -13975,7 +13970,7 @@ async function lookupScores(query,{signal,fetcher=fetch,progress=()=>{},now=Date
     stopPainter();resetImages();studio.close()
   }
   studio.addEventListener('cancel',e=>{e.preventDefault();closeStudio()});
-  $('artStop').onclick=()=>{stopPainter();if(!$('dcLive').hidden)$('dcLiveStatus').textContent='Stopped. Completed previews are shown below.';artMsg.textContent=photo?'Stopped. Your original photo is unchanged.':'Stopped. Your description is still here.'};
+  $('artStop').onclick=()=>{stopPainter();if(!$('dcLive').hidden)$('dcLiveStatus').textContent='Stopped. Your description is still here.';artMsg.textContent=photo?'Stopped. Your original photo is unchanged.':'Stopped. Your description is still here.'};
   artPrompt.oninput=event=>{
    if(photo&&photoMode==='redraw')updateRedrawButton();
    if(draft&&event?.target===$('dcCaption')){composeDraft();return}
@@ -14017,9 +14012,9 @@ async function lookupScores(query,{signal,fetcher=fetch,progress=()=>{},now=Date
   let lastDrawing=null,creativeAllowed=false;
   try{creativeAllowed=localStorage.getItem('rm-creative-v2')==='allow'}catch{}
   const scenePicker=$('dcSceneModel');
-  const creativeDetails='Drip Cat runs SDXS and SD-Turbo together in one workflow, adds SANA-Sprint on supported computers, and refines the strongest draft automatically.';
-  const creativeDownload='Up to 6 GB initially; up to 13.7 GB on a capable computer, including optional local visual checking. Models run one at a time.';
-  const automatic=new Option('Creative Studio · automatic','auto');
+  const creativeDetails='Imager creates one picture from your description in a single generation. No multiple drafts or automatic redraw.';
+  const creativeDownload='About 2.6 GB on first use. Runs locally; cached files are reused.';
+  const automatic=new Option('Imager · automatic','auto');
   automatic.dataset.details=creativeDetails+' '+creativeDownload;scenePicker.add(automatic);
   $('dcModelInfo').textContent=creativeDetails;
   $('dcModelSize').textContent=creativeDownload;
@@ -14027,7 +14022,7 @@ async function lookupScores(query,{signal,fetcher=fetch,progress=()=>{},now=Date
   $('artGo').textContent='Download & create image';
   $('dcSceneInfo').textContent=creativeDownload;
   $('dcSceneInfo').append($('dcTurboCredit').content.cloneNode(true));
-  $('dcSceneAI').textContent='Create scenes with Creative Studio';
+  $('dcSceneAI').textContent='Create scenes with Imager';
   const modelFiles=$('dcModelFiles'),checkFiles=$('dcCheckModels');
   const modelCache=()=>import('https://cdn.jsdelivr.net/npm/webslm@0.20.0/dist/index.js');
   function savedImageRepos(spec){
@@ -14205,155 +14200,29 @@ function depthWorker(){
       if(engine.ready)draw()
     })
   }
-  // Different architectures cannot share latent weights. Generate independently, select
-  // a visually usable draft, then pass its pixels to the image-to-image detail engine.
-  function creativeScore(frame){
-    const {pixels,width,height}=frame;
-    let sum=0,sq=0,edges=0,clipped=0,n=0;
-    const lum=i=>(pixels[i]*.2126+pixels[i+1]*.7152+pixels[i+2]*.0722);
-    const stride=Math.max(1,Math.floor(width/64));
-    for(let y=0;y<height;y+=stride)for(let x=0;x<width;x+=stride){
-      const i=4*(y*width+x),v=lum(i);
-      sum+=v;sq+=v*v;n++;if(v<5||v>250)clipped++;
-      if(x+stride<width)edges+=Math.abs(v-lum(i+4*stride));
-      if(y+stride<height)edges+=Math.abs(v-lum(i+4*stride*width));
-    }
-    // A bounded heuristic catches blank/washed-out drafts, not semantic prompt fidelity.
-    return Math.min(1,Math.sqrt(Math.max(0,sq/n-(sum/n)**2))/55)
-      +Math.min(1,edges/n/42)-clipped/n;
-  }
   // Expand action and setting explicitly so short text encoders do not lose them.
   function creativeBrief(prompt){
     const details=[];
-    if(/\bsurf(?:ing|s)?\b/i.test(prompt)&&!/\b(?:internet|web|channel)\b/i.test(prompt))
+    if(/\bsurf(?:ing|s)?\b/i.test(prompt)&&!/\b(?:internet|web|channel)\b/i.test(prompt)&&!prompt.includes('standing balanced on a visible surfboard'))
       details.push('standing balanced on a visible surfboard, riding it');
-    if(/\b(?:outer space|in space|through space|among the stars|in orbit)\b/i.test(prompt))
+    if(/\b(?:outer space|in space|through space|among the stars|in orbit)\b/i.test(prompt)&&!prompt.includes('dark star field'))
       details.push('outer space, a dark star field and distant celestial bodies');
-    if(/\b(?:riding|jumping|flying|surfing|skating|dancing|running)\b/i.test(prompt)&&!/\b(?:close[- ]?up|portrait|pov|first person)\b/i.test(prompt))
+    if(/\b(?:riding|jumping|flying|surfing|skating|dancing|running)\b/i.test(prompt)&&!/\b(?:close[- ]?up|portrait|pov|first person)\b/i.test(prompt)&&!prompt.includes('wide composition showing the full action'))
       details.push('wide composition showing the full action');
     return [prompt,...details].join(', ');
   }
-  function creativeChecks(prompt){
-    const base=prompt.split(', family friendly')[0].slice(0,350);
-    const pairs=[[base,'an unrelated generic picture']];
-    if(/\bsurf(?:ing|s)?\b/i.test(base)&&!/\b(?:internet|web|channel)\b/i.test(base))
-      pairs.push(['a subject actively riding a visible surfboard','a subject sitting or standing without a surfboard']);
-    if(/\b(?:outer space|in space|through space|among the stars|in orbit)\b/i.test(base))
-      pairs.push(['outer space with visible stars and celestial bodies','an ordinary earthbound landscape or indoor setting']);
-    return pairs;
-  }
-  async function creativeReviewWorker(){
-    const {pipeline,env,RawImage}=await import('https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.8.1/dist/transformers.min.js');
-    env.allowLocalModels=false;env.useBrowserCache=true;
-    self.onmessage=async({data:{frames,pairs}})=>{
-      let model;
-      try{
-        model=await pipeline('zero-shot-image-classification','Xenova/clip-vit-base-patch32',{
-          revision:'d15189d7028b43f1d3e65039190477f6af591c2a',device:'wasm',dtype:'q8'
-        });
-        const scores=[];
-        for(const frame of frames){
-          const image=new RawImage(frame.pixels,frame.width,frame.height,4).rgb();
-          const checks=[];
-          for(const pair of pairs){
-            const result=await model(image,pair,{hypothesis_template:'{}'});
-            checks.push(result.find(item=>item.label===pair[0])?.score??0);
-          }
-          // Give the weakest requested detail meaningful weight.
-          scores.push(.5*Math.min(...checks)+.5*checks.reduce((a,b)=>a+b,0)/checks.length);
-        }
-        self.postMessage({scores});
-      }catch{self.postMessage({error:true})}
-      finally{await model?.dispose()}
-    };
-    self.postMessage({ready:true});
-  }
-  async function reviewCreative(frames,prompt,signal,notify){
-    if(!window.isSecureContext||!navigator.storage||!window.Worker)return null;
-    releaseIdleImage();
-    notify('Creative Studio · checking the subject, action and setting…');
-    const link=objectURL('('+creativeReviewWorker.toString()+')().catch(()=>postMessage({error:true}))','text/javascript');
-    let worker,timer,abort;
-    try{
-      worker=new Worker(link,{type:'module'});
-      return await new Promise((resolve,reject)=>{
-        abort=()=>reject(signal.reason);
-        signal.addEventListener('abort',abort,{once:true});
-        if(signal.aborted)return abort();
-        timer=setTimeout(()=>resolve(null),45000);
-        worker.onerror=worker.onmessageerror=()=>resolve(null);
-        worker.onmessage=({data})=>{
-          if(data.ready)worker.postMessage({frames,pairs:creativeChecks(prompt)});
-          else if(data.error)resolve(null);
-          else if(Array.isArray(data.scores)&&data.scores.length===frames.length)resolve(data.scores);
-        };
-      })
-    }finally{clearTimeout(timer);signal.removeEventListener('abort',abort);worker?.terminate();URL.revokeObjectURL(link)}
-  }
+  // Imager uses one fixed local engine, one generation call, and no automatic retries.
   async function renderCreative(prompt,signal,notify,seed=crypto.getRandomValues(new Uint32Array(1))[0],
-      {generate=renderLocal,refine=refineCreative,review=null,stage=()=>{},memory=navigator.deviceMemory,storage=navigator.storage}={}){
-    const keys=['sdxs','turbo'];
-    if(memory&&memory<4)throw Error('Creative Studio needs at least 4 GB of memory. Try a computer or the simple sketch tool.');
-    if(memory>=8){
-      const estimate=await storage?.estimate?.().catch(()=>null);
-      // The individual model checks account for cached bytes, so free space for all
-      // three downloads is not required again on every generation.
-      if(estimate&&estimate.quota>=13.5e9)keys.push('sana');
-    }
-    let best=null,bestScore=-Infinity,lastError,used=[],drafts=[];
+      {generate=renderLocal,stage=()=>{},memory=navigator.deviceMemory}={}){
+    if(memory&&memory<4)throw Error('Imager needs at least 4 GB of memory. Try a computer or the simple sketch tool.');
+    signal.throwIfAborted();
     const brief=creativeBrief(prompt);
-    stage({type:'plan',prompt:brief,keys});
-    try{
-      for(const key of keys){
-        signal.throwIfAborted();
-        try{
-          stage({type:'drawing',key,name:imageModels[key].name});
-          notify('Creative Studio · '+imageModels[key].label+' composition');
-          const frame=await generate(key,brief,signal,notify,seed);
-          signal.throwIfAborted();
-          const score=creativeScore(frame);
-          used.push(imageModels[key].name);drafts.push(frame);
-          stage({type:'draft',key,name:imageModels[key].name,frame});
-          if(score>bestScore){best=frame;bestScore=score}
-        }catch(error){signal.throwIfAborted();lastError=error;stage({type:'unavailable',key,name:imageModels[key].name})}
-      }
-      if(!best)throw lastError||Error('No image engine could run on this device.');
-      let reviewed=false;
-      if(review){
-        stage({type:'checking'});
-        try{
-          const scores=await review(drafts,prompt,signal,notify);
-          signal.throwIfAborted();
-          if(scores?.length===drafts.length&&scores.every(Number.isFinite)){
-            const rank=scores.map((value,i)=>value*4+creativeScore(drafts[i])*.35);
-            best=drafts[rank.indexOf(Math.max(...rank))];bestScore=creativeScore(best);reviewed=true;
-          }
-        }catch{signal.throwIfAborted()}
-      }
-      signal.throwIfAborted();
-      stage({type:'selected',key:keys.find(k=>imageModels[k].name===used[drafts.indexOf(best)]),reviewed});
-      try{
-        releaseIdleImage();
-        stage({type:'refining'});
-        notify('Creative Studio · refining the strongest composition…');
-        const polished=await refine(best,brief,signal,notify);
-        signal.throwIfAborted();
-        stage({type:'draft',key:'redraw',name:'Refined preview',frame:polished});
-        let matches=true;
-        if(reviewed){const scores=await review([best,polished],prompt,signal,notify);matches=!!scores&&scores[1]>=scores[0]-.03}
-        if(matches&&creativeScore(polished)>=bestScore-.12&&polished.width>=best.width&&polished.height>=best.height){best=polished;used.push('SD-Turbo redraw')}
-        else notify('Creative Studio · keeping the stronger original composition');
-      }catch(error){signal.throwIfAborted();notify('Creative Studio · keeping the best available draft')}
-      stage({type:'complete',key:used.includes('SD-Turbo redraw')?'redraw':keys.find(k=>imageModels[k].name===used[drafts.indexOf(best)]),reviewed});
-      return {...best,engines:used};
-    }finally{releaseIdleImage()}
-  }
-  async function refineCreative(frame,prompt,signal,notify){
-    const source=paintCanvas(frame.width,frame.height);
-    source.getContext('2d').putImageData(new ImageData(frame.pixels,frame.width,frame.height),0,0);
-    const canvas=await renderRedraw(source,prompt,'close',signal,notify);
-    const ctx=canvas.getContext('2d');
-    return {pixels:ctx.getImageData(0,0,canvas.width,canvas.height).data,width:canvas.width,height:canvas.height};
+    stage({type:'plan',prompt:brief});
+    stage({type:'drawing'});
+    const frame=await generate('turbo',brief,signal,notify,seed);
+    signal.throwIfAborted();
+    stage({type:'complete'});
+    return frame;
   }
   function pictureSubject(text){
     const input=text.trim().replace(/\s+/g,' ');
@@ -14364,7 +14233,7 @@ function depthWorker(){
   function picturePrompt(text,style,character=false){
     const idea=pictureSubject(text);
     // Short text encoders can run out of tokens. Keep the subject, action and setting first.
-    const parts=[idea];
+    const parts=[creativeBrief(idea)];
     // Keep grids out of the model's subject. Draw them at output resolution below.
     if(style===styles[47][1])parts.push('centered, detailed ink linework on plain paper');
     else if(style)parts.push(style);
@@ -14375,7 +14244,7 @@ function depthWorker(){
         const category={'dirtbike':'motocross motorcycle','motocrossbike':'motocross motorcycle','mountainbike':'mountain bicycle','bmxbike':'BMX bicycle','racecar':'racing car','sportscar':'sports car','pickuptruck':'pickup truck'};
         parts.push([vehicle[1],category[vehicle[2].toLowerCase().replace(' ','')]].filter(Boolean).join(' '),'full side view')
       }
-      parts.push(/\b(?:jump\w*|racing|sprinting|flying|surfing|riding)\b/i.test(idea)?'action photography, sharp focus, natural light':'sharp focus, fine detail')
+      parts.push(/\b(?:jump\w*|racing|sprinting|flying|surfing|riding)\b/i.test(idea)?'action photography, sharp focus, dramatic scene-appropriate lighting':'sharp focus, fine detail')
     }
     if(character&&!/\b(?:scene|background|with|riding|on|at|in|under|beside|and|behind|two|three|portrait|close[- ]?up)\b/i.test(idea))parts.push('full body, centered');
     parts.push('family friendly');
@@ -14391,7 +14260,7 @@ function depthWorker(){
   }
   async function drawCharacter({text,style,signal,notify,scene=false,modelKey='auto'}){
     if(!safePicture(text))throw Error('Please describe a family-friendly character.');
-    const frame=await renderCreative(picturePrompt(text,style,!scene),signal,notify,undefined,{review:reviewCreative});
+    const frame=await renderCreative(picturePrompt(text,style,!scene),signal,notify);
     const canvas=document.createElement('canvas');
     putDrawing(canvas,frame,scene?styleFor(text):styles.findIndex(([name])=>name===style));
     return scene?canvas:canvas.toDataURL('image/png')
@@ -14449,31 +14318,15 @@ function depthWorker(){
   document.addEventListener('release-creator',releaseIdleImage);
 
   function clearCreativePreview(){
-    $('dcLive').hidden=true;$('dcLiveDrafts').replaceChildren();$('dcLivePrompt').textContent='';$('dcLiveStatus').textContent='';
+    $('dcLive').hidden=true;$('dcLivePrompt').textContent='';$('dcLiveStatus').textContent='';
   }
   function showCreativeStage(event){
-    const panel=$('dcLive'),status=$('dcLiveStatus'),previews=$('dcLiveDrafts');
+    const panel=$('dcLive'),status=$('dcLiveStatus');
     if(event.type==='plan'){
       clearCreativePreview();panel.hidden=false;panel.open=true;$('dcLivePrompt').textContent=event.prompt;
-      status.textContent=event.keys.includes('sana')?'Three models will create drafts.':'Two models will create drafts. SANA-Sprint needs more device capacity.';
-    }else if(event.type==='drawing')status.textContent=event.name+' is drawing…';
-    else if(event.type==='draft'){
-      const figure=document.createElement('figure'),canvas=document.createElement('canvas'),caption=document.createElement('figcaption');
-      figure.dataset.key=event.key;canvas.width=event.frame.width;canvas.height=event.frame.height;
-      canvas.setAttribute('role','img');canvas.setAttribute('aria-label',event.name+' generated preview');
-      canvas.getContext('2d').putImageData(new ImageData(event.frame.pixels,event.frame.width,event.frame.height),0,0);
-      caption.textContent=event.name+' · '+event.frame.width+' × '+event.frame.height;
-      figure.append(canvas,caption);previews.append(figure);status.textContent=event.name+' preview ready.';
-    }else if(event.type==='unavailable')status.textContent=event.name+' could not run. Continuing with the remaining models.';
-    else if(event.type==='checking')status.textContent='Checking the pictures against your description…';
-    else if(event.type==='refining')status.textContent='Refining the selected picture…';
-    else if(event.type==='selected'||event.type==='complete'){
-      for(const figure of previews.children){
-        figure.dataset.chosen=String(figure.dataset.key===event.key);
-        const caption=figure.querySelector('figcaption');caption.textContent=caption.textContent.replace(/ · (?:Selected|Final)$/,'')+(figure.dataset.chosen==='true'?(event.type==='complete'?' · Final':' · Selected'):'');
-      }
-      status.textContent=event.type==='complete'?'Final image ready below.':event.reviewed?'Selected using the visual prompt check.':'Selected using visual quality checks.';
-    }
+      status.textContent='One image is being created.';
+    }else if(event.type==='drawing')status.textContent='Imager is drawing…';
+    else if(event.type==='complete')status.textContent='Final image ready below.';
   }
   async function makeArt(){
     if(painter||photo||!studio.open||!allowedArt())return;
@@ -14483,7 +14336,7 @@ function depthWorker(){
     const ctrl=painter=new AbortController(),run=paintID;
     const seed=!$('dcRefine').hidden&&$('dcKeepLayout').checked?lastDrawing.seed:crypto.getRandomValues(new Uint32Array(1))[0];
     busyArt(true);
-    artMsg.textContent='Opening Creative Studio…';
+    artMsg.textContent='Opening Imager…';
     artMsg.scrollIntoView({block:'center'});
     const notify=(text,percent)=>{
       if(run!==paintID)return;
@@ -14492,19 +14345,18 @@ function depthWorker(){
       else $('dcLoadBar').removeAttribute('value')
     };
     try{
-      const frame=await renderCreative(prompt,ctrl.signal,notify,seed,{review:reviewCreative,stage:event=>{if(run===paintID)showCreativeStage(event)}});
+      const frame=await renderCreative(prompt,ctrl.signal,notify,seed,{stage:event=>{if(run===paintID)showCreativeStage(event)}});
       if(run!==paintID)return;
       putDrawing(imageCanvas,frame,index);
       await finishArt('ai');
       if(painter===ctrl&&resultItem){
-        artMsg.textContent+=' · '+frame.engines.join(' + ');
 
         lastDrawing={seed,prompt:artPrompt.value.trim()};
         $('dcRefine').hidden=true
       }
     }catch(error){
       if(run!==paintID)return;
-      stopPainter();if(!$('dcLive').hidden)$('dcLiveStatus').textContent='Could not finish. Completed previews are shown below.';artMsg.textContent=error.message
+      stopPainter();if(!$('dcLive').hidden)$('dcLiveStatus').textContent='Could not finish. Try again when ready.';artMsg.textContent=error.message
     }finally{if(painter===ctrl)painter=null}
   }
   $('localArt').onclick=()=>{
@@ -14932,7 +14784,7 @@ html:has(#crew[open]){overflow:hidden}
 <div id="look"><div id="portrait"></div><input id="nickname" aria-label="Character name" maxlength="18" autocomplete="off" spellcheck="false"></div>
 <div id="outputs"><button id="turn">View 3D</button><button id="pngFile">Save PNG</button><button id="glbFile">Save GLB</button></div><small id="modelNote" role="status"></small><div id="shelf"><div id="designActions"><button id="makeNew">＋ Create your own</button><button id="dressUp">Edit &amp; dress up</button></div><h3>Characters</h3><div class="rack" id="friends"></div><h3>Custom</h3><div class="rack" id="customPets"></div></div>
 <div id="studio" hidden><div id="ideaRow"><textarea rows="2" id="idea" autocomplete="off" aria-label="Describe your character" placeholder="Describe your character…" maxlength="400"></textarea><button id="tryIt">Try it</button></div><div id="artistControls"><select id="pictureStyle" aria-label="Picture style"><option>3D toy</option><option>Storybook</option><option>Watercolor</option><option>Pixel art</option><option>Comic book</option><option>Clay sculpture</option></select><button id="quickTry">Quick preview</button><button id="dictate" aria-label="Dictate a description">Speak</button></div>
-<label id="characterModelRow" hidden>Creative Studio<select id="characterModel"></select></label>
+<label id="characterModelRow" hidden>Imager<select id="characterModel"></select></label>
 <div id="aiOffer" hidden><h3>Free on this device</h3><p id="offerNote"></p><button id="loadArtist"></button><button id="declineArtist"></button><button id="skipAI">Back</button></div>
 <div id="artWork" hidden><strong id="artProgress" role="status"></strong><progress id="artMeter" max="100"></progress><button id="cancelArt">Cancel</button></div>
 <div id="previewInfo"></div><div id="result" role="status"></div>
