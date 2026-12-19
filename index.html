@@ -276,7 +276,7 @@ main>#star-putt:target{position:fixed;inset:0;height:100dvh;z-index:1000;padding
 </style></head><body>
 <header><div class="wrap nav"><a class="brand" href="#home"><svg class="mark" aria-hidden="true" viewBox="0 0 150 100" fill="#ff2525"><path transform="translate(0)" d="M0 16Q17 11 28 0Q41 11 60 15L57 21V43L44 53L57 82L65 89Q51 92 44 100L27 58H23V84L30 90Q17 94 11 100L0 90L5 83V54L1 50L5 45V22ZM23 17V44L39 38V24Z"/>
 <path transform="translate(70)" d="M0 14L17 0L39 38L61 0L78 14L73 21V82L79 89L64 100L50 89L56 82V37L39 68L22 37V82L28 89L13 100L0 89L5 82V21Z"/>
-</svg>Ransom McCauley</a><nav aria-label="Main navigation"><a href="#home">Home</a><a href="#about">About</a><a href="#projects">Projects</a><a href="#secret-santa">Games</a><a href="#videos">Videos</a><a href="#channels">Socials</a><a href="#contact">Contact</a></nav>
+</svg>Ransom McCauley</a><nav aria-label="Main navigation"><a href="#home">Home</a><a href="#about">About</a><a href="#projects">Projects</a><a href="#christmas-game">Christmas Game</a><a href="#secret-santa">Secret Santa</a><a href="#videos">Videos</a><a href="#channels">Socials</a><a href="#contact">Contact</a></nav>
 <div id="account-bar" aria-live="polite" hidden>
   <button id="account-login" class="btn secondary" aria-haspopup="dialog">Log in</button>
   <button id="account-signup" class="btn" aria-haspopup="dialog">Sign up</button>
@@ -457,6 +457,78 @@ body:has(#secret-santa:target) nav a[href="#secret-santa"]{background:var(--soft
     <p class="ss-status" id="ss-status" role="status" aria-live="polite"></p>
     <div class="ss-rules"><span>🎁 Choose a surprise</span><span>🤫 Gifts stay secret</span><span>🔎 Guess the giver and gift</span><span>🏆 2 points per perfect guess</span></div>
   </div>
+</section>
+<style id="christmas-game-styles">
+body:has(#christmas-game:target){overflow:hidden}
+body:has(#christmas-game:target)>header,body:has(#christmas-game:target)>footer{display:none}
+main>#christmas-game:target{position:fixed;inset:0;z-index:1200;height:100dvh;width:100vw;max-width:none;margin:0;padding:0;overflow:hidden;background:#091522;color:#fff}
+#christmas-game{--cg-gold:#f6d58a;--cg-glass:#102235d9;font-family:Inter,system-ui,sans-serif}
+#christmas-game *{box-sizing:border-box}
+#christmas-game .cg-world{position:absolute;inset:0;width:100%;height:100%;display:block;background:linear-gradient(#8ab8d4,#e7f3f5 65%,#dcebf0)}
+#christmas-game .cg-snow{position:absolute;inset:0;pointer-events:none;opacity:.42;background-image:radial-gradient(2px 2px at 20px 30px,#fff 99%,transparent),radial-gradient(1px 1px at 80px 120px,#fff 99%,transparent),radial-gradient(2px 2px at 160px 70px,#fff 99%,transparent),radial-gradient(1px 1px at 220px 180px,#fff 99%,transparent);background-size:260px 220px;animation:cg-fall 16s linear infinite}
+@keyframes cg-fall{to{background-position:0 440px}}
+#christmas-game .cg-top{position:absolute;top:max(14px,env(safe-area-inset-top));left:18px;right:18px;display:flex;justify-content:space-between;align-items:flex-start;gap:12px;pointer-events:none}
+#christmas-game .cg-brand,#christmas-game .cg-stats,#christmas-game .cg-actions,#christmas-game .cg-help{background:var(--cg-glass);border:1px solid #d8eaff38;backdrop-filter:blur(16px);box-shadow:0 12px 34px #06152250;border-radius:16px}
+#christmas-game .cg-brand{padding:12px 17px;pointer-events:auto}
+#christmas-game .cg-brand strong{display:block;font-size:17px;letter-spacing:.1em;color:var(--cg-gold)}
+#christmas-game .cg-brand span{font-size:11px;color:#d8e4ed;letter-spacing:.12em;text-transform:uppercase}
+#christmas-game .cg-stats{display:flex;gap:18px;padding:12px 16px}
+#christmas-game .cg-stat{display:grid;gap:1px;min-width:64px}
+#christmas-game .cg-stat small{font-size:9px;letter-spacing:.13em;color:#b7cbd8}
+#christmas-game .cg-stat b{font-size:17px;color:#fff}
+#christmas-game .cg-close{pointer-events:auto;border:1px solid #ffffff44;background:#12273b;color:#fff;border-radius:12px;padding:11px 14px;font-weight:750;cursor:pointer}
+#christmas-game .cg-bottom{position:absolute;left:18px;right:18px;bottom:max(16px,env(safe-area-inset-bottom));display:flex;align-items:flex-end;justify-content:space-between;gap:14px;pointer-events:none}
+#christmas-game .cg-actions{pointer-events:auto;display:flex;gap:8px;padding:9px;flex-wrap:wrap}
+#christmas-game .cg-action{border:1px solid #ffffff25;background:linear-gradient(145deg,#28465c,#142a3d);color:#f7fbff;padding:11px 14px;border-radius:11px;font-weight:750;cursor:pointer;min-height:44px}
+#christmas-game .cg-action:hover,#christmas-game .cg-action[aria-pressed=true]{border-color:var(--cg-gold);background:linear-gradient(145deg,#725b37,#293a4a)}
+#christmas-game .cg-help{pointer-events:auto;max-width:340px;padding:12px 15px;color:#e0ebf2;font-size:12px;line-height:1.5}
+#christmas-game .cg-help b{color:var(--cg-gold)}
+#christmas-game .cg-toast{position:absolute;left:50%;top:23%;transform:translate(-50%,-10px);background:#102235eF;border:1px solid #f6d58a88;border-radius:14px;padding:12px 20px;color:#fff;font-weight:800;opacity:0;transition:.25s;pointer-events:none;text-align:center;max-width:min(90vw,460px)}
+#christmas-game .cg-toast.show{opacity:1;transform:translate(-50%,0)}
+#christmas-game .cg-mobile{display:none;position:absolute;right:20px;bottom:110px;grid-template-columns:repeat(3,48px);grid-template-rows:repeat(2,48px);gap:5px;pointer-events:auto}
+#christmas-game .cg-mobile button{border:1px solid #fff5;background:#102235b8;color:white;border-radius:12px;font-size:19px;touch-action:none}
+#christmas-game .cg-mobile [data-dir=up]{grid-column:2}
+#christmas-game .cg-mobile [data-dir=left]{grid-column:1;grid-row:2}
+#christmas-game .cg-mobile [data-dir=down]{grid-column:2;grid-row:2}
+#christmas-game .cg-mobile [data-dir=right]{grid-column:3;grid-row:2}
+#christmas-game .cg-back{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:#091522d9;border:1px solid #fff4;border-radius:18px;padding:22px;color:#fff;text-align:center;max-width:400px}
+#christmas-game .cg-back h2{margin:0 0 8px;color:var(--cg-gold)}
+#christmas-game .cg-back button{background:#f3d18b;color:#1b2730;border:0;border-radius:10px;padding:11px 18px;font-weight:850;cursor:pointer}
+@media(max-width:760px){#christmas-game .cg-top{left:9px;right:9px;top:9px}#christmas-game .cg-brand{padding:8px 10px}#christmas-game .cg-brand strong{font-size:13px}#christmas-game .cg-brand span{font-size:8px}#christmas-game .cg-stats{gap:8px;padding:8px 9px}#christmas-game .cg-stat{min-width:42px}#christmas-game .cg-stat b{font-size:14px}#christmas-game .cg-stat small{font-size:8px}#christmas-game .cg-close{padding:8px 9px;font-size:11px}#christmas-game .cg-bottom{left:9px;right:9px;bottom:9px;align-items:flex-end}#christmas-game .cg-actions{max-width:calc(100vw - 20px);gap:5px;padding:6px}#christmas-game .cg-action{padding:9px 10px;font-size:11px;min-height:39px}#christmas-game .cg-help{display:none}#christmas-game .cg-mobile{display:grid;right:12px;bottom:100px}}
+@media(prefers-reduced-motion:reduce){#christmas-game .cg-snow{animation:none}}
+</style>
+<section class="page" id="christmas-game" aria-label="Christmas Game 3D winter world">
+  <canvas class="cg-world" id="cg-canvas" aria-label="Interactive 3D Christmas world"></canvas>
+  <div class="cg-snow" aria-hidden="true"></div>
+  <div class="cg-top">
+    <div class="cg-brand"><strong>CHRISTMAS GAME</strong><span>Winter wonderland · Open world</span></div>
+    <div class="cg-stats">
+      <div class="cg-stat"><small>GIFTS FOUND</small><b id="cg-gifts">0 / 12</b></div>
+      <div class="cg-stat"><small>LOCATION</small><b id="cg-location">Mansion</b></div>
+      <div class="cg-stat"><small>VEHICLE</small><b id="cg-vehicle">On foot</b></div>
+    </div>
+    <button class="cg-close" id="cg-exit" type="button">✕ Exit</button>
+  </div>
+  <div class="cg-toast" id="cg-toast" role="status" aria-live="polite">Welcome to your winter estate!</div>
+  <div class="cg-bottom">
+    <div class="cg-actions" role="group" aria-label="World activities">
+      <button class="cg-action" data-activity="lodge" type="button">🏰 Luxury Lodge</button>
+      <button class="cg-action" data-activity="interior" type="button">🛋️ Mansion Interior</button>
+      <button class="cg-action" data-activity="skate" type="button">⛸️ Ice Skate</button>
+      <button class="cg-action" data-activity="ski" type="button">🎿 Ski Mountain</button>
+      <button class="cg-action" data-activity="car" type="button">🚘 Drive Car</button>
+      <button class="cg-action" data-activity="village" type="button">🏘️ Christmas Village</button>
+      <button class="cg-action" data-activity="sled" type="button">🛷 Sled Run</button>
+    </div>
+    <div class="cg-help"><b>EXPLORE THE ESTATE</b><br>WASD / arrow keys to move · E to enter or exit your car · Space to hop · Find glowing presents around the property. On mobile, use the direction pad.</div>
+  </div>
+  <div class="cg-mobile" aria-label="Touch movement controls">
+    <button data-dir="up" type="button" aria-label="Move forward">▲</button>
+    <button data-dir="left" type="button" aria-label="Move left">◀</button>
+    <button data-dir="down" type="button" aria-label="Move backward">▼</button>
+    <button data-dir="right" type="button" aria-label="Move right">▶</button>
+  </div>
+  <div class="cg-back" id="cg-fallback" hidden><h2>3D world unavailable</h2><p>This browser couldn't start WebGL. Try enabling hardware acceleration to explore the Christmas estate.</p><button id="cg-fallback-exit" type="button">Back to RansomMcCauley.com</button></div>
 </section><section class="page" id="contact">
   <div class="contact-layout">
     <div class="page-head">
@@ -6598,7 +6670,7 @@ navigate()
 <path transform="translate(478)" d="M0 13L14 0L29 13L24 19L34 41L44 19L39 13L54 0L68 13L62 18L43 57V82L50 89L34 100L18 89L25 82V57L6 18Z"/>
 </g></g></g></defs>
 <g stroke-linejoin="round"><use href="#ransom-type" stroke="#ed1018" stroke-width="11"/><use href="#ransom-type" stroke="black" stroke-width="9"/></g>
-<use href="#ransom-type" fill="url(#red-ink)"/></svg></h1><p class="lead">I make games, explore new ideas, and build fun digital experiences. This is where you can find my projects, watch gameplay, and see what I'm working on.</p><div class="actions"><a class="btn" href="#secret-santa">🎅 Play Secret Santa</a><a class="btn secondary" href="#projects">View my projects →</a><a class="btn secondary" href="https://chopswag.com/" rel="noopener" target="_blank">Play Chop Swag<svg width="13" height="13" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 13L13 3M4 3H13V12" fill="none" stroke="currentColor" stroke-width="2"/></svg></a><a class="btn secondary" href="#song-studio"><svg viewBox="0 0 24 24" aria-hidden="true" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 17V5l13-3v14M8 17a3.5 2.8 0 1 1-7 0 3.5 2.8 0 1 1 7 0M21 15a3.5 2.8 0 1 1-7 0 3.5 2.8 0 1 1 7 0M8 9l13-3"/></svg>Make a song</a><label class="btn secondary" for="cat-open" id="cat-home-start" role="button" tabindex="0">🐱 Chat with Cat</label></div></div><div aria-hidden="true" class="hero-art"><svg viewBox="0 0 500 460" aria-hidden="true">
+<use href="#ransom-type" fill="url(#red-ink)"/></svg></h1><p class="lead">I make games, explore new ideas, and build fun digital experiences. This is where you can find my projects, watch gameplay, and see what I'm working on.</p><div class="actions"><a class="btn" href="#christmas-game">🎄 Play Christmas Game</a><a class="btn" href="#secret-santa">🎅 Play Secret Santa</a><a class="btn secondary" href="#projects">View my projects →</a><a class="btn secondary" href="https://chopswag.com/" rel="noopener" target="_blank">Play Chop Swag<svg width="13" height="13" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 13L13 3M4 3H13V12" fill="none" stroke="currentColor" stroke-width="2"/></svg></a><a class="btn secondary" href="#song-studio"><svg viewBox="0 0 24 24" aria-hidden="true" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 17V5l13-3v14M8 17a3.5 2.8 0 1 1-7 0 3.5 2.8 0 1 1 7 0M21 15a3.5 2.8 0 1 1-7 0 3.5 2.8 0 1 1 7 0M8 9l13-3"/></svg>Make a song</a><label class="btn secondary" for="cat-open" id="cat-home-start" role="button" tabindex="0">🐱 Chat with Cat</label></div></div><div aria-hidden="true" class="hero-art"><svg viewBox="0 0 500 460" aria-hidden="true">
 <defs>
 <linearGradient id="shell" x2=".4" y2="1"><stop stop-color="#656568"/><stop offset=".34" stop-color="#262629"/><stop offset=".76" stop-color="#111113"/><stop offset="1" stop-color="#343438"/></linearGradient>
 <linearGradient id="rim" x2="0" y2="1"><stop stop-color="#fff"/><stop offset=".4" stop-color="#777"/><stop offset="1" stop-color="#f32"/></linearGradient>
@@ -14537,6 +14609,69 @@ show()
  $('ss-leave').addEventListener('click',()=>send('leave'));
  window.addEventListener('hashchange',openGame);
  if(location.hash==='#secret-santa')openGame();
+})();
+</script><script id="christmas-game-script">
+(()=>{
+ const root=document.getElementById('christmas-game');if(!root)return;
+ const $=id=>document.getElementById(id),canvas=$('cg-canvas'),gl=canvas.getContext('webgl',{antialias:true});
+ if(!gl){$('cg-fallback').hidden=false;$('cg-fallback-exit').onclick=()=>location.hash='#home';return}
+ const vs='attribute vec3 p;attribute vec3 n;uniform mat4 m;uniform mat4 vp;varying float light;varying float fog;void main(){vec4 q=vp*m*vec4(p,1.);gl_Position=q;light=.5+.5*max(dot(normalize(mat3(m)*n),normalize(vec3(-.4,.9,.3))),0.);fog=clamp(q.z/q.w*.5+.5,0.,1.);}';
+ const fs='precision mediump float;uniform vec3 color;uniform vec3 fogColor;varying float light;varying float fog;void main(){gl_FragColor=vec4(mix(color*(.55+light*.55),fogColor,smoothstep(.42,1.,fog)*.72),1.);}';
+ function compile(t,s){let x=gl.createShader(t);gl.shaderSource(x,s);gl.compileShader(x);if(!gl.getShaderParameter(x,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(x));return x}
+ let pr=gl.createProgram();gl.attachShader(pr,compile(gl.VERTEX_SHADER,vs));gl.attachShader(pr,compile(gl.FRAGMENT_SHADER,fs));gl.linkProgram(pr);gl.useProgram(pr);
+ const L={p:gl.getAttribLocation(pr,'p'),n:gl.getAttribLocation(pr,'n'),m:gl.getUniformLocation(pr,'m'),vp:gl.getUniformLocation(pr,'vp'),c:gl.getUniformLocation(pr,'color'),f:gl.getUniformLocation(pr,'fogColor')};gl.enable(gl.DEPTH_TEST);gl.disable(gl.CULL_FACE);
+ const meshes={};
+ function upload(k,v,n){let a=gl.createBuffer(),b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,a);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(v),gl.STATIC_DRAW);gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(n),gl.STATIC_DRAW);meshes[k]={a,b,count:v.length/3}}
+ function box(){let v=[],n=[],face=(a,b,c,d,N)=>{for(let p of [a,b,c,a,c,d]){v.push(...p);n.push(...N)}};face([-1,-1,1],[1,-1,1],[1,1,1],[-1,1,1],[0,0,1]);face([1,-1,-1],[-1,-1,-1],[-1,1,-1],[1,1,-1],[0,0,-1]);face([-1,-1,-1],[-1,-1,1],[-1,1,1],[-1,1,-1],[-1,0,0]);face([1,-1,1],[1,-1,-1],[1,1,-1],[1,1,1],[1,0,0]);face([-1,1,1],[1,1,1],[1,1,-1],[-1,1,-1],[0,1,0]);face([-1,-1,-1],[1,-1,-1],[1,-1,1],[-1,-1,1],[0,-1,0]);upload('box',v,n)}
+ function sphere(){let v=[],n=[],la=12,lo=18;for(let y=0;y<la;y++)for(let x=0;x<lo;x++){let P=(a,b)=>{let t=Math.PI*a/la,p=2*Math.PI*b/lo;return [Math.sin(t)*Math.cos(p),Math.cos(t),Math.sin(t)*Math.sin(p)]},a=P(y,x),b=P(y+1,x),c=P(y+1,x+1),d=P(y,x+1);for(let p of [a,b,d,b,c,d]){v.push(...p);n.push(...p)}}upload('sphere',v,n)}
+ function cone(){let v=[],n=[];for(let i=0;i<18;i++){let a=i*Math.PI/9,b=(i+1)*Math.PI/9,A=[Math.cos(a),-1,Math.sin(a)],B=[Math.cos(b),-1,Math.sin(b)],N=[Math.cos((a+b)/2),.5,Math.sin((a+b)/2)];for(let p of [A,B,[0,1,0]]){v.push(...p);n.push(...N)}}upload('cone',v,n)}
+ box();sphere();cone();
+ const C={snow:[.86,.94,.97],ice:[.36,.72,.84],stone:[.45,.49,.5],wood:[.3,.17,.11],roof:[.12,.18,.25],pine:[.035,.2,.15],pine2:[.08,.32,.22],gold:[.98,.72,.3],glass:[.22,.58,.72],red:[.72,.07,.1],blue:[.12,.33,.5],black:[.035,.06,.08],cream:[.92,.85,.71],white:[.97,.99,1]};
+ const O=[];function add(k,x,y,z,sx,sy,sz,c){O.push({k,x,y,z,sx,sy,sz,c})}
+ function house(x,z,s=1){add('box',x,1.3*s,z,3.5*s,1.3*s,2.8*s,C.cream);add('cone',x,2.6*s,z,4*s,1.3*s,3.2*s,C.roof);for(let dx of [-1.8,1.8]){add('box',x+dx*s,1.6*s,z-2.82*s,.55*s,.62*s,.08,C.glass);add('box',x+dx*s,1.6*s,z-2.9*s,.06,.7*s,.03,C.gold)}add('box',x,1*s,z-2.9*s,.55*s,1*s,.12,C.wood)}
+ function tree(x,z,h=4){add('cone',x,h*.25,z,.22,.65,.22,C.wood);for(let j=0;j<3;j++)add('cone',x,.7+j*h*.22,z,h*(.44-j*.07),h*.36,h*(.44-j*.07),j%2?C.pine:C.pine2);add('sphere',x,h+.2,z,.18,.18,.18,C.gold)}
+ add('box',0,-.5,0,85,.5,85,C.snow);house(0,8,1.5);add('box',0,2.1,2,2.3,.12,7,C.roof);
+ for(let x=-2.7;x<=2.8;x+=.9)add('sphere',x,3.7,3.8,.11,.11,.11,x%1.8?C.gold:C.red);
+ // Grand entrance: stone steps, gold-trimmed columns, balcony and chimney.
+ add('box',0,.18,2.8,5.7,.18,2.4,C.stone);add('box',0,.42,2.4,4.8,.18,1.5,C.cream);
+ for(let x of [-4.7,4.7]){add('box',x,1.55,3.4,.28,1.45,.28,C.cream);add('box',x,3.05,3.4,.48,.14,.48,C.gold);add('box',x,.16,3.4,.52,.16,.52,C.stone)}
+ add('box',0,2.65,4.2,5.2,.12,.72,C.wood);add('box',0,3.35,4.2,5.2,.1,.1,C.gold);add('box',0,4.9,9.3,.72,1.25,.7,C.roof);add('box',0,6.2,9.3,.82,.12,.8,C.stone);
+ // A furnished great room with a fireplace, sofas, coffee table and Christmas tree.
+ add('box',58,.05,42,11,.18,9,C.wood);add('box',58,2.8,51,.3,2.8,.3,C.cream);add('box',46.8,2.8,42,.3,2.8,9,C.cream);add('box',69.2,2.8,42,.3,2.8,9,C.cream);
+ add('box',58,1.55,50.55,3.2,1.45,.22,C.stone);add('box',58,.55,50.25,3.8,.35,.55,C.roof);add('box',58,1.2,50.25,1.6,.8,.12,C.black);add('sphere',57.5,1.0,50.05,.28,.42,.12,C.red);add('sphere',58.3,1.0,50.05,.28,.42,.12,C.gold);
+ add('box',58,.82,43,4.2,.68,1.35,C.blue);add('box',58,1.52,43.5,4.2,.5,.32,C.blue);add('box',52.4,.7,40.5,1.5,.62,1.4,C.red);add('box',63.6,.7,40.5,1.5,.62,1.4,C.red);
+ add('box',58,.42,39,2.6,.22,1.35,C.wood);add('box',58,.56,39,2.4,.08,1.2,C.gold);add('box',58,2.2,42,.18,.12,.18,C.gold);tree(66,47,4.2);
+ add('box',50,.7,47,2.8,.65,.65,C.wood);add('box',50,1.35,47,.12,.12,.12,C.gold);
+ for(let i=0;i<9;i++){let x=-48+i*12,z=39+(i%3)*7;add('cone',x,13+(i%4)*2,z,11,17,11,C.white);add('cone',x,22+(i%4)*2,z-1,3,5,3,C.snow)}
+ add('box',-28,.02,37,12,.08,34,C.ice);add('box',-28,.08,24,7,.1,12,[.17,.46,.62]);
+ add('box',22,.02,5,13,.08,10,C.ice);for(let x=9;x<=35;x+=26)add('box',x,.14,5,.2,.2,10,C.white);for(let z=0;z<=10;z+=10)add('box',22,.14,z,13,.2,.2,C.white);house(43,10,.62);
+ for(let [x,z] of [[-28,-17],[-18,-27],[31,-23],[43,-18],[53,-29]])house(x,z,.65);
+ add('box',0,.015,-18,70,.06,3.4,[.25,.32,.37]);
+ for(let i=0;i<52;i++){let side=i%2?1:-1,x=side*(15+(i*7)%32),z=-35+(i*13)%76;tree(x,z,3.2+(i%4)*.6)}
+ const gifts=[[-8,-1],[13,18],[28,12],[-26,27],[48,-17],[-37,-20],[6,33],[35,-31],[-14,-32],[55,7],[-49,2],[18,-38]].map(([x,z])=>({x,z,found:false}));
+ gifts.forEach((g,i)=>{let c=i%3===0?C.red:i%3===1?C.blue:C.gold;add('box',g.x,1,g.z,.45,.4,.45,c);add('box',g.x,1,g.z+.46,.08,.43,.03,C.gold);add('box',g.x,1.5,g.z,.18,.12,.18,C.gold)});
+ const player={x:0,z:-2,car:false,speed:7,jump:0,mode:'walk'};let active=false,raf=0,last=0,toast;
+ const keys={};addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true;if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight',' '].includes(e.key))e.preventDefault();if(e.key.toLowerCase()==='e')carToggle();if(e.key===' '&&player.jump<=0)player.jump=.5},{passive:false});addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
+ root.querySelectorAll('[data-dir]').forEach(b=>{let k={up:'w',down:'s',left:'a',right:'d'}[b.dataset.dir];b.onpointerdown=e=>{e.preventDefault();keys[k]=true;b.setPointerCapture(e.pointerId)};['pointerup','pointercancel','lostpointercapture'].forEach(t=>b.addEventListener(t,()=>keys[k]=false))});
+ function say(t){let el=$('cg-toast');el.textContent=t;el.classList.add('show');clearTimeout(toast);toast=setTimeout(()=>el.classList.remove('show'),2400)}
+ function carToggle(){player.car=!player.car;player.mode=player.car?'car':'walk';$('cg-vehicle').textContent=player.car?'Luxury SUV':'On foot';say(player.car?'Luxury SUV ready. Drive around the estate!':'Back on foot.')}
+ function activity(a){if(a==='car'){carToggle();return}player.car=false;player.mode=a;$('cg-vehicle').textContent='On foot';let p={lodge:[0,-1,'Luxury lodge'],interior:[58,42,'mansion interior'],skate:[22,5,'ice rink'],ski:[-28,38,'ski mountain'],village:[43,-18,'Christmas village'],sled:[-40,52,'sled run']}[a];if(p){[player.x,player.z]=p;player.speed=({skate:10,ski:15,sled:20})[a]||7;say('Welcome to the '+p[2]+'. Explore!')}}
+ root.querySelectorAll('[data-activity]').forEach(b=>b.onclick=()=>activity(b.dataset.activity));$('cg-exit').onclick=()=>location.hash='#home';$('cg-fallback-exit').onclick=()=>location.hash='#home';
+ const resize=()=>{let d=Math.min(devicePixelRatio||1,1.6);canvas.width=Math.max(1,canvas.clientWidth*d);canvas.height=Math.max(1,canvas.clientHeight*d);gl.viewport(0,0,canvas.width,canvas.height)};new ResizeObserver(resize).observe(canvas);resize();
+ const ident=()=>[1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1];
+ function mul(a,b){let o=Array(16);for(let c=0;c<4;c++)for(let r=0;r<4;r++)o[c*4+r]=a[r]*b[c*4]+a[4+r]*b[c*4+1]+a[8+r]*b[c*4+2]+a[12+r]*b[c*4+3];return o}
+ function persp(f,a,n,z){let t=1/Math.tan(f/2),q=1/(n-z),o=Array(16).fill(0);o[0]=t/a;o[5]=t;o[10]=(z+n)*q;o[11]=-1;o[14]=2*z*n*q;return o}
+ function look(e,c){let sub=(a,b)=>a.map((v,i)=>v-b[i]),norm=a=>{let l=Math.hypot(...a)||1;return a.map(v=>v/l)},cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],z=norm(sub(e,c)),x=norm(cross([0,1,0],z)),y=cross(z,x);return [x[0],y[0],z[0],0,x[1],y[1],z[1],0,x[2],y[2],z[2],0,-x.reduce((s,v,i)=>s+v*e[i],0),-y.reduce((s,v,i)=>s+v*e[i],0),-z.reduce((s,v,i)=>s+v*e[i],0),1]}
+ function draw(o){let m=meshes[o.k],M=ident();M[0]=o.sx;M[5]=o.sy;M[10]=o.sz;M[12]=o.x;M[13]=o.y;M[14]=o.z;gl.bindBuffer(gl.ARRAY_BUFFER,m.a);gl.enableVertexAttribArray(L.p);gl.vertexAttribPointer(L.p,3,gl.FLOAT,false,0,0);gl.bindBuffer(gl.ARRAY_BUFFER,m.b);gl.enableVertexAttribArray(L.n);gl.vertexAttribPointer(L.n,3,gl.FLOAT,false,0,0);gl.uniformMatrix4fv(L.m,false,new Float32Array(M));gl.uniform3fv(L.c,o.c);gl.drawArrays(gl.TRIANGLES,0,m.count)}
+ function frame(now){if(!active)return;let dt=Math.min(.04,(now-last)/1000||.016);last=now;let f=(keys.w||keys.arrowup?1:0)-(keys.s||keys.arrowdown?1:0),s=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0);if(f||s){let ang=Math.atan2(s,f),v=player.car?18:player.speed;player.x+=Math.sin(ang)*v*dt;player.z+=Math.cos(ang)*v*dt}player.x=Math.max(-65,Math.min(65,player.x));player.z=Math.max(-58,Math.min(62,player.z));if(player.jump>0)player.jump=Math.max(0,player.jump-dt);
+ let count=0;for(let g of gifts){if(!g.found&&Math.hypot(player.x-g.x,player.z-g.z)<1.7){g.found=true;count++;say('✨ Present collected!')}}let total=gifts.filter(g=>g.found).length;$('cg-gifts').textContent=total+' / 12';let loc=Math.hypot(player.x-58,player.z-42)<13?'Mansion Interior':Math.hypot(player.x,player.z-8)<15?'Luxury Lodge':Math.hypot(player.x-22,player.z-5)<16?'Ice Rink':player.x<-15&&player.z>15?'Ski Mountain':player.x>25&&player.z<-10?'Christmas Village':'Winter Estate';$('cg-location').textContent=loc;
+ let j=player.jump>0?Math.sin(player.jump/.5*Math.PI)*1.1:0,cam=[player.x,5.5,player.z-10],target=[player.x,1.1+j,player.z+3.5],vp=mul(persp(Math.PI/3,canvas.width/canvas.height,.1,190),look(cam,target));gl.clearColor(.57,.76,.87,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.uniformMatrix4fv(L.vp,false,new Float32Array(vp));gl.uniform3fv(L.f,[.68,.82,.89]);O.forEach(draw);
+ let cx=player.car?player.x:7,cz=player.car?player.z:-7;draw({k:'box',x:cx,y:.8,z:cz,sx:2.15,sy:.62,sz:3.4,c:C.black});draw({k:'box',x:cx,y:1.5,z:cz-.3,sx:1.7,sy:.55,sz:1.8,c:C.blue});for(let x of [cx-1.5,cx+1.5])for(let z of [cz-2,cz+2])draw({k:'sphere',x,y:.5,z,sx:.5,sy:.5,sz:.3,c:C.black});if(!player.car){let suit=player.mode==='skate'?C.blue:player.mode==='ski'?C.red:C.cream;draw({k:'sphere',x:player.x,y:1.15+j,z:player.z,sx:.42,sy:.7,sz:.34,c:suit});draw({k:'sphere',x:player.x,y:2+j,z:player.z,sx:.3,sy:.3,sz:.3,c:C.cream});if(player.mode==='ski'){for(let x of [player.x-.3,player.x+.3])draw({k:'box',x,y:.38+j,z:player.z,sx:.07,sy:.06,sz:1.35,c:C.black})}if(player.mode==='skate'){for(let x of [player.x-.22,player.x+.22])draw({k:'box',x,y:.43+j,z:player.z,sx:.14,sy:.12,sz:.55,c:C.gold})}if(player.mode==='sled')draw({k:'box',x:player.x,y:.25+j,z:player.z,sx:.7,sy:.12,sz:1.05,c:C.red})}
+ raf=requestAnimationFrame(frame)}
+ function start(){if(active)return;active=true;last=performance.now();say('Welcome to your winter estate! Explore, ski, skate and find 12 hidden gifts.');raf=requestAnimationFrame(frame)}
+ function stop(){active=false;cancelAnimationFrame(raf);Object.keys(keys).forEach(k=>keys[k]=false)}
+ function nav(){if(location.hash==='#christmas-game')start();else stop()}
+ addEventListener('hashchange',nav);document.addEventListener('visibilitychange',()=>{if(document.hidden)stop();else nav()});addEventListener('pagehide',stop);if(location.hash==='#christmas-game')start();
 })();
 </script></body></html>
 
