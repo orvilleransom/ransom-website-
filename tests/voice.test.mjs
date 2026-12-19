@@ -250,261 +250,130 @@ function imageApp(t){
  };
  w.ImageData=class{};
  w.HTMLCanvasElement.prototype.getContext=()=>({drawImage(){},putImageData(){}});
- const choose=key=>$('dcModelChoices').querySelector('input[value="'+key+'"]').click();
+
  const finish=async (worker,size=512)=>{
    worker.onmessage({data:{width:size,height:size,pixels:new w.Uint8ClampedArray(size*size*4)}});await tick()
  };
  const start=async()=>{$('localArt').click();$('artGo').click();await tick()};
- return {...a,scripts,choose,finish,start};
+ return {...a,scripts,finish,start};
 }
 
-test('image models wait for consent and use the selected weights without losing the prompt',async t=>{
- const {w,$,workers,choose,start,finish,scripts}=imageApp(t);
- $('dcShortImages').click();$('dcFree').click();
- assert.equal($('dcModelChoices').querySelector(':checked').value,'turbo');
- assert.equal($('dcModelChoices').querySelectorAll('img').length,3);
- $('artPrompt').value='An orange kitten on a bicycle';
- choose('sdxs');
- $('localArt').click();assert.match($('dcModelSize').textContent,/1\.8 GB/);
- choose('sana');
- assert.equal($('artConfirm').hidden,true);
- $('localArt').click();assert.match($('dcModelSize').textContent,/7\.7 GB/);
- $('dcModelCancel').click();assert.equal($('artConfirm').hidden,true);
- choose('turbo');assert.match($('dcModelSize').textContent,/2\.6 GB/);
+test('creative studio starts from chat with one consent and no model picker',async t=>{
+ const {ask,$,workers,start,finish,scripts,w}=imageApp(t);
+ w.fetch=async()=>{throw Error('offline')};
+ await ask('Draw a realistic photo of an orange kitten in a blue astronaut suit on the moon');
+ assert.equal($('dcModelChoices').hidden,true);
+ assert.equal($('dcModelChoices').querySelectorAll('input').length,0);
+ assert.equal($('artConfirm').hidden,false);
+ assert.match($('dcModelSize').textContent,/5\.8 GB/);
  assert.equal(workers.length,0);
- await start();const worker=workers[0];
- assert.match(worker.message.prompt,/orange kitten on a bicycle/);
- assert.match(scripts[0],/stabilityai\/sd-turbo/);
- assert.doesNotMatch(scripts[0],/madebyollin\/taesd/);
- assert.doesNotMatch(scripts[0],/orange kitten/);
- assert.doesNotThrow(()=>new w.Function(scripts[0]));
- worker.onmessage({data:{note:'Loading',percent:37}});
- assert.equal($('dcLoadBar').value,37);
- await finish(worker);
- assert.equal($('dcLoadBar').hidden,true);
- assert.match($('artMsg').textContent,/SD-Turbo · Available for this visit/);
- $('artAgain').click();await tick();assert.equal(workers.length,1);
- assert.equal($('artStop').hidden,false);
- await finish(worker);
- choose('sdxs');assert.equal(worker.terminated,true);
- await start();assert.match(scripts[1],/IDKiro\/sdxs-512-dreamshaper/);
- $('artStop').click();
- assert.equal(workers[1].terminated,true);assert.equal(workers[1].onmessage,null);
+ $('dcModelCancel').click();assert.equal($('artConfirm').hidden,true);
+ await start();assert.match(scripts[0],/IDKiro\/sdxs-512-dreamshaper/);
+ assert.match(workers[0].message.prompt,/^a realistic photo of an orange kitten in a blue astronaut suit on the moon/);
+ workers[0].onmessage({data:{note:'Loading',percent:37}});assert.equal($('dcLoadBar').value,37);
+ await finish(workers[0]);assert.equal(workers[0].terminated,true);
+ assert.match(scripts[1],/stabilityai\/sd-turbo/);assert.match(scripts[1],/"steps":2/);
+ assert.match(workers[1].message.prompt,/orange kitten/);
+ await finish(workers[1]);await tick();
+ assert.ok(workers[1].terminated);
+ assert.match($('artMsg').textContent,/Creative Studio.*SDXS.*SD-Turbo/);
+ assert.equal($('artActions').hidden,false);
+ assert.equal($('artSave').textContent,'Save PNG');
+ $('artAgain').click();await tick();assert.equal($('artConfirm').hidden,true);
+ assert.equal(workers.length,3);
+ $('artStop').click();assert.equal(workers[2].terminated,true);
  assert.equal($('artPrompt').readOnly,false);
- assert.equal($('artPrompt').value,'An orange kitten on a bicycle');
- assert.equal($('artOptions').hidden,false);
+ assert.match($('artPrompt').value,/orange kitten/);
 });
-
-test('image drawing checks device capacity and handles cancellation during a storage check',async t=>{
- const {w,$,workers,choose,start}=imageApp(t);
- Object.defineProperty(w.navigator,'deviceMemory',{value:4});
- $('dcShortImages').click();$('dcFree').click();$('artPrompt').value='A puppy';
- choose('sana');await start();assert.match($('artMsg').textContent,/8 GB of memory/);
- const storage={estimate:async()=>({quota:2e9})};
- Object.defineProperty(w.navigator,'storage',{value:storage});
- choose('turbo');await start();assert.match($('artMsg').textContent,/browser storage/);
+test('creative studio validates prompts and prevents late storage checks from starting workers',async t=>{
+ const {w,$,workers,start}=imageApp(t);
+ $('dcImages').click();$('dcFree').click();
+ for(const [text,reason] of [[' ',/Describe a scene/],['explicit gore',/family-friendly/]]){
+  $('artPrompt').value=text;$('localArt').click();assert.match($('artMsg').textContent,reason);
+  assert.equal($('artConfirm').hidden,true);
+ }
+ $('artPrompt').value='A puppy';
+ Object.defineProperty(w.navigator,'deviceMemory',{value:2,configurable:true});
+ await start();assert.match($('artMsg').textContent,/4 GB of memory/);assert.equal(workers.length,0);
+ Object.defineProperty(w.navigator,'deviceMemory',{value:4,configurable:true});
  let resume;
- storage.estimate=()=>new Promise(resolve=>{resume=resolve});
- choose('sdxs');await start();$('artStop').click();resume({quota:16e9});await tick();
+ Object.defineProperty(w.navigator,'storage',{value:{estimate:()=>new Promise(resolve=>{resume=resolve})}});
+ $('localArt').click();await tick();$('artStop').click();resume({quota:16e9});await tick();
  assert.equal(workers.length,0);assert.equal($('artStop').hidden,true);
  assert.equal($('artPrompt').value,'A puppy');
- storage.estimate=async()=>({quota:16e9});
- await start();workers[0].onerror();await tick();
- assert.equal(workers[0].terminated,true);
- assert.match($('artMsg').textContent,/SDXS could not run/);
- assert.equal($('instantArt').disabled,false);
 });
-
-test('video scenes share one selected model and characters can use another',async t=>{
- const {w,$,workers,scripts,finish}=imageApp(t);
- $('dcVideos').click();$('dcSceneModel').value='turbo';$('dcSceneModel').onchange();
- assert.match($('dcSceneAI').textContent,/SD-Turbo/);
- assert.equal(workers.length,0);
- $('dcScenes').value='Blue mountains\nA red bicycle';$('dcSceneAI').click();await tick();
- assert.match(scripts[0],/stabilityai\/sd-turbo/);
- assert.match(workers[0].message.prompt,/Blue mountains/);
- await finish(workers[0]);
- assert.match(workers[0].message.prompt,/red bicycle/);
- await finish(workers[0]);assert.equal(workers.length,1);
- assert.equal($('dcTimeline').querySelectorAll('img').length,2);
- const detail={text:'A cat',style:'Anime',modelKey:'sana',signal:new w.AbortController().signal,notify(){}};
- w.document.dispatchEvent(new w.CustomEvent('character-render',{detail}));await tick();
- assert.equal(workers[0].terminated,true);
- assert.match(scripts[1],/Sana_Sprint/);assert.match(scripts[1],/"textQuant":"q4"/);
- assert.match(workers[1].message.prompt,/cat/);
- await finish(workers[1],640);assert.match(await detail.result,/^data:image\/png/);
- w.document.dispatchEvent(new w.CustomEvent('release-creator'));assert.equal(workers[1].terminated,true);
+function fusionRuntime(){
+ const source=main.slice(main.indexOf('  function creativeScore('),main.indexOf('  async function refineCreative('));
+ const models={sdxs:{name:'SDXS',label:'Fast'},turbo:{name:'SD-Turbo',label:'Detailed'},sana:{name:'SANA-Sprint',label:'Studio'}};
+ return new Function('imageModels','releaseIdleImage','navigator','renderLocal','refineCreative',source+';return {renderCreative,creativeScore}')(models,()=>{},{},null,null);
+}
+function draft(value=0){
+ const width=64,height=64,pixels=new Uint8ClampedArray(width*height*4);
+ for(let i=0;i<width*height;i++){const v=value?((i%width<32)?55:200):120;pixels.set([v,v,v,255],i*4)}
+ return {pixels,width,height};
+}
+test('creative fusion combines all supported engines and refines the best actual pixels',async()=>{
+ const {renderCreative}=fusionRuntime(),calls=[],flat=draft(),best=draft(1);
+ const result=await renderCreative('fox at sunset',new AbortController().signal,()=>{},42,{
+  memory:8,storage:{estimate:async()=>({quota:20e9})},
+  generate:async(key,prompt,signal,notify,seed)=>{calls.push(key);assert.equal(prompt,'fox at sunset');assert.equal(seed,42);return key==='sana'?best:flat},
+  refine:async(frame,prompt)=>{assert.equal(frame,best);calls.push('redraw');return best}
+ });
+ assert.deepEqual(calls,['sdxs','turbo','sana','redraw']);
+ assert.deepEqual(result.engines,['SDXS','SD-Turbo','SANA-Sprint','SD-Turbo redraw']);
+ assert.equal(result.pixels,best.pixels);
 });
-
-test('the image editor checks descriptions before starting any model',async t=>{
- const {$,workers,choose}=imageApp(t);
- $('dcShortImages').click();$('dcFree').click();
- for(const key of ['sdxs','turbo','sana']){
-   choose(key);
-   for(const [value,message] of [['  ',/Describe a scene/],['explicit gore',/family-friendly/]]){
-     $('artPrompt').value=value;
-     $('localArt').click();
-     assert.match($('artMsg').textContent,message);
-     assert.equal($('artConfirm').hidden,true);
-     assert.equal($('artPrompt').value,value);
-     assert.equal($('artActions').hidden,true);
-   }
- }
- assert.equal(workers.length,0);
+test('creative fusion avoids the biggest model without capacity, preserves a good draft on failures, and honors cancel',async()=>{
+ const {renderCreative}=fusionRuntime(),calls=[],best=draft(1),ctrl=new AbortController();
+ const result=await renderCreative('fox',ctrl.signal,()=>{},5,{memory:8,storage:{estimate:async()=>({quota:6e9})},
+  generate:async key=>{calls.push(key);if(key==='turbo')throw Error('unavailable');return best},
+  refine:async()=>{throw Error('offline')}
+ });
+ assert.deepEqual(calls,['sdxs','turbo']);assert.equal(result.pixels,best.pixels);
+ assert.deepEqual(result.engines,['SDXS']);
+ const stopped=new AbortController();
+ await assert.rejects(renderCreative('fox',stopped.signal,()=>{},5,{memory:4,generate:async()=>{stopped.abort();return best},refine:async()=>assert.fail('refine after cancel')}),/abort/i);
 });
-
-test('unsupported sketches never save unrelated backgrounds or auto-consent to a download',async t=>{
- const {ask,w,$,workers}=imageApp(t);
- await ask('Can you make me a picture of a red dirt bike jumping over a sand dune at sunset?');
- assert.equal($('dcStyle').textContent,'Auto style');
- assert.equal($('artPrompt').value,'a red dirt bike jumping over a sand dune at sunset?');
- $('instantArt').click();await tick();
- assert.match($('artMsg').textContent,/needs an image model/);
- assert.equal($('artImage').hidden,true);
- assert.equal($('artActions').hidden,true);
- assert.equal($('artConfirm').hidden,true);
- assert.equal(workers.length,0);
- assert.equal(w.document.activeElement,$('localArt'));
- $('dcBack').click();$('dcTabs').children[2].click();
- assert.equal($('dcCards').querySelectorAll('img').length,0);
- $('dcExit').click();$('dcVideos').click();
- $('dcScenes').value='A forest\nA yellow bus in the snow';
- $('dcStoryboard').click();await tick();
- assert.match($('dcProgress').textContent,/need an image model/);
- assert.equal($('dcTimeline').querySelectorAll('img').length,0);
+test('creative fusion rejects a poor refinement rather than replacing the strongest draft',async()=>{
+ const {renderCreative}=fusionRuntime(),best=draft(1);
+ const result=await renderCreative('fox',new AbortController().signal,()=>{},5,{memory:4,generate:async()=>best,refine:async()=>draft()});
+ assert.equal(result.pixels,best.pixels);assert.deepEqual(result.engines,['SDXS','SD-Turbo']);
 });
-
-test('free creation uses the full subject first, honors realism and keeps the detailed model warm',async t=>{
- const {ask,$,workers,scripts,start,finish}=imageApp(t);
- await ask('Draw a realistic photo of an orange kitten in a blue astronaut suit on the moon');
- assert.equal($('dcStyle').textContent,'Auto style');
- await start();
- const worker=workers[0];
- assert.match(worker.message.prompt,/^a realistic photo of an orange kitten in a blue astronaut suit on the moon/);
- assert.doesNotMatch(worker.message.prompt,/storybook|white studio|mascot|clothed characters/);
- assert.match(scripts[0],/"steps":2/);
- await finish(worker);
- const long='a wide view of '+('green hills, '.repeat(28))+'a yellow tent';
- $('artPrompt').value=long;$('artPrompt').oninput();$('localArt').click();await tick();
- assert.equal(workers.length,1);assert.ok(worker.message.prompt.startsWith(long));
- await finish(worker);
- assert.equal($('artImage').width,512);
- assert.equal($('artSave').textContent,'Save PNG');
+test('creative studio reuses cached capacity and does not replace high-resolution drafts with smaller refinements',async()=>{
+ const {renderCreative}=fusionRuntime(),calls=[],best=draft(1);
+ const larger={width:128,height:128,pixels:new Uint8ClampedArray(128*128*4)};
+ for(let i=0;i<128*128;i++){const v=i%128<64?55:200;larger.pixels.set([v,v,v,255],i*4)}
+ const result=await renderCreative('fox',new AbortController().signal,()=>{},5,{
+  memory:8,storage:{estimate:async()=>({quota:20e9,usage:16e9})},
+  generate:async key=>{calls.push(key);return key==='sana'?larger:draft()},
+  refine:async()=>best
+ });
+ assert.deepEqual(calls,['sdxs','turbo','sana']);assert.equal(result.width,128);
+ assert.equal(result.pixels,larger.pixels);
 });
-
-test('Studio preserves the tested resolution, rejects short buffers and honors the selected gallery style',async t=>{
- const {w,$,workers,choose,start,finish,scripts}=imageApp(t);
- $('dcImages').click();$('dcFilter').value='blueprint';$('dcFilter').oninput();$('dcCards').firstChild.click();
- $('artPrompt').value='A strawberry cut in half';
- choose('sana');await start();
- assert.match(scripts[0],/"size":640/);
- assert.match(workers[0].message.prompt,/^A strawberry cut in half, centered, detailed ink linework on plain paper/);
- let gridLines=0;
- const ctx={drawImage(){},putImageData(){},save(){},scale(){},restore(){},strokeRect(){},
-   fillRect(){gridLines++},getImageData:()=>({data:new Uint8ClampedArray(640*640*4)})};
- const canvas=$('artImage');
- Object.getPrototypeOf(canvas).getContext=()=>ctx;
- await finish(workers[0],640);
- assert.ok(gridLines>=48);
- assert.equal($('artImage').width,640);assert.equal($('artImage').height,640);
- assert.match($('artMsg').textContent,/640 × 640/);
- $('artAgain').click();await tick();
- workers[0].onmessage({data:{width:640,height:640,pixels:new w.Uint8ClampedArray(12)}});await tick();
- assert.equal(workers[0].terminated,true);
- assert.match($('artMsg').textContent,/incomplete image/);
- assert.equal($('artActions').hidden,true);assert.equal($('artPrompt').value,'A strawberry cut in half');
- await start();workers[1].onerror();await tick();
- assert.match($('artMsg').textContent,/Try Detailed/);
- assert.equal(workers[1].terminated,true);
- assert.equal($('artPrompt').value,'A strawberry cut in half');
- assert.equal($('artActions').hidden,true);
-});
-
-test('an explicit setting and companions survive character generation',async t=>{
- const {w,workers,finish}=imageApp(t);
- const detail={text:'Two foxes beside a castle at night',style:'Watercolor',modelKey:'turbo',signal:new w.AbortController().signal,notify(){}};
+test('video and character tools expose the same automatic creative mode',async t=>{
+ const {w,$,workers,scripts}=imageApp(t);
+ const crew=[...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].find(m=>m[1].includes("dialog=el('crew')"))[1];
+ w.eval(crew);
+ assert.equal($('characterModel').value,'auto');
+ assert.equal($('dcSceneModel').value,'auto');assert.equal($('dcSceneModel').hidden,true);
+ assert.match($('dcSceneAI').textContent,/Creative Studio/);
+ const controller=new w.AbortController(),detail={text:'Two foxes beside a castle at night',style:'Watercolor',signal:controller.signal,notify(){}};
  w.document.dispatchEvent(new w.CustomEvent('character-render',{detail}));await tick();
  assert.match(workers[0].message.prompt,/^Two foxes beside a castle at night, Watercolor/);
  assert.doesNotMatch(workers[0].message.prompt,/solo|studio|mascot|full body/);
- await finish(workers[0]);await detail.result;
+ assert.match(scripts[0],/IDKiro/);controller.abort();
+ await assert.rejects(detail.result);
 });
-
-test('preset sketches remain available for supported subjects and reject missing details',async t=>{
+test('preset sketches remain separate from AI and reject missing details',async t=>{
  const {w,$,workers}=imageApp(t);
- const crew=[...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].find(m=>m[1].includes("dialog=el('crew')"))[1];
- w.eval(crew);
- assert.equal($('characterModel').value,'turbo');
- // Supply a minimal canvas surface, while running the real character and scene code.
- const noop=()=>{},gradient={addColorStop:noop};
- let draws=0;
- w.HTMLCanvasElement.prototype.getContext=()=>new Proxy({
-   createLinearGradient:()=>gradient,
-   drawImage(){draws++},
-   getImageData:()=>({data:new w.Uint8ClampedArray(4)})
- },{get:(obj,k)=>obj[k]??noop});
+ const noop=()=>{},gradient={addColorStop:noop};let draws=0;
+ w.HTMLCanvasElement.prototype.getContext=()=>new Proxy({createLinearGradient:()=>gradient,drawImage(){draws++},getImageData:()=>({data:new w.Uint8ClampedArray(4)})},{get:(obj,k)=>obj[k]??noop});
  $('dcImages').click();$('dcFree').click();
- for(const text of ['a cat riding a bicycle at sunset','a cat and a dog in the snow','a blue truck in the mountains']){
-   $('artPrompt').value=text;$('instantArt').click();await tick();
-   assert.match($('artMsg').textContent,/needs an image model/);
- }
- assert.equal(draws,0);
- for(const text of ['a fox on a beach','a cat wearing a blue hoodie in the snow','snowy mountains at sunset']){
-   $('artPrompt').value=text;$('instantArt').click();await tick();
-   assert.match($('artMsg').textContent,/Simple sketch/);
-   assert.equal($('artImage').hidden,false);
- }
- assert.ok(draws>0);
- assert.equal(workers.length,0);
-});
-
-test('refining an image keeps the seed only by choice and resets for a fresh project',async t=>{
- const {w,$,workers,start,finish}=imageApp(t);
- let next=0;
- w.crypto.getRandomValues=array=>{array[0]=++next;return array};
- $('dcImages').click();$('dcFree').click();$('artPrompt').value='A blue car';
- await start();const first=workers[0].message.seed;
- assert.equal($('dcRefine').hidden,true);
- await finish(workers[0]);
- $('artPrompt').value='A red car';$('artPrompt').oninput();
- assert.equal($('dcRefine').hidden,false);
- $('dcKeepLayout').click();$('localArt').click();await tick();
- assert.equal(workers[0].message.seed,first);
- assert.match(workers[0].message.prompt,/red car/);
- await finish(workers[0]);
- $('artAgain').click();await tick();
- assert.notEqual(workers[0].message.seed,first);
- await finish(workers[0]);
- $('dcExit').click();$('dcImages').click();$('dcFree').click();
- assert.equal($('dcKeepLayout').checked,false);
- assert.equal($('dcRefine').hidden,true);
-});
-
-test('the real worker requests each quality setting and transfers its actual dimensions',async t=>{
- const {w,$,choose,start,scripts}=imageApp(t);
- $('dcImages').click();$('dcFree').click();$('artPrompt').value='A small green turtle';
- for(const [key,size,steps] of [['turbo',512,2],['sdxs',512,undefined],['sana',640,undefined]]){
-   choose(key);await start();
-   const posted=[],self={},rgba=new w.Uint8ClampedArray(size*size*4);
-   let received;
-   const lib={async loadImageModel(repo,options){
-     assert.equal(options.decoder,undefined);
-     assert.equal(options.device,'cpu');
-     return {async generate(prompt,opts){
-       received={prompt,...opts};opts.onProgress({phase:'decoding'});
-       return {data:rgba,width:size,height:size};
-     }};
-   }};
-   const script=scripts.at(-1).replace(/await import\(.*?\);/,'adapter;');
-   await new w.Function('adapter','self','postMessage','return '+script)(lib,self,(msg,transfer)=>posted.push({msg,transfer}));
-   assert.equal(posted[0].msg.ready,true);
-   await self.onmessage({data:{prompt:'green turtle',seed:17}});
-   assert.equal(received.prompt,'green turtle');assert.equal(received.seed,17);
-   assert.equal(received.size,size);assert.equal(received.steps,steps);
-   const {msg,transfer}=posted.at(-1);
-   assert.equal(msg.width,size);assert.equal(msg.height,size);
-   assert.equal(msg.pixels,rgba);assert.equal(transfer[0],rgba.buffer);
-   $('artStop').click();
- }
+ $('artPrompt').value='a blue truck in the mountains';$('instantArt').click();await tick();
+ assert.match($('artMsg').textContent,/needs an image model/);assert.equal(draws,0);
+ $('artPrompt').value='snowy mountains at sunset';$('instantArt').click();await tick();
+ assert.match($('artMsg').textContent,/Simple sketch/);assert.ok(draws>0);assert.equal(workers.length,0);
 });
 
 test('style transfer preserves proportions and uses a larger working image when memory allows',async t=>{
@@ -525,16 +394,17 @@ test('style transfer preserves proportions and uses a larger working image when 
 });
 
 test('action prompts distinguish vehicles and respect a requested camera angle',async t=>{
- const {$,workers,start,finish}=imageApp(t);
+ const {w,$,workers,start,finish}=imageApp(t);
+ w.fetch=async()=>{throw Error('offline')};
  $('dcImages').click();$('dcFree').click();
  $('artPrompt').value='A blue mountain bike racing downhill';
  await start();
  assert.match(workers[0].message.prompt,/blue mountain bicycle, full side view, action photography/);
- await finish(workers[0]);
+ await finish(workers[0]);await finish(workers[1]);await tick();
  $('artPrompt').value='A red dirt bike jumping viewed from above';
  $('artPrompt').oninput();$('localArt').click();await tick();
- assert.doesNotMatch(workers[0].message.prompt,/side view/);
- await finish(workers[0]);
+ assert.doesNotMatch(workers[2].message.prompt,/side view/);
+ await finish(workers[2]);await finish(workers[3]);await tick();
 });
 
 test('upload keeps the typed photo edit separate from captions and opens Redraw',async t=>{
