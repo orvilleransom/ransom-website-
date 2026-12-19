@@ -1,6 +1,8 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {spawn} from 'node:child_process';
+import {createServer} from 'node:https';
+import {X509Certificate,createHash} from 'node:crypto';
+import {execFileSync,spawn} from 'node:child_process';
 import {cpSync, existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
@@ -20,10 +22,29 @@ const menu=`<!doctype html><title>Local menu</title><div style="height:2100px">M
       if(document.querySelector('link[rel=icon][href^="data:image/svg+xml"]'))cursorSeen=true;
     }).observe(document.head,{childList:true});
   </script>`;
-function launch(t){
+// Serve the menu to Chrome locally. Pin this ephemeral certificate only in
+// the test profile. Block DNS for all other destinations.
+async function server(t,dir) {
+  const key=join(dir,'menu.key'),cert=join(dir,'menu.pem');
+  execFileSync('openssl',['req','-x509','-newkey','rsa:2048','-nodes','-days','1',
+    '-subj','/CN=drip.example.org','-addext','subjectAltName=DNS:drip.example.org',
+    '-keyout',key,'-out',cert],{stdio:'ignore'});
+  const certificate=readFileSync(cert);
+  const publicKey=new X509Certificate(certificate).publicKey.export({type:'spki',format:'der'});
+  const pin=createHash('sha256').update(publicKey).digest('base64');
+  const local=createServer({cert:certificate,key:readFileSync(key)},(req,res)=>{
+    if(req.url==='/menu')res.writeHead(200,{'Content-Type':'text/html'}).end(menu);
+    else res.writeHead(204).end();
+  });
+  await new Promise((resolve,reject)=>local.once('error',reject).listen(0,'127.0.0.1',resolve));
+  t.after(()=>{local.closeAllConnections();local.close()});
+  return ['--ignore-certificate-errors-spki-list='+pin,
+    '--host-resolver-rules=MAP drip.example.org 127.0.0.1:'+local.address().port+', MAP * ~NOTFOUND'];
+}
+function launch(t,flags=['--host-resolver-rules=MAP * ~NOTFOUND']){
   const profile=mkdtempSync(join(tmpdir(),'drip-tabs-'));
   const child=spawn(chrome,['--headless=new','--disable-gpu','--no-first-run','--disable-background-networking',
-    '--host-resolver-rules=MAP * ~NOTFOUND','--user-data-dir='+profile,'--remote-debugging-pipe',
+    '--no-proxy-server',...flags,'--user-data-dir='+profile,'--remote-debugging-pipe',
     '--enable-unsafe-extension-debugging','about:blank'],{stdio:['ignore','ignore','ignore','pipe','pipe']});
   let id=0,buffer='',failure;
   const pending=new Map();
@@ -43,14 +64,9 @@ function launch(t){
         pending.delete(m.id);
         if(m.error)item.reject(Object.assign(new Error(m.error.message),{code:m.error.code}));
         else item.resolve(m.result);
-      }else if(m.method==='Target.attachedToTarget'&&m.params.waitingForDebugger){
-        // Intercept the extension-created tab *before* its first navigation.
-        const {sessionId}=m.params;
-        send('Fetch.enable',{patterns:[{urlPattern:sample}]},sessionId)
-          .then(()=>send('Runtime.runIfWaitingForDebugger',{},sessionId)).catch(fail);
       }else if(m.method==='Fetch.requestPaused'){
         const {requestId,request,resourceType}=m.params;
-        const page=resourceType!=='Document'?'':request.url===sample?menu:request.url==='https://ransommccauley.com/'?fixture:'';
+        const page=resourceType!=='Document'?'':request.url==='https://ransommccauley.com/'?fixture:'';
         send('Fetch.fulfillRequest',{requestId,responseCode:page?200:204,
           responseHeaders:[{name:'Content-Type',value:'text/html'}],
           body:Buffer.from(page).toString('base64')},m.sessionId).catch(fail);
@@ -60,7 +76,7 @@ function launch(t){
   async function send(method,params={},sessionId){
     if(failure)throw failure;
     const n=++id,task=Promise.withResolvers();
-    const timer=setTimeout(()=>task.reject(Error('Chrome timed out on '+method)),7500);
+    const timer=setTimeout(()=>task.reject(Error('Chrome timed out on '+method)),20000);
     pending.set(n,task);
     child.stdio[3].write(JSON.stringify({id:n,method,params,sessionId})+'\0');
     try{return await task.promise}finally{clearTimeout(timer);pending.delete(n)}
@@ -99,9 +115,11 @@ async function until(read,what){
   }
   assert.fail('Timed out waiting for '+what);
 }
-const options={skip:chrome?false:'Desktop Chrome unavailable',timeout:45000};
-async function openPicker(t,path=extension){
-    const send=launch(t);
+const options={skip:chrome?false:'Desktop Chrome unavailable',timeout:65000};
+async function openPicker(t,path=extension,flags){
+    const send=launch(t,flags);
+    await until(async()=>(await send('Target.getTargets')).targetInfos.some(
+      item=>item.type==='page'&&item.url==='about:blank'),'the first browser window');
     let id;
     try{({id}=await send('Extensions.loadUnpacked',{path}))}
     catch(error){
@@ -175,14 +193,17 @@ test('Chrome opens a working copy, requests access release, finds text and disco
   const source=readFileSync(worker,'utf8');
   const remove='chrome.permissions.remove(permission)';
   assert.ok(source.includes(remove));
-  writeFileSync(worker,source.replace(remove,'chrome.storage.session.set({releaseRequested:permission})'));
+  writeFileSync(worker,source.replace(remove,'chrome.storage.session.set({releaseRequested:permission})')
+    .replace("catch{incident=fail('unavailable')}","catch(error){incident=fail(error.stack)}"));
 
-  const session=await openPicker(t,dir);
+  const tls=mkdtempSync(join(tmpdir(),'drip-menu-'));
+  t.after(()=>rmSync(tls,{force:true,recursive:true,maxRetries:5}));
+  const session=await openPicker(t,dir,await server(t,tls));
   if(!session)return;
   const {send,attach,page,win}=session;
-  await send('Target.setAutoAttach',{autoAttach:true,flatten:true,waitForDebuggerOnStart:true,filter:[{type:'page'}]});
   const result=await win.read(`chrome.runtime.sendMessage({type:'launch',url:'${sample}',action:'find',text:'Pizza'})`,true);
-  assert.ok(result.ok,result.error);
+  assert.ok(result.ok,result.error+' '+JSON.stringify(
+    (await send('Target.getTargets')).targetInfos.filter(item=>item.type==='page').map(item=>[item.url,item.title])));
   assert.deepEqual(await win.read('chrome.storage.session.get("releaseRequested")'),
     {releaseRequested:{origins:[mask]}});
   const target=(await send('Target.getTargets')).targetInfos.find(item=>item.url===sample);
