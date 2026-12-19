@@ -40,10 +40,11 @@ function app(t, respond=()=>stream({result:answer})) {
   return {w,$,calls,ask,search};
 }
 
-test('Computer opens from chat, asks before going online and keeps site and calculator work local',async t=>{
+test('Computer opens from chat, respects a manual search preference and keeps site and calculator work local',async t=>{
   const {$,calls,ask,search,w}=app(t);
   ask('Open your computer');
   assert.equal($('dcDesk').hidden,false);
+  $('deskAuto').click();
   assert.equal($('deskAuto').checked,false);
   assert.ok($('deskQuery').labels.length || $('deskQuery').getAttribute('aria-label'));
   assert.equal($('deskStatus').getAttribute('role'),'status');
@@ -60,7 +61,7 @@ test('Computer opens from chat, asks before going online and keeps site and calc
   $('deskEquals').click();
   assert.equal(w.evaluated,undefined);
   $('dcReturn').click();
-  ask('Search the web for Mars moons');
+  ask('Use your computer to search the web for Mars moons');
   await tick();
   assert.equal($('dcDesk').hidden,false);
   assert.match($('deskQuery').value,/Mars moons/);
@@ -72,7 +73,7 @@ test('Automatic search sends only the current question, shows citations and save
   ask('Remember that my favorite color is violet');
   await tick();
   $('dcComputer').click();
-  $('deskAuto').click();
+  assert.equal($('deskAuto').checked,true);
   $('dcReturn').click();
   const question='How many moons does Mars have?';
   ask(question);
@@ -93,6 +94,7 @@ test('Automatic search sends only the current question, shows citations and save
   $('deskSave').click();
   assert.match($('deskNotes').value,/Mars has two moons/);
   assert.ok($('deskNotes').value.includes(source.url));
+  $('deskWebOn').click();
   w.document.dispatchEvent(new w.CustomEvent('drip-account',{detail:'Two'}));
   await tick();
   $('dcComputer').click();
@@ -176,7 +178,7 @@ test('Rate limits, missing results, offline and interrupted responses keep the q
 
 test('Automatic mode respects local commands and can research and take notes in one step',async t=>{
   const {$,ask,calls}=app(t);
-  $('dcComputer').click();$('deskAuto').click();$('dcReturn').click();
+  $('dcComputer').click();assert.equal($('deskAuto').checked,true);$('dcReturn').click();
   ask('Remember that I play online');await tick();
   ask('What is 9 times 7?');await tick();
   assert.match($('cat-log').textContent,/63/);

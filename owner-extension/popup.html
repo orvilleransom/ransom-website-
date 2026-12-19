@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Drip Cat Tabs</title>
+<style>
+  * {box-sizing:border-box}
+  body {width:320px;margin:0;padding:18px;font:14px/1.45 system-ui,sans-serif;background:#f6faeb;color:#26381c}
+  h1 {font-size:19px;margin:0 0 8px}
+  strong {display:block;overflow-wrap:anywhere}
+  p {margin:8px 0 13px}
+  select,button {font:inherit;border-radius:12px;width:100%;min-height:42px;padding:6px 10px}
+  select {margin:4px 0 12px;background:white;border:1px solid #657953;color:inherit}
+  button {border:none;background:#385523;color:white;font-weight:650;cursor:pointer}
+  button:disabled {opacity:.65;cursor:wait}
+  :focus-visible {outline:3px solid #157a94;outline-offset:2px}
+</style>
+<h1>Drip Cat Tabs</h1>
+<strong id="host"></strong>
+<p id="message" role="status">Checking this tab…</p>
+<label id="chooser" hidden>Choose your Drip Cat tab
+  <select id="owner"></select>
+</label>
+<button id="share" type="button" hidden>Share this tab</button>
+<script src="popup.js"></script>
+</html>
