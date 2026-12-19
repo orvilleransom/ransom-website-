@@ -42,7 +42,7 @@ function fixtures() {
 test('Manifest has only minimum permissions',()=>{
  const m=JSON.parse(data('manifest.json'));
  assert.deepEqual(m.permissions,['activeTab','scripting','storage']);assert(!m.host_permissions);
- assert.deepEqual(m.optional_permissions,['tabs']);
+ assert.deepEqual(m.optional_permissions,['tabs','tabGroups']);
  assert.deepEqual(m.optional_host_permissions,['https://*/*']);
  assert.deepEqual(m.content_scripts[0].matches,['https://ransommccauley.com/*','https://www.ransommccauley.com/*']);
 });

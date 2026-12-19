@@ -176,16 +176,19 @@ test('Desktop Chrome opens its private tab picker only on request and closes wit
     assert.ok(after.ok);assert.deepEqual(after.tabs,[]);
   });
 
-// Chrome cannot remove required manifest grants. Pre-grant one intercepted
+// Chrome cannot remove required manifest grants. Pre-grant tabGroups and one
 // fixture origin in an isolated copy, record the release request at the exact
 // API boundary and keep the actual tab creation, injection and messaging native.
 // This test cannot verify the OS permission prompt or browser revocation itself.
-test('Chrome opens a working copy, requests access release, finds text and disconnects',options,async t=>{
+test('Chrome groups a working copy, requests access release, finds text and ungroups on disconnect',options,async t=>{
   const dir=mkdtempSync(join(tmpdir(),'drip-extension-'));
   cpSync(extension,dir,{recursive:true});
   t.after(()=>rmSync(dir,{force:true,recursive:true,maxRetries:5}));
   const mask=new URL(sample).origin+'/*';
   const manifest=JSON.parse(readFileSync(join(dir,'manifest.json')));
+  if(!manifest.permissions.includes('tabGroups'))manifest.permissions.push('tabGroups');
+  if(manifest.optional_permissions)
+    manifest.optional_permissions=manifest.optional_permissions.filter(name=>name!=='tabGroups');
   manifest.host_permissions=[mask];
   delete manifest.optional_host_permissions;
   writeFileSync(join(dir,'manifest.json'),JSON.stringify(manifest));
@@ -201,6 +204,12 @@ test('Chrome opens a working copy, requests access release, finds text and disco
   const session=await openPicker(t,dir,await server(t,tls));
   if(!session)return;
   const {send,attach,page,win}=session;
+  // Observe the actual browser strip from the extension window. Record events
+  // before launch so fast motion does not depend on the timing of a screenshot.
+  await win.read(`window.groupChanges=[];
+    chrome.tabGroups.onUpdated.addListener(({id,title,color})=>{
+      if(title?.includes('Drip Cat'))groupChanges.push({id,color});
+    })`);
   const result=await win.read(`chrome.runtime.sendMessage({type:'launch',url:'${sample}',action:'find',text:'Pizza'})`,true);
   assert.ok(result.ok,result.error+' '+JSON.stringify(
     (await send('Target.getTargets')).targetInfos.filter(item=>item.type==='page').map(item=>[item.url,item.title])));
@@ -212,6 +221,17 @@ test('Chrome opens a working copy, requests access release, finds text and disco
   assert.equal(await copy.read('document.title'),'Local menu');
   assert.ok(await copy.read('cursorSeen && scrollY>1000'));
   assert.equal(await copy.read('getSelection().toString()'),'Pizza');
+  const menuTabs=await win.read(`chrome.tabs.query({url:'${sample}'})`);
+  assert.equal(menuTabs.length,1);
+  const {id:tabId,groupId}=menuTabs[0];
+  assert.ok(groupId>=0,'The working copy must belong to a native Chrome group');
+  const group=await until(()=>win.read(`chrome.tabGroups.get(${groupId}).then(g=>g.color==='cyan'&&g)`),
+    'idle cyan Chrome group');
+  assert.match(group.title,/Drip Cat/);
+  assert.match(group.title,/🌈/u);
+  const colors=await win.read(`groupChanges.filter(g=>g.id===${groupId}).map(g=>g.color)`);
+  assert.ok(colors.some(color=>color!=='cyan'),'Expected a working color before idle cyan, got '+colors);
+  assert.deepEqual(await win.read(`chrome.tabs.query({groupId:${groupId}}).then(tabs=>tabs.map(t=>t.id))`),[tabId]);
   await page.read('delete replies.list;ask("list")');
   const {tabs}=await until(()=>page.read('replies.list'),'copy registration');
   assert.equal(tabs.length,1);
@@ -220,5 +240,7 @@ test('Chrome opens a working copy, requests access release, finds text and disco
   const stop=await until(()=>page.read('replies.unshare'),'sharing stopped');
   assert.ok(stop.ok);assert.deepEqual(stop.tabs,[]);
   await until(()=>copy.read('!document.querySelector("html > div")'),'Drip Cat overlay cleanup');
+  await until(()=>win.read(`chrome.tabs.get(${tabId}).then(t=>t.groupId===chrome.tabGroups.TAB_GROUP_ID_NONE)`),
+    'the same Chrome tab to leave the group');
   assert.equal(await copy.read('document.title'),'Local menu');
 });
