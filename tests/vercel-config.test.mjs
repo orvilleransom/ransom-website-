@@ -16,6 +16,11 @@ function fixture(t) {
   writeFileSync(join(cwd, 'index.html'), page);
   mkdirSync(join(cwd, 'scripts'));
   copyFileSync(new URL('../scripts/build-static.mjs', import.meta.url), join(cwd, 'scripts/build-static.mjs'));
+  copyFileSync(new URL('../scripts/bundle-tabs.mjs', import.meta.url), join(cwd, 'scripts/bundle-tabs.mjs'));
+  mkdirSync(join(cwd, 'owner-extension'));
+  for(const file of ['manifest.json','popup.html','popup.js','bridge.js','worker.js'])
+    copyFileSync(new URL('../owner-extension/'+file,import.meta.url),join(cwd,'owner-extension',file));
+  writeFileSync(join(cwd, 'owner-extension/unrelated.txt'), 'must-not-leak');
   mkdirSync(join(cwd, 'server'));
   writeFileSync(join(cwd, 'server', 'private-source.mjs'), 'must not be published');
   const dist = join(cwd, 'dist');
@@ -23,13 +28,19 @@ function fixture(t) {
     execFileSync(process.execPath, ['scripts/build-static.mjs'], {
       cwd, stdio:'pipe', env:{DRIP_CAT_PUBLIC_EMAIL:address, PRIVATE_CONFIG:'must-not-leak'}
     });
-    assert.deepEqual(readdirSync(dist), ['index.html']);
+    assert.deepEqual(readdirSync(dist).sort(), ['Drip-Cat-Tabs.zip','index.html']);
+    const zip=readFileSync(join(dist,'Drip-Cat-Tabs.zip'));
+    assert.equal(zip.readUInt32LE(0),0x04034b50);
+    assert.equal(zip.readUInt16LE(zip.length-12),5);
+    assert.ok(!zip.includes('must-not-leak'));
+    for(const file of ['manifest.json','popup.html','popup.js','bridge.js','worker.js'])
+      assert.ok(zip.includes(readFileSync(join(cwd,'owner-extension',file))));
     return readFileSync(join(dist, 'index.html'));
   };
   return {cwd, dist, build};
 }
 
-test('Vercel and Render publish only the original homepage when no public contact is set', t => {
+test('Vercel and Render publish the original homepage and isolated extension when no public contact is set', t => {
   assert.equal(config.outputDirectory, 'dist');
   assert.equal(config.buildCommand, 'node scripts/build-static.mjs');
   assert.equal(render.match(/buildCommand: (.+)/)[1], config.buildCommand);

@@ -1,3 +1,4 @@
+import {bundleTabs} from "./bundle-tabs.mjs";
 import {mkdirSync, readFileSync, rmSync, writeFileSync} from 'node:fs';
 
 const address = process.env.DRIP_CAT_PUBLIC_EMAIL || '';
@@ -19,3 +20,4 @@ if (address) {
 rmSync(output, {force:true, recursive:true});
 mkdirSync(output);
 writeFileSync(new URL('index.html', output), page);
+writeFileSync(new URL('Drip-Cat-Tabs.zip', output), bundleTabs());
