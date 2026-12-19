@@ -384,3 +384,46 @@ test('Spoken requests identify the game, distinguish opening from playing, and b
   for(const input of ['play again','what is Twisty?','open email then play Twisty','buy Twisty','never play Twisty','play Twisty then place my order','play Twisty at chopswag.com.evil.net','play Daredevil Races five times'])
     assert.equal(parse(input),null,input);
 });
+
+test('Find retries late and replaced results, highlights a literal phrase across spans and never clicks',async t=>{
+  const {JSDOM}=require('jsdom');
+  const {window:w}=new JSDOM(`<!doctype html><style>span,mark,em{display:inline}</style>
+    <p hidden>Twisty (2.0)</p><div aria-hidden="true">Twisty (2.0)</div>
+    <textarea>Twisty (2.0)</textarea><p role="textbox">Twisty (2.0)</p>
+    <div>Twisty</div><div>(2.0)</div><p>Twisty (2x0)</p><main></main>`,
+    {url:'https://drip.example.org/menu',runScripts:'outside-only',pretendToBeVisual:true});
+  t.after(()=>w.close());
+  const doc=w.document, target=doc.querySelector('main');
+  let now=0, frame, clicks=0;
+  Object.defineProperty(doc,'scrollingElement',{value:doc.documentElement});
+  w.matchMedia=()=>({matches:true});
+  w.performance.now=()=>now;
+  w.requestAnimationFrame=fn=>{frame=fn;return 1};
+  w.cancelAnimationFrame=()=>{frame=null};
+  w.Element.prototype.getClientRects=()=>[{}];
+  w.Range.prototype.getBoundingClientRect=()=>({left:25,top:150,right:110,bottom:170,width:85,height:20});
+  doc.addEventListener('click',()=>clicks++);
+  const operate=w.eval(data('motion.js')+'\noperate');
+  function tick(ms){now+=ms;frame()}
+  const find=signal=>operate(w.location.origin,'find','  twIsTy   (2.0) ',signal);
+  const first=find();
+  tick(1400);
+  assert.equal(w.getSelection().toString(),'');
+  target.innerHTML='Play <mark>Tw</mark>is<span>TY</span>&nbsp;  <em>(2.0)</em> now';
+  tick(700);
+  assert.equal(w.getSelection().toString(),'TwisTY\u00a0  (2.0)');
+  target.innerHTML='Play Twi<span>sty</span> (2.0)';
+  tick(350);tick(500);
+  assert.equal(await first,'found');
+  assert.equal(w.getSelection().toString(),'Twisty (2.0)');
+  target.remove();
+  const missing=find();tick(2500);tick(500);
+  assert.equal(await missing,'not_found');
+  const interrupted=find();tick(300);w.dispatchEvent(new w.Event('pointerdown'));
+  assert.equal(await interrupted,'interrupted');
+  const session=new w.AbortController(), stopped=find(session.signal);
+  session.abort();
+  assert.equal(await stopped,'expired');
+  assert.equal(clicks,0);assert.equal(frame,null);
+  assert.equal(doc.querySelector('html > div'),null);
+});

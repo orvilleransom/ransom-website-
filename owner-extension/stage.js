@@ -61,8 +61,82 @@
   window.addEventListener('resize',layout,{signal});
   doc.documentElement.append(host);
 
+  // Only ever exchange run events with Twisty's dedicated guest document.
+  const guest=url==='https://chopswag.com/twisty/drip-cat.html';
+  const channel='drip-twisty-v1';
+  let game=null;
+  function sendGame(type){
+    if(game&&location.href===url)window.postMessage({channel,type,run:game.run,count:game.count},origin);
+  }
+  function report(event){
+    const {index,count,percent,wins,auto}=game;
+    runtime.sendMessage({type:'twistyStatus',event,index,count,percent,wins,auto}).catch(()=>{});
+  }
+  function settle(result,end=false){
+    if(!game)return;
+    clearTimeout(game.timer);
+    game.reply?.(result);
+    game.reply=null;
+    if(end){game=null;icon.remove()}
+  }
+  function gameAction(action,count,respond){
+    if(action==='twisty'){
+      if(game){respond('playing');return}
+      if(!Number.isInteger(count)||count<1||count>5||doc.hidden){respond('interrupted');return}
+      game={run:crypto.randomUUID(),count,index:1,percent:0,wins:0,auto:true,phase:'hello'};
+      doc.head.append(icon);
+    }else if(!game){respond('inactive');return}
+    if(game.reply){respond('interrupted');return}
+    game.reply=respond;
+    game.waiting=action;
+    game.timer=setTimeout(()=>{
+      if(action==='twisty'){
+        sendGame('stop');
+        settle('no_start',true);
+      }else settle('interrupted');
+    },5000);
+    sendGame(action==='twisty'?'hello':action);
+    return true;
+  }
+  if(guest)window.addEventListener('message',e=>{
+    const m=e.data;
+    if(!e.isTrusted||e.origin!==origin||e.source!==window||!game||
+       m?.channel!==channel||m.run!==game.run||!active())return;
+    const {type,index,percent,won}=m;
+    if(type==='error'){report('no_start');settle('no_start',true);return}
+    if(type==='stopped'){report(type);settle(type,true);return}
+    if(type==='ready'&&game.phase==='hello'){
+      if(doc.hidden){sendGame('stop');settle('interrupted',true);return}
+      game.phase='start';sendGame('start');return;
+    }
+    if(type==='started'&&game.phase==='start'){
+      game.phase='running';settle('started');return;
+    }
+    if(type==='taken'||type==='resumed'||type==='paused'){
+      game.auto=type==='resumed';
+      if(game.auto)doc.head.append(icon);else icon.remove();
+      report(type);
+      if(game.waiting==='twisty'&&game.phase!=='running')game.phase='running';
+      settle(type==='paused'?'interrupted':type);
+      return;
+    }
+    if(game.phase!=='running'||index!==game.index||!Number.isInteger(percent)||
+       percent<game.percent||percent>100)return;
+    if(type==='progress'){
+      game.percent=percent;
+      if(percent%3===0)report(type);
+    }else if(type==='finish'&&typeof won==='boolean'&&won===(percent===100)){
+      game.percent=percent;
+      if(won)game.wins++;
+      report(type);
+      if(index===game.count)settle('inactive',true);
+      else {game.index++;game.percent=0}
+    }
+  },{signal});
+
   function retire() {
     if (signal.aborted) return;
+    if(game){sendGame('stop');settle('expired',true)}
     session.abort();clearTimeout(timer);icon.remove();host.remove();
     runtime.onMessage.removeListener(listen);
   }
@@ -79,6 +153,8 @@
     if (!active() || m.origin!==origin) {respond('expired');return}
     if (m.type==='probe') {respond('ready');return}
     const {action,text}=m;
+    if(guest&&['twisty','take','resume','stop'].includes(action))return gameAction(action,m.count,respond);
+    if(game){respond('playing');return}
     if (!['focus','up','down','top','bottom','find'].includes(action) ||
        (action==='find' && (typeof text!=='string' || !text.trim() || text.length>80 || /[\p{C}@]|(?:\d[ -]*){6}/u.test(text)))) {
       respond('expired');return;
