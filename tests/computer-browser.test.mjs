@@ -6,6 +6,8 @@ import {JSDOM} from 'jsdom';
 const html = readFileSync(new URL('../index.html', import.meta.url),'utf8');
 const runtime = html.match(/<script id="ransom-microphone-runtime">([\s\S]*?)<\/script>/)[1];
 const main = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].find(m=>m[1].includes("const widget = $('cat-widget')"))[1];
+// Parse the inline artwork once. Each test gets its own document, storage and script context.
+const template=new JSDOM(html).window.document.documentElement;
 const tick = () => new Promise(resolve=>setImmediate(resolve));
 const reply = (answer='Phobos and Deimos orbit Mars.') => {
   const sources=[{title:'Mars',url:'https://science.nasa.gov/mars/',read:true,excerpt:answer}];
@@ -14,9 +16,10 @@ const reply = (answer='Phobos and Deimos orbit Mars.') => {
 };
 
 function browser(t,respond=()=>reply(),hash='',setup) {
-  const dom=new JSDOM(html,{url:'https://ransommccauley.com/'+hash,runScripts:'outside-only',pretendToBeVisual:true});
+  const dom=new JSDOM('<!doctype html>',{url:'https://ransommccauley.com/'+hash,runScripts:'outside-only',pretendToBeVisual:true});
   t.after(()=>dom.window.close());
   const w=dom.window, $=id=>w.document.getElementById(id), calls=[];
+  w.document.documentElement.replaceWith(w.document.importNode(template,true));
   w.HTMLDialogElement.prototype.close=function(){this.open=false};
   w.HTMLElement.prototype.scrollIntoView=()=>{};
   w.matchMedia=query=>({matches:query.includes('prefers-reduced-motion')});
@@ -837,4 +840,220 @@ test('The mouse follows Drip Cat and vanishes immediately on takeover, recent ch
   $('brRecent').click();assert.equal(mouse.hidden,true);
   $('brSavedClose').click();await paint();assert.equal(mouse.hidden,false);
   $('brChat').click();await paint();assert.equal(mouse.hidden,true);
+});
+
+const wallpaperKey='dc-wallpaper-v1';
+function wallpaperApp(t,setup){
+  const app=browser(t,undefined,'#computer',w=>{
+    w.HTMLDialogElement.prototype.showModal=function(){this.open=true};
+    setup?.(w);
+  });
+  const {$}=app;
+  const paper=$('dcBrowser').querySelector('.brPaper');
+  const choices=()=>$('brWallOptions').querySelectorAll('button');
+  return {...app,paper,choices};
+}
+
+test('Wallpaper picker previews all eleven pictures locally and cancels without changing control',t=>{
+  const {$,w,paper,choices,calls}=wallpaperApp(t);
+  assert.equal($('brEditBackground').hidden,false);
+  $('brEditBackground').click();
+  assert.equal($('brWallpaper').open,true);
+  assert.equal(choices().length,12);
+  assert.equal(choices()[0].getAttribute('aria-pressed'),'true');
+  const seen=new Set();
+  for(const button of [...choices()].slice(1)){
+    button.click();
+    assert.equal(button.getAttribute('aria-pressed'),'true');
+    assert.equal($('brWallOptions').querySelectorAll('[aria-pressed=true]').length,1);
+    assert.ok(paper.dataset.wallpaper);
+    seen.add(paper.dataset.wallpaper);
+  }
+  assert.equal(seen.size,11);
+  assert.equal(w.localStorage.getItem(wallpaperKey),null);
+  $('brWallCancel').click();
+  assert.equal($('brWallpaper').open,false);
+  assert.equal(paper.hasAttribute('data-wallpaper'),false);
+  assert.equal(w.localStorage.getItem(wallpaperKey),null);
+  assert.match($('brOwner').textContent,/Drip Cat has control/);
+  assert.equal(calls.length,0);
+});
+
+test('Saved wallpaper follows new tabs and stays off websites when switching between tabs',t=>{
+  const {$,w,paper,choices,tabs,calls}=wallpaperApp(t);
+  $('brControl').click();
+  $('brEditBackground').click();
+  choices()[2].click();
+  $('brWallSave').click();
+  assert.equal($('brWallpaper').open,false);
+  assert.equal(w.localStorage.getItem(wallpaperKey),'neon-city');
+  assert.equal(paper.dataset.wallpaper,'neon-city');
+  assert.match($('brOwner').textContent,/You have control/);
+  $('brChop').click();
+  const frame=$('brPage').querySelector('iframe');
+  assert.ok(frame);
+  assert.equal($('brEditBackground').hidden,true);
+  assert.equal(paper.hasAttribute('data-wallpaper'),false);
+  $('brNew').click();
+  assert.equal($('brEditBackground').hidden,false);
+  assert.equal(paper.dataset.wallpaper,'neon-city');
+  tabs()[0].click();
+  assert.equal($('brPage').querySelector('iframe'),frame);
+  assert.equal($('brEditBackground').hidden,true);
+  assert.equal(paper.hasAttribute('data-wallpaper'),false);
+  tabs()[1].click();
+  assert.equal(paper.dataset.wallpaper,'neon-city');
+  assert.equal(calls.length,0);
+});
+
+test('Restored wallpaper survives cancel and choosing the original clears the preference',t=>{
+  const {$,w,paper,choices}=wallpaperApp(t,win=>win.localStorage.setItem(wallpaperKey,'neon-city'));
+  assert.equal(paper.dataset.wallpaper,'neon-city');
+  $('brEditBackground').click();
+  assert.equal(choices()[2].getAttribute('aria-pressed'),'true');
+  choices()[0].click();
+  $('brWallCancel').click();
+  assert.equal(paper.dataset.wallpaper,'neon-city');
+  assert.equal(w.localStorage.getItem(wallpaperKey),'neon-city');
+  $('brEditBackground').click();
+  choices()[0].click();
+  $('brWallSave').click();
+  assert.equal(paper.hasAttribute('data-wallpaper'),false);
+  assert.equal(w.localStorage.getItem(wallpaperKey),null);
+});
+
+test('Unknown wallpaper keys are ignored and unavailable storage still allows a session choice',t=>{
+  const invalid=wallpaperApp(t,w=>w.localStorage.setItem(wallpaperKey,'https://example.invalid/picture'));
+  assert.equal(invalid.paper.hasAttribute('data-wallpaper'),false);
+  assert.equal(invalid.calls.length,0);
+  const {$,paper,choices,calls}=wallpaperApp(t,w=>{
+    for(const method of ['getItem','setItem','removeItem']){
+      const original=w.Storage.prototype[method];
+      w.Storage.prototype[method]=function(key,...args){
+        if(key===wallpaperKey)throw new w.DOMException('Storage disabled','SecurityError');
+        return original.call(this,key,...args);
+      };
+    }
+  });
+  $('brEditBackground').click();
+  choices()[2].click();
+  $('brWallSave').click();
+  assert.equal($('brWallpaper').open,false);
+  assert.equal(paper.dataset.wallpaper,'neon-city');
+  assert.equal(calls.length,0);
+});
+
+function photoWallpaperApp(t){
+  const jpeg='data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2Q==';
+  const revoked=[],renders=[];
+  const app=wallpaperApp(t,w=>{
+    w.localStorage.setItem(wallpaperKey,'neon-city');
+    w.URL.createObjectURL=()=> 'blob:local-photo';
+    w.URL.revokeObjectURL=url=>revoked.push(url);
+    w.HTMLImageElement.prototype.decode=async function(){
+      this.width=800;this.height=600;
+      Object.defineProperties(this,{naturalWidth:{value:800},naturalHeight:{value:600}});
+    };
+    w.HTMLCanvasElement.prototype.getContext=()=>({fillRect(){},drawImage:image=>renders.push(image.src)});
+    w.HTMLCanvasElement.prototype.toDataURL=type=>type==='image/jpeg'?jpeg:'';
+  });
+  const {$,w}=app;
+  const input=$('brWallFile');
+  const pick=async(name='beach.png',type='image/png')=>{
+    const file=new w.File(['local file'],name,{type});
+    Object.defineProperty(input,'files',{configurable:true,value:[file]});
+    input.dispatchEvent(new w.Event('change',{bubbles:true}));
+    await tick();
+  };
+  $('brEditBackground').click();
+  return {...app,jpeg,revoked,renders,input,pick};
+}
+
+test('Photo wallpaper preview and Back keep the photo local until Save and Cancel restores the previous choice',async t=>{
+  const {$,w,paper,input,pick,revoked,renders,calls}=photoWallpaperApp(t);
+  assert.equal(input.type,'file');
+  assert.equal(input.accept,'image/*');
+  let opens=0;
+  input.addEventListener('click',e=>{opens++;e.preventDefault()});
+  $('brWallPick').click();
+  assert.equal(opens,1);
+  await pick();
+  assert.ok(renders.includes('blob:local-photo'));
+  assert.deepEqual(revoked,['blob:local-photo']);
+  assert.equal(paper.dataset.wallpaper,'photo');
+  assert.equal(w.localStorage.getItem(wallpaperKey),'neon-city');
+  if(!$('brWallOptions').hidden)$('brWallPreview').click();
+  assert.equal($('brWallOptions').hidden,true);
+  assert.equal($('brWallPreview').getAttribute('aria-expanded'),'false');
+  $('brWallPreview').click();
+  assert.equal($('brWallOptions').hidden,false);
+  assert.equal(paper.dataset.wallpaper,'photo');
+  $('brWallCancel').click();
+  assert.equal(paper.dataset.wallpaper,'neon-city');
+  assert.equal(w.localStorage.getItem(wallpaperKey),'neon-city');
+  assert.equal(calls.length,0);
+});
+
+test('Saving a photo stores the converted JPEG locally and Original clears the saved photo',async t=>{
+  const {$,w,paper,pick,jpeg,choices,calls}=photoWallpaperApp(t);
+  await pick();
+  $('brWallSave').click();
+  assert.equal($('brWallpaper').open,false);
+  assert.equal(w.localStorage.getItem(wallpaperKey),jpeg);
+  assert.equal(paper.dataset.wallpaper,'photo');
+  $('brEditBackground').click();
+  choices()[0].click();
+  $('brWallSave').click();
+  assert.equal(paper.hasAttribute('data-wallpaper'),false);
+  assert.equal(w.localStorage.getItem(wallpaperKey),null);
+  assert.equal(calls.length,0);
+});
+
+test('A non-image file leaves the wallpaper unchanged and allows retry in the same picker',async t=>{
+  const {$,w,paper,pick,renders,calls}=photoWallpaperApp(t);
+  await pick('notes.txt','text/plain');
+  assert.ok($('brWallMessage').textContent.trim());
+  assert.equal($('brWallpaper').open,true);
+  assert.equal(paper.dataset.wallpaper,'neon-city');
+  assert.equal(w.localStorage.getItem(wallpaperKey),'neon-city');
+  assert.equal(renders.length,0);
+  await pick();
+  assert.equal(paper.dataset.wallpaper,'photo');
+  assert.equal(calls.length,0);
+});
+
+test('Each account opens its own wallpaper without showing the guest photo',async t=>{
+  const {$,w,paper,pick,jpeg,launch,choices}=photoWallpaperApp(t);
+  await pick();
+  $('brWallSave').click();
+  const account=async user=>{
+    w.document.dispatchEvent(new w.CustomEvent('drip-account',{detail:user}));
+    await tick();launch();
+  };
+  await account('Another');
+  assert.equal(paper.hasAttribute('data-wallpaper'),false);
+  assert.equal(paper.style.backgroundImage,'');
+  $('brEditBackground').click();
+  assert.equal($('brWallPhoto').hidden,true);
+  choices()[1].click();$('brWallSave').click();
+  assert.equal(w.localStorage.getItem(wallpaperKey),jpeg);
+  await account('');
+  assert.equal(paper.dataset.wallpaper,'photo');
+  await account('Another');
+  assert.equal(paper.dataset.wallpaper,'redline');
+});
+
+test('A photo finishing after Cancel cannot change the next wallpaper preview',async t=>{
+  const {$,w,paper,pick,choices,revoked}=photoWallpaperApp(t);
+  const pending=Promise.withResolvers();
+  w.HTMLImageElement.prototype.decode=()=>pending.promise;
+  await pick();
+  assert.equal($('brWallSave').disabled,true);
+  $('brWallCancel').click();$('brEditBackground').click();
+  choices()[10].click();
+  pending.resolve();await tick();
+  assert.equal(paper.dataset.wallpaper,'sunset');
+  assert.equal($('brWallSave').disabled,false);
+  assert.equal($('brWallPhoto').hidden,true);
+  assert.deepEqual(revoked,['blob:local-photo']);
 });
