@@ -380,7 +380,7 @@ test('Spoken requests identify the game, distinguish opening from playing, and b
   assert.equal(parse('do it two more times','Twisty').count,2);
   assert.match(parse('play Twisty 6 times').error,/five|5/);
   assert.equal(parse('open Twisty').url,'https://chopswag.com/twisty/index.html');
-  assert.equal(parse('go to Chop Swag and open the game Pool Dive').url,'https://chopswag.com/pool-dive/index.html');
+  assert.equal(parse('go to Chop Swag and open the game Zoo Escape').url,'https://chopswag.com/zoo-escape/index.html');
   for(const input of ['play again','what is Twisty?','open email then play Twisty','buy Twisty','never play Twisty','play Twisty then place my order','play Twisty at chopswag.com.evil.net','play Daredevil Races five times'])
     assert.equal(parse(input),null,input);
 });
@@ -522,4 +522,23 @@ test('Picker understands a site name followed by ordered page instructions witho
   await submit('Open example dot org then scroll all the way to the bottom');
   assert.deepEqual(calls.at(-1),{type:'launch',previous:'q',url:'https://example.org/',action:'bottom'});
   assert.deepEqual(permissions.map(p=>p.origins),[['https://www.doordash.com/*'],['https://example.org/*']]);
+});
+
+test('Arcade shortcuts only point to games shipped on public Chop Swag',()=>{
+  const {sandbox:{arcadeGames,arcadeTask}}=fixtures();
+  // Public and proxied routes from Chop Swag’s public-site/manifest.json.
+  const publicGames=new Set([
+    'animal-adventure','animal-kingdom','backgammon','classic-cards','chopswag',
+    'cook-the-meal','daredevil-races','dinosaur-survivor','education-pro','elfz',
+    'escape-the-orphanage','gideons-hide-and-seek','go-build','goo-grab','jewelry',
+    'm-n','mountains','park-hopper','recorder-jam','rise-of-civilization',
+    'rover-club','sneak-attack','squishy-trading','star-eater','take-me-out',
+    'twisty','walkie-talkie','zoo-escape','big-family-big-house','yarn',
+    'gymnastics','cards'
+  ]);
+  for(const [name,route] of Object.entries(arcadeGames())){
+    assert.ok(publicGames.has(route.split('/')[0]),name);
+  }
+  assert.equal(arcadeTask('go to Chop Swag and open the game Pool Dive'),null);
+  assert.equal(arcadeTask('play chopswag.com and play twisty').action,'twisty');
 });

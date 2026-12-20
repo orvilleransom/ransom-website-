@@ -98,12 +98,6 @@ function arcadeGames(){
     "The Walkie-Talkie":"walkie-talkie/index.html",
     "Twisty":"twisty/index.html",
     "Yarn Village":"yarn/village-play.html",
-    "Zoo Escape":"zoo-escape/index.html",
-    "Sphere of Fame":"sphere-of-fame/index.html",
-    "Cloudy":"cloudy/index.html",
-    "Pool Dive":"pool-dive/index.html",
-    "Street Heroes":"street-heroes/index.html",
-    "Life Skills":"life-skills/index.html",
-    "Shapes":"shapes/index.html"
+    "Zoo Escape":"zoo-escape/index.html"
   };
 }
