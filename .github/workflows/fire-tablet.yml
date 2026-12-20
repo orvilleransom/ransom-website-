@@ -29,15 +29,15 @@ jobs:
       - run: gradle --no-daemon assembleDebug assembleRelease
       - name: Sign non-debug Amazon test binary
         run: |
-          keytool -genkeypair -keystore "$RUNNER_TEMP/lat.jks" -storepass changeit -keypass changeit -alias lat -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Ransom Arcade Test"
+          keytool -genkeypair -keystore "$RUNNER_TEMP/lat.jks" -storepass changeit -keypass changeit -alias lat -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Meet Ransom Test"
           TOOLS="$ANDROID_HOME/build-tools/35.0.0"
           "$TOOLS/zipalign" -f 4 app/build/outputs/apk/release/app-release-unsigned.apk "$RUNNER_TEMP/aligned.apk"
-          "$TOOLS/apksigner" sign --ks "$RUNNER_TEMP/lat.jks" --ks-pass pass:changeit --key-pass pass:changeit --out "$RUNNER_TEMP/Ransom-Arcade-Amazon-Test.apk" "$RUNNER_TEMP/aligned.apk"
-          "$TOOLS/apksigner" verify --verbose "$RUNNER_TEMP/Ransom-Arcade-Amazon-Test.apk"
+          "$TOOLS/apksigner" sign --ks "$RUNNER_TEMP/lat.jks" --ks-pass pass:changeit --key-pass pass:changeit --out "$RUNNER_TEMP/Meet-Ransom-Amazon-Test.apk" "$RUNNER_TEMP/aligned.apk"
+          "$TOOLS/apksigner" verify --verbose "$RUNNER_TEMP/Meet-Ransom-Amazon-Test.apk"
       - uses: actions/upload-artifact@v4
         with:
-          name: Ransom-Arcade-Fire
+          name: Meet-Ransom-Fire
           path: |
             fire-tablet/app/build/outputs/apk/debug/app-debug.apk
-            ${{ runner.temp }}/Ransom-Arcade-Amazon-Test.apk
+            ${{ runner.temp }}/Meet-Ransom-Amazon-Test.apk
           if-no-files-found: error

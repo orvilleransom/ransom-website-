@@ -1,4 +1,4 @@
-# Ransom Arcade — Amazon Fire tablets
+# Meet Ransom — Amazon Fire tablets
 
 This is a separate games-only offline edition of RansomMcCauley.com using the supplied square RM logo without alteration. It contains Star Putt, 3D Dominoes (Classic and Mexican Train), and Christmas Game, extracted from the current website at build time. No browser, Drip Cat, contact form, accounts, ads, purchases, network permission or online rooms. Saved game progress is local to each device/profile, not synced to the website. Online multiplayer/Secret Santa remain on the website, not in this edition. Three.js is pinned and bundled locally.
 
@@ -8,7 +8,7 @@ With JDK 17, Gradle 8.9, Android SDK 35 and Node installed: run `npm install` th
 
 ## Family-only delivery
 
-Do not publish publicly unless the owner requests it. In Amazon Developer Console create the Android/Fire OS app and choose Live App Testing. Upload the signed Amazon test APK, fill out the required listing, select the adult Amazon account registered to the tablet as a tester and submit. After accepting the invitation in that adult account, deliver the test build to the Fire tablet. In Amazon Kids, open the child's settings, Add/Share Content > Games & Apps, select Ransom Arcade and confirm. Repeat for each child. Device menus vary. Check the app appears and works in each child profile; sideloading alone is not proof of shareability.
+Do not publish publicly unless the owner requests it. In Amazon Developer Console create the Android/Fire OS app and choose Live App Testing. Upload the signed Amazon test APK, fill out the required listing, select the adult Amazon account registered to the tablet as a tester and submit. After accepting the invitation in that adult account, deliver the test build to the Fire tablet. In Amazon Kids, open the child's settings, Add/Share Content > Games & Apps, select Meet Ransom and confirm. Repeat for each child. Device menus vary. Check the app appears and works in each child profile; sideloading alone is not proof of shareability.
 
 ## Device checks before sharing
 
