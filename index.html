@@ -6801,12 +6801,12 @@ navigate()
   <p id="shareInfo"></p>
   <details id="shareSetup">
    <summary>Connect Chrome or Edge on a computer</summary>
-   <p>Drip Cat Tabs 1.2 works directly from your desktop Chrome toolbar, even with this site closed. You can allow a local tab list or type a public address. Chrome asks before granting access to that site.</p>
+   <p>Drip Cat Tabs 1.3 works directly from your desktop Chrome toolbar, even with this site closed. You can allow a local tab list or type a public address. Chrome asks before granting access to that site.</p>
    <ol>
     <li><a href="/Drip-Cat-Tabs.zip" download>Download Drip-Cat-Tabs.zip</a> and unzip it.</li>
     <li>Open <b>chrome://extensions</b> or <b>edge://extensions</b>. Turn on <b>Developer mode</b> and choose <b>Load unpacked</b>.</li>
     <li>Select the folder containing <b>manifest.json</b>. If you already have Drip Cat Tabs, replace the old files and reload the extension. Reload this page.</li>
-    <li>Pin <b>Drip Cat Tabs</b> in Chrome’s Extensions menu. Click it and choose <b>Open my tab</b>. Pick an open page or enter an address, then try “Find pizza” or “Scroll down”.</li>
+    <li>Pin <b>Drip Cat Tabs</b> in Chrome’s Extensions menu. Click it and choose <b>Open my tab</b>. Choose <b>New tab</b> and type “Play Twisty twice” to watch two guest runs on Chop Swag. Or choose a public tab and try “Scroll down then find pizza”.</li>
     <li>Allow the optional <b>🌈 Drip Cat tab group</b> to see its label change color in Chrome as he works. Use the cursor button on the copy to give another task. Closing the control window ends sharing.</li>
    </ol>
    <p>The new tab uses your browser’s sign-in. Only choose public pages. To share the original instead, click the extension on that page and choose <b>Share this tab</b>. Sharing ends on navigation, when you stop or after 30 minutes.</p>
@@ -9620,7 +9620,10 @@ async function lookupScores(query,{signal,fetcher=fetch,progress=()=>{},now=Date
     if(!inChat&&deskApp!=='Web')return;
     if(!inChat&&br.hidden){
       const plan=racePlan(query);
-      if(plan){saveAfterSearch=false;beginRace(plan,query);return}
+      if(plan){saveAfterSearch=false;beginSeries(plan,query);return}
+      if(runArcade(query,'web')){saveAfterSearch=false;return}
+      const sequence=browserPlan(query);
+      if(sequence){saveAfterSearch=false;followPlan(sequence);return}
     }
     if(!inChat&&br.hidden&&(websiteMenu.test(query)||requestedSite(query))){
       saveAfterSearch=false;openBrowser();browserSearch(query);return
@@ -9732,12 +9735,12 @@ async function lookupScores(query,{signal,fetcher=fetch,progress=()=>{},now=Date
   const here=()=>current.pages[current.index];
   const announce=message=>{$('brStatus').textContent=message};
   const hostOf=url=>new URL(url).hostname.replace(/^www\./,'');
-  const labelFor=view=>view.kind==='connected'?hostOf(view.connection.origin):view.kind==='shop'?view.shop.label:view.url===practice?'Daredevil Races':view.url?games.find(([,url])=>url===view.url)?.[0]||view.item?.title||hostOf(view.url):view.kind==='directory'?'Websites':view.query||'New tab';
+  const labelFor=view=>view.kind==='connected'?hostOf(view.connection.origin):view.kind==='shop'?view.shop.label:view.url===practice?'Daredevil Races':view.url===twistyGuest?'Twisty':view.url?games.find(([,url])=>url===view.url)?.[0]||view.item?.title||hostOf(view.url):view.kind==='directory'?'Websites':view.query||'New tab';
   // Save only the page each tab shows. Search tabs reference the existing
   // answer in this chat. Frames, form entries and search passes stay out.
   const tabLimit=8;
   const tabView=tab=>tab.pages[tab.index];
-  const siteName=url=>url===practice?'Daredevil Races':games.find(([,link])=>url===link)?.[0]||sites.find(([,link])=>url===link)?.[0]||hostOf(url);
+  const siteName=url=>url===practice?'Daredevil Races':url===twistyGuest?'Twisty':games.find(([,link])=>url===link)?.[0]||sites.find(([,link])=>url===link)?.[0]||hostOf(url);
   function publicPage(raw){
     if(typeof raw!=='string'||!/^https:\/\//i.test(raw))return '';
     const url=directAddress(raw);
@@ -10199,8 +10202,9 @@ async function lookupScores(query,{signal,fetcher=fetch,progress=()=>{},now=Date
     $('brTaskContext').textContent='Tab '+(tabs.indexOf(current)+1)+' · '+(currentSite||labelFor(view));
     const suggestions=[];
     if(view.kind==='connected')suggestions.push('Show the copy','Scroll down','Scroll to the top');
+    if(view.url===twistyGuest||view.url===twistyPage)suggestions.push('Play Twisty','Play it twice');
     if(currentSite==='chopswag.com')suggestions.push('Open Daredevil Race','Play Sneak Attack','Play Daredevil Races 5 times');
-    if(view.kind==='home')suggestions.push('Play Daredevil Races 5 times');
+    if(view.kind==='home')suggestions.push('Play Daredevil Races 5 times','Play Twisty');
     if(report?.sources.length)suggestions.push('Open the first result','Save to notes');
     if(current.index>0)suggestions.push('Go back');
     if(tabs.length>1)suggestions.push('Switch to tab '+(current===tabs[0]?2:1));
@@ -10210,6 +10214,120 @@ async function lookupScores(query,{signal,fetcher=fetch,progress=()=>{},now=Date
     })));
     task.placeholder='Type or say a task…';taskPrompt.hidden=false;
     announce('');task.focus({preventScroll:true});
+  }
+  // The same bounded grammar runs in the extension and the static page.
+// Consume the full instruction so unrelated requests cannot start a game.
+function arcadeTask(raw,context='') {
+  if(typeof raw!=='string'||raw.length>500||/[\p{C}@#]/u.test(raw))return null;
+  const games=arcadeGames();
+  const aliases={'twistie':'twisty','twistee':'twisty','twisty game':'twisty','the twisty game':'twisty','twisty level one':'twisty','twisty level 1':'twisty','twisty checking':'twisty','goo grab':'the goos','the goos':'the goos','star eater':'safe eater','walkie talkie':'the walkie talkie','goos':'the goos'};
+  const key=s=>s.toLowerCase().replace(/['’!]/g,'').replace(/&/g,' and ').replace(/[\s-]+/g,' ').trim();
+  const words=['zero','one','two','three','four','five','six','seven','eight','nine','ten'];
+  let s=raw.normalize('NFKC').trim().toLowerCase().replace(/[,;:.](?=\s)|["“”]/g,' ').replace(/\s+/g,' ')
+    .replace(/^(?:(?:hey |ok |okay )?(?:drip ?cat )?)?(?:can you |could you |would you |will you |i want you to |i need you to )?(?:please )?/,'')
+    .replace(/[?!.]+$/,'').replace(/(?: for me| please| in a new tab| in your browser| on your computer| in a row| in a new chrome tab)+$/,'').trim()
+    .replace(/(?:^| )(?:https?:\/\/)?(?:www\.)?chopswag\.com\/twisty\/?(?:index\.html)?(?= |$)/g,' twisty on @arcade ')
+    .replace(/(?:^| )(?:(?:https?:\/\/)?(?:www\.)?chop ?swag(?:\.com| dot com)?\/?)(?= |$)/g,' @arcade ').replace(/\s+/g,' ').trim();
+  // Avoid interpreting "Chop Swag Cards" or "Chop Swag Game" as a site prefix.
+  s=s.replace(/(twisty|twistie|twistee) (?:on|at|from|in) @arcade (?=(?:and |then |to )?(?:then )?(?:play|start|click|press|hit|tap)\b)/,'$1 ')
+    .replace(/ (?:and (?:then )?)?(?:try to )?(?:win(?: it)?|beat (?:it|the level|the game))$/,'')
+    .replace(/@arcade (cards|game)$/,'chop swag $1').replace(/@arcade (?:and (?:then )?)?last trick$/,'@arcade chop swag cards');
+  const viaArcade=s.includes('@arcade')||/chop ?swag/i.test(raw);
+  s=s.replace(/ (?:on|at|from|in) @arcade$/,'');
+  const suffix=s.match(/ (once|twice|thrice|(?:(?:for )?(?:another )?(\d+|zero|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|twenty|hundred)(?: more)?(?: (?:times?|runs?|rounds?|games?)|x)|x ?(\d+)))$/);
+  let count=1;
+  if(suffix){
+    const number=suffix[2]||suffix[3];
+    count=number?(/^\d+$/.test(number)?Number(number):words.indexOf(number)):['','once','twice','thrice'].indexOf(suffix[1]);
+    s=s.slice(0,-suffix[0].length);
+  }
+  s=s.replace(/ (?:on|at|from|in) @arcade$/,'').replace(/ (?:again|for me|please)$/,'');
+  const prefix=s.match(/^(?:(?:open up|open|go (?:to|on|on to|onto|into)|visit|load|launch|play(?: on)?|get on|head (?:to|over to)|browse to) )?@arcade(?: (?:(?:and )?then|and|to))? /);
+  if(prefix)s=s.slice(prefix[0].length);
+  s=s
+    .replace(/^(?:play|beat|complete|win) (?:the )?(?:first level|level (?:1|one)) (?:of|in|on) twisty$/,'play twisty')
+    .replace(/^(?:beat|complete|win) twisty$/,'play twisty');
+  const playEnd=/ (?:and then |and |then |to )?(?:(?:hit|click(?: on)?|press|tap) (?:the )?(?:play|start)(?: button)?|(?:start(?: playing)?|play)(?: it| that| the game| this game| a round)?(?: again)?)(?: for me)?$/;
+  if(context==='Twisty' && /^(?:(?:hit|click(?: on)?|press|tap) (?:the )?(?:play|start)(?: button)?|play this game|play another|one more|go|try again)$/.test(s))s='play twisty';
+  const trailing=playEnd.test(s);
+  if(trailing)s=s.replace(playEnd,'').replace(/ (?:and then |then |and )?(?:open|click(?: on)?|tap|select) (?:it|that|the game)$/,'');
+  if(context==='Twisty' && /^(?:play|do it|try|retry|replay|start|restart|run|play it|play the game|start it|play that|press play|click play|hit play|play another round|go again|one more time)$/.test(s))s='play twisty';
+  s=s.replace(/^go ahead and /,'');
+  const verb=s.match(/^(start playing|play(?: a (?:round|game) of)?|start|open(?: up)?|go to|visit|load|launch|find|search for|click(?: on)?|select|choose|pick|tap(?: on)?|pull up|look for) /)?.[1];
+  const playing=trailing||/^(?:play|start)/.test(verb||'');
+  if(!viaArcade&&!playing&&/^(?:find|look for|search for)$/.test(verb||''))return null;
+  const title=key(s.slice(verb?verb.length+1:0)
+    .replace(/^(?:(?:the )?game (?:called |named )?|some )/,''));
+  const name=Object.keys(games).find(k=>key(k)===(Object.hasOwn(aliases,title)?aliases[title]:title));
+  if(!name||name==='Daredevil Races'||(!verb&&!trailing&&!viaArcade&&name!=='Twisty'))return null;
+  if(suffix&&(!playing||count<1||count>5))return {error:'Ask me to play between one and five times.'};
+  const pilot=playing&&name==='Twisty';
+  return {action:pilot?'twisty':'game',name,viaArcade,count,playing,
+    url:'https://chopswag.com/'+(pilot?'twisty/drip-cat.html':games[name])};
+}
+function arcadeGames(){
+  return {
+    "Animal Adventure":"animal-adventure/index.html",
+    "Animal Kingdom":"animal-kingdom/index.html",
+    "Backgammon":"backgammon/index.html",
+    "Big Family Big House":"big-family-big-house/index.html",
+    "Chop Swag Cards":"cards/",
+    "Chop Swag Game":"chopswag/index.html",
+    "Classic Cards":"classic-cards/index.html",
+    "Cook the Meal":"cook-the-meal/index.html",
+    "Daredevil Races":"daredevil-races/index.html",
+    "Dinosaur Survivor":"dinosaur-survivor/index.html",
+    "Education Pro":"education-pro/index.html",
+    "Elfz Wuz Here!":"elfz/index.html",
+    "Escape the Orphanage":"escape-the-orphanage/index.html",
+    "Gideon's Hide & Seek":"gideons-hide-and-seek/index.html",
+    "Go Build":"go-build/index.html",
+    "Gymnastics OK":"gymnastics/index.html",
+    "Jewelry":"jewelry/index.html",
+    "Mountains":"mountains/index.html",
+    "Park Hopper":"park-hopper/index.html",
+    "Recorder Jam":"recorder-jam/index.html",
+    "Rise of Civilization":"rise-of-civilization/index.html",
+    "SS Shapeshift":"m-n/index.html",
+    "Safe Eater":"star-eater/index.html",
+    "Sneak Attack":"sneak-attack/index.html",
+    "Squishy Trading":"squishy-trading/index.html",
+    "Take Me Out":"take-me-out/index.html",
+    "The Goos":"goo-grab/index.html",
+    "The Walkie-Talkie":"walkie-talkie/index.html",
+    "Twisty":"twisty/index.html",
+    "Yarn Village":"yarn/village-play.html",
+    "Zoo Escape":"zoo-escape/index.html"
+  };
+}
+  const twistyGuest='https://chopswag.com/twisty/drip-cat.html';
+  const twistyPage='https://chopswag.com/twisty/index.html';
+  function runArcade(request,source){
+    const url=here().url;
+    const plan=arcadeTask(request,url===twistyPage||url===twistyGuest?'Twisty':'');
+    if(!plan)return false;
+    if(source==='chat'&&plan.action==='game'&&!plan.playing&&!plan.viaArcade&&
+       !openRequest.test(request)&&!/^(?:pick|choose|select|click|tap|pull up) /i.test(request))return false;
+    if(plan.error){
+      if(source==='chat')status(plan.error);
+      else if(source==='web')deskMessage(plan.error);
+      else{announce(plan.error);task.focus({preventScroll:true});task.select()}
+      return true
+    }
+    if(source==='chat')input.value='';
+    if(source==='task'){endHandoff();task.value='';task.blur()}
+    if(plan.action==='twisty'){
+      if(source==='chat'||!thread)rememberVisit(twistyPage,request);
+      beginSeries(plan,request);
+    }else if(plan.action==='game'){
+      const sequence=browserPlan(request);
+      if(sequence?.urls)followPlan(sequence);
+      else{
+        if(source==='chat'||!thread)rememberVisit(plan.url,request);
+        openChatSite(plan.url,null,false)
+      }
+    }
+    return true
   }
   function raceIntent(raw,inDaredevil=false){
     // Keep a plain "play Daredevil Races" as a link. Driving needs a second
@@ -10265,10 +10383,10 @@ async function lookupScores(query,{signal,fetcher=fetch,progress=()=>{},now=Date
   // The game controls its own rider. Only this chat's current, live practice
   // frame can report control targets or finishes. A restored tab is always idle.
   const practice='https://chopswag.com/daredevil-races/drip-cat.html';
-  const raceOrigin=new URL(practice).origin, channel='drip-race-v1';
+  const arcadeOrigin=new URL(practice).origin;
   let series=null;
   function sendPilot(type,data={}){
-    if(series?.frame)series.frame.contentWindow?.postMessage({channel,run:series.run,type,...data},raceOrigin);
+    if(series?.frame)series.frame.contentWindow?.postMessage({channel:series.channel,run:series.run,type,...data},arcadeOrigin);
   }
   function steerMouse(node,x,y,press=false){
     if(!node||manual||br.hidden||desk.hidden)return;
@@ -10282,9 +10400,9 @@ async function lookupScores(query,{signal,fetcher=fetch,progress=()=>{},now=Date
     mouse.classList.add('brDriving');
     if(press&&!reducedMotion())mouse.animate?.([{scale:1},{scale:.74},{scale:1}],{duration:240,delay:430});
   }
-  function endRace(message,complete=false){
+  function endSeries(message,complete=false){
     if(!series)return;
-    const {results,frame,request,plan}=series;
+    const {results,frame,request,plan,twisty}=series;
     clearTimeout(series.timer);
     if(!complete)sendPilot('stop');
     series=null;hideMouse();mouse.classList.remove('brDriving');
@@ -10298,8 +10416,9 @@ async function lookupScores(query,{signal,fetcher=fetch,progress=()=>{},now=Date
     if(message){
       setControl(false);
       if(complete){
-        here().lastRace={...plan,viaArcade:false};
-        const recap='Finished '+results.length+(results.length===1?' race · Place ':' races · Places ')+results.join(', ');
+        if(!twisty)here().lastRace={...plan,viaArcade:false};
+        const recap=twisty?twistyRecap(results):
+          'Finished '+results.length+(results.length===1?' race · Place ':' races · Places ')+results.join(', ');
         bubble(recap);saveTurns({role:'assistant',content:recap});
         announce(recap);
       }else{
@@ -10308,18 +10427,21 @@ async function lookupScores(query,{signal,fetcher=fetch,progress=()=>{},now=Date
       }
     }
   }
-  $('brStopRace').onclick=()=>series&&endRace('Stopped after '+series.results.length+' of '+series.plan.count+' races.');
-  function raceControl(you){
-    if(!series.started){endRace('Practice cancelled.');setControl(true);return}
+  $('brStopRace').onclick=()=>series&&endSeries('Stopped after '+series.results.length+' of '+series.plan.count+(series.twisty?' Twisty runs.':' races.'));
+  function seriesControl(you){
+    if(!series.started){endSeries('Practice cancelled.');setControl(true);return}
     setControl(you);series.frame.inert=false;
     if(you)series.pendingTakes++;
+    else if(series.twisty)series.pendingResumes++;
     sendPilot(you?'take':'resume');
-    announce(you?'Your turn. Give control back to continue the series.':'Resuming the race…');
+    if(series.twisty)watchTwisty(series);
+    announce(you?'Your turn. Give control back to continue the series.':series.twisty?'Resuming Twisty…':'Resuming the race…');
   }
   window.addEventListener('message',event=>{
     const s=series, m=event.data;
     if(!s?.frame||br.hidden||!s.frame.isConnected||s.frame!==page.querySelector('iframe')||
-       event.origin!==raceOrigin||event.source!==s.frame.contentWindow||m?.channel!==channel||m.run!==s.run)return;
+       event.origin!==arcadeOrigin||event.source!==s.frame.contentWindow||m?.channel!==s.channel||m.run!==s.run)return;
+    if(s.twisty){twistyEvent(s,m);return}
     if(m.type==='ready'&&!s.started){
       clearTimeout(s.timer);s.started=true;
       const {count,style,track,difficulty}=s.plan;
@@ -10332,12 +10454,12 @@ async function lookupScores(query,{signal,fetcher=fetch,progress=()=>{},now=Date
     if(m.type==='taken'&&!manual){
       setControl(true);s.frame.inert=false;announce('Your turn. Give control back to continue the series.');
     }
-    if(m.type==='error'){endRace('The race stopped. Try again or open the game yourself.');return}
+    if(m.type==='error'){endSeries('The race stopped. Try again or open the game yourself.');return}
     if(m.type==='finish'){
       if(m.index!==s.results.length+1||!Number.isInteger(m.place)||m.place<1||m.place>100||
          !Number.isFinite(m.seconds)||m.seconds<=0)return;
       s.results.push(m.place);
-      if(m.index===s.plan.count)endRace('Finished',true);
+      if(m.index===s.plan.count)endSeries('Finished',true);
       else announce('Finished '+m.index+' of '+s.plan.count+' · Place '+m.place);
       return
     }
@@ -10348,18 +10470,80 @@ async function lookupScores(query,{signal,fetcher=fetch,progress=()=>{},now=Date
     }
     if(typeof m.label==='string'&&$('brStatus').textContent!==m.label)announce(m.label.slice(0,84));
   });
+  function twistyRecap(results){
+    const wins=results.filter(r=>r.won).length;
+    return 'Twisty · '+results.length+(results.length===1?' run':' runs')+' · '+wins+
+      (wins===1?' win':' wins')+' · Best '+Math.max(...results.map(r=>r.percent))+'%';
+  }
+  function watchConnection(s){
+    s.timer=setTimeout(()=>{if(series===s)endSeries('The game didn’t connect. Try again or open it yourself.')},25000);
+  }
+  function watchTwisty(s){
+    clearTimeout(s.timer);
+    if(document.hidden||manual||s.paused)return;
+    if(!s.started)return watchConnection(s);
+    s.timer=setTimeout(()=>{
+      if(series===s)endSeries('Twisty stopped responding. Try again or open the game yourself.')
+    },30000);
+  }
+  document.addEventListener('visibilitychange',()=>{
+    if(series?.twisty&&series.frame)watchTwisty(series);
+  });
+  function twistyEvent(s,m){
+    const {count}=s.plan;
+    if(m.type==='error'||m.type==='stopped'){
+      endSeries('Twisty stopped. Try again or open the game yourself.');return
+    }
+    if(m.type==='ready'&&!s.launching){
+      s.launching=true;
+      sendPilot('start',{count});announce('Starting Twisty…');return
+    }
+    if(m.type==='started'&&s.launching&&!s.started){
+      s.started=true;s.frame.inert=false;s.percent=-1;
+      announce('Twisty · Run 1 of '+count);watchTwisty(s);return
+    }
+    if(!s.started)return;
+    if(m.type==='taken'){
+      if(s.pendingTakes){s.pendingTakes--;return}
+      setControl(true);announce('Your turn. Give control back to continue Twisty.');
+      watchTwisty(s);return
+    }
+    if(m.type==='paused'||m.type==='resumed'){
+      if(m.type==='resumed'){
+        if(s.pendingResumes)s.pendingResumes--;
+        else if(manual){setControl(false);s.frame.inert=false}
+      }
+      s.paused=m.type==='paused';
+      if(!manual)announce(s.paused?'Twisty paused.':'Resuming Twisty…');
+      watchTwisty(s);return
+    }
+    const {index,percent,won}=m;
+    if(index!==s.results.length+1||!Number.isInteger(percent)||percent<0||percent>100||percent<s.percent)return;
+    if(m.type==='progress'&&percent>s.percent){
+      if(!manual&&!s.paused&&Math.floor(percent/10)!==Math.floor(s.percent/10))
+        announce('Twisty · Run '+index+' of '+count+' · '+percent+'%');
+      s.percent=percent;watchTwisty(s);return
+    }
+    if(m.type!=='finish'||won!==(percent===100))return;
+    s.results.push({percent,won});s.percent=-1;
+    if(index===count){endSeries('Finished',true);return}
+    announce('Twisty · Run '+index+' of '+count+(won?' won':' reached '+percent+'%'));
+    watchTwisty(s);
+  }
   function launchPractice(){
     const s=series;
     if(!s||s.frame)return;
     clearTimeout(s.timer);
-    visit({kind:'site',url:practice},here().url===practice);
+    const url=s.twisty?twistyGuest:practice;
+    visit({kind:'site',url},here().url===url);
+    if(s.twisty)hideMouse(); // The running game draws the pointer on its actual targets.
     br.classList.add('brRacing');
     s.frame=page.querySelector('iframe');
-    announce('Opening the garage…');
-    s.timer=setTimeout(()=>{if(series===s)endRace('The game didn’t connect. Try again or open it yourself.')},25000);
+    announce(s.twisty?'Opening Twisty on Chop Swag…':'Opening the garage…');
+    if(s.twisty)watchTwisty(s);else watchConnection(s);
     s.frame.addEventListener('load',()=>{
       if(series!==s)return;
-      if(s.started)return endRace('The game was reloaded. Start a new series to continue.');
+      if(s.started||s.launching)return endSeries('The game was reloaded. Start a new series to continue.');
       sendPilot('hello');
     });
   }
@@ -10369,18 +10553,20 @@ async function lookupScores(query,{signal,fetcher=fetch,progress=()=>{},now=Date
       return {...view.lastRace};
     return raceIntent(request,!!view.url?.startsWith(arcade+'daredevil-races/'))
   }
-  function beginRace(plan,request){
+  function beginSeries(plan,request){
     if(series||runningSearch)return;
     openBrowser();setControl(false);
     if(plan.error){task.value=request;announce(plan.error);return}
     clearTimeout(readingTimer);
-    if(!thread)rememberVisit(practice,'Play Daredevil Races '+plan.count+(plan.count===1?' time':' times'));
+    if(!thread&&plan.action!=='twisty')rememberVisit(practice,'Play Daredevil Races '+plan.count+(plan.count===1?' time':' times'));
     task.value='';task.blur();$('brStopRace').hidden=false;
-    const s=series={run:crypto.randomUUID(),plan,request,results:[],pendingTakes:0};
+    const twisty=plan.action==='twisty';
+    const s=series={run:crypto.randomUUID(),plan,request,results:[],pendingTakes:0,pendingResumes:0,twisty,
+      channel:twisty?'drip-twisty-v1':'drip-race-v1'};
     const wait=(fn,delay)=>{s.timer=setTimeout(()=>{if(series===s)fn()},reducedMotion()?0:delay)};
     const start=()=>{
       if(boot.open){boot.addEventListener('close',()=>{if(series===s)start()},{once:true});return}
-      if(!plan.viaArcade&&here().url!==arcade){launchPractice();return}
+      if(twisty||!plan.viaArcade&&here().url!==arcade){launchPractice();return}
       const open=()=>{
         if(here().url!==arcade)visit({kind:'site',url:arcade});
         const game=page.querySelector('.brLaunch');
@@ -10400,17 +10586,34 @@ async function lookupScores(query,{signal,fetcher=fetch,progress=()=>{},now=Date
 
   // Resolve each instruction before navigating. Never take commands from page
   // text. A follow-up search action is tied to that search, not a global queue.
+  function position(value){
+    const word=String(value||'').toLowerCase();
+    if(/^\d+$/.test(word))return Number(word)-1;
+    const ordinal=['first','second','third','fourth','fifth','sixth','seventh','eighth'].indexOf(word);
+    return ordinal>=0?ordinal:['one','two','three','four','five','six','seven','eight'].indexOf(word);
+  }
   function browserPlan(request){
-    const search=request.match(/^(?:search(?: the web)?(?: for)?|look up|find|research) (.{1,200}?)\s*,?\s+(?:and (?:then )?|then )(open|read|show) (?:the )?(first|second|third|fourth|fifth|[1-5])(?:st|nd|rd|th)? (?:result|source|link)[.!?]*$/i);
+    const text=request.trim().replace(/^(?:(?:hey )?drip cat[, ]+)?(?:(?:can|could|would|will) you )?(?:please )?/i,'')
+      .replace(/(?: for me| please)?[.!?]*$/i,'').replace(/\s+/g,' ');
+    const search=text.match(/^(?:search(?: the (?:web|internet))?(?: for)?|look up|find|research|google) (.{1,200}?)(?:[,;] ?(?:(?:and )?then |and )?| (?:and (?:then )?|then ))(?:please )?(open|read|show|visit|click(?: on)?|go to|follow|select|pick) (?:the )?(.{1,35})$/i);
     if(search){
-      const [,query,action,number]=search;
-      const index=Number(number)-1;
-      return {query,action:action.toLowerCase(),index:Number.isInteger(index)?index:['first','second','third','fourth','fifth'].indexOf(number.toLowerCase())}
+      const [,query,verb,choice]=search;
+      const numbered=choice.toLowerCase().match(/^(?:search )?(?:result|source|link) (?:number )?([1-5]|one|two|three|four|five)$/);
+      const ordinal=choice.toLowerCase().match(/^(first|second|third|fourth|fifth|1st|2nd|3rd|[45]th|[1-5]) (?:search )?(?:result|source|link|one)$/);
+      if(numbered||ordinal){
+        const label=(numbered||ordinal)[1];
+        const index=/^\d/.test(label)?Number(label[0])-1:position(label);
+        return {query:query.trim(),action:/^(?:read|show)$/i.test(verb)?'read':'open',index}
+      }
     }
-    if(!openRequest.test(request))return;
-    const steps=request.split(/(?:,\s*|\s+(?:and (?:then )?|then ))(?=(?:open|visit|go to|launch|play|load) )/i);
+    if(!openRequest.test(text))return;
+    // Resolve every destination before opening any of them. Only split list
+    // punctuation at a word boundary, never at commas inside a URL path.
+    const steps=text.replace(/ in (?:separate|different|new) tabs$/i,'')
+      .split(/(?:[,;] (?:(?:and )?then |and )?|,(?=open |visit |go to |play )| (?:and (?:then )?|then ))/i);
     if(steps.length<2||steps.length>4)return;
-    const urls=steps.map(step=>publicPage(requestedSite(step.trim().replace(/ in (?:a |another )?new tab[.!?]*$/i,'').replace(/^(play|open|launch) (?:the )?game /i,'$1 '))));
+    const urls=steps.map(step=>publicPage(requestedSite(step.trim().replace(/^please /i,'')
+      .replace(/ in (?:a |another )?new tab$/i,'').replace(/^(play|open|launch) (?:the )?game /i,'$1 '))));
     if(urls.every(url=>url&&canFrame(url)))return {urls}
   }
   function followPlan(plan){
@@ -10455,15 +10658,14 @@ async function lookupScores(query,{signal,fetcher=fetch,progress=()=>{},now=Date
     stopTrail();
     const request=raw.trim().replace(/^(?:(?:hey )?drip cat[, ]+)?(?:(?:can|could|would|will) you )?(?:please )?/i,'').replace(/(?: please)?[.!?]*$/i,'');
     const view=here(), report=view.report||latestWeb;
-    const positions=['first','second','third','fourth','fifth','sixth','seventh','eighth'];
-    const position=value=>/^\d+$/.test(value)?Number(value)-1:positions.indexOf(value?.toLowerCase());
     const reject=message=>{announce(message);task.focus({preventScroll:true});task.select()};
     const done=()=>{endHandoff();task.value='';task.blur();clearTimeout(readingTimer)};
     const plan=racePlan(request);
     if(plan){
       if(plan.error)return reject(plan.error);
-      done();beginRace(plan,request);return
+      done();beginSeries(plan,request);return
     }
+    if(runArcade(request,'task'))return;
     if(ownerTask(request,'task'))return;
     const sequence=browserPlan(request);
     if(sequence){done();followPlan(sequence);return}
@@ -10472,7 +10674,7 @@ async function lookupScores(query,{signal,fetcher=fetch,progress=()=>{},now=Date
       if(tabs.length>=tabLimit)return reject('All eight tabs are open. Close one first.');
       done();addTab();announce('New tab ready. What should I open?');return
     }
-    const tab=request.match(/^(?:(?:switch|go|jump)(?: back)? to|open|show)(?: the)? (?:(\w+) tab|tab (\w+))$/i);
+    const tab=request.match(/^(?:(?:switch|go|jump)(?: back)? to|open|show)(?: the)? (?:(\w+) tab|tab (?:number )?(\w+))$/i);
     if(tab){
       const target=(tab[1]||tab[2]).toLowerCase();
       const i=target==='last'?tabs.length-1:target==='next'?(tabs.indexOf(current)+1)%tabs.length:
@@ -10496,7 +10698,7 @@ async function lookupScores(query,{signal,fetcher=fetch,progress=()=>{},now=Date
       if(!report)return reject('Search for something first, then I can show the results.');
       done();openTab({kind:'results',query:report.query,report},false);return
     }
-    const result=request.match(/^(open|show|read|visit|click|go to)(?: on)? (?:the )?(?:(first|second|third|fourth|fifth|sixth|seventh|eighth|\d+)(?:st|nd|rd|th)? )?(?:source|result|link)(?: (?:number )?#?(\d+))?$/i);
+    const result=request.match(/^(open|show|read|visit|click|go to)(?: on)? (?:the )?(?:(first|second|third|fourth|fifth|sixth|seventh|eighth|\d+)(?:st|nd|rd|th)? )?(?:source|result|link)(?: (?:number )?#?(\d+|one|two|three|four|five|six|seven|eight))?$/i);
     if(result){
       const item=report?.sources[position(result[2]||result[3]||'1')];
       if(!item||!safeURL(item.url))return reject('I can’t find that result. Try a different number.');
@@ -10549,7 +10751,7 @@ async function lookupScores(query,{signal,fetcher=fetch,progress=()=>{},now=Date
   }
   function closeBrowser(keep=false){
     stopTrail();br.classList.remove('pilotWorking');
-    mouse.classList.remove('brDriving');endRace();
+    mouse.classList.remove('brDriving');endSeries();
     if(wallPicker.open)cancelWall();
     hideMouse();
     endHandoff();
@@ -10573,7 +10775,7 @@ async function lookupScores(query,{signal,fetcher=fetch,progress=()=>{},now=Date
   }
   function interrupt(){
     stopTrail();
-    mouse.classList.remove('brDriving');endRace();
+    mouse.classList.remove('brDriving');endSeries();
     clearTimeout(readingTimer);
     if(runningSearch)stopSearch();
   }
@@ -10645,39 +10847,7 @@ async function lookupScores(query,{signal,fetcher=fetch,progress=()=>{},now=Date
     ['Chop Swag',arcade],['Last Trick','https://lasttrick.com/'],
     ['Wikipedia','https://en.wikipedia.org/wiki/Main_Page'],['National Parks','https://www.nps.gov/']
   ];
-  const games=Object.entries({
-    "Animal Adventure":"animal-adventure/index.html",
-    "Animal Kingdom":"animal-kingdom/index.html",
-    "Backgammon":"backgammon/index.html",
-    "Big Family Big House":"big-family-big-house/index.html",
-    "Chop Swag Cards":"cards/",
-    "Chop Swag Game":"chopswag/index.html",
-    "Classic Cards":"classic-cards/index.html",
-    "Cook the Meal":"cook-the-meal/index.html",
-    "Daredevil Races":"daredevil-races/index.html",
-    "Dinosaur Survivor":"dinosaur-survivor/index.html",
-    "Education Pro":"education-pro/index.html",
-    "Elfz Wuz Here!":"elfz/index.html",
-    "Escape the Orphanage":"escape-the-orphanage/index.html",
-    "Gideon's Hide & Seek":"gideons-hide-and-seek/index.html",
-    "Go Build":"go-build/index.html",
-    "Gymnastics OK":"gymnastics/index.html",
-    "Jewelry":"jewelry/index.html",
-    "Mountains":"mountains/index.html",
-    "Park Hopper":"park-hopper/index.html",
-    "Recorder Jam":"recorder-jam/index.html",
-    "Rise of Civilization":"rise-of-civilization/index.html",
-    "SS Shapeshift":"m-n/index.html",
-    "Safe Eater":"star-eater/index.html",
-    "Sneak Attack":"sneak-attack/index.html",
-    "Squishy Trading":"squishy-trading/index.html",
-    "Take Me Out":"take-me-out/index.html",
-    "The Goos":"goo-grab/index.html",
-    "The Walkie-Talkie":"walkie-talkie/index.html",
-    "Twisty":"twisty/index.html",
-    "Yarn Village":"yarn/village-play.html",
-    "Zoo Escape":"zoo-escape/index.html"
-  }).map(([name,path])=>[name,arcade+path]);
+  const games=Object.entries(arcadeGames()).map(([name,path])=>[name,arcade+path]);
   // These sites restrict frames or need a full browser. Keep their own browser navigation intact.
   /* Begin shop links */
   // These are public destination pages. Build links locally and leave ordering,
@@ -10899,10 +11069,14 @@ async function lookupScores(query,{signal,fetcher=fetch,progress=()=>{},now=Date
     expand.setAttribute('aria-pressed','false');
     const full=original(url,'Full site');full.classList.add('brOut');
     bar.append(dcButton('Websites',()=>$('brSites').click()),expand,full);
+    if(url===twistyPage||url===twistyGuest){
+      const play=dcButton('Play with Drip Cat',()=>runArcade('Play Twisty','task'));
+      play.className='brLaunch';bar.prepend(play);
+    }
     if(url===arcade||url===arcade+'daredevil-races/index.html'){
       const launch=dcButton('Race with Drip Cat',()=>{
-        if(series)launchPractice();
-        else beginRace(raceIntent('Play Daredevil Races for me'),'Play Daredevil Races for me')
+        if(series&&!series.twisty)launchPractice();
+        else beginSeries(raceIntent('Play Daredevil Races for me'),'Play Daredevil Races for me')
       });
       launch.className='brLaunch';bar.prepend(launch);
     }
@@ -11081,7 +11255,7 @@ async function lookupScores(query,{signal,fetcher=fetch,progress=()=>{},now=Date
     dcPane('chat',true);input.focus();scroll()
   };
   $('brControl').onclick=()=>{
-    if(series){raceControl(!manual);return}
+    if(series){seriesControl(!manual);return}
     if(manual&&runningSearch){interrupt();return}
     if(manual){startHandoff();return}
     const cancelled=handoff;
@@ -11262,7 +11436,7 @@ async function lookupScores(query,{signal,fetcher=fetch,progress=()=>{},now=Date
       }
       if(!supportsPick){
         $('shareSetup').open=true;
-        $('shareFeedback').textContent='Chrome tabs need Drip Cat Tabs 1.2 on a computer. On a phone, paste a public link or choose a page here.';
+        $('shareFeedback').textContent='Chrome tabs need Drip Cat Tabs 1.3 on a computer. On a phone, paste a public link or choose a page here.';
         $('shareSetup').scrollIntoView?.({block:'nearest'});return
       }
       waitingForCopy=true;
@@ -11294,19 +11468,24 @@ async function lookupScores(query,{signal,fetcher=fetch,progress=()=>{},now=Date
   }
   async function copyNotice(m){
     if(typeof m.id!=='string')return;
-    const summary=m.outcome==='not_found'?'No matching text on this page.':m.outcome==='interrupted'?'Stopped when you took over.':'Your copy is open. What should I do next?';
-    const existing=tabs.map(tabView).find(v=>v.kind==='connected'&&v.connection.id===m.id&&!v.closed);
-    if(existing){
+    const summary=m.outcome==='started'?'Play started in Chrome. Watch your copy for progress.':
+      m.outcome==='no_start'?'I couldn’t start the game. Open the Chrome copy to try again.':
+      m.outcome==='not_found'?'No matching text on this page.':
+      m.outcome==='interrupted'?'Stopped when you took over.':'Your copy is open. What should I do next?';
+    const update=()=>{
+      const existing=tabs.map(tabView).find(v=>v.kind==='connected'&&v.connection.id===m.id&&!v.closed);
+      if(!existing)return false;
       if(existing.starting&&!m.working){
         existing.starting=false;existing.busy=false;pilotState();
         if(existing===here())announce(summary)
       }
-      return
-    }
-    if(!waitingForCopy)return;
+      return true
+    };
+    if(update()||!waitingForCopy)return;
     const version=sharingVersion;
     const response=await sendTab('list');
-    if(version!==sharingVersion||!waitingForCopy)return;
+    // The final outcome can arrive while Chrome is still listing the new copy.
+    if(version!==sharingVersion||update()||!waitingForCopy)return;
     setOwnerTabs(response);
     const selected=ownerTabs.find(t=>t.copy===true&&t.id===m.id);
     if(!selected)return;
@@ -11528,12 +11707,13 @@ async function lookupScores(query,{signal,fetcher=fetch,progress=()=>{},now=Date
     if(plan){
       input.value='';
       if(!plan.error)rememberVisit(practice,command);
-      beginRace(plan,command);return true
+      beginSeries(plan,command);return true
     }
     if(/^(?:open|make|create|add)(?: me)? (?:a |another )?new tab[.!?]*$/i.test(command)){
       if(freshTab())input.value='';
       return true
     }
+    if(runArcade(command,'chat'))return true;
     if(ownerTask(command,'chat'))return true;
     const sequence=browserPlan(command);
     if(sequence){input.value='';followPlan(sequence);return true}

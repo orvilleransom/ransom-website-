@@ -1584,3 +1584,218 @@ test('The tab button watches work without cancelling it and closing the copy sto
   assert.equal(tabs().length,1);
   assert.equal(actions.at(-1),'unshare');
 });
+
+const twistyPractice=practiceOrigin+'/twisty/drip-cat.html';
+// Keep the real planner, DOM events, tab lifecycle and controls. Only the cross-origin
+// guest is simulated, including messages from the wrong frame and previous run.
+function twistyFrame({w,$}){
+  const frame=$('brPage').querySelector('iframe');
+  assert.ok(checkFrame(frame,twistyPractice).includes('allow-same-origin'));
+  const child=frame.contentWindow,sent=[];
+  child.postMessage=(data,target)=>{assert.equal(target,practiceOrigin);sent.push(data)};
+  frame.dispatchEvent(new w.Event('load'));
+  assert.equal(sent.length,1);
+  const {channel,run,type}=sent[0];
+  assert.equal(type,'hello');
+  assert.equal(channel,'drip-twisty-v1');
+  assert.match(run,/^[a-f0-9-]{36}$/);
+  const emit=(type,fields={},origin=practiceOrigin,source=child)=>
+    w.dispatchEvent(new w.MessageEvent('message',{origin,source,data:{channel,run,type,...fields}}));
+  const finish=(index,percent,won=percent===100)=>emit('finish',{index,percent,won});
+  return {frame,sent,run,emit,finish,types:()=>sent.map(x=>x.type)};
+}
+
+test('Twisty takes the exact spoken chat command through confirmed play and a fresh replay',async t=>{
+  const app=browser(t,undefined,'#drip-cat'),{$,w,tabs,calls}=app;
+  await sendChat($,'play chopswag.com and play twisty');
+  assert.equal(tabs().length,1);
+  assert.equal(tabs()[0].textContent,'Twisty');
+  const {emit,sent,types,finish,run,frame}=twistyFrame(app);
+  emit('ready',{},'https://chopswag.com.example.org');
+  emit('ready',{},practiceOrigin,w);
+  emit('ready',{run:'stale'});
+  emit('ready',{channel:'drip-race-v1'});
+  emit('started');
+  finish(1,100);
+  assert.deepEqual(types(),['hello']);
+  emit('ready');emit('ready');
+  assert.deepEqual(types(),['hello','start']);
+  assert.equal(sent[1].count,1);
+  finish(1,100); // not started yet
+  assert.equal($('brStopRace').hidden,false);
+  emit('started');
+  assert.equal(frame.inert,false);
+  assert.equal($('deskPointer').hidden,true);
+  emit('progress',{index:1,percent:50});
+  assert.match($('brStatus').textContent,/Run 1 of 1.*50%/);
+  finish(2,100);finish(1,55,true);finish(1,43);finish(1,101);finish(1,65,'yes');
+  assert.doesNotMatch($('cat-log').textContent,/Best /);
+  finish(1,72);finish(1,100);
+  assert.equal($('brStopRace').hidden,true);
+  assert.equal($('brPage').querySelector('iframe'),frame);
+  assert.equal($('cat-log').textContent.match(/Twisty · 1 run · 0 wins · Best 72%/g)?.length,1);
+  $('brChat').click();
+  await sendChat($,'Play it again');
+  const next=twistyFrame(app);
+  assert.notEqual(next.run,run);
+  next.emit('ready',{run});assert.deepEqual(next.types(),['hello']);
+  next.emit('ready');next.emit('started');next.finish(1,100);
+  assert.match($('brStatus').textContent,/1 win .*Best 100%/);
+  assert.equal(calls.length,0);
+});
+
+test('Twisty handoff counts only valid ordered finishes and preserves the same guest through user control',t=>{
+  const app=browser(t,undefined,'#computer/chopswag'),{$,ask,calls}=app;
+  $('brControl').click();
+  ask('Play Twisty twice');
+  const {frame,emit,finish,types,sent}=twistyFrame(app);
+  emit('ready');emit('started');
+  assert.equal(sent[1].count,2);
+  $('brControl').click();$('brControl').click();
+  emit('taken'); // delayed acknowledgement
+  assert.match($('brOwner').textContent,/Drip Cat has control/);
+  emit('taken'); // takeover from inside the game
+  assert.match($('brOwner').textContent,/You have control/);
+  $('brControl').click();emit('resumed');
+  assert.deepEqual(types(),['hello','start','take','resume','resume']);
+  emit('resumed'); // delayed acknowledgement of the second resume
+  emit('taken');emit('resumed'); // both controls used from inside the guest
+  assert.match($('brOwner').textContent,/Drip Cat has control/);
+  assert.equal(frame.inert,false);
+  assert.equal($('brPage').querySelector('iframe'),frame);
+  emit('paused');assert.match($('brStatus').textContent,/paused/);
+  emit('resumed');
+  finish(2,100);finish(1,100);finish(1,100);
+  assert.equal($('brStopRace').hidden,false);
+  finish(2,62);
+  assert.match($('brStatus').textContent,/Twisty · 2 runs · 1 win · Best 100%/);
+  assert.equal(calls.length,0);
+});
+
+test('Opening Twisty stays manual until asked to play, and Stop, reload and leaving abort the actual pilot',t=>{
+  const app=browser(t),{$,w,ask,calls}=app;
+  ask('Open Twisty');
+  checkFrame($('brPage').querySelector('iframe'),practiceOrigin+'/twisty/index.html');
+  assert.equal($('brStopRace').hidden,true);
+  $('brPage').querySelector('.brLaunch').click();
+  const first=twistyFrame(app);
+  first.emit('ready');first.emit('started');
+  $('brStopRace').click();
+  assert.equal(first.types().at(-1),'stop');
+  assert.equal(first.frame.isConnected,false);
+  assert.equal($('brTask').value,'Play Twisty');
+  first.finish(1,100);
+  ask('Play it');
+  const again=twistyFrame(app);
+  again.emit('ready');again.emit('started');
+  again.frame.dispatchEvent(new w.Event('load'));
+  assert.equal(again.types().at(-1),'stop');
+  assert.match($('brStatus').textContent,/reloaded/);
+  $('brClose').click();
+  $('deskQuery').value='Find Twisty and play it';$('deskGo').click();
+  const web=twistyFrame(app);
+  web.emit('ready');web.emit('started');
+  $('brChat').click();
+  assert.equal(web.types().at(-1),'stop');
+  web.finish(1,100);
+  assert.doesNotMatch($('cat-log').textContent,/Best /);
+  assert.equal(calls.length,0);
+});
+
+test('Twisty connection and progress timeouts leave a retry, with no timer while paused or manually controlled',t=>{
+  const timers=new Map();
+  const app=browser(t,undefined,'',w=>{
+    const schedule=w.setTimeout.bind(w),cancel=w.clearTimeout.bind(w);
+    w.setTimeout=(fn,delay,...args)=>{
+      if(delay!==25000&&delay!==30000)return schedule(fn,delay,...args);
+      const id=Symbol();timers.set(id,fn);return id
+    };
+    w.clearTimeout=id=>typeof id==='symbol'?timers.delete(id):cancel(id);
+  });
+  const {$,ask}=app;
+  const expire=()=>{assert.equal(timers.size,1);[...timers.values()][0]()};
+  ask('Play Twisty');
+  const first=twistyFrame(app);
+  expire();
+  assert.equal(first.types().at(-1),'stop');
+  assert.match($('brStatus').textContent,/didn’t connect/);
+  assert.equal($('brTask').value,'Play Twisty');
+  $('brSend').click();
+  const second=twistyFrame(app);
+  second.emit('ready');second.emit('started');
+  for(const hidden of [true,false]){
+    Object.defineProperty(app.w.document,'hidden',{value:hidden,configurable:true});
+    app.w.document.dispatchEvent(new app.w.Event('visibilitychange'));
+    assert.equal(timers.size,hidden?0:1);
+  }
+  second.emit('paused');assert.equal(timers.size,0);
+  second.emit('resumed');assert.equal(timers.size,1);
+  $('brControl').click();assert.equal(timers.size,0);
+  $('brControl').click();expire();
+  assert.equal(second.frame.isConnected,false);
+  assert.match($('brStatus').textContent,/stopped responding/);
+  assert.doesNotMatch($('cat-log').textContent,/Best /);
+});
+
+test('A bare game name only opens the page in Computer, and ambiguous or excessive play stays local',async t=>{
+  const app=browser(t,undefined,'#drip-cat'),{$,ask,calls}=app;
+  await sendChat($,'Twisty');
+  assert.equal($('dcBrowser').hidden,true);
+  $('dcComputer').click();$('deskBrowse').click();
+  ask('Twisty');
+  checkFrame($('brPage').querySelector('iframe'),practiceOrigin+'/twisty/index.html');
+  assert.equal($('brStopRace').hidden,true);
+  ask('Play Twisty 6 times');
+  assert.equal($('brTask').value,'Play Twisty 6 times');
+  assert.match($('brStatus').textContent,/five|5/);
+  assert.equal($('brStopRace').hidden,true);
+  ask('Play it');
+  const run=twistyFrame(app);
+  run.emit('ready');
+  assert.equal(run.sent[1].count,1);
+  assert.equal(calls.length,0);
+});
+
+test('Spoken lists open each named site and reject the entire sequence if a destination is unsafe',async t=>{
+  const {$,ask,calls,tabs}=browser(t,undefined,'#drip-cat');
+  await sendChat($,'Could you open Wikipedia, Last Trick, and Chop Swag in separate tabs?');
+  assert.equal(tabs().length,3);
+  checkFrame($('brPage').querySelector('iframe'),'https://chopswag.com/');
+  ask('Switch to tab two');
+  checkFrame($('brPage').querySelector('iframe'),'https://lasttrick.com/');
+  ask('Open example.org and open https://localhost/');
+  assert.equal(tabs().length,3);
+  checkFrame($('brPage').querySelector('iframe'),'https://lasttrick.com/');
+  assert.equal(calls.length,0);
+});
+
+test('A spoken search in Computer can click a numbered link without sending the second instruction online',async t=>{
+  const sources=['Phobos','Deimos'].map(title=>({title,url:'https://en.wikipedia.org/wiki/'+title,read:true,excerpt:title}));
+  const app=browser(t,()=>new Response(JSON.stringify({result:{provider:'Wikipedia',answer:'Mars moons',sources}})+'\n'));
+  const {$,calls}=app;
+  $('brClose').click();
+  $('deskQuery').value='Look up Mars moons, and then click on link number two.';
+  $('deskGo').click();await tick();
+  assert.equal(calls.length,2);
+  assert.equal(JSON.parse(calls[1].init.body).query,'Mars moons');
+  checkFrame($('brPage').querySelector('iframe'),sources[1].url);
+});
+
+for(const [outcome,summary] of [['started',/started in Chrome/],['no_start',/couldn’t start/]]){
+  test('Chrome copy reports '+outcome+' even when notices arrive back to back',async t=>{
+    const {w,$,calls}=browser(t,undefined,'#drip-cat');
+    const tab={id:'approved-copy',origin:practiceOrigin,copy:true};
+    const message=data=>w.dispatchEvent(new w.MessageEvent('message',{source:w,origin:w.location.origin,data:{channel:'drip-tabs-v1',...data}}));
+    w.postMessage=m=>{
+      if(m.type==='command')message({type:'reply',requestId:m.requestId,picker:true,ok:true,tabs:[tab]});
+    };
+    await sendChat($,'Open my tab');
+    message({type:'copy',id:tab.id,working:true});
+    message({type:'copy',id:tab.id,working:false,outcome});
+    await tick();
+    assert.match($('brStatus').textContent,summary);
+    assert.equal($('brTabs').querySelector('.catWorking'),null);
+    assert.doesNotMatch($('cat-log').textContent,/Best /);
+    assert.equal(calls.length,0);
+  });
+}

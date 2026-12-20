@@ -89,9 +89,73 @@ async function list() {
     if (!el('recent').hidden) el('filter').focus();
   }
 }
+const guest='https://chopswag.com/twisty/drip-cat.html';
+let currentUrl='';
+function publicSite(input) {
+  const known={
+    chopswag:'chopswag.com',lasttrick:'lasttrick.com',wikipedia:'en.wikipedia.org/wiki/Main_Page',
+    doordash:'www.doordash.com',ubereats:'www.ubereats.com',grubhub:'www.grubhub.com',
+    instacart:'www.instacart.com',safeway:'www.safeway.com',target:'www.target.com',
+    costco:'www.costco.com',walmart:'www.walmart.com',wholefoods:'www.wholefoodsmarket.com',
+    github:'github.com',youtube:'www.youtube.com',espn:'www.espn.com',nfl:'www.nfl.com'
+  };
+  const key=input.toLowerCase().replace(/ /g,'');
+  const site=Object.hasOwn(known,key)?known[key]:input.replace(/^chop swag dot com$/i,'chopswag.com')
+    .replace(/^([a-z0-9-]+) dot (com|org|net|io|edu)$/i,'$1.$2');
+  return pickerURL(site);
+}
+function plan(){
+  const address=selected||copyId?'':el('address').value.trim();
+  let raw=el('task').value.trim();
+  const namedSite=/^(?:(?:can|could|would|will) you )?(?:please )?(?:open|go to|visit|load|show me|go on|take me to) (.+?)(?:(?:, ?(?:(?:and )?then |and )?| (?:and then|and|then) )(.+))?$/i;
+  const first=address.match(namedSite);
+  let url=selected?.url||currentUrl||publicSite(first?.[1]||address);
+  const context=/^https:\/\/(?:www\.)?chopswag\.com\/twisty\/(?:index\.html|drip-cat\.html)?$/.test(url)?'Twisty':'';
+  if(currentUrl===guest){
+    if(/^(?:take (?:over|control)|let me play)$/i.test(raw))return {url,action:'take'};
+    if(/^(?:resume|continue|keep (?:going|playing)|you play)$/i.test(raw))return {url,action:'resume'};
+    if(/^(?:stop|cancel|stop playing)$/i.test(raw))return {url,action:'stop'};
+  }
+  const game=arcadeTask(raw||address,context);
+  if(game?.error)return game;
+  if(game){
+    if((raw&&address&&!url)|| (url&&!/^https:\/\/(?:www\.)?chopswag\.com\//.test(url)&&!game.viaArcade))
+      return {error:'For Twisty and other arcade games, choose Chop Swag or start with a blank new tab.'};
+    if(game.action==='twisty')return {url:game.url,action:'twisty',count:game.count,
+      hint:'Chop Swag · Twisty · '+game.count+' guest run'+(game.count===1?'':'s')+'. No saves or rewards.'};
+    return {url:game.url,action:'focus',hint:'Open '+game.name+' on Chop Swag.'+(game.playing?' You’ll play this game yourself.':'')};
+  }
+  if(!raw&&first)raw=first[2]||'';
+  if(!selected&&!address){
+    const match=raw.match(namedSite);
+    if(match&&publicSite(match[1])){
+      url=publicSite(match[1]);raw=match[2]||'';
+    }else if(!url&&publicSite(raw)){
+      url=publicSite(raw);raw='';
+    }
+  }
+  if(!url)return {error:'Use a public HTTPS address without private pages, ? or #. Or ask me to play Twisty.'};
+  if(/^https:\/\/(?:www\.)?chopswag\.com\//.test(url)&&/^(?:please )?(?:find|look for|search for) /i.test(raw)){
+    const found=arcadeTask('open chopswag.com and '+raw);
+    if(found?.action==='game')return {url:found.url,action:'focus',hint:'Open '+found.name+' on Chop Swag.'};
+  }
+  // Never send an unparsed action chain as a literal search term.
+  if(/\b(?:play|start)\b/i.test(raw)&&/\btwisty\b/i.test(raw))
+    return {error:'Try “Play Twisty twice”. I can play the first level in guest practice.'};
+  const parts=raw.replace(/find and highlight /gi,'find ').split(/\s*(?:,\s*(?:(?:and )?then )?|; ?| (?:and )?then | and (?=(?:scroll|go to|move|find|look for|highlight|search for|click|tap|press|play|open|buy|order|submit|send|pay)\b))/i);
+  const steps=parts.map(s=>instruction(s.replace(/^and /i,'')));
+  if(steps.length>4||steps.some((step,i)=>!step||(parts.length>1&&(!parts[i].trim()||step.action==='focus'))))
+    return {error:'Try “Play Twisty” or “Scroll down then find pizza”. I can’t click arbitrary buttons or place orders.'};
+  const [task,...next]=steps;
+  if(!next.length)return {url,...task};
+  return {url,...task,next,hint:steps.map((s,i)=>(i+1)+'. '+(s.action==='find'?'Find “'+s.text+'”':'Scroll '+s.action)).join('  ·  ')};
+}
 function destination() {
-  const url = selected?.url || pickerURL(el('address').value.trim());
+  const {url,hint}=plan();
   el('destination').textContent = url ? new URL(url).hostname : 'this site';
+  const label=copyId&&url&&url!==currentUrl&&!hint?'New tab · '+new URL(url).hostname:'';
+  el('plan').textContent=label||hint||'';
+  el('plan').hidden=!el('plan').textContent;
   return url;
 }
 function choose(item,button) {
@@ -124,19 +188,37 @@ function instruction(input) {
     return {action:'focus'};
   const direction = s.match(/^(?:(?:scroll|move|go|jump)(?: (?:the )?page)? )?(?:(?:all the way )?(?:to )?(?:the )?)(top|bottom|up|down)(?: (?:a bit|of (?:the )?page))?$/i);
   if (direction) return {action:direction[1].toLowerCase()};
-  const match = s.match(/^(?:find|highlight|search for|look for|scroll to) (?:the (?:word|phrase) )?(.+?)(?: (?:on|in) (?:this|the) (?:tab|page))?$/i);
+  const match = s.match(/^(?:find(?: and highlight)?|highlight|search(?: the page)? for|look for|scroll to|show me|locate) (?:the (?:word|phrase) )?(.+?)(?: (?:on|in) (?:this|the) (?:tab|page))?$/i);
   if (!match) return;
   const text = match[1].replace(/^["'“‘](.+)["'”’]$/u,'$1').trim();
   if (!text || text.length>80 || /[\p{C}@]|(?:\d[ -]*){6}/u.test(text)) return;
   return {action:'find',text};
 }
 function outcome(code){
+  if(code==='started')return 'Run 1 started. Watch Drip Cat play in your Chrome tab.';
+  if(code==='playing')return 'Already playing. Choose Take control or Stop on the game.';
+  if(code==='inactive')return 'No game is running. Say “Play again” to start.';
+  if(code==='no_start')return 'Twisty didn’t confirm a start. Check the game tab or try “Play again”.';
+  if(code==='stopped')return 'Twisty stopped.';
+  if(code==='resumed')return 'Drip Cat is playing again.';
+  if(code==='taken')return 'You have control.';
+  if(code==='blocked')return 'That step isn’t available in this tab.';
   if(code==='not_found')return 'I couldn’t find that text on this page.';
   if(code==='interrupted')return 'Stopped when you took over.';
   if(code==='done')return 'Done. What should I do next?';
   return 'This connection ended. Close this window and open the picker again.';
 }
-function controlCopy(reply,url) {
+chrome.runtime.onMessage?.addListener((m,sender)=>{
+  if(sender.id!==chrome.runtime.id||sender.tab||m.type!=='runStatus'||!copyId||m.id!==copyId)return;
+  const at='Run '+m.index+' of '+m.count;
+  if(m.event==='progress')status(at+' · '+m.percent+'%');
+  else if(m.event==='finish')status(m.index===m.count?
+    'Finished '+m.count+(m.count===1?' run':' runs')+' · '+m.wins+' cleared. Say “Play again” for another run.':
+    at+' finished at '+m.percent+'%.');
+  else status(m.event==='paused'?'Paused. Say “Resume” to keep playing.':outcome(m.event));
+});
+function controlCopy(reply,url,hint) {
+  currentUrl=url;
   copyId=reply.id;
   selected=null;snapshot=[];
   el('results').replaceChildren();
@@ -149,7 +231,8 @@ function controlCopy(reply,url) {
   el('address').value=el('task').value='';
   el('launch').textContent='Do it';
   setBusy(false);
-  status(outcome(reply.outcome));
+  destination();
+  status(hint&&reply.outcome==='done'&&hint.includes('yourself')?'Game opened. Your turn to play.':outcome(reply.outcome));
 }
 async function command(task){
   if(busy||!copyId)return;
@@ -159,7 +242,8 @@ async function command(task){
     const response=await chrome.runtime.sendMessage({type:'nativeAction',id:copyId,...task});
     if(task.action==='unshare'&&response?.ok){window.close();return}
     if(response?.ok)el('task').value='';
-    status(outcome(response?.ok?'done':response?.error));
+    destination();
+    status(outcome(response?.outcome||(response?.ok?'done':response?.error)));
     if(response?.error==='expired'){
       el('command').hidden=el('stop').hidden=true;
       copyId=null;
@@ -171,19 +255,11 @@ el('stop').onclick=()=>command({action:'unshare'});
 async function launch(e) {
   e.preventDefault();
   if (busy || !ready) return;
-  const url = copyId?'':destination();
-  if (!copyId&&!url) {
-    el('address').focus();
-    status('Use a public HTTPS address without private pages, ? or #.');
-    return;
-  }
-  const task = instruction(el('task').value);
-  if (!task) {
-    el('task').focus();
-    status('Try “Scroll down” or “Find pizza”. Use a short public phrase, or leave the task blank to open the page.');
-    return;
-  }
-  if(copyId)return command(task);
+  const {url,hint,error,...task}=plan();
+  if(error){status(error);return}
+  destination();
+  if(copyId&&currentUrl===url)return command(task);
+  if(copyId)task.previous=copyId;
   const permission = {origins:[new URL(url).origin+'/*']};
   const group=el('rainbow').checked;
   const request=group?{...permission,permissions:['tabGroups']}:permission;
@@ -203,7 +279,7 @@ async function launch(e) {
     const reply = await chrome.runtime.sendMessage({type:'launch',url,...task,...options});
     if (reply?.ok) {
       launched = true;
-      if(reply.native)controlCopy(reply,url);else window.close();
+      if(reply.native)controlCopy(reply,url,hint);else window.close();
     } else {
       status(reply?.error==='expired'||reply?.error==='missing'
         ? 'The connection ended. Reopen the picker from the Drip Cat toolbar button.'
@@ -222,11 +298,12 @@ el('close').onclick = () => window.close();
 el('showTabs').onclick = el('refresh').onclick = list;
 el('filter').oninput = draw;
 el('newTab').onclick = () => choose(null,el('newTab'));
-el('address').oninput = destination;
+el('task').oninput = el('address').oninput = destination;
 el('back').onclick = back;
 document.querySelectorAll('.chips button').forEach(button=>{
   button.onclick = () => {
     el('task').value = button.textContent==='Find text'?'Find ':button.textContent;
+    destination();
     el('task').focus();
   };
 });

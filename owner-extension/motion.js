@@ -39,19 +39,50 @@ async function operate(origin,action,text,session) {
   for(const [width,stroke] of [[9,'#11101a'],[6,'url(#edge)'],[3,'#11101a']])
     svg('path',{d:'M6 6L40 31L27 32L35 45L28 49L19 35L10 43Z',stroke,'stroke-width':width,fill:'#fff'},icon);
 
+  // A highlighted result can split a single word over several inline elements.
+  // Keep the original offsets for the selection, including collapsed whitespace.
+  const phrase=find && new RegExp(text.trim().split(/\s+/u)
+    .map(part=>part.replace(/[.*+?^$()|[\]{}\\]/g,'\\$&')).join('\\s+'),'iu');
+  function visible(el) {
+    return el && !el.isContentEditable &&
+      !el.closest('script,style,noscript,textarea,input,select,[hidden],[aria-hidden="true"],[role="textbox"]') &&
+      el.getClientRects().length && getComputedStyle(el).visibility==='visible' &&
+      (!el.checkVisibility || el.checkVisibility({checkOpacity:true,checkVisibilityCSS:true}));
+  }
+  function inRun(nodes) {
+    if(!nodes.length) return;
+    const hit=phrase.exec(nodes.map(node=>node.data).join(''));
+    if(!hit?.[0]) return;
+    let first=0, start=hit.index;
+    while(start>=nodes[first].length) start-=nodes[first++].length;
+    let last=first, end=start+hit[0].length;
+    while(end>nodes[last].length) end-=nodes[last++].length;
+    const range=new Range();
+    range.setStart(nodes[first],start);range.setEnd(nodes[last],end);
+    if(range.getBoundingClientRect().width)
+      return {range,nodes:nodes.slice(first,last+1),value:hit[0]};
+  }
   function match() {
-    const word=text.toLowerCase(), walker=doc.createTreeWalker(doc.body,NodeFilter.SHOW_TEXT);
-    let node;
+    const walker=doc.createTreeWalker(doc.body,NodeFilter.SHOW_TEXT), blocks=new WeakMap();
+    let node, block, run=[];
     while ((node=walker.nextNode())) {
-      const i=node.data.toLowerCase().indexOf(word), el=node.parentElement;
-      if (i<0 || i>=node.length || !el || el.isContentEditable ||
-          el.closest('script,style,noscript,textarea,input,select,[hidden],[aria-hidden="true"],[role="textbox"]') ||
-          !el.getClientRects().length || getComputedStyle(el).visibility!=='visible' ||
-          (el.checkVisibility && !el.checkVisibility({checkOpacity:true,checkVisibilityCSS:true}))) continue;
-      const range=new Range();
-      range.setStart(node,i);range.setEnd(node,Math.min(node.length,i+text.length));
-      if(range.getClientRects()[0]?.width) return range;
+      const el=node.parentElement;
+      if(!node.length || !el) continue;
+      if(!blocks.has(el)) {
+        let parent=visible(el)?el:null;
+        while(parent && parent!==doc.body && getComputedStyle(parent).display==='inline')
+          parent=parent.parentElement;
+        blocks.set(el,parent);
+      }
+      const next=blocks.get(el);
+      if(next!==block) {
+        const found=inRun(run);
+        if(found) return found;
+        block=next;run=[];
+      }
+      if(block) run.push(node);
     }
+    return inRun(run);
   }
 
   const controller=new AbortController(), {signal}=controller;
@@ -65,28 +96,44 @@ async function operate(origin,action,text,session) {
       window.addEventListener('blur',cancel,{signal});
       window.addEventListener('pagehide',()=>resolve('expired'),{signal});
       session?.addEventListener('abort',()=>resolve('expired'),{signal});
-      timer=setTimeout(cancel,3000);
-      const from=scrollY, limit=Math.max(0,scroller.scrollHeight-innerHeight);
-      const range=find && match(), rect=range && range.getClientRects()[0];
-      const goal=clamp(find ? rect ? from+rect.top+rect.height/2-innerHeight/2 : from :
-          focus ? from : action==='top' ? 0 : action==='bottom' ? limit :
-          from+Math.round(innerHeight*.8)*(up?-1:1),0,limit);
-      const result=find ? range ? 'found' : 'not_found' : 'ok';
-      let settled=false;
-      const started=performance.now();
+      // Leave room for the extension's reply before the site's 4.5s timeout.
+      timer=setTimeout(cancel,find?3900:3000);
+      const began=performance.now(), deadline=began+2500;
+      let started=began, nextTry=began, retry=150, seeking=find, settled=false;
+      let from=scrollY, hit, x0=innerWidth*.62, y0=45, px=x0, py=y0;
       function render() {
         try {
           if (startURL!==location.href || !host.isConnected) return resolve('expired');
           if (doc.hidden) return cancel();
-          const ms=performance.now()-started;
-          const progress=reduced ? 1 : ease(clamp((ms-300)/660,0,1));
-          if (!settled && progress>0 && goal!==from)
+          const now=performance.now();
+          if(hit && (hit.range.toString()!==hit.value ||
+              !hit.nodes.every(node=>node.isConnected && visible(node.parentElement)))) {
+            if(now>=deadline) return cancel();
+            // A results list was replaced. Never select the detached result.
+            hit=null;seeking=true;settled=false;
+            highlight.style.display='none';status.textContent='Finding text…';
+          }
+          if(seeking && now>=nextTry) {
+            hit=match();
+            nextTry=Math.min(deadline,now+retry);
+            retry=Math.min(500,retry+100);
+            if(hit || now>=deadline) {
+              seeking=false;started=now;from=scrollY;x0=px;y0=py;
+            } else status.textContent='Waiting for results…';
+          }
+          const range=hit?.range, rect=range?.getBoundingClientRect();
+          const limit=Math.max(0,scroller.scrollHeight-innerHeight);
+          const goal=clamp(find ? rect ? scrollY+rect.top+rect.height/2-innerHeight/2 : from :
+              focus ? from : action==='top' ? 0 : action==='bottom' ? limit :
+              from+Math.round(innerHeight*.8)*(up?-1:1),0,limit);
+          const fast=started-began>1000, ms=now-started;
+          const progress=reduced ? 1 : ease(clamp(fast?ms/430:(ms-300)/660,0,1));
+          if (!seeking && !settled && progress>0 && goal!==from)
             window.scrollTo({top:from+(goal-from)*progress,behavior:'instant'});
-          if (!settled && progress===1) {
+          if (!seeking && !settled && progress===1) {
             settled=true;
             if (range) {
-              if(!range.startContainer.isConnected || range.toString().toLowerCase()!==text.toLowerCase()) return cancel();
-              const bounds=range.getClientRects()[0];
+              const bounds=range.getBoundingClientRect();
               if (!bounds || bounds.top<0 || bounds.bottom>innerHeight || bounds.left<0 || bounds.right>innerWidth)
                 range.startContainer.parentElement.scrollIntoView({block:'center',inline:'nearest',behavior:'instant'});
               const selection=window.getSelection();
@@ -95,18 +142,19 @@ async function operate(origin,action,text,session) {
             status.textContent=find ? range ? 'Found it' : 'No match' : focus ? 'Tab open' :
                 scrollY===from ? up ? 'At the top' : 'At the bottom' : up ? 'Scrolled up' : 'Scrolled down';
           }
-          const target=range && range.getClientRects()[0];
+          const target=range?.getBoundingClientRect();
           if (target && settled) {
             Object.assign(highlight.style,{display:'block',left:target.left-2+'px',top:target.top-2+'px',width:target.width+4+'px',height:target.height+4+'px'});
           }
           const x=target ? target.right+5 : innerWidth*(find?.5:focus?.42:.86);
           const y=target ? target.bottom+4 : find ? 54 : innerHeight*(focus?.38:up?.24:.78);
-          const p=reduced ? 1 : ease(clamp(ms/1150,0,1));
+          const p=reduced ? 1 : ease(clamp(ms/(fast?560:1150),0,1));
           const bend=4*p*(1-p);
-          const px=innerWidth*.62*(1-p)+clamp(x,8,innerWidth-44)*p+Math.min(65,innerWidth*.09)*bend;
-          const py=45*(1-p)+clamp(y,8,innerHeight-50)*p+(up?1:-1)*innerHeight*.08*bend;
+          px=x0*(1-p)+clamp(x,8,innerWidth-44)*p+Math.min(65,innerWidth*.09)*bend;
+          py=y0*(1-p)+clamp(y,8,innerHeight-50)*p+(up?1:-1)*innerHeight*.08*bend;
           pointer.style.transform='translate3d('+(px-6)+'px,'+(py-6)+'px,0)';
-          if (ms>=(reduced?480:1800)) return resolve(result);
+          if (!seeking && ms>=(reduced?480:fast?960:1800))
+            return resolve(find ? range ? 'found' : 'not_found' : 'ok');
           frame=requestAnimationFrame(render);
         } catch(error) {reject(error)}
       }

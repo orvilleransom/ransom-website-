@@ -360,3 +360,185 @@ test('Standalone picker keeps controls for follow-ups and offers stop sharing',a
   assert.equal(calls.at(-1).action,'unshare');
   assert.equal(closed,true);
 });
+
+test('Spoken requests identify the game, distinguish opening from playing, and bound replays',()=>{
+  const {sandbox:{arcadeTask:parse}}=fixtures();
+  for(const [input,count] of [
+    ['play chopswag.com and play twisty',1],
+    ['Hey Drip Cat, could you please go to Chop Swag dot com, find the game Twisty, and then play it for me?',1],
+    ['open https://www.chopswag.com/ and click on Twisty then hit play twice',2],
+    ['Play the game Twisty five times on Chop Swag.',5],
+    ['start twistie on chopswag.com',1],
+    ['play Twisty 3x',3]
+  ]){
+    const task=parse(input);
+    assert.equal(task?.action,'twisty',input);
+    assert.equal(task.count,count);
+    assert.equal(task.url,'https://chopswag.com/twisty/drip-cat.html');
+  }
+  assert.equal(parse('play it','Twisty').count,1);
+  assert.equal(parse('do it two more times','Twisty').count,2);
+  assert.match(parse('play Twisty 6 times').error,/five|5/);
+  assert.equal(parse('open Twisty').url,'https://chopswag.com/twisty/index.html');
+  assert.equal(parse('go to Chop Swag and open the game Zoo Escape').url,'https://chopswag.com/zoo-escape/index.html');
+  for(const input of ['play again','what is Twisty?','open email then play Twisty','buy Twisty','never play Twisty','play Twisty then place my order','play Twisty at chopswag.com.evil.net','play Daredevil Races five times'])
+    assert.equal(parse(input),null,input);
+});
+
+test('Find retries late and replaced results, highlights a literal phrase across spans and never clicks',async t=>{
+  const {JSDOM}=require('jsdom');
+  const {window:w}=new JSDOM(`<!doctype html><style>span,mark,em{display:inline}</style>
+    <p hidden>Twisty (2.0)</p><div aria-hidden="true">Twisty (2.0)</div>
+    <textarea>Twisty (2.0)</textarea><p role="textbox">Twisty (2.0)</p>
+    <div>Twisty</div><div>(2.0)</div><p>Twisty (2x0)</p><main></main>`,
+    {url:'https://drip.example.org/menu',runScripts:'outside-only',pretendToBeVisual:true});
+  t.after(()=>w.close());
+  const doc=w.document, target=doc.querySelector('main');
+  let now=0, frame, clicks=0;
+  Object.defineProperty(doc,'scrollingElement',{value:doc.documentElement});
+  w.matchMedia=()=>({matches:true});
+  w.performance.now=()=>now;
+  w.requestAnimationFrame=fn=>{frame=fn;return 1};
+  w.cancelAnimationFrame=()=>{frame=null};
+  w.Element.prototype.getClientRects=()=>[{}];
+  w.Range.prototype.getBoundingClientRect=()=>({left:25,top:150,right:110,bottom:170,width:85,height:20});
+  doc.addEventListener('click',()=>clicks++);
+  const operate=w.eval(data('motion.js')+'\noperate');
+  function tick(ms){now+=ms;frame()}
+  const find=signal=>operate(w.location.origin,'find','  twIsTy   (2.0) ',signal);
+  const first=find();
+  tick(1400);
+  assert.equal(w.getSelection().toString(),'');
+  target.innerHTML='Play <mark>Tw</mark>is<span>TY</span>&nbsp;  <em>(2.0)</em> now';
+  tick(700);
+  assert.equal(w.getSelection().toString(),'TwisTY\u00a0  (2.0)');
+  target.innerHTML='Play Twi<span>sty</span> (2.0)';
+  tick(350);tick(500);
+  assert.equal(await first,'found');
+  assert.equal(w.getSelection().toString(),'Twisty (2.0)');
+  target.remove();
+  const missing=find();tick(2500);tick(500);
+  assert.equal(await missing,'not_found');
+  const interrupted=find();tick(300);w.dispatchEvent(new w.Event('pointerdown'));
+  assert.equal(await interrupted,'interrupted');
+  const session=new w.AbortController(), stopped=find(session.signal);
+  session.abort();
+  assert.equal(await stopped,'expired');
+  assert.equal(clicks,0);assert.equal(frame,null);
+  assert.equal(doc.querySelector('html > div'),null);
+});
+
+test('Shared game vocabulary stays identical in Computer and Chrome, including dictated steps',()=>{
+  const {sandbox:{arcadeTask:parse}}=fixtures();
+  const page=fs.readFileSync(path.resolve(__dirname,'..','index.html'),'utf8');
+  assert.ok(page.includes(parse.toString()));
+  for(const prefix of ['Go on Chop Swag, ','Open chopswag.com then ','Go to www.chopswag.com and then ','Open up Chop Swag dot com and ','']){
+    for(const goal of ['search for Twisty, click on it and then press play','open Twisty and play the game','go to Twisty and hit play','play the first level of Twisty','start playing Twisty','play the game called Twisty','play Twisty and beat the level']){
+      assert.equal(parse(prefix+goal)?.action,'twisty',prefix+goal);
+    }
+  }
+  for(const goal of ['press play','play this game','try again','play it again','click the play button']){
+    assert.equal(parse(goal,'Twisty')?.action,'twisty',goal);
+    assert.equal(parse(goal),null);
+  }
+  for(const goal of ['play twisty twice in a row','play twisty for two rounds','open twisty on chopswag.com then play it twice']){
+    assert.equal(parse(goal)?.count,2,goal);
+  }
+  for(const goal of ['play twisty zero times','play Twisty 999 times','play twisty x8'])assert.ok(parse(goal).error);
+});
+
+test('Picker resolves a spoken game request before asking for the exact origin and supports follow-ups',async t=>{
+  const {JSDOM}=require('jsdom');
+  const {window:w}=new JSDOM(data('picker.html'),{runScripts:'outside-only'});
+  const $=id=>w.document.getElementById(id),tick=()=>new Promise(r=>setImmediate(r)),calls=[],requests=[];
+  t.after(()=>w.close());w.HTMLElement.prototype.scrollIntoView=()=>{};
+  w.chrome={permissions:{request:async r=>{requests.push(structuredClone(r));return true}},runtime:{
+    sendMessage:async m=>{calls.push(structuredClone(m));return {ok:true,native:true,id:'copy',outcome:m.action==='twisty'?'started':'done'}}
+  }};
+  w.eval(data('safe.js')+'\n'+data('picker.js'));await tick();
+  $('newTab').click();
+  async function submit(text){$('task').value=text;$('task').oninput();$('launch').click();await tick()}
+  $('address').value='chopswag.com';
+  await submit('Play Twisty 9 times');assert.equal(requests.length,0);
+  await submit('open Twisty');assert.equal(calls.at(-1).url,'https://chopswag.com/twisty/index.html');
+  await submit('press play');
+  assert.deepEqual(calls.at(-1),{type:'launch',url:'https://chopswag.com/twisty/drip-cat.html',previous:'copy',action:'twisty',count:1});
+  await submit('do it twice');
+  assert.deepEqual(calls.at(-1),{type:'nativeAction',id:'copy',action:'twisty',count:2});
+  assert.deepEqual(requests.map(r=>r.origins),[['https://chopswag.com/*'],['https://chopswag.com/*']]);
+  await submit('take control');assert.equal(calls.at(-1).action,'take');
+  await submit('resume');assert.equal(calls.at(-1).action,'resume');
+  await submit('stop');assert.equal(calls.at(-1).action,'stop');
+});
+test('Only the exact guest copy can start a run, with explicit bounded counts and verified start',async()=>{
+  for (const [url,count] of [['https://chopswag.com/',1],['https://chopswag.com/twisty/drip-cat.html',6],['https://chopswag.com/twisty/drip-cat.html','2'],['https://example.org/twisty/drip-cat.html',1]]){
+    const {start,state}=standaloneFixture();
+    assert.equal((await start({url,action:'twisty',count})).error,'blocked');
+    assert.equal(state.requests.length,0);
+  }
+  const {copy,start,dispatch,picker,chrome}=standaloneFixture();
+  copy.url='https://chopswag.com/twisty/drip-cat.html';
+  const result=await start({action:'twisty',count:2});
+  assert.equal(result.outcome,'no_start','generic operation success is insufficient');
+  chrome.tabs.sendMessage=async (_,m)=>m.type==='probe'?'ready':'started';
+  assert.equal((await dispatch({type:'nativeAction',action:'twisty',count:1,id:result.id},picker)).outcome,'started');
+  const forged={type:'twistyStatus',event:'finish',wins:1,index:1,count:1,percent:100};
+  assert.equal((await dispatch(forged,{...picker,url:copy.url,origin:'https://chopswag.com',tab:copy})).ok,false);
+});
+test('A multi-step task is checked in full and stops on interruption or missing text',async()=>{
+  for(const error of ['interrupted','not_found','ok']){
+    const {start,chrome,storage}=standaloneFixture(),actions=[];
+    chrome.tabs.sendMessage=async(_,m)=>{
+      if(m.type!=='pilot')return 'ready';
+      actions.push(m.action);return m.action==='find'?error:'ok';
+    };
+    const result=await start({action:'bottom',next:[{action:'find',text:'pizza'},{action:'top'}]});
+    assert.equal(result.outcome,error==='ok'?'done':error);
+    assert.deepEqual(actions,error==='ok'?['bottom','find','top']:['bottom','find']);
+    assert.doesNotMatch(storage(),/pizza/);
+  }
+  for(const next of [[{action:'buy'}],[{action:'twisty',count:1}],Array(4).fill({action:'bottom'}),[null]]){
+    const {start,state}=standaloneFixture();
+    assert.equal((await start({action:'down',next})).error,'blocked');
+    assert.equal(state.actions.length,0);
+  }
+});
+test('Picker understands a site name followed by ordered page instructions without listing any tabs',async t=>{
+  const {JSDOM}=require('jsdom');
+  const {window:w}=new JSDOM(data('picker.html'),{runScripts:'outside-only'});
+  const $=id=>w.document.getElementById(id),tick=()=>new Promise(r=>setImmediate(r)),calls=[],permissions=[];
+  t.after(()=>w.close());w.HTMLElement.prototype.scrollIntoView=()=>{};
+  w.chrome={permissions:{request:async r=>{permissions.push(structuredClone(r));return true}},
+    runtime:{sendMessage:async m=>{calls.push(structuredClone(m));return {ok:true,native:true,id:'q',outcome:'done'}}}};
+  w.eval(data('safe.js')+'\n'+data('picker.js'));await tick();
+  $('newTab').click();
+  async function submit(text){$('task').value=text;$('task').oninput();$('launch').click();await tick()}
+  await submit('Open DoorDash and find pizza then place my order');
+  assert.equal(permissions.length,0);
+  await submit('Open DoorDash, scroll down and then find pizza');
+  assert.deepEqual(calls.at(-1),{type:'launch',url:'https://www.doordash.com/',action:'down',next:[{action:'find',text:'pizza'}]});
+  await submit('Go to the top then find and highlight the word Pizza');
+  assert.deepEqual(calls.at(-1),{type:'nativeAction',id:'q',action:'top',next:[{action:'find',text:'Pizza'}]});
+  await submit('Open example dot org then scroll all the way to the bottom');
+  assert.deepEqual(calls.at(-1),{type:'launch',previous:'q',url:'https://example.org/',action:'bottom'});
+  assert.deepEqual(permissions.map(p=>p.origins),[['https://www.doordash.com/*'],['https://example.org/*']]);
+});
+
+test('Arcade shortcuts only point to games shipped on public Chop Swag',()=>{
+  const {sandbox:{arcadeGames,arcadeTask}}=fixtures();
+  // Public and proxied routes from Chop Swag’s public-site/manifest.json.
+  const publicGames=new Set([
+    'animal-adventure','animal-kingdom','backgammon','classic-cards','chopswag',
+    'cook-the-meal','daredevil-races','dinosaur-survivor','education-pro','elfz',
+    'escape-the-orphanage','gideons-hide-and-seek','go-build','goo-grab','jewelry',
+    'm-n','mountains','park-hopper','recorder-jam','rise-of-civilization',
+    'rover-club','sneak-attack','squishy-trading','star-eater','take-me-out',
+    'twisty','walkie-talkie','zoo-escape','big-family-big-house','yarn',
+    'gymnastics','cards'
+  ]);
+  for(const [name,route] of Object.entries(arcadeGames())){
+    assert.ok(publicGames.has(route.split('/')[0]),name);
+  }
+  assert.equal(arcadeTask('go to Chop Swag and open the game Pool Dive'),null);
+  assert.equal(arcadeTask('play chopswag.com and play twisty').action,'twisty');
+});

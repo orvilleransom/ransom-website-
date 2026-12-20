@@ -14,6 +14,7 @@ import {setTimeout as delay} from 'node:timers/promises';
 const chrome=['/usr/bin/google-chrome','/usr/lib/chromium/chromium'].find(path=>existsSync(path));
 const extension=fileURLToPath(new URL('../owner-extension/',import.meta.url));
 const sample='https://drip.example.org/menu';
+const twisty='https://chopswag.com/twisty/drip-cat.html';
 const menu=`<!doctype html><title>Local menu</title><div style="height:2100px">Menu</div>
   <p>Pizza</p><div style="height:1100px"></div>
   <script>
@@ -22,24 +23,55 @@ const menu=`<!doctype html><title>Local menu</title><div style="height:2100px">M
       if(document.querySelector('link[rel=icon][href^="data:image/svg+xml"]'))cursorSeen=true;
     }).observe(document.head,{childList:true});
   </script>`;
-// Serve the menu to Chrome locally. Pin this ephemeral certificate only in
+// The guest page and the extension's isolated world share a window, not JS
+// variables. Complete each run from the test so it can check intermediate states.
+const game=`<!doctype html><title>Twisty guest practice</title><script>
+  const channel='drip-twisty-v1';
+  let run;
+  window.starts=[];
+  window.stops=[];
+  window.report=(type,details={})=>postMessage({channel,run,type,...details},location.origin);
+  window.confirmStarted=()=>{
+    report('started');
+    report('progress',{index:1,percent:0});
+  };
+  addEventListener('message',e=>{
+    const m=e.data;
+    if(e.source!==window||e.origin!==location.origin||m?.channel!==channel||
+       typeof m.run!=='string'||stops.includes(m.run))return;
+    if(m.type==='hello'){
+      run=m.run;
+      report('ready');
+    }else if(run&&m.run===run&&m.type==='start'){
+      starts.push({run,count:m.count??1});
+      if(starts.length>1)confirmStarted();
+    }else if(run&&m.run===run&&m.type==='stop'){
+      stops.push(run);
+      report('stopped');
+      run=undefined;
+    }
+  });
+</script>`;
+// Serve the fixtures to Chrome locally. Pin this ephemeral certificate only in
 // the test profile. Block DNS for all other destinations.
 async function server(t,dir) {
   const key=join(dir,'menu.key'),cert=join(dir,'menu.pem');
   execFileSync('openssl',['req','-x509','-newkey','rsa:2048','-nodes','-days','1',
-    '-subj','/CN=drip.example.org','-addext','subjectAltName=DNS:drip.example.org',
+    '-subj','/CN=drip.example.org','-addext','subjectAltName=DNS:drip.example.org,DNS:chopswag.com',
     '-keyout',key,'-out',cert],{stdio:'ignore'});
   const certificate=readFileSync(cert);
   const publicKey=new X509Certificate(certificate).publicKey.export({type:'spki',format:'der'});
   const pin=createHash('sha256').update(publicKey).digest('base64');
   const local=createServer({cert:certificate,key:readFileSync(key)},(req,res)=>{
-    if(req.url==='/menu')res.writeHead(200,{'Content-Type':'text/html'}).end(menu);
+    const url='https://'+req.headers.host+req.url;
+    if(url===sample||url===twisty)res.writeHead(200,{'Content-Type':'text/html'}).end(url===sample?menu:game);
     else res.writeHead(204).end();
   });
   await new Promise((resolve,reject)=>local.once('error',reject).listen(0,'127.0.0.1',resolve));
   t.after(()=>{local.closeAllConnections();local.close()});
+  const endpoint='127.0.0.1:'+local.address().port;
   return ['--ignore-certificate-errors-spki-list='+pin,
-    '--host-resolver-rules=MAP drip.example.org 127.0.0.1:'+local.address().port+', MAP * ~NOTFOUND'];
+    '--host-resolver-rules=MAP drip.example.org '+endpoint+', MAP chopswag.com '+endpoint+', MAP * ~NOTFOUND'];
 }
 function launch(t,flags=['--host-resolver-rules=MAP * ~NOTFOUND']){
   const profile=mkdtempSync(join(tmpdir(),'drip-tabs-'));
@@ -180,11 +212,11 @@ test('Desktop Chrome opens its private tab picker only on request and closes wit
 // fixture origin in an isolated copy, record the release request at the exact
 // API boundary and keep the actual tab creation, injection and messaging native.
 // This test cannot verify the OS permission prompt or browser revocation itself.
-test('Chrome groups a working copy, finds text, disconnects and runs from the toolbar with the site closed',options,async t=>{
+async function fixturePicker(t,url){
   const dir=mkdtempSync(join(tmpdir(),'drip-extension-'));
   cpSync(extension,dir,{recursive:true});
   t.after(()=>rmSync(dir,{force:true,recursive:true,maxRetries:5}));
-  const mask=new URL(sample).origin+'/*';
+  const mask=new URL(url).origin+'/*';
   const manifest=JSON.parse(readFileSync(join(dir,'manifest.json')));
   if(!manifest.permissions.includes('tabGroups'))manifest.permissions.push('tabGroups');
   if(manifest.optional_permissions)
@@ -201,8 +233,35 @@ test('Chrome groups a working copy, finds text, disconnects and runs from the to
 
   const tls=mkdtempSync(join(tmpdir(),'drip-menu-'));
   t.after(()=>rmSync(tls,{force:true,recursive:true,maxRetries:5}));
-  const session=await openPicker(t,dir,await server(t,tls));
+  return openPicker(t,dir,await server(t,tls));
+}
+
+async function toolbarPicker(session){
+  const {send,attach}=session;
+  const targets=async()=> (await send('Target.getTargets')).targetInfos;
+  const find=async path=>(await targets()).find(t=>t.url==='chrome-extension://'+session.id+'/'+path);
+  await until(async()=>!(await find('picker.html')),'closing the website picker');
+  const service=await attach((await until(()=>find('worker.js'),'the extension service worker')).targetId);
+  assert.ok(!(await targets()).some(t=>t.url.includes('ransommccauley.com')));
+  await service.read('chrome.action.openPopup()',true);
+  const toolbar=await attach((await until(()=>find('popup.html'),'the native toolbar action')).targetId);
+  const point=await until(()=>toolbar.read(`(()=>{
+    const rect=document.querySelector('#nativePicker:enabled')?.getBoundingClientRect();
+    return rect?.width && {x:rect.x+rect.width/2,y:rect.y+rect.height/2};
+  })()`),'the toolbar button');
+  for(const type of ['mousePressed','mouseReleased'])
+    await toolbar.call('Input.dispatchMouseEvent',{type,...point,button:'left',clickCount:1}).catch(async error=>{
+      if(type!=='mouseReleased'||!await find('picker.html'))throw error;
+    });
+  const independent=await attach((await until(()=>find('picker.html'),'standalone picker')).targetId);
+  await until(()=>independent.read('document.querySelector("#newTab:enabled")?.offsetWidth'),'new native tab');
+  return {targets,find,independent};
+}
+
+test('Chrome groups a working copy, finds text, disconnects and runs from the toolbar with the site closed',options,async t=>{
+  const session=await fixturePicker(t,sample);
   if(!session)return;
+  const mask=new URL(sample).origin+'/*';
   const {send,attach,page,win}=session;
   // Observe the actual browser strip from the extension window. Record events
   // before launch so fast motion does not depend on the timing of a screenshot.
@@ -248,23 +307,7 @@ test('Chrome groups a working copy, finds text, disconnects and runs from the to
   await send('Target.closeTarget',{targetId:session.webId});
   await send('Target.closeTarget',{targetId:session.pickerId});
   await copy.call('Page.bringToFront');
-  const targets=async()=> (await send('Target.getTargets')).targetInfos;
-  const find=async path=>(await targets()).find(t=>t.url==='chrome-extension://'+session.id+'/'+path);
-  await until(async()=>!(await find('picker.html')),'closing the website picker');
-  const service=await attach((await until(()=>find('worker.js'),'the extension service worker')).targetId);
-  assert.ok(!(await targets()).some(t=>t.url.includes('ransommccauley.com')));
-  await service.read('chrome.action.openPopup()',true);
-  const toolbar=await attach((await until(()=>find('popup.html'),'the native toolbar action')).targetId);
-  const point=await until(()=>toolbar.read(`(()=>{
-    const rect=document.querySelector('#nativePicker:enabled')?.getBoundingClientRect();
-    return rect?.width && {x:rect.x+rect.width/2,y:rect.y+rect.height/2};
-  })()`),'the toolbar button');
-  for(const type of ['mousePressed','mouseReleased'])
-    await toolbar.call('Input.dispatchMouseEvent',{type,...point,button:'left',clickCount:1}).catch(async error=>{
-      if(type!=='mouseReleased'||!await find('picker.html'))throw error;
-    });
-  const independent=await attach((await until(()=>find('picker.html'),'standalone picker')).targetId);
-  await until(()=>independent.read('document.querySelector("#newTab:enabled")?.offsetWidth'),'new native tab');
+  const {targets,find,independent}=await toolbarPicker(session);
   await independent.read(`document.querySelector('#newTab').click();
     document.querySelector('#address').value='${sample}';
     document.querySelector('#task').value='Find pizza';
@@ -286,4 +329,71 @@ test('Chrome groups a working copy, finds text, disconnects and runs from the to
   await until(async()=>!await find('picker.html'),'standalone stop');
   await until(()=>second.read('!document.querySelector("html > div")'),'standalone disconnect');
   assert.equal(await second.read('document.title'),'Local menu');
+});
+
+test('Chrome toolbar plays Twisty twice from a task alone, replays once and stops on disconnect',options,async t=>{
+  const session=await fixturePicker(t,twisty);
+  if(!session)return;
+  const {send,attach}=session;
+  await send('Target.closeTarget',{targetId:session.webId});
+  await send('Target.closeTarget',{targetId:session.pickerId});
+  const {targets,find,independent:picker}=await toolbarPicker(session);
+  const games=async()=> (await targets()).filter(t=>t.url===twisty);
+  const status=()=>picker.read('document.querySelector("#status").textContent');
+  const showing=pattern=>until(async()=>pattern.test(await status()),'toolbar status '+pattern);
+  const submit=()=>picker.read('document.querySelector("#launch").click()',true);
+  const typeTask=async text=>{
+    await picker.call('Page.bringToFront');
+    await picker.read('document.querySelector("#task").focus()');
+    await picker.call('Input.insertText',{text});
+  };
+  await picker.read(`(()=>{
+    window.grants=[];
+    const request=chrome.permissions.request.bind(chrome.permissions);
+    chrome.permissions.request=permission=>{grants.push(permission);return request(permission)};
+    document.querySelector('#newTab').click();
+  })()`);
+  assert.equal(await picker.read('document.querySelector("#address").value'),'');
+  await typeTask('play chopswag.com and play twisty twice');
+  assert.match(await picker.read('document.querySelector("#plan").innerText'),/Twisty.*2 guest runs/i);
+  assert.equal(await picker.read('document.querySelector("#destination").textContent'),'chopswag.com');
+  assert.deepEqual(await picker.read('grants'),[],'Typing must not request site access');
+  assert.deepEqual(await games(),[],'Wait for the user to submit before opening a game');
+  await submit();
+  const tab=await until(async()=>(await games())[0],'the exact Twisty guest URL');
+  const practice=await attach(tab.targetId);
+  await until(()=>practice.read('window.starts?.length'),'Twisty ready and start messages');
+  assert.doesNotMatch(await status(),/Run 1|Done/i,'Wait for the game to confirm a start');
+  await practice.read('confirmStarted()');
+  await showing(/Run 1/i);
+  const mask=new URL(twisty).origin+'/*';
+  assert.deepEqual(await picker.read('grants'),[{origins:[mask],permissions:['tabGroups']}]);
+  assert.deepEqual(await picker.read('chrome.storage.session.get("releaseRequested")'),
+    {releaseRequested:{origins:[mask]}});
+  assert.equal((await games()).length,1);
+  const first=await practice.read('starts');
+  assert.equal(first.length,1);
+  assert.equal(first[0].count,2);
+  assert.match(first[0].run,/^[a-f\d]{8}-(?:[a-f\d]{4}-){3}[a-f\d]{12}$/i);
+
+  await practice.read(`report('progress',{index:1,percent:100});
+    report('finish',{index:1,percent:100,won:true});
+    report('progress',{index:2,percent:45})`);
+  await showing(/Run 2 of 2/i);
+  await practice.read(`report('progress',{index:2,percent:100});
+    report('finish',{index:2,percent:100,won:true})`);
+  await showing(/2 runs.*2 cleared/i);
+  await typeTask('play again');
+  await submit();
+  await showing(/Run 1/i);
+  const runs=await practice.read('starts');
+  assert.deepEqual(runs.map(r=>r.count),[2,1]);
+  assert.notEqual(runs[0].run,runs[1].run,'Replay needs a fresh session');
+  assert.equal((await games()).length,1,'Replay must reuse the approved copy');
+  assert.equal(await picker.read('grants.length'),1,'Replay must not request broader access');
+  await picker.read("setTimeout(()=>document.querySelector('#stop').click(),0)");
+  await until(async()=>!await find('picker.html'),'closing the standalone picker');
+  await until(()=>practice.read('stops.includes(starts[1].run)'),'stopping the active replay');
+  await until(()=>practice.read('!document.querySelector("html > div")'),'Twisty overlay cleanup');
+  assert.equal(await practice.read('document.title'),'Twisty guest practice','Keep the game tab open');
 });

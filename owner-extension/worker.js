@@ -196,8 +196,29 @@ function allowed(action,text) {
   if(!['focus','find','up','down','top','bottom'].includes(action))return false;
   return action!=='find'||(typeof text==='string'&&!!text.trim()&&text.length<=80&&!/[\p{C}@]|(?:\d[ -]*){6}/u.test(text))
 }
-async function moved(link,action,text,first=false){
-  if(!allowed(action,text))return fail('blocked');
+const guestUrl='https://chopswag.com/twisty/drip-cat.html';
+const guestActions=['twisty','take','resume','stop'];
+function validTask(m,guest,launching=false){
+  if(guest&&guestActions.includes(m.action)&&m.next===undefined){
+    return m.action==='twisty'?Number.isInteger(m.count)&&m.count>=1&&m.count<=5:!launching;
+  }
+  return allowed(m.action,m.text)&&(m.next===undefined||
+    (Array.isArray(m.next)&&m.next.length<=3&&m.next.every(s=>s&&allowed(s.action,s.text))));
+}
+async function execute(link,m,first=false){
+  const steps=[m,...(m.next||[])];
+  let result;
+  for(const step of steps){
+    // After the first step never pull the user back to a hidden tab.
+    result=await moved(link,step.action,step.action==='find'?step.text:'',first,step.count);
+    if(!result.ok)break;
+    first=true;
+  }
+  return result;
+}
+async function moved(link,action,text,first,count){
+  const game=link.copy&&link.guest&&guestActions.includes(action);
+  if(!game&&!allowed(action,text))return fail('blocked');
   const target={tabId:link.tab,documentIds:[link.doc]};
   if(link.copy){
     if(await pilot(link,'probe')!=='ready')throw Error('expired');
@@ -207,10 +228,15 @@ async function moved(link,action,text,first=false){
   }
   if(!first)await activate(link.tab);
   let result;
-  if(link.copy)result=await inGroup(link,()=>pilot(link,'pilot',{action,text}));
+  if(link.copy)result=await inGroup(link,()=>pilot(link,'pilot',{action,text,count}));
   else{
     const [res]=await chrome.scripting.executeScript({target,func:operate,args:[link.origin,action,text]});
     if(res?.documentId===link.doc)result=res.result;
+  }
+  if(game){
+    if(['started','stopped','taken','resumed'].includes(result))return {ok:true,outcome:result};
+    if(['no_start','playing','inactive'].includes(result))return fail(result);
+    if(result==='ok')return fail('no_start');
   }
   if(result==='not_found')return {...fail('not_found'),found:false};
   if(result==='interrupted')return fail('interrupted');
@@ -238,6 +264,10 @@ function loaded(tab,url){
     },()=>finish(false))
   })
 }
+function pickerOwner(o,picker,docId,previous){
+  if(previous===undefined)return o.picker===picker;
+  return o.native&&o.tab===picker&&o.doc===docId&&o.links.some(l=>l.id===previous&&l.copy);
+}
 async function launch(m,picker,docId){
   const url=pickerURL(m.url);
   if(!url)return fail('blocked');
@@ -247,9 +277,9 @@ async function launch(m,picker,docId){
   let grant,link,owner,incident;
   try{
     grant=await chrome.permissions.contains(permission);
-    if(!grant||!allowed(m.action,m.text))return fail('blocked');
+    if(!grant||!validTask(m,url===guestUrl,true))return fail('blocked');
     owner=await transaction(async owners=>{
-      const found=owners.find(o=>o.picker===picker);
+      const found=owners.find(o=>pickerOwner(o,picker,docId,m.previous));
       if(!found||!await connected(found))return null;
       if(found.native){
         if(!docId||found.doc!==docId)return null;
@@ -275,9 +305,11 @@ async function launch(m,picker,docId){
   }
   if(incident){if(link)retire(link);return incident}
   const enrolled=await transaction(async owners=>{
-    const entry=owners.find(o=>o.doc===owner.doc&&o.picker===picker);
+    const entry=owners.find(o=>o.doc===owner.doc&&pickerOwner(o,picker,docId,m.previous));
     if(!entry||!await connected(entry))return fail('expired');
     if(await pilot(link,'probe')!=='ready')return fail('expired');
+    if(url===guestUrl)link.guest=true;
+    if(m.previous!==undefined)releaseOwner(entry);
     if(m.reduced)link.reduced=true;
     await groupCopy(link,m.group!==false);
     delete entry.picker;
@@ -291,9 +323,9 @@ async function launch(m,picker,docId){
     {type:'copy',id:link.id,working,outcome},{documentId:owner.doc}).catch(()=>{});
   await inform(true);
   try{
-    const result=await moved(link,m.action,m.action==='find'?m.text:'',true);
-    if(owner.native)return {ok:true,native:true,id:link.id,grouped:link.group!==undefined,outcome:result.error||'done'};
-    await inform(false,result.error||'done');
+    const result=await execute(link,m,true);
+    if(owner.native)return {ok:true,native:true,id:link.id,grouped:link.group!==undefined,outcome:result.error||result.outcome||'done'};
+    await inform(false,result.error||result.outcome||'done');
     return ok;
   }catch{
     await transaction(owners=>remove(owners,link.tab,false));
@@ -310,9 +342,9 @@ async function command(owners,owner,m) {
   const link = owner.links.find(l=>l.id===m.id);
   if (!link) return scope(owner,fail('expired'));
   if (m.action === 'unshare') {remove(owners,link.tab,false);return scope(owner,ok)}
-  const text=m.action==='find'?m.text:'';
+  if(!validTask(m,owner.native&&link.guest))return scope(owner,fail('blocked'));
   try {
-    return scope(owner,await moved(link,m.action,text));
+    return scope(owner,await execute(link,m));
   } catch {
     remove(owners,link.tab,false);
     return scope(owner,fail('expired'));
@@ -335,11 +367,36 @@ chrome.runtime.onMessage.addListener((m,sender,respond) => {
       transaction(owners=>{
         const owner=owners.find(o=>o.native&&o.tab===sender.tab.id&&o.doc&&o.doc===sender.documentId);
         if(!owner||!owner.links.some(link=>link.id===m.id))return fail('expired');
-        if(!allowed(m.action,m.text)&&m.action!=='unshare')return fail('blocked');
         return command(owners,owner,m);
       }).then(respond);
     }else if(m.type==='launch')launch(m,sender.tab.id,sender.documentId).then(respond,()=>respond(fail('unavailable')));
     else return;
+    return true;
+  }
+  if(m.type==='twistyStatus'&&sender.tab&&sender.frameId===0&&sender.url===guestUrl&&sender.origin==='https://chopswag.com'){
+    transaction(async owners=>{
+      const owner=owners.find(o=>o.links.some(l=>l.guest&&l.copy&&l.tab===sender.tab.id&&l.doc===sender.documentId));
+      if(!owner)return fail('expired');
+      const link=owner.links.find(l=>l.tab===sender.tab.id);
+      const {event,index,count,percent,wins,auto}=m;
+      if(!['progress','finish','paused','stopped','no_start','taken','resumed'].includes(event)||
+        ![index,count,percent,wins].every(Number.isInteger)||count<1||count>5||index<1||index>count||
+        percent<0||percent>100||wins<0||wins>count)return fail('blocked');
+      if(owner.native)chrome.runtime.sendMessage({type:'runStatus',id:link.id,event,index,count,percent,wins}).catch(()=>{});
+      // Drive the label from confirmed progress. Respect a manually edited group.
+      if(Number.isInteger(link.group)){
+        try{
+          const g=await ownedGroup(link);
+          if(g&&g.color===(link.hue||'cyan')){
+            const playing=auto===true&&(event==='progress'||event==='resumed'||(event==='finish'&&index<count));
+            const color=playing?hues[(link.reduced?0:Math.floor(percent/3))%hues.length]:'cyan';
+            await chrome.tabGroups.update(link.group,{color,title:playing?workingTitle:chipTitle});
+            link.hue=color;
+          }
+        }catch{}
+      }
+      return ok;
+    }).then(respond);
     return true;
   }
   if((m.type==='returnToCat'||m.type==='unshareCopy')&&sender.tab&&sender.frameId===0){
