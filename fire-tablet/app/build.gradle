@@ -1,0 +1,25 @@
+plugins { id 'com.android.application' }
+android {
+  namespace 'com.ransommccauley.arcade'
+  compileSdk 35
+  defaultConfig {
+    applicationId 'com.ransommccauley.arcade'
+    minSdk 23
+    targetSdk 34
+    versionCode 1
+    versionName '1.0'
+  }
+  buildTypes { release { minifyEnabled false } }
+  sourceSets { main { assets.srcDir(layout.buildDirectory.dir('arcadeAssets')); res.srcDir(layout.buildDirectory.dir('arcadeRes')) } }
+}
+tasks.register('bundleArcade', Exec) {
+  workingDir rootProject.projectDir
+  commandLine 'node', 'bundle.mjs', project.layout.buildDirectory.dir('arcadeAssets').get().asFile.absolutePath, project.layout.buildDirectory.dir('arcadeRes').get().asFile.absolutePath
+  inputs.file(rootProject.file('../index.html'))
+  inputs.file(rootProject.file('bundle.mjs'))
+  inputs.file(rootProject.file('logo.base64'))
+  inputs.dir(rootProject.file('node_modules/three/build'))
+  outputs.dir(layout.buildDirectory.dir('arcadeAssets'))
+  outputs.dir(layout.buildDirectory.dir('arcadeRes'))
+}
+tasks.named('preBuild').configure { dependsOn 'bundleArcade' }
