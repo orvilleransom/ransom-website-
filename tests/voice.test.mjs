@@ -669,3 +669,64 @@ test('browser exports a moving bike and restyles the result with its sound', {sk
  });
  assert.equal(await outcome.promise,'ok')
 });
+
+test('Add menu keeps drafts, routes camera photos and launches existing tools',async t=>{
+  const {w,$}=photoApp(t);
+  $('cat-input').value='My caption';
+  for(const [action,field] of [['dcCamera','dcCapture'],['dcPhoto','dcFiles'],['dcBrowseFiles','dcDocuments']]){
+    let picked=false;$(field).onclick=e=>{e.preventDefault();picked=true};
+    $('dcAdd').click();
+    assert.ok($('dcAddMenu').open);
+    assert.equal($('dcAdd').getAttribute('aria-expanded'),'true');
+    $(action).click();
+    assert.ok(picked);
+    assert.equal($('dcAdd').getAttribute('aria-expanded'),'false');
+  }
+  assert.equal($('dcCapture').getAttribute('capture'),'environment');
+  const files=[new w.File(['x'],'camera.png',{type:'image/png'})];
+  await $('dcCapture').onchange({target:{files}});
+  assert.match($('cat-log').textContent,/camera/);
+  assert.equal($('cat-input').value,'My caption');
+  $('dcAdd').click();$('dcAddMenu').querySelector('[data-open="dcVideos"]').click();
+  assert.equal($('dcMovie').hidden,false);
+});
+
+test('Local file cards survive reopening, preview literal text and download the original',async t=>{
+  const {w,$}=app(t);
+  let downloaded,network=0;
+  w.fetch=()=>{network++;throw Error('unexpected network')};
+  w.HTMLAnchorElement.prototype.click=function(){downloaded=this.download};
+  const files=[new w.File(['<b>test</b>'],'note.txt',{type:'text/plain'}),new w.File(['pdf'],'<img>.pdf',{type:'application/pdf'})];
+  await $('dcDocuments').onchange({target:{files}});
+  assert.equal($('cat-log').querySelectorAll('.dcFileCard').length,2);
+  $('dcNew').click();
+  assert.equal($('cat-log').querySelector('.dcFileCard'),null);
+  $('dcList').querySelector('button').click();
+  const cards=$('cat-log').querySelectorAll('.dcFileCard');
+  assert.equal(cards.length,2);
+  assert.equal(cards[1].querySelector('strong').textContent,'<img>.pdf');
+  assert.equal(cards[1].querySelector('img'),null);
+  cards[1].querySelector('button').click();
+  assert.equal(downloaded,'<img>.pdf');
+  const details=cards[0].querySelector('details');
+  details.open=true;
+  for(let i=0;i<30&&!details.querySelector('pre').textContent;i++)await tick();
+  assert.equal(details.querySelector('pre').textContent,'<b>test</b>');
+  assert.equal(details.querySelector('b'),null);
+  assert.equal(network,0);
+});
+
+test('Paste and drop accept files and skip oversized attachments',async t=>{
+  const {w,$}=photoApp(t);
+  let warning='';w.alert=message=>warning=message;
+  for(const mode of ['paste','drop']){
+    const event=new w.Event(mode,{bubbles:true,cancelable:true});
+    const files=[new w.File(['x'],mode+'.txt'),{size:33*1024*1024,name:'large.bin'}];
+    Object.defineProperty(event,mode==='paste'?'clipboardData':'dataTransfer',{value:{types:['Files'],files}});
+    $('cat-input').dispatchEvent(event);
+    assert.ok(event.defaultPrevented);
+    assert.match($('cat-log').textContent,new RegExp(mode+'.txt'));
+  }
+  assert.match(warning,/32 MB/);
+  assert.doesNotMatch($('cat-log').textContent,/large.bin/);
+});
