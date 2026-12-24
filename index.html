@@ -6757,7 +6757,7 @@ navigate()
   <button id="cat-stop" type="button" hidden>Cancel</button>
   <button id="cat-talk" aria-pressed="false" type="button">Voice chat</button>
   <button id="cat-end" type="button">End chat</button>
-</div><div id="dcWebHint" role="status" hidden></div><div aria-label="Message Cat" class="cat-form" role="group"><button id="dcPhoto" aria-label="Upload photos" title="Upload photos" ><span data-icon="upload"></span></button><button aria-label="Use microphone" aria-pressed="false" id="cat-mic" title="Use microphone" type="button"><svg aria-hidden="true" fill="none" height="24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" viewbox="0 0 24 24" width="24"><rect height="13" rx="3" width="6" x="9" y="2"></rect><path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3M9 22h6"></path></svg></button><input aria-label="Type a message" autocomplete="off" id="cat-input" spellcheck="false" autocorrect="off" enterkeyhint="send" maxlength="500" placeholder="Ask Cat anything…" type="text"/><button aria-label="Send message" id="cat-send" title="Send message" type="button"><svg aria-hidden="true" fill="none" height="25" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" viewbox="0 0 24 24" width="25"><path d="m22 2-7 20-4-9-9-4 20-7ZM22 2 11 13"></path></svg></button></div>
+</div><div id="dcWebHint" role="status" hidden></div><div aria-label="Message Cat" class="cat-form" role="group"><button id="dcAdd" type="button" aria-label="Add photos, files or tools" aria-haspopup="dialog" aria-controls="dcAddMenu" aria-expanded="false" title="Add photos, files or tools"><span data-icon="new"></span></button><button aria-label="Use microphone" aria-pressed="false" id="cat-mic" title="Use microphone" type="button"><svg aria-hidden="true" fill="none" height="24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" viewbox="0 0 24 24" width="24"><rect height="13" rx="3" width="6" x="9" y="2"></rect><path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3M9 22h6"></path></svg></button><input aria-label="Type a message" autocomplete="off" id="cat-input" spellcheck="false" autocorrect="off" enterkeyhint="send" maxlength="500" placeholder="Ask Cat anything…" type="text"/><button aria-label="Send message" id="cat-send" title="Send message" type="button"><svg aria-hidden="true" fill="none" height="25" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" viewbox="0 0 24 24" width="25"><path d="m22 2-7 20-4-9-9-4 20-7ZM22 2 11 13"></path></svg></button></div>
 <div id="cat-mic-setup" hidden>
   <p>Enable speech on this device. The first download is about 80 MB. Your microphone audio stays here.</p>
   <button id="cat-mic-download" type="button">Enable microphone</button>
@@ -7081,6 +7081,17 @@ navigate()
  <h3>My videos</h3><div id="dcFilms" class="dcGrid"></div>
 </div>
 </div>
+<dialog id="dcAddMenu" aria-label="Add to chat">
+  <button type="button" id="dcCamera"><span data-icon="camera"></span>Camera</button>
+  <button type="button" id="dcPhoto"><span data-icon="images"></span>Photos</button>
+  <button type="button" id="dcBrowseFiles"><span data-icon="clip"></span>Files</button>
+  <p>Saved in this browser · 32 MB per file</p>
+  <button type="button" data-open="dcImages"><span data-icon="spark"></span>Image studio</button>
+  <button type="button" data-open="dcVideos"><span data-icon="videos"></span>Video studio</button>
+  <button type="button" data-open="dcComputer"><span data-icon="computer"></span>Computer</button>
+</dialog>
+<input id="dcCapture" type="file" accept="image/*" capture="environment" hidden>
+<input id="dcDocuments" type="file" multiple hidden>
 <input id="dcFiles" type="file" accept="image/*" multiple hidden>
 <dialog id="dcViewer" aria-label="Media viewer">
  <div class="dcLine"><button id="dcPrevious" aria-label="Previous">‹</button><span id="dcCounter"></span><button id="dcNext" aria-label="Next">›</button><button id="dcDone" aria-label="Close viewer">×</button></div>
@@ -7171,6 +7182,24 @@ body:has(#cat-open:checked){overflow:hidden}
 #dcMain #cat-starters button{padding:10px 15px;font-size:14px;min-height:42px}
 #dcMain #cat-controls{width:min(100%,810px);margin:0 auto}
 #dcMain .cat-form{background:#222226;border:1px solid #39393e;border-radius:30px;padding:6px 8px;margin:2px 12px 8px;gap:2px}
+#dcMain #dcAdd{background:#343439;color:#fff;transition:background .15s}
+#dcMain #dcAdd:hover,#dcMain #dcAdd[aria-expanded=true]{background:#484850}
+#dcMain #dcAdd svg{width:25px;height:25px}
+#cat-window #dcAddMenu{position:fixed;inset:auto;margin:0;padding:8px;width:min(296px,calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow:auto;overscroll-behavior:contain;color:#fafafa;background:linear-gradient(145deg,#28282d,#1c1c20);border:1px solid #45454c;border-radius:24px;box-shadow:0 16px 50px #0008,inset 0 1px #ffffff0a;font:inherit;text-align:left}
+#dcAddMenu::backdrop{background:#08080b52;backdrop-filter:none}
+#cat-window #dcAddMenu button{display:flex;align-items:center;gap:14px;width:100%;padding:7px 10px;min-height:54px;border:0;border-radius:16px;color:inherit;background:none;font:inherit;font-size:16px;font-weight:550;letter-spacing:-.2px;cursor:pointer}
+#cat-window #dcAddMenu button:is(:hover,:focus-visible){background:#ffffff10}
+#cat-window #dcAddMenu button:focus-visible{outline:2px solid #bcd0ff;outline-offset:-2px}
+#dcAddMenu [data-icon]{display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:#ffffff0d;color:#dee6ff}
+#dcAddMenu button:nth-child(-n+3) [data-icon]{background:#ffffff14;color:white}
+#dcAddMenu p{margin:2px 10px 7px;padding:5px 0 12px;border-bottom:1px solid #ffffff1c;color:#bebec8;font:inherit;font-size:12px}
+#dcMain #cat-log .dcFileCard{width:min(90%,380px);display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px 12px;text-align:left;white-space:normal;border:1px solid #414148}
+.dcFileCard strong,.dcFileCard small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dcFileCard small{color:#bdbdc8;font-size:12px}
+#dcMain .dcFileCard button{background:#ffffff0d;border:0;border-radius:14px;min-height:44px;padding:0 12px;color:#dee6ff;font:inherit;font-size:14px;cursor:pointer}
+.dcFileCard details{grid-column:1/-1;min-width:0}
+.dcFileCard summary{cursor:pointer;color:#dee6ff;padding:10px 0;font-size:14px}
+.dcFileCard pre{margin:0;white-space:pre-wrap;overflow-wrap:anywhere;max-height:200px;overflow:auto;font-size:13px}
 #dcMain #cat-input{border:none;padding:6px;min-height:42px}
 #dcMain .cat-quick{justify-content:center;gap:2px 12px}
 #dcMain #cat-privacy,#dcMain #cat-note{text-align:center}
@@ -8868,7 +8897,7 @@ function createRansomMicrophone({context, status, changed, setup, transcript, fa
     mute.textContent = muted ? 'Sound off' : 'Sound on';
     mute.setAttribute('aria-pressed',String(muted));
     voiceButton.hidden = !!job || (useCharacter && !native);
-    $('openTools').hidden=!!job;for(const id of ['dcImages','dcShortImages','dcPhoto'])$(id).disabled=!!job;
+    $('openTools').hidden=!!job;for(const id of ['dcImages','dcShortImages','dcPhoto','dcAdd'])$(id).disabled=!!job;
     $('chooseCrew').disabled=!!job;
     $('liteBrain').textContent=files.ai===simpleAI&&ready.ai?'Quick chat · Ready':'Use Quick chat';
     $('bigBrain').textContent=files.ai===advancedAI&&ready.ai?'Deeper chat · Ready':'Use Deeper chat';
@@ -8969,6 +8998,9 @@ function createRansomMicrophone({context, status, changed, setup, transcript, fa
     search:'M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0m-2 5 6 6',
     images:'M5 3h14q2 0 2 2v14q0 2-2 2H5q-2 0-2-2V5q0-2 2-2M3 17l5-5 4 4 4-5 5 6M10 8a1.5 1.5 0 1 1-3 0 1.5 1.5 0 1 1 3 0',
     videos:'M3 6h12v12H3zM15 10l6-4v12l-6-4z',
+    camera:'M3 6h4l2-3h6l2 3h4q1 0 1 2v11q0 2-2 2H4q-2 0-2-2V8q0-2 1-2M16 13a4 4 0 1 1-8 0 4 4 0 1 1 8 0',
+    clip:'M20 11 11 20a5.7 5.7 0 0 1-8-8l9-9a4 4 0 0 1 5.7 5.7l-9 9a2 2 0 0 1-2.8-2.8L14 7',
+    spark:'M10 3q1 9 9 10-8 1-9 9-1-8-9-9 8-1 9-10M19 2v6m-3-3h6',
     upload:'M12 16V3M7 8l5-5 5 5M4 14v6h16v-6',
     memory:'M5 3h14v18l-7-4-7 4z'
   };
@@ -11942,6 +11974,7 @@ function arcadeGames(){
   });
   function selectThread(t,found){
     stopSongs();
+    if(addMenu.open)addMenu.close();
     resetDesk();abort();history=[];mathValue=quiz=null;lastAnswer=input.value='';thread=t;
     restoreTabs(t);
     log.replaceChildren(greetings,starters);
@@ -11949,6 +11982,7 @@ function arcadeGames(){
     if(t){
       for(const m of t.turns){
         if(m.songs)songCard(m);
+        else if(m.file)drawFile(m);
         else if(m.media)drawAttachment(m,bubble(''));
         else if(m.role==='user')bubble(m.content,'mine');
         else if(m.site)websiteCard(m);
@@ -11956,7 +11990,7 @@ function arcadeGames(){
         else answerCard(m.content);
         if(m===found)match=log.lastElementChild;
       }
-      history=t.turns.filter((m,i,list)=>!m.media&&!m.songs&&!m.research&&!m.site&&!list[i+1]?.site&&!list[i+1]?.research).slice(-12).map(m=>({role:m.role,content:clean(m.content)}));
+      history=t.turns.filter((m,i,list)=>!m.file&&!m.media&&!m.songs&&!m.research&&!m.site&&!list[i+1]?.site&&!list[i+1]?.research).slice(-12).map(m=>({role:m.role,content:clean(m.content)}));
       lastAnswer=history.at(-1)?.content||'';
       if(t.math!=null)mathValue=t.math;
       quiz=t.quiz||null;
@@ -12317,7 +12351,92 @@ function arcadeGames(){
   $('dcPick').onclick=()=>chooseFiles('single');
   $('dcUpload').onclick=()=>chooseFiles('gallery');
   $('dcImportMovie').onclick=()=>chooseFiles('movie');
-  $('dcPhoto').onclick=()=>chooseFiles('chat');
+  const addMenu=$('dcAddMenu'),addButton=$('dcAdd');
+  function placeAddMenu(){
+    if(!addMenu.open)return;
+    const anchor=addButton.getBoundingClientRect(),vv=window.visualViewport;
+    const top=vv?.offsetTop||0,height=vv?.height||innerHeight;
+    addMenu.style.maxHeight=Math.max(80,height-24)+'px';
+    addMenu.style.left=Math.max(12,Math.min(anchor.left-8,innerWidth-addMenu.offsetWidth-12))+'px';
+    addMenu.style.top=Math.max(top+12,Math.min(anchor.top-10,top+height-12)-addMenu.offsetHeight)+'px';
+  }
+  addButton.onclick=()=>{
+    addMenu.showModal();addButton.setAttribute('aria-expanded','true');
+    placeAddMenu();
+  };
+  window.addEventListener('resize',placeAddMenu);
+  window.visualViewport?.addEventListener('resize',placeAddMenu);
+  addMenu.onclose=()=>addButton.setAttribute('aria-expanded','false');
+  addMenu.onclick=e=>{
+    if(e.target!==addMenu)return;
+    const r=addMenu.getBoundingClientRect();
+    if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)addMenu.close();
+  };
+  for(const b of addMenu.querySelectorAll('[data-open]'))b.onclick=()=>{
+    addMenu.close();$(b.dataset.open).click();
+  };
+  $('dcPhoto').onclick=()=>{addMenu.close();chooseFiles('chat')};
+  $('dcCamera').onclick=()=>{addMenu.close();$('dcCapture').click()};
+  $('dcBrowseFiles').onclick=()=>{addMenu.close();$('dcDocuments').click()};
+  $('dcCapture').onchange=e=>importPhotos(e.target,'chat');
+
+  // Store files with their chat in IndexedDB. They never enter model or web prompts.
+  function drawFile(turn){
+    const {file,content}=turn,card=bubble('','mine dcFileCard');
+    const info=document.createElement('div'),title=document.createElement('strong'),size=document.createElement('small');
+    title.textContent=title.title=content;
+    size.textContent=(file.size<1048576?Math.ceil(file.size/1024)+' KB':(file.size/1048576).toFixed(1)+' MB')+' · This browser';
+    info.append(title,size);
+    const download=dcButton('Download',()=>{
+      const url=URL.createObjectURL(file.slice(0,file.size,'application/octet-stream'));
+      const link=document.createElement('a');link.href=url;link.download=content;link.click();
+      setTimeout(()=>URL.revokeObjectURL(url),30000);
+    });
+    download.setAttribute('aria-label','Download '+content);
+    card.append(info,download);
+    if(/\.(txt|md|csv|json|log|tsv)$/i.test(content)||file.type==='text/plain'){
+      const details=document.createElement('details'),label=document.createElement('summary'),preview=document.createElement('pre');
+      label.textContent='Preview text';
+      details.append(label,preview);card.append(details);
+      details.ontoggle=()=>{
+        if(!details.open||preview.textContent)return;
+        const reader=new FileReader();
+        reader.onload=()=>preview.textContent=reader.result+(file.size>16384?'\n… Preview truncated.':'');
+        reader.onerror=()=>preview.textContent='Couldn’t read this preview.';
+        reader.readAsText(file.slice(0,16384));
+      };
+    }
+    scroll();
+  }
+  function addFiles(files){
+    if(job||!files.length)return;
+    const images=[],turns=[];
+    let skipped=0;
+    for(const file of files){
+      if(file.size>32*1024*1024){skipped++;continue}
+      if(/^image\/(jpe?g|png|webp|gif|heic|heif|avif|bmp)$/i.test(file.type))images.push(file);
+      else turns.push({role:'user',content:file.name||'Attachment',file});
+    }
+    if(turns.length){
+      saveTurns(...turns);
+      turns.forEach(drawFile);
+      status('Files added to this chat in your browser.');
+    }
+    if(skipped)alert('Skipped '+skipped+' file(s) over 32 MB.');
+    if(images.length)return importPhotos({files:images},'chat');
+  }
+  $('dcDocuments').onchange=e=>{
+    const files=Array.from(e.target.files);e.target.value='';return addFiles(files);
+  };
+  input.addEventListener('paste',e=>{
+    if(e.clipboardData?.files.length){e.preventDefault();addFiles(e.clipboardData.files)}
+  });
+  for(const type of ['dragover','drop'])$('dcMain').addEventListener(type,e=>{
+    if(log.hidden||!e.dataTransfer?.types.includes('Files'))return;
+    e.preventDefault();
+    if(type==='drop')addFiles(e.dataTransfer.files);
+  });
+
   function paintCanvas(w,h=w){
     const c=document.createElement('canvas');c.width=w;c.height=h;return c
   }
@@ -12349,8 +12468,10 @@ function arcadeGames(){
       else editStyle(i,mode)
     }catch{if(s===space)alert('This picture could not be opened.')}
   }
-  $('dcFiles').onchange=async e=>{
-    const files=Array.from(e.target.files),s=space,mode=importMode,done=[];
+  $('dcFiles').onchange=e=>importPhotos(e.target,importMode);
+  async function importPhotos(source,mode){
+    const files=Array.from(source.files),s=space,chat=thread,done=[];
+    source.value='';
     if(!files.length)return;
     const version=++photoVersion;
     for(const file of files){
@@ -12364,12 +12485,12 @@ function arcadeGames(){
         c.getContext('2d').drawImage(img,0,0,c.width,c.height);
         const blob=await blobOf(c,file.type==='image/png'?'image/png':'image/jpeg');
         if(space!==s||version!==photoVersion)return;
+        if(mode==='chat'&&thread!==chat)return;
         const item=saveMedia('upload',file.name.replace(/\.[^.]+$/,'')||'Photo',blob,c);
         done.push(item);
         if(mode==='movie'){removeClip();selected.push(item.id)}
       }catch{}finally{URL.revokeObjectURL(url)}
     }
-    e.target.value='';
     if(s!==space||version!==photoVersion)return;
     if(done.length!==files.length)alert('Some photos could not open. Try JPEG, PNG or WebP up to 32 MB each.');
     if(!done.length)return;
@@ -14722,6 +14843,7 @@ function depthWorker(){
     toggle.checked = value;
     launch.setAttribute('aria-expanded',String(value));
     if (!value) {
+      if(addMenu.open)addMenu.close();
       resetSharing();leaveDesk();stopSongs();drawingScenes++;abort();microphone.dispose();cancelMovie();pauseTake();releaseIdleImage();dcDrawer(false);
       if(studio.open)closeStudio();if(viewer.open)viewer.close();
       if(location.hash.startsWith('#computer/race/')||['#drip-cat','#computer','#computer/chopswag','#computer/websites','#computer/email','#images','#videos-studio'].includes(location.hash))window.history.replaceState(null,'',location.pathname+location.search+'#home');
@@ -14803,7 +14925,7 @@ function depthWorker(){
       (studio.open?studio:dcWindow).prepend(msg)
     }
   }catch{}
-  document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&!viewer.open&&!studio.open&&toggle.checked&&!$('crew')?.open){
+  document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&!addMenu.open&&!viewer.open&&!studio.open&&toggle.checked&&!$('crew')?.open){
     if(dcWindow.classList.contains('dcOpen'))dcDrawer(false);else if(!desk.hidden)dcPane('chat');else open(false)
   } });
   window.addEventListener('pagehide',()=>{leaveDesk();abort();cancelMovie();releaseAI();releaseVoice()});
