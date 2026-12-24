@@ -28,7 +28,10 @@ function fixture(t) {
     execFileSync(process.execPath, ['scripts/build-static.mjs'], {
       cwd, stdio:'pipe', env:{DRIP_CAT_PUBLIC_EMAIL:address, PRIVATE_CONFIG:'must-not-leak'}
     });
-    assert.deepEqual(readdirSync(dist).sort(), ['Drip-Cat-Tabs.zip','index.html']);
+    assert.deepEqual(readdirSync(dist).sort(), ['Drip-Cat-Tabs.zip','favicon.ico','favicon.png','index.html']);
+    const png=readFileSync(join(dist,'favicon.png'));
+    assert.equal(png.readUInt32BE(16),64);
+    assert.deepEqual(readFileSync(join(dist,'favicon.ico')).subarray(22),png);
     const zip=readFileSync(join(dist,'Drip-Cat-Tabs.zip'));
     assert.equal(zip.readUInt32LE(0),0x04034b50);
     assert.equal(zip.readUInt16LE(zip.length-12),10);

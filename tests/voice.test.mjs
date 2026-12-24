@@ -730,3 +730,35 @@ test('Paste and drop accept files and skip oversized attachments',async t=>{
   assert.match(warning,/32 MB/);
   assert.doesNotMatch($('cat-log').textContent,/large.bin/);
 });
+
+test('Silk skips capture and voice setup without losing the draft',async t=>{
+ const a=app(t);
+ Object.defineProperty(a.w.navigator,'userAgent',{value:'Android KFTRWI Silk/125'});
+ a.$('cat-input').value='Draft';
+ for(const id of ['cat-mic','cat-talk']){
+   a.$(id).click();await tick();
+   assert.match(a.$('cat-note').textContent,/Fire/);
+   assert.equal(a.$('cat-input').value,'Draft');
+ }
+ assert.equal(a.instances.length+a.workers.length+a.streams.length,0);
+});
+
+test('touch keyboard edits the actual input, respects limits and masks secret codes',t=>{
+ const {w,$}=app(t);
+ Object.defineProperty(w.navigator,'maxTouchPoints',{value:5});
+ w.eval($('tap-keyboard').textContent);
+ const key=k=>Array.from($('tap-keys').querySelectorAll('button')).find(b=>b.textContent===k).click();
+ for(const id of ['account-user','account-code','cat-input']){
+   const field=$(id);
+   field.maxLength=3;
+   let changes=0;
+   field.oninput=()=>changes++;
+   w.document.querySelector('[data-keys="'+id+'"]').click();
+   for(const k of ['Shift','A','b','1','2','Erase','_'])key(k);
+   assert.equal(field.value,'Ab_');
+   assert.equal(changes,5);
+   assert.equal($('tap-keys').querySelector('output').textContent,id==='account-code'?'•••':'Ab_');
+   key('Done');
+   assert.equal($('tap-keys').open,false);
+ }
+});
