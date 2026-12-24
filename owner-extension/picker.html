@@ -167,7 +167,8 @@
       </div>
       <div>
         <label for="task">What should Drip Cat do?</label>
-        <input type="text" id="task" maxlength="300" placeholder="Play a game, find text or scroll" spellcheck="false">
+        <input type="text" id="task" list="taskIdeas" maxlength="300" placeholder="Play a game, find text or scroll" spellcheck="false">
+        <datalist id="taskIdeas"></datalist>
         <div class="chips"><button type="button">Play Daredevil Races</button><button type="button">Play Chopswag</button><button type="button">Invite an online friend</button><button type="button">Play Twisty</button><button type="button">Find text</button></div>
       </div>
       <p id="plan" role="status" hidden style="color:var(--cyan)"></p>

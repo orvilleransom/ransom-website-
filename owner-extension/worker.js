@@ -198,7 +198,9 @@ function allowed(action,text) {
 }
 const guestUrl='https://chopswag.com/twisty/drip-cat.html';
 const guestActions=['twisty','take','resume','stop'];
-function validTask(m,guest,launching=false){
+const socialAction=action=>action==='friends'||action==='invite';
+function validTask(m,guest,launching=false,social=false){
+  if(socialAction(m.action))return social&&!guest&&m.next===undefined;
   if(guest&&guestActions.includes(m.action)&&m.next===undefined){
     return m.action==='twisty'?Number.isInteger(m.count)&&m.count>=1&&m.count<=5:!launching;
   }
@@ -218,7 +220,8 @@ async function execute(link,m,first=false){
 }
 async function moved(link,action,text,first,count){
   const game=link.copy&&link.guest&&guestActions.includes(action);
-  if(!game&&!allowed(action,text))return fail('blocked');
+  const social=link.copy&&link.origin==='https://chopswag.com'&&socialAction(action);
+  if(!social&&!game&&!allowed(action,text))return fail('blocked');
   const target={tabId:link.tab,documentIds:[link.doc]};
   if(link.copy){
     if(await pilot(link,'probe')!=='ready')throw Error('expired');
@@ -238,6 +241,8 @@ async function moved(link,action,text,first,count){
     if(['no_start','playing','inactive'].includes(result))return fail(result);
     if(result==='ok')return fail('no_start');
   }
+  if(social&&['friends_unavailable','sign_in','offline','online','choose_game','no_eligible','confirm_invite'].includes(result))
+    return {ok:true,outcome:result};
   if(result==='not_found')return {...fail('not_found'),found:false};
   if(result==='interrupted')return fail('interrupted');
   if(result==='found')return {ok:true,found:true};
@@ -277,7 +282,7 @@ async function launch(m,picker,docId){
   let grant,link,owner,incident;
   try{
     grant=await chrome.permissions.contains(permission);
-    if(!grant||!validTask(m,url===guestUrl,true))return fail('blocked');
+    if(!grant||!validTask(m,url===guestUrl,true,origin==='https://chopswag.com'))return fail('blocked');
     owner=await transaction(async owners=>{
       const found=owners.find(o=>pickerOwner(o,picker,docId,m.previous));
       if(!found||!await connected(found))return null;
@@ -325,7 +330,7 @@ async function launch(m,picker,docId){
   try{
     const result=await execute(link,m,true);
     if(owner.native)return {ok:true,native:true,id:link.id,grouped:link.group!==undefined,outcome:result.error||result.outcome||'done'};
-    await inform(false,result.error||result.outcome||'done');
+    await inform(false,socialAction(m.action)?'friends_panel':result.error||result.outcome||'done');
     return ok;
   }catch{
     await transaction(owners=>remove(owners,link.tab,false));
@@ -338,16 +343,19 @@ async function command(owners,owner,m) {
     return scope(owner,ok);
   }
   if (m.action === 'pick'){
-    owner.preset=['invite','friends'].includes(m.text)?m.text:undefined;
+    if(!owner.picker)owner.preset=['invite','friends'].includes(m.text)?m.text:undefined;
     return pick(owner);
   }
   if (m.action === 'list') return scope(owner,{...ok,picker:true});
   const link = owner.links.find(l=>l.id===m.id);
   if (!link) return scope(owner,fail('expired'));
   if (m.action === 'unshare') {remove(owners,link.tab,false);return scope(owner,ok)}
-  if(!validTask(m,owner.native&&link.guest))return scope(owner,fail('blocked'));
+  if(!validTask(m,link.guest,false,link.copy&&link.origin==='https://chopswag.com')||(!owner.native&&guestActions.includes(m.action)))return scope(owner,fail('blocked'));
   try {
-    return scope(owner,await execute(link,m));
+    const result=await execute(link,m);
+    // Keep presence and sign-in status local to the extension.
+    if(!owner.native&&socialAction(m.action)&&result.ok)return scope(owner,{ok:true,outcome:'friends_panel'});
+    return scope(owner,result);
   } catch {
     remove(owners,link.tab,false);
     return scope(owner,fail('expired'));

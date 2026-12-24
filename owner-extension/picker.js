@@ -116,12 +116,19 @@ function plan(){
     if(/^(?:resume|continue|keep (?:going|playing)|you play)$/i.test(raw))return {url,action:'resume'};
     if(/^(?:stop|cancel|stop playing)$/i.test(raw))return {url,action:'stop'};
   }
+  // Resolve short follow-ups from the chosen public game, never its page text.
+  if(/^(?:please )?(?:play|start|play it|play this game|press play)[!.?]*$/i.test(raw)&&url?.startsWith('https://chopswag.com/')&&!context){
+    const title=Object.entries(arcadeGames()).find(([,path])=>url==='https://chopswag.com/'+path)?.[0];
+    if(title||url==='https://chopswag.com/')raw='play '+(title||'Chop Swag Game');
+  }
   const race=raceIntent(raw||address,url?.startsWith('https://chopswag.com/daredevil-races/'));
-  const game=race?{action:'race',...race}:arcadeTask(raw||address,context);
+  const input=raw||address;
+  const game=race?{action:'race',...race}:arcadeTask(input,context)||
+    (Object.keys(arcadeGames()).some(title=>title.toLowerCase()===input.toLowerCase())&&arcadeTask('open '+input));
   if(game?.error)return game;
   if(game){
-    if((raw&&address&&!url)|| (url&&!/^https:\/\/(?:www\.)?chopswag\.com\//.test(url)&&!game.viaArcade))
-      return {error:'For Twisty and other arcade games, choose Chop Swag or start with a blank new tab.'};
+    if(raw&&address&&!url)
+      return {error:'Clear the address or use a public site before launching a game.'};
     if(game.action==='race'){
       const {count,style,track,difficulty}=game;
       return {action:'race',url:'https://ransommccauley.com/#computer/race/'+[count,style,track,difficulty].join('/'),
@@ -136,7 +143,11 @@ function plan(){
     return {url:game.url,action:'focus',hint:'Open '+game.name+' on Chop Swag.'+(game.playing?' You’ll play this game yourself.':'')};
   }
   if(!raw&&first)raw=first[2]||'';
-  if(!selected&&!address){
+  // A user can follow a game or a shared page with a fresh site request.
+  if(!address&&raw&&publicSite(raw)&&raw.includes('.')){
+    url=publicSite(raw);raw='';
+  }
+  if(!address){
     const match=raw.match(namedSite);
     if(match&&publicSite(match[1])){
       url=publicSite(match[1]);raw=match[2]||'';
@@ -144,7 +155,7 @@ function plan(){
       url=publicSite(raw);raw='';
     }
   }
-  if(!url)return {error:'Use a public HTTPS address without private pages, ? or #. Or ask me to play Twisty.'};
+  if(!url)return {error:'Enter a public HTTPS site without ? or #, or name a game like “Play Chopswag”.'};
   if(/^https:\/\/(?:www\.)?chopswag\.com\//.test(url)&&/^(?:please )?(?:find|look for|search for) /i.test(raw)){
     const found=arcadeTask('open chopswag.com and '+raw);
     if(found?.action==='game')return {url:found.url,action:'focus',hint:'Open '+found.name+' on Chop Swag.'};
@@ -155,13 +166,16 @@ function plan(){
   const parts=raw.replace(/find and highlight /gi,'find ').split(/\s*(?:,\s*(?:(?:and )?then )?|; ?| (?:and )?then | and (?=(?:scroll|go to|move|find|look for|highlight|search for|click|tap|press|play|open|buy|order|submit|send|pay)\b))/i);
   const steps=parts.map(s=>instruction(s.replace(/^and /i,'')));
   if(steps.length>4||steps.some((step,i)=>!step||(parts.length>1&&(!parts[i].trim()||step.action==='focus'))))
-    return {error:'Try “Play Twisty” or “Scroll down then find pizza”. I can’t click arbitrary buttons or place orders.'};
+    return {error:'Try “Play Daredevil Races”, “Who’s online?” or “Scroll down then find pizza”. I can’t click arbitrary buttons or place orders.'};
   const [task,...next]=steps;
   if(!next.length)return {url,...task};
   return {url,...task,next,hint:steps.map((s,i)=>(i+1)+'. '+(s.action==='find'?'Find “'+s.text+'”':'Scroll '+s.action)).join('  ·  ')};
 }
 function destination() {
-  const {url,hint}=plan();
+  const {url,hint,error,action}=plan();
+  const practice=action==='race';
+  el('groupOption').hidden=!!copyId||practice;
+  el('access').hidden=!!copyId||practice;
   el('destination').textContent = url ? new URL(url).hostname : 'this site';
   const label=copyId&&url&&url!==currentUrl&&!hint?'New tab · '+new URL(url).hostname:'';
   el('plan').textContent=label||hint||'';
@@ -205,6 +219,16 @@ function instruction(input) {
   return {action:'find',text};
 }
 function outcome(code){
+  const social={
+    sign_in:'Sign in to Chop Swag first, then ask again.',
+    friends_unavailable:'I couldn’t check friends. Open the Chop Swag profile and try again.',
+    offline:'No friends are online right now. No invitation sent.',
+    online:'Online friends are marked Playing now.',
+    choose_game:'Choose a multiplayer game to create a room, then select an online friend to send the invite.',
+    no_eligible:'No online friend is available for a new invite. Try Refresh friends.',
+    confirm_invite:'I highlighted an online friend. Select their name to send the invitation.'
+  };
+  if(Object.hasOwn(social,code))return social[code];
   if(code==='started')return 'Run 1 started. Watch Drip Cat play in your Chrome tab.';
   if(code==='playing')return 'Already playing. Choose Take control or Stop on the game.';
   if(code==='inactive')return 'No game is running. Say “Play again” to start.';
@@ -327,6 +351,13 @@ document.querySelectorAll('.chips button').forEach(button=>{
     el('task').focus();
   };
 });
+// Suggest real destinations while typing, including games without a pilot.
+for(const value of [...Object.keys(arcadeGames()).map(title=>'Play '+title),
+    'Who is online?', 'Invite an online friend', 'Scroll down', 'Go to the top', 'Scroll to the bottom']){
+  const option=document.createElement('option');
+  option.value=value;
+  el('taskIdeas').append(option);
+}
 el('command').onsubmit = launch;
 document.addEventListener('keydown',e=>{
   if (busy || e.key!=='Escape') return;

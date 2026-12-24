@@ -542,3 +542,88 @@ test('Arcade shortcuts only point to games shipped on public Chop Swag',()=>{
   assert.equal(arcadeTask('go to Chop Swag and open the game Pool Dive'),null);
   assert.equal(arcadeTask('play chopswag.com and play twisty').action,'twisty');
 });
+
+test('Site and picker share game and race grammars, with separate play and menu intents',()=>{
+  const {sandbox:{arcadeTask:parse}}=fixtures();
+  const html=fs.readFileSync(path.join(extension,'../index.html'),'utf8');
+  assert.ok(html.includes(data('safe.js').slice(data('safe.js').indexOf('function arcadeTask')).trim().split('\n\n  function raceIntent')[0]));
+  assert.ok(html.includes(data('safe.js').slice(data('safe.js').indexOf('function raceIntent')).trim()));
+  assert.equal(parse('play Daredevil Races five times').action,'race');
+  assert.equal(parse('Open Dare Devil Race').url,'https://chopswag.com/daredevil-races/index.html');
+  for(const prompt of ['Play Chopswag','Can we play Chop Swag?','Fire up Chopswag','Start playing Chop Swag'])
+    assert.equal(parse(prompt)?.url,'https://chopswag.com/chopswag/index.html',prompt);
+  for(const prompt of ['Invite a friend if there is one online','Play Chopswag, invite a friend if there is one online','Invite an online friend','Ask a friend to join me'])
+    assert.equal(parse(prompt)?.action,'invite',prompt);
+  assert.equal(parse('Who’s online?').action,'friends');
+  for(const prompt of ['never invite a friend','invite everyone','invite a friend and buy tokens','do not play Chopswag'])
+    assert.equal(parse(prompt),null,prompt);
+});
+
+test('Toolbar handles race settings, Chopswag and an online invitation follow-up',async t=>{
+  const {JSDOM}=require('jsdom');
+  const {window:w}=new JSDOM(data('picker.html'),{runScripts:'outside-only'});
+  t.after(()=>w.close());w.HTMLElement.prototype.scrollIntoView=()=>{};
+  const $=id=>w.document.getElementById(id),tick=()=>new Promise(r=>setImmediate(r)),calls=[],tabs=[];
+  w.chrome={tabs:{create:async tab=>tabs.push(tab.url)},permissions:{request:async()=>true},runtime:{
+    sendMessage:async m=>{calls.push(structuredClone(m));return {ok:true,native:true,id:'copy',outcome:m.action==='invite'?'offline':'done'}}
+  }};
+  w.eval(data('safe.js')+'\n'+data('picker.js'));await tick();
+  $('newTab').click();
+  async function submit(text){$('task').value=text;$('task').oninput();$('launch').click();await tick()}
+  await submit('Play Daredevil Races');
+  await submit('Play Daredevil Races twice with a purple rider on track two on hard');
+  assert.deepEqual(tabs,['https://ransommccauley.com/#computer/race/1/auto/1/medium','https://ransommccauley.com/#computer/race/2/purple/2/hard']);
+  await submit('Play Chopswag');
+  assert.equal(calls.at(-1).url,'https://chopswag.com/chopswag/index.html');
+  await submit('Invite a friend if there is one online');
+  assert.deepEqual(calls.at(-1),{type:'nativeAction',id:'copy',action:'invite'});
+  assert.match($('status').textContent,/No friends are online/);
+});
+
+test('Chop Swag checks availability locally, focuses eligible choices and never sends by itself',async t=>{
+  const {JSDOM}=require('jsdom');
+  const {window:w}=new JSDOM('<button class="arcade-account-circle"></button><dialog class="social-panel" open><div class="social-content"></div></dialog>',
+    {url:'https://chopswag.com/chopswag/index.html',runScripts:'outside-only',pretendToBeVisual:true});
+  t.after(()=>w.close());
+  let listen,clicks=0,online=false,eligible=true;
+  const d=w.document,content=d.querySelector('.social-content'),launcher=d.querySelector('button');
+  d.addEventListener('click',()=>clicks++);
+  w.chrome={runtime:{id:'test',onMessage:{addListener:fn=>listen=fn,removeListener(){}},sendMessage:async()=>{}}};
+  w.addEventListener('arcade-open-account',e=>{
+    content.innerHTML=e.detail==='friends'?'<h3>Friends</h3><article class="social-card"><button>Friend</button><p>'+(online?'🟢 Playing now':'Offline')+'</p></article>':
+      !d.querySelector('.arcade-room-open')?'<h3>Pick a game</h3><div class="social-game-choices"><button>Chop Swag</button></div>':
+      '<h3>Invite to Chop Swag</h3><button class="social-primary" disabled>Offline</button><button class="social-primary" aria-disabled="true">Invited</button>'+(eligible?'<button class="social-primary">Online</button>':'');
+  });
+  w.eval(data('motion.js')+'\n'+data('stage.js'));
+  const act=(action='invite')=>new Promise(resolve=>listen({type:'pilot',origin:w.location.origin,action},{id:'test'},resolve));
+  launcher.classList.add('arcade-account-guest');
+  assert.equal(await act(),'sign_in');
+  launcher.classList.remove('arcade-account-guest');
+  assert.equal(await act(),'offline');
+  online=true;
+  assert.equal(await act('friends'),'online');
+  assert.equal(await act(),'choose_game');
+  const room=d.createElement('button');room.className='arcade-room-open';room.textContent='Room active';d.body.append(room);
+  assert.equal(await act(),'confirm_invite');
+  assert.equal(d.activeElement.textContent,'Online');
+  eligible=false;
+  assert.equal(await act(),'no_eligible');
+  assert.equal(clicks,0);
+});
+
+test('Friend actions are limited to exact Chop Swag copies and cannot run in a chain',async()=>{
+  for(const url of ['https://www.example.org/menu','https://chopswag.com.example.org/','https://chopswag.com/twisty/drip-cat.html']){
+    const {start,copy,state}=standaloneFixture();
+    copy.url=url;
+    assert.equal((await start({action:'invite'})).error,'blocked');
+    assert.equal(state.actions.length,0);
+  }
+  const {start,copy,chrome,dispatch,picker}=standaloneFixture();
+  copy.url='https://chopswag.com/chopswag/index.html';
+  chrome.tabs.sendMessage=async(_,m)=>m.type==='probe'?'ready':'offline';
+  const result=await start({action:'invite'});
+  assert.equal(result.outcome,'offline');
+  const command={type:'nativeAction',id:result.id,action:'friends'};
+  assert.equal((await dispatch({...command,next:[{action:'invite'}]},picker)).error,'blocked');
+  assert.equal((await dispatch(command,picker)).outcome,'offline');
+});

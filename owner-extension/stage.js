@@ -153,6 +153,67 @@
     }
     return true;
   }
+  // Keep presence, names and room details inside Chop Swag. Only open the
+  // site's own panels and focus a choice. Never activate an invitation.
+  async function friends(invite){
+    const waitFor=async read=>{
+      const until=Date.now()+10000;
+      while(active()&&!doc.hidden&&Date.now()<until){
+        const value=read();
+        if(value)return value;
+        await new Promise(resolve=>setTimeout(resolve,100));
+      }
+    };
+    const launcher=await waitFor(()=>doc.querySelector('.arcade-account-circle:not([hidden])'));
+    if(!launcher)return 'friends_unavailable';
+    if(launcher.classList.contains('arcade-account-guest')){
+      launcher.focus();
+      return 'sign_in';
+    }
+    const show=screen=>window.dispatchEvent(new CustomEvent('arcade-open-account',{detail:screen}));
+    const panel=()=>doc.querySelector('dialog.social-panel[open] .social-content');
+    const inRoom=doc.querySelector('.arcade-room-open')?.textContent.includes('Room ');
+    if(!invite||!inRoom){
+      show('friends');
+      const list=await waitFor(()=>panel()?.querySelector('h3')?.textContent==='Friends'&&panel());
+      if(!list)return 'friends_unavailable';
+      const online=[...list.querySelectorAll('.social-card > p')].find(p=>p.textContent.includes('Playing now'));
+      if(!online)return 'offline';
+      if(!invite){
+        online.parentElement.querySelector('button')?.focus();
+        return 'online';
+      }
+    }
+    show('invite-friends');
+    return await waitFor(()=>{
+      const content=panel(), heading=content?.querySelector('h3')?.textContent;
+      if(heading==='Pick a game'){
+        const choices=[...content.querySelectorAll('.social-game-choices button')];
+        const target=choices.find(b=>/chop ?swag(?: game)?$/i.test(b.textContent))||choices[0];
+        if(!target)return 'friends_unavailable';
+        // A trusted game choice creates the room through Chop Swag. Once
+        // the room reports ready, continue to its eligible recipient list.
+        target.addEventListener('click',event=>{
+          if(!event.isTrusted||!active())return;
+          const ready=()=>{
+            if(active()&&!doc.hidden&&doc.querySelector('dialog.arcade-room[open] [data-code]')?.textContent)
+              show('invite-friends');
+          };
+          window.addEventListener('arcade-room-change',ready,{once:true,signal});
+          setTimeout(()=>window.removeEventListener('arcade-room-change',ready),15000);
+        },{once:true,signal});
+        target.focus();
+        return 'choose_game';
+      }
+      if(heading?.startsWith('Invite to ')){
+        const target=content.querySelector(':scope > button.social-primary:enabled:not([aria-disabled="true"])');
+        if(!target)return 'no_eligible';
+        target.focus();
+        return 'confirm_invite';
+      }
+    })||'friends_unavailable';
+  }
+
   function listen(m,sender,respond) {
     if (sender?.id!==runtime.id || sender.tab || !m) return;
     if (m.type==='retire') {retire();respond('retired');return}
@@ -162,6 +223,34 @@
     const {action,text}=m;
     if(guest&&['twisty','take','resume','stop'].includes(action))return gameAction(action,m.count,respond);
     if(game){respond('playing');return}
+    if(['invite','friends'].includes(action)&&origin==='https://chopswag.com'&&!guest){
+      if(busy||doc.hidden){respond('interrupted');return}
+      busy=true;
+      friends(action==='invite').catch(()=>'friends_unavailable').then(result=>{
+        busy=false;
+        if(!active()){respond('expired');return}
+        const message={
+          sign_in:'Sign in to Chop Swag, then ask again.',
+          friends_unavailable:'I couldn’t check friends. Try again from your profile.',
+          offline:'No friends online. No invitation sent.',
+          online:'Look for Playing now next to online friends.',
+          choose_game:'Choose a multiplayer game, then an online friend.',
+          no_eligible:'No new invites available. Try Refresh friends.',
+          confirm_invite:'Select the highlighted friend to send an invitation.'
+        }[result];
+        const status=doc.querySelector('dialog.social-panel[open] .social-status');
+        if(status&&!status.textContent)status.textContent=message;
+        else {
+          const notice=doc.createElement('div');
+          notice.setAttribute('role','status');
+          notice.style.cssText='max-width:240px;padding:10px;background:#111226;color:white;font:14px/1.4 system-ui;border-radius:12px';
+          notice.textContent=message;root.append(notice);
+          setTimeout(()=>notice.remove(),7000);
+        }
+        respond(result);
+      });
+      return true;
+    }
     if (!['focus','up','down','top','bottom','find'].includes(action) ||
        (action==='find' && (typeof text!=='string' || !text.trim() || text.length>80 || /[\p{C}@]|(?:\d[ -]*){6}/u.test(text)))) {
       respond('expired');return;

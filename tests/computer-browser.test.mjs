@@ -1801,3 +1801,31 @@ for(const [outcome,summary] of [['started',/started in Chrome/],['no_start',/cou
     assert.equal(calls.length,0);
   });
 }
+
+test('Chrome race link launches only the requested bounded guest settings',t=>{
+  const app=browser(t,undefined,'#computer/race/2/purple/3/hard');
+  const {emit,sent}=practiceFrame(app);
+  emit('ready');
+  const {type,count,style,track,difficulty}=sent.at(-1).data;
+  assert.deepEqual({type,count,style,track,difficulty},{type:'start',count:2,style:'purple',track:'3',difficulty:'hard'});
+  assert.equal(app.calls.length,0);
+});
+
+test('Play Chopswag hands over the actual game and friend requests use the Chrome picker',async t=>{
+  const {w,$,calls}=browser(t,undefined,'#drip-cat'),requests=[];
+  await sendChat($,'Play Chopswag');
+  const frame=$('brPage').querySelector('iframe');
+  checkFrame(frame,'https://chopswag.com/chopswag/index.html');
+  assert.equal(frame.inert,false);
+  $('brClose').click();$('dcReturn').click();
+  w.postMessage=m=>{
+    if(m.type!=='command')return;
+    requests.push(m);
+    w.dispatchEvent(new w.MessageEvent('message',{source:w,origin:w.location.origin,
+      data:{channel:'drip-tabs-v1',type:'reply',requestId:m.requestId,picker:true,ok:true,tabs:[]}}));
+  };
+  await sendChat($,'Invite a friend if there is one online');
+  assert.equal(requests.at(-1)?.action,'pick');
+  assert.equal(requests.at(-1).text,'invite');
+  assert.equal(calls.length,0);
+});
