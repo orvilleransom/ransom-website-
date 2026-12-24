@@ -291,7 +291,7 @@ function controlCopy(reply,url,hint) {
   selected=null;snapshot=[];
   el('results').replaceChildren();
   for(const id of ['browse','enter','access','selected','back','groupOption'])el(id).hidden=true;
-  el('connected').hidden=el('stop').hidden=false;
+  el('connected').hidden=el('another').hidden=el('stop').hidden=false;
   el('close').setAttribute('aria-label','Close and stop sharing');
   document.querySelector('h1').textContent='Your Chrome tab';
   el('label').textContent=(reply.grouped?'🌈 ':'')+new URL(url).hostname;
@@ -320,10 +320,29 @@ async function command(task){
   }catch{status('Couldn’t connect to Chrome. Close the window and try again.')}
   finally{setBusy(false)}
 }
+async function anotherTab(){
+  if(busy)return;
+  setBusy(true);
+  try{
+    const result=await chrome.runtime.sendMessage({type:'chooseAnother'});
+    if(!result?.ok){status('Reopen the picker from the toolbar.');return}
+    copyId=null;currentUrl='';snapshot=[];selected=null;
+    el('selected').replaceChildren();el('selected').title='';
+    el('task').value=el('address').value='';
+    el('setup').hidden=el('recent').hidden=el('another').hidden=el('stop').hidden=el('connected').hidden=true;
+    el('start').hidden=el('browse').hidden=el('back').hidden=el('command').hidden=false;
+    el('close').setAttribute('aria-label','Close picker');
+    document.querySelector('h1').textContent='Open my tab';
+    status('Previous tab disconnected. Choose another tab or open a new one.');
+  }catch{status('Reopen the picker from the toolbar.')}
+  finally{setBusy(false);el('showTabs').focus()}
+}
+el('another').onclick=anotherTab;
 el('stop').onclick=()=>command({action:'unshare'});
 async function launch(e) {
   e.preventDefault();
   if (busy || !ready) return;
+  if(copyId&&/^(?:open my tabs|(?:choose|open|switch to) another tab|change tabs|switch tabs)[.!]?$/i.test(el('task').value.trim()))return anotherTab();
   const {url,hint,error,...task}=plan();
   if(error){status(error);return}
   destination();

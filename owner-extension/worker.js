@@ -414,6 +414,14 @@ chrome.runtime.onMessage.addListener((m,sender,respond) => {
         await chrome.windows.update(windowId,{focused:true});
         return ok;
       }).then(respond);
+    }else if(m.type==='chooseAnother'){
+      transaction(owners=>{
+        const owner=owners.find(o=>o.native&&o.tab===sender.tab.id&&o.doc&&o.doc===sender.documentId);
+        if(!owner)return fail('expired');
+        releaseOwner(owner);
+        owner.picker=owner.tab;
+        return ok;
+      }).then(respond);
     }else if(m.type==='nativeAction'){
       transaction(owners=>{
         const owner=owners.find(o=>o.native&&o.tab===sender.tab.id&&o.doc&&o.doc===sender.documentId);

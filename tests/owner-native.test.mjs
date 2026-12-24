@@ -428,5 +428,15 @@ test('Chrome starts the screenshot command, then expands the named section on th
   await independent.read(`document.querySelector('#task').value='expand Rules';
     document.querySelector('#launch').click()`,true);
   await until(()=>tab.read('document.querySelector("details").open'),'named section');
+  await independent.call('Page.bringToFront');
+  await independent.read("document.querySelector('#another').click()",true);
+  await until(()=>independent.read("document.querySelector('#showTabs:enabled')?.offsetWidth"),'picker reset');
+  await until(()=>tab.read('!document.querySelector("html > div")'),'retiring the previous stage');
+  const response=await independent.read(`(async()=>{
+    const [chosen]=await chrome.tabs.query({url:'${chopURL}'});
+    return chrome.runtime.sendMessage({type:'launch',url:'${chopURL}',tabId:chosen.id,action:'page',text:'collapse Rules'});
+  })()`,true);
+  assert.equal(response.outcome,'section_changed',JSON.stringify(response));
+  assert.equal(await tab.read('document.querySelector("details").open'),false);
   assert.equal((await games()).length,1);
 });

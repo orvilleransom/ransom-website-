@@ -715,3 +715,16 @@ test('Game launcher waits for the real controls and page actions keep activation
   assert.equal(await act('page','target Missing'),'unavailable');
   assert.equal(clicks,2);
 });
+
+test('Switching tabs releases the previous document and keeps the same native picker',async()=>{
+  const {start,dispatch,picker,state,source}=standaloneFixture();
+  const first=await start();
+  assert.equal((await dispatch({type:'chooseAnother'},{...picker,documentId:'stale'})).error,'expired');
+  assert.ok((await dispatch({type:'chooseAnother'},picker)).ok);
+  assert.equal((await dispatch({type:'nativeAction',id:first.id,action:'down'},picker)).error,'expired');
+  const second=await dispatch({type:'launch',tabId:source.id,url:source.url,action:'up'},picker);
+  assert.equal(second.native,true);
+  assert.notEqual(second.id,first.id);
+  assert.equal(state.requests.length,1);
+  assert.deepEqual(state.actions.at(-1),[source.id,'up']);
+});
