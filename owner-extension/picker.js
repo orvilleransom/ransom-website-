@@ -128,7 +128,7 @@ function plan(){
   const race=raceIntent(raw||address,url?.startsWith('https://chopswag.com/daredevil-races/'));
   const input=raw||address;
   const level=input.trim().toLowerCase().replace(/[.!?]+$/,'').match(/^(?:(?:can|could|would) you )?(?:please )?(?:play|start|choose|pick|select|open) (?:(?:the )?(?:game )?chop ?swag(?: game)? (?:on |at |and (?:pick |choose |play )?)?)?(?:the )?(?:level )?(christmas|mine|space|jungle|forest|farm|island|beach|backyard|hogwarts|benparty|birthday)(?: level)?$/);
-  if(level&&(/chop ?swag/i.test(input)||url?.startsWith('https://chopswag.com/')))
+  if(level&&(!address||url)&&(/chop ?swag/i.test(input)||url?.startsWith('https://chopswag.com/')))
     return chopPlan(level[1]);
   const game=race?{action:'race',...race}:arcadeTask(input,context)||
     (Object.keys(arcadeGames()).some(title=>title.toLowerCase()===input.toLowerCase())&&arcadeTask('open '+input));
@@ -168,7 +168,7 @@ function plan(){
     const found=arcadeTask('open chopswag.com and '+raw);
     if(found?.action==='game')return {url:found.url,action:'focus',hint:'Open '+found.name+' on Chop Swag.'};
   }
-  const page=instruction(raw)||/[,;]/.test(raw)?null:pageInstruction(raw);
+  const page=instruction(raw)?null:pageInstruction(raw);
   if(page)return {url,...page};
   // Never send an unparsed action chain as a literal search term.
   if(/\b(?:play|start)\b/i.test(raw)&&/\btwisty\b/i.test(raw))
@@ -226,7 +226,7 @@ function pageInstruction(raw){
   const list=s.match(/^(?:show|list|see|browse)(?: me)? (?:all |the )?(links|buttons|headings|controls)(?: on (?:this|the) page)?$/i);
   if(list)return {action:'page',text:list[1].toLowerCase(),hint:'Choose a page item to bring it into view.'};
   const item=s.match(/^(click(?: on)?|press|tap|focus|open|expand|collapse|go to|jump to) (?:the )?(.+?)(?: (?:button|link|section|heading))?$/i);
-  if(!item||!item[2]||item[2].length>80||/[\p{C}@]|(?:\d[ -]*){6}|\b(?:then|and (?:buy|send|pay|click|open|invite))\b/iu.test(item[2]))return;
+  if(!item||/[,;]/.test(item[2])||!item[2]||item[2].length>80||/[\p{C}@]|(?:\d[ -]*){6}|\b(?:then|and (?:buy|send|pay|click|open|invite))\b/iu.test(item[2]))return;
   const verb=item[1].toLowerCase();
   const op=['expand','collapse'].includes(verb)?verb:'target';
   return {action:'page',text:op+' '+item[2],hint:op==='target'?'Highlight “'+item[2]+'”. Review and activate it on the page.':'Change the matching expandable section.'};
@@ -296,7 +296,8 @@ function controlCopy(reply,url,hint) {
   document.querySelector('h1').textContent='Your Chrome tab';
   el('label').textContent=(reply.grouped?'🌈 ':'')+new URL(url).hostname;
   el('liveInfo').textContent='Use the cursor button on the page to return here. Closing this window stops sharing and leaves the tab open.';
-  el('address').value=el('task').value='';
+  el('address').value='';
+  if(reply.outcome!=='unavailable')el('task').value='';
   el('launch').textContent='Do it';
   setBusy(false);
   destination();
@@ -309,7 +310,7 @@ async function command(task){
   try{
     const response=await chrome.runtime.sendMessage({type:'nativeAction',id:copyId,...task});
     if(task.action==='unshare'&&response?.ok){window.close();return}
-    if(response?.ok)el('task').value='';
+    if(response?.ok&&response.outcome!=='unavailable')el('task').value='';
     destination();
     status(outcome(response?.outcome||(response?.ok?'done':response?.error)));
     if(response?.error==='expired'){

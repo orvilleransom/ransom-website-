@@ -15,6 +15,15 @@ const chrome=['/usr/bin/google-chrome','/usr/lib/chromium/chromium'].find(path=>
 const extension=fileURLToPath(new URL('../owner-extension/',import.meta.url));
 const sample='https://drip.example.org/menu';
 const twisty='https://chopswag.com/twisty/drip-cat.html';
+const chopURL='https://chopswag.com/chopswag/index.html';
+const chopGame=`<!doctype html><html data-arcade-save-ready="true"><title>Chop Swag</title>
+  <div id="start"><button id="startBtn">Start Game</button></div>
+  <div id="picker" hidden><button class="level" data-level="farm">Sunny Farm</button></div>
+  <div id="game" hidden>Playing</div><details><summary>Rules</summary>Test rules</details>
+  <script>
+    document.querySelector('#startBtn').onclick=()=>{document.querySelector('#start').hidden=true;document.querySelector('#picker').hidden=false};
+    document.querySelector('.level').onclick=()=>{document.querySelector('#picker').hidden=true;document.querySelector('#game').hidden=false};
+  </script>`;
 const menu=`<!doctype html><title>Local menu</title><div style="height:2100px">Menu</div>
   <p>Pizza</p><div style="height:1100px"></div>
   <script>
@@ -64,7 +73,8 @@ async function server(t,dir) {
   const pin=createHash('sha256').update(publicKey).digest('base64');
   const local=createServer({cert:certificate,key:readFileSync(key)},(req,res)=>{
     const url='https://'+req.headers.host+req.url;
-    if(url===sample||url===twisty)res.writeHead(200,{'Content-Type':'text/html'}).end(url===sample?menu:game);
+    if(url===chopURL)res.writeHead(200,{'Content-Type':'text/html'}).end(chopGame);
+    else if(url===sample||url===twisty)res.writeHead(200,{'Content-Type':'text/html'}).end(url===sample?menu:game);
     else res.writeHead(204).end();
   });
   await new Promise((resolve,reject)=>local.once('error',reject).listen(0,'127.0.0.1',resolve));
@@ -396,4 +406,27 @@ test('Chrome toolbar plays Twisty twice from a task alone, replays once and stop
   await until(()=>practice.read('stops.includes(starts[1].run)'),'stopping the active replay');
   await until(()=>practice.read('!document.querySelector("html > div")'),'Twisty overlay cleanup');
   assert.equal(await practice.read('document.title'),'Twisty guest practice','Keep the game tab open');
+});
+
+test('Chrome starts the screenshot command, then expands the named section on that same tab',options,async t=>{
+  const session=await fixturePicker(t,chopURL);
+  if(!session)return;
+  const {send,attach}=session;
+  await send('Target.closeTarget',{targetId:session.webId});
+  await send('Target.closeTarget',{targetId:session.pickerId});
+  const {targets,independent}=await toolbarPicker(session);
+  await independent.read(`document.querySelector('#newTab').click();
+    document.querySelector('#address').value='chopswag.com';
+    document.querySelector('#task').value='play the game chop swag';
+    document.querySelector('#launch').click()`,true);
+  const games=async()=> (await targets()).filter(x=>x.url===chopURL);
+  const target=await until(async()=>(await games())[0],'Chop Swag game tab');
+  const tab=await attach(target.targetId);
+  await until(()=>tab.read('document.querySelector("#game")?.offsetWidth'),'Sunny Farm');
+  await until(()=>independent.read('document.querySelector("#status").textContent.includes("Chop Swag started")'),'game confirmation');
+  await independent.call('Page.bringToFront');
+  await independent.read(`document.querySelector('#task').value='expand Rules';
+    document.querySelector('#launch').click()`,true);
+  await until(()=>tab.read('document.querySelector("details").open'),'named section');
+  assert.equal((await games()).length,1);
 });

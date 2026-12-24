@@ -365,15 +365,19 @@ async function command(owners,owner,m) {
     if(!owner.picker)owner.preset=['invite','friends'].includes(m.text)?m.text:undefined;
     return pick(owner);
   }
-  if (m.action === 'list') return scope(owner,{...ok,picker:true});
+  if (m.action === 'list') return scope(owner,{...ok,picker:true,pageControls:true});
   const link = owner.links.find(l=>l.id===m.id);
   if (!link) return scope(owner,fail('expired'));
   if (m.action === 'unshare') {remove(owners,link.tab,false);return scope(owner,ok)}
-  if(interactive(m.action)&&(!owner.native||!link.copy))return scope(owner,fail('blocked'));
+  // Site follow-ups may request lists or media controls, never custom
+  // labels, game clicks or information about the selected page.
+  if(interactive(m.action)&&(!link.copy||(!owner.native&&(m.action!=='page'||!/^(links|buttons|headings|controls|pause|mute|unmute|resume)$/.test(m.text)))))
+    return scope(owner,fail('blocked'));
   if(!validTask(m,link.guest,false,link.copy&&link.origin==='https://chopswag.com',link.chop)||(!owner.native&&guestActions.includes(m.action)))return scope(owner,fail('blocked'));
   try {
     const result=await execute(link,m);
     // Keep presence and sign-in status local to the extension.
+    if(!owner.native&&m.action==='page')return scope(owner,{ok:true,outcome:'page_action'});
     if(!owner.native&&socialAction(m.action)&&result.ok)return scope(owner,{ok:true,outcome:'friends_panel'});
     return scope(owner,result);
   } catch {
