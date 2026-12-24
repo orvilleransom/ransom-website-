@@ -61,6 +61,7 @@
   .back{display:inline-flex;align-self:flex-start;background:none;border:0;padding:5px;color:#9cecff;margin-left:-5px}
   .back svg{width:16px}
   label{display:block;font-weight:650;margin-bottom:7px}
+  main{width:100%;max-width:680px;margin:auto;min-height:100dvh}
   .chips{display:flex;flex-wrap:wrap;gap:7px;margin-top:9px}
   .chips button{font-size:13px;padding:7px 11px;min-height:38px}
   #command{min-width:0;gap:19px;flex:auto}
@@ -118,7 +119,7 @@
 <body>
 <main>
   <header>
-    <div><p class="brand">Drip Cat</p><h1>Open my tab</h1></div>
+    <div><p class="brand">Drip Cat Tabs · 1.5</p><h1>Open my tab</h1></div>
     <button type="button" class="icon" id="close" aria-label="Close picker"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
   </header>
   <div class="stack" id="browse">
@@ -154,7 +155,7 @@
       <div id="results"></div>
     </section>
     <button class="wide" type="button" id="newTab" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16M12 4v16"/></svg>New tab<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>
-    <p id="details"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="3"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>Drip Cat works in a new tab. Your original stays open.</p>
+    <p id="details"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="3"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>Work in the tab you choose or open a separate copy.</p>
   </div>
   <section class="stack" id="setup" hidden>
     <button class="back" type="button" id="back"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M19 12H4m7-7-7 7 7 7"/></svg>Back to tabs</button>
@@ -167,12 +168,15 @@
       </div>
       <div>
         <label for="task">What should Drip Cat do?</label>
-        <input type="text" id="task" list="taskIdeas" maxlength="300" placeholder="Play a game, find text or scroll" spellcheck="false">
+        <input type="text" id="task" list="taskIdeas" maxlength="300" placeholder="Play a game, pause video or show links" spellcheck="false">
         <datalist id="taskIdeas"></datalist>
-        <div class="chips"><button type="button">Play Daredevil Races</button><button type="button">Play Chopswag</button><button type="button">Invite an online friend</button><button type="button">Play Twisty</button><button type="button">Find text</button></div>
+        <div class="chips"><button type="button">Play Daredevil Races</button><button type="button">Play Chopswag</button><button type="button">Invite an online friend</button><button type="button">Play Twisty</button><button type="button">Show links</button><button type="button">Pause video</button><button type="button">Find text</button></div>
       </div>
       <p id="plan" role="status" hidden style="color:var(--cyan)"></p>
       <div class="stack" id="consent">
+        <label class="groupOption" id="existingOption" hidden><input type="checkbox" id="existing" checked>
+          <span>Use this open tab<small>Keep your place. Uncheck to work in a new copy.</small></span>
+        </label>
         <label class="groupOption" id="groupOption"><input type="checkbox" checked id="rainbow">
           <span>🌈 Drip Cat tab group<small>Let Drip Cat change his group’s color as he works.</small></span>
         </label>

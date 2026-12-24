@@ -31,7 +31,8 @@ function arcadeTask(raw,context='') {
     .replace(/(?:^| )(?:(?:https?:\/\/)?(?:www\.)?chop ?swag(?:\.com| dot com)?\/?)(?= |$)/g,' @arcade ').replace(/\s+/g,' ').trim();
   s=s.replace(/^(?:i(?:'d| would) like to|i want to|let me|let['’]?s|can we|could we) /,'')
     .replace(/^(?:fire up|boot up|get me into|take me to) /,'launch ')
-    .replace(/^(?:play|start|launch|start playing|play a game of) @arcade$/,'play chop swag game');
+    .replace(/^(?:play|start|launch|start playing|play a (?:game|round) of) (?:(?:the )?game (?:called |named )?|the |some )?@arcade(?: game)?(?: (?:on|at) @arcade)?$/,'play chop swag game')
+    .replace(/^(?:open|go to|show me) (?:the )?game (?:called |named )?@arcade$/,'open chop swag game');
   const viaArcade=s.includes('@arcade')||/chop ?swag/i.test(raw);
   const social=s.replace(/^(?:(?:play|open|go to|start) )?@arcade (?:and (?:then )?|then )?/,'')
     .replace(/ (?:on|in|to|to play) @arcade$/,'');

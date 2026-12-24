@@ -6801,7 +6801,7 @@ navigate()
   <p id="shareInfo"></p>
   <details id="shareSetup">
    <summary>Connect Chrome or Edge on a computer</summary>
-   <p>Drip Cat Tabs 1.4 works directly from your desktop Chrome toolbar, even with this site closed. You can allow a local tab list or type a public address. Chrome asks before granting access to that site.</p>
+   <p>Drip Cat Tabs 1.5 works directly from your desktop Chrome toolbar, even with this site closed. You can allow a local tab list or type a public address. Chrome asks before granting access to that site.</p>
    <ol>
     <li><a href="/Drip-Cat-Tabs.zip" download>Download Drip-Cat-Tabs.zip</a> and unzip it.</li>
     <li>Open <b>chrome://extensions</b> or <b>edge://extensions</b>. Turn on <b>Developer mode</b> and choose <b>Load unpacked</b>.</li>
@@ -10262,7 +10262,8 @@ function arcadeTask(raw,context='') {
     .replace(/(?:^| )(?:(?:https?:\/\/)?(?:www\.)?chop ?swag(?:\.com| dot com)?\/?)(?= |$)/g,' @arcade ').replace(/\s+/g,' ').trim();
   s=s.replace(/^(?:i(?:'d| would) like to|i want to|let me|let['’]?s|can we|could we) /,'')
     .replace(/^(?:fire up|boot up|get me into|take me to) /,'launch ')
-    .replace(/^(?:play|start|launch|start playing|play a game of) @arcade$/,'play chop swag game');
+    .replace(/^(?:play|start|launch|start playing|play a (?:game|round) of) (?:(?:the )?game (?:called |named )?|the |some )?@arcade(?: game)?(?: (?:on|at) @arcade)?$/,'play chop swag game')
+    .replace(/^(?:open|go to|show me) (?:the )?game (?:called |named )?@arcade$/,'open chop swag game');
   const viaArcade=s.includes('@arcade')||/chop ?swag/i.test(raw);
   const social=s.replace(/^(?:(?:play|open|go to|start) )?@arcade (?:and (?:then )?|then )?/,'')
     .replace(/ (?:on|in|to|to play) @arcade$/,'');
@@ -11484,7 +11485,7 @@ function arcadeGames(){
       }
       if(!supportsPick){
         $('shareSetup').open=true;
-        $('shareFeedback').textContent='Chrome tabs need Drip Cat Tabs 1.4 on a computer. On a phone, paste a public link or choose a page here.';
+        $('shareFeedback').textContent='Chrome tabs need Drip Cat Tabs 1.5 on a computer. On a phone, paste a public link or choose a page here.';
         $('shareSetup').scrollIntoView?.({block:'nearest'});return
       }
       waitingForCopy=true;
@@ -11517,7 +11518,7 @@ function arcadeGames(){
   const friendNotice='Check the Chop Swag tab for availability and choose who to invite.';
   async function copyNotice(m){
     if(typeof m.id!=='string')return;
-    const summary=m.outcome==='friends_panel'?friendNotice:m.outcome==='started'?'Play started in Chrome. Watch your copy for progress.':
+    const summary=m.outcome==='page_action'?'Check the Chrome tab for the result.':m.outcome==='friends_panel'?friendNotice:m.outcome==='started'?'Play started in Chrome. Watch your copy for progress.':
       m.outcome==='no_start'?'I couldn’t start the game. Open the Chrome copy to try again.':
       m.outcome==='not_found'?'No matching text on this page.':
       m.outcome==='interrupted'?'Stopped when you took over.':'Your copy is open. What should I do next?';

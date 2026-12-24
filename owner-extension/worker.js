@@ -199,7 +199,14 @@ function allowed(action,text) {
 const guestUrl='https://chopswag.com/twisty/drip-cat.html';
 const guestActions=['twisty','take','resume','stop'];
 const socialAction=action=>action==='friends'||action==='invite';
-function validTask(m,guest,launching=false,social=false){
+const interactive=action=>action==='page'||action==='chop';
+const chopURL='https://chopswag.com/chopswag/index.html';
+function validTask(m,guest,launching=false,social=false,chop=false){
+  if(interactive(m.action)){
+    if(m.next!==undefined||typeof m.text!=='string')return false;
+    if(m.action==='chop')return chop&&/^(christmas|mine|space|jungle|forest|farm|island|beach|backyard|hogwarts|benparty|birthday)$/.test(m.text);
+    return /^(play|pause|resume|mute|unmute|restart|links|buttons|headings|controls|(?:target|expand|collapse) [^@\p{C}]{1,80})$/u.test(m.text)&&!/(?:\d[ -]*){6}/.test(m.text);
+  }
   if(socialAction(m.action))return social&&!guest&&m.next===undefined;
   if(guest&&guestActions.includes(m.action)&&m.next===undefined){
     return m.action==='twisty'?Number.isInteger(m.count)&&m.count>=1&&m.count<=5:!launching;
@@ -212,7 +219,7 @@ async function execute(link,m,first=false){
   let result;
   for(const step of steps){
     // After the first step never pull the user back to a hidden tab.
-    result=await moved(link,step.action,step.action==='find'?step.text:'',first,step.count);
+    result=await moved(link,step.action,step.action==='find'||interactive(step.action)?step.text:'',first,step.count);
     if(!result.ok)break;
     first=true;
   }
@@ -221,7 +228,7 @@ async function execute(link,m,first=false){
 async function moved(link,action,text,first,count){
   const game=link.copy&&link.guest&&guestActions.includes(action);
   const social=link.copy&&link.origin==='https://chopswag.com'&&socialAction(action);
-  if(!social&&!game&&!allowed(action,text))return fail('blocked');
+  if(!(link.copy&&interactive(action))&&!social&&!game&&!allowed(action,text))return fail('blocked');
   const target={tabId:link.tab,documentIds:[link.doc]};
   if(link.copy){
     if(await pilot(link,'probe')!=='ready')throw Error('expired');
@@ -242,6 +249,8 @@ async function moved(link,action,text,first,count){
     if(result==='ok')return fail('no_start');
   }
   if(social&&['friends_unavailable','sign_in','offline','online','choose_game','no_eligible','confirm_invite'].includes(result))
+    return {ok:true,outcome:result};
+  if(interactive(action)&&['level_started','active_game','unavailable','choices','highlighted','media_changed','section_changed'].includes(result))
     return {ok:true,outcome:result};
   if(result==='not_found')return {...fail('not_found'),found:false};
   if(result==='interrupted')return fail('interrupted');
@@ -282,7 +291,7 @@ async function launch(m,picker,docId){
   let grant,link,owner,incident;
   try{
     grant=await chrome.permissions.contains(permission);
-    if(!grant||!validTask(m,url===guestUrl,true,origin==='https://chopswag.com'))return fail('blocked');
+    if(!grant||!validTask(m,url===guestUrl,true,origin==='https://chopswag.com',url===chopURL))return fail('blocked');
     owner=await transaction(async owners=>{
       const found=owners.find(o=>pickerOwner(o,picker,docId,m.previous));
       if(!found||!await connected(found))return null;
@@ -294,9 +303,18 @@ async function launch(m,picker,docId){
       return {doc:found.doc,windowId:t.windowId,index:t.groupId>=0?undefined:t.index};
     });
     if(!owner?.doc)return fail('expired');
-    const tab=await chrome.tabs.create({windowId:owner.windowId,...(owner.index===undefined?{}:{index:owner.index+1}),url,active:true});
-    await chrome.windows.update(owner.windowId,{focused:true});
-    await loaded(tab.id,url);
+    let tab;
+    if(m.tabId!==undefined){
+      if(!Number.isInteger(m.tabId)||m.tabId<0||m.previous!==undefined)return fail('blocked');
+      tab=await chrome.tabs.get(m.tabId).catch(()=>null);
+      if(!tab||tab.incognito||tab.pendingUrl||tab.url!==url||tab.status!=='complete'||
+         await transaction(owners=>owners.some(o=>o.links.some(l=>l.tab===tab.id))))return fail('changed');
+      await activate(tab.id);
+    }else{
+      tab=await chrome.tabs.create({windowId:owner.windowId,...(owner.index===undefined?{}:{index:owner.index+1}),url,active:true});
+      await chrome.windows.update(owner.windowId,{focused:true});
+      await loaded(tab.id,url);
+    }
     const target={tabId:tab.id,frameIds:[0]};
     const [doc]=await chrome.scripting.executeScript({target,func:expected=>location.href===expected,args:[url]});
     if(!doc?.documentId||doc.result!==true)return fail('expired');
@@ -314,9 +332,10 @@ async function launch(m,picker,docId){
     if(!entry||!await connected(entry))return fail('expired');
     if(await pilot(link,'probe')!=='ready')return fail('expired');
     if(url===guestUrl)link.guest=true;
+    if(url===chopURL)link.chop=true;
     if(m.previous!==undefined)releaseOwner(entry);
     if(m.reduced)link.reduced=true;
-    await groupCopy(link,m.group!==false);
+    if(m.tabId===undefined)await groupCopy(link,m.group!==false);
     delete entry.picker;
     entry.links.push(link);
     return {ok:true,tab:entry.tab};
@@ -330,7 +349,7 @@ async function launch(m,picker,docId){
   try{
     const result=await execute(link,m,true);
     if(owner.native)return {ok:true,native:true,id:link.id,grouped:link.group!==undefined,outcome:result.error||result.outcome||'done'};
-    await inform(false,socialAction(m.action)?'friends_panel':result.error||result.outcome||'done');
+    await inform(false,socialAction(m.action)?'friends_panel':interactive(m.action)?'page_action':result.error||result.outcome||'done');
     return ok;
   }catch{
     await transaction(owners=>remove(owners,link.tab,false));
@@ -350,7 +369,8 @@ async function command(owners,owner,m) {
   const link = owner.links.find(l=>l.id===m.id);
   if (!link) return scope(owner,fail('expired'));
   if (m.action === 'unshare') {remove(owners,link.tab,false);return scope(owner,ok)}
-  if(!validTask(m,link.guest,false,link.copy&&link.origin==='https://chopswag.com')||(!owner.native&&guestActions.includes(m.action)))return scope(owner,fail('blocked'));
+  if(interactive(m.action)&&(!owner.native||!link.copy))return scope(owner,fail('blocked'));
+  if(!validTask(m,link.guest,false,link.copy&&link.origin==='https://chopswag.com',link.chop)||(!owner.native&&guestActions.includes(m.action)))return scope(owner,fail('blocked'));
   try {
     const result=await execute(link,m);
     // Keep presence and sign-in status local to the extension.
