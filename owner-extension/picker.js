@@ -172,7 +172,7 @@ function plan(){
   return {url,...task,next,hint:steps.map((s,i)=>(i+1)+'. '+(s.action==='find'?'Find “'+s.text+'”':'Scroll '+s.action)).join('  ·  ')};
 }
 function destination() {
-  const {url,hint,error,action}=plan();
+  const {url,hint,action}=plan();
   const practice=action==='race';
   el('groupOption').hidden=!!copyId||practice;
   el('access').hidden=!!copyId||practice;
@@ -295,7 +295,8 @@ async function launch(e) {
   if(task.action==='race'){
     setBusy(true);
     try{
-      await chrome.tabs.create({url,active:true});
+      const reply=await chrome.runtime.sendMessage({type:'race',url,previous:copyId});
+      if(!reply?.ok){status('Reopen Drip Cat Tabs and try the race again.');return}
       el('task').value=el('address').value='';
       status('Use Take control or Stop in the race tab.');
     }catch{status('Chrome couldn’t open the race tab. Try again.')}

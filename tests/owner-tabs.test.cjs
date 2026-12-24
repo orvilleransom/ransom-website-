@@ -564,8 +564,8 @@ test('Toolbar handles race settings, Chopswag and an online invitation follow-up
   const {window:w}=new JSDOM(data('picker.html'),{runScripts:'outside-only'});
   t.after(()=>w.close());w.HTMLElement.prototype.scrollIntoView=()=>{};
   const $=id=>w.document.getElementById(id),tick=()=>new Promise(r=>setImmediate(r)),calls=[],tabs=[];
-  w.chrome={tabs:{create:async tab=>tabs.push(tab.url)},permissions:{request:async()=>true},runtime:{
-    sendMessage:async m=>{calls.push(structuredClone(m));return {ok:true,native:true,id:'copy',outcome:m.action==='invite'?'offline':'done'}}
+  w.chrome={permissions:{request:async()=>true},runtime:{
+    sendMessage:async m=>{if(m.type==='race')tabs.push(m.url);calls.push(structuredClone(m));return {ok:true,native:true,id:'copy',outcome:m.action==='invite'?'offline':'done'}}
   }};
   w.eval(data('safe.js')+'\n'+data('picker.js'));await tick();
   $('newTab').click();
@@ -626,4 +626,18 @@ test('Friend actions are limited to exact Chop Swag copies and cannot run in a c
   const command={type:'nativeAction',id:result.id,action:'friends'};
   assert.equal((await dispatch({...command,next:[{action:'invite'}]},picker)).error,'blocked');
   assert.equal((await dispatch(command,picker)).outcome,'offline');
+});
+
+test('Race handoff uses the source window and rejects non-practice destinations',async()=>{
+  const {start,state,picker,dispatch}=standaloneFixture();
+  const result=await start();
+  const url='https://ransommccauley.com/#computer/race/2/blue/3/hard';
+  const race={type:'race',url,previous:result.id};
+  for(const invalid of [url+'?redirect=x',url.replace('/2/','/20/'),url.replace('.com/','.com.example.org/')])
+    assert.equal((await dispatch({...race,url:invalid},picker)).error,'blocked');
+  assert.equal((await dispatch(race,{...picker,documentId:'another'})).error,'expired');
+  assert.equal((await dispatch(race,picker)).ok,true);
+  assert.equal(state.requests.length,2);
+  assert.equal(state.requests[1].windowId,10);
+  assert.equal(state.requests[1].url,url);
 });

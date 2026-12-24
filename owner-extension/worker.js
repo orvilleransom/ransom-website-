@@ -377,6 +377,19 @@ chrome.runtime.onMessage.addListener((m,sender,respond) => {
         owner.doc=sender.documentId;
         return {ok:true,native:true};
       }).then(respond);
+    }else if(m.type==='race'){
+      // The race bridge accepts only a Ransom parent. Open its practice
+      // route in the originating browser window, never in the picker popup.
+      transaction(async owners=>{
+        const owner=owners.find(o=>pickerOwner(o,sender.tab.id,sender.documentId,m.previous));
+        if(!owner||!await connected(owner))return fail('expired');
+        if(typeof m.url!=='string'||!/^https:\/\/ransommccauley\.com\/#computer\/race\/(10|[1-9])\/(auto|red|orange|yellow|gold|green|blue|purple|pink|white|black)\/([123])\/(easy|medium|hard|expert)$/.test(m.url))
+          return fail('blocked');
+        const windowId=owner.native?owner.windowId:(await chrome.tabs.get(owner.tab)).windowId;
+        await chrome.tabs.create({windowId,url:m.url,active:true});
+        await chrome.windows.update(windowId,{focused:true});
+        return ok;
+      }).then(respond);
     }else if(m.type==='nativeAction'){
       transaction(owners=>{
         const owner=owners.find(o=>o.native&&o.tab===sender.tab.id&&o.doc&&o.doc===sender.documentId);
