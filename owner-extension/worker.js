@@ -337,7 +337,10 @@ async function command(owners,owner,m) {
     releaseOwner(owner);
     return scope(owner,ok);
   }
-  if (m.action === 'pick')return pick(owner);
+  if (m.action === 'pick'){
+    owner.preset=['invite','friends'].includes(m.text)?m.text:undefined;
+    return pick(owner);
+  }
   if (m.action === 'list') return scope(owner,{...ok,picker:true});
   const link = owner.links.find(l=>l.id===m.id);
   if (!link) return scope(owner,fail('expired'));
@@ -358,7 +361,10 @@ chrome.runtime.onMessage.addListener((m,sender,respond) => {
       transaction(owners=>{
         const owner=owners.find(o=>o.picker===sender.tab.id);
         if(!owner)return fail('expired');
-        if(!owner.native)return ok;
+        if(!owner.native){
+          const preset=owner.preset;delete owner.preset;
+          return preset?{ok:true,preset}:ok;
+        }
         if(!sender.documentId||owner.doc&&owner.doc!==sender.documentId)return fail('expired');
         owner.doc=sender.documentId;
         return {ok:true,native:true};

@@ -381,7 +381,7 @@ test('Spoken requests identify the game, distinguish opening from playing, and b
   assert.match(parse('play Twisty 6 times').error,/five|5/);
   assert.equal(parse('open Twisty').url,'https://chopswag.com/twisty/index.html');
   assert.equal(parse('go to Chop Swag and open the game Zoo Escape').url,'https://chopswag.com/zoo-escape/index.html');
-  for(const input of ['play again','what is Twisty?','open email then play Twisty','buy Twisty','never play Twisty','play Twisty then place my order','play Twisty at chopswag.com.evil.net','play Daredevil Races five times'])
+  for(const input of ['play again','what is Twisty?','open email then play Twisty','buy Twisty','never play Twisty','play Twisty then place my order','play Twisty at chopswag.com.evil.net'])
     assert.equal(parse(input),null,input);
 });
 

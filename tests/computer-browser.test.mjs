@@ -1075,6 +1075,8 @@ test('Race instructions accept dictation, repeat counts and rider and course cho
     {...defaults,count:2,style:'purple',track:'2',difficulty:'hard'});
   assert.deepEqual(parse('Play Daredevil Races on Midnight Mayhem as a red character 10 times on expert'),
     {...defaults,count:10,style:'red',track:'3',difficulty:'expert'});
+  assert.deepEqual(parse('Play Daredevil Races'),defaults);
+  assert.deepEqual(parse('Play Daredevil Races on Chop Swag'),{...defaults,viaArcade:true});
   assert.deepEqual(parse('Play Daredevil Races for me'),defaults);
   assert.deepEqual(parse('Open Chop Swag then play Daredevil Races'),{...defaults,viaArcade:true});
   assert.deepEqual(parse('Race for me',true),defaults);
@@ -1086,7 +1088,7 @@ test('Race instructions accept dictation, repeat counts and rider and course cho
   assert.deepEqual(parse('Choose a blue rider and race twice',true),{...defaults,count:2,style:'blue'});
   assert.deepEqual(parse('You play',true),defaults);
   assert.deepEqual(parse('Play the game five times',true),{...defaults,count:5});
-  for(const prompt of ['Open Daredevil Race','Play Daredevil Races','Play Daredevil Races on Chop Swag','Play Sneak Attack twice','Open Youtube and play a video',
+  for(const prompt of ['Open Daredevil Race','Play Sneak Attack twice','Open Youtube and play a video',
     'How do I play Daredevil Races five times?','Search Daredevil Races videos','Don’t play Daredevil Races twice'])
     assert.equal(parse(prompt,true),null,prompt);
   assert.equal(parse('Play the game five times'),null);

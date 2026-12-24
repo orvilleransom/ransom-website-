@@ -116,11 +116,21 @@ function plan(){
     if(/^(?:resume|continue|keep (?:going|playing)|you play)$/i.test(raw))return {url,action:'resume'};
     if(/^(?:stop|cancel|stop playing)$/i.test(raw))return {url,action:'stop'};
   }
-  const game=arcadeTask(raw||address,context);
+  const race=raceIntent(raw||address,url?.startsWith('https://chopswag.com/daredevil-races/'));
+  const game=race?{action:'race',...race}:arcadeTask(raw||address,context);
   if(game?.error)return game;
   if(game){
     if((raw&&address&&!url)|| (url&&!/^https:\/\/(?:www\.)?chopswag\.com\//.test(url)&&!game.viaArcade))
       return {error:'For Twisty and other arcade games, choose Chop Swag or start with a blank new tab.'};
+    if(game.action==='race'){
+      const {count,style,track,difficulty}=game;
+      return {action:'race',url:'https://ransommccauley.com/#computer/race/'+[count,style,track,difficulty].join('/'),
+        hint:'Watch Drip Cat drive '+count+' practice race'+(count===1?'':'s')+' in his Computer. No account or rewards.'};
+    }
+    if(['friends','invite'].includes(game.action)){
+      const current=url?.startsWith('https://chopswag.com/')&&!url.endsWith('/drip-cat.html');
+      return {url:current?url:game.url,action:game.action,hint:'Check online friends in Chop Swag. You choose the game and confirm any invitation.'};
+    }
     if(game.action==='twisty')return {url:game.url,action:'twisty',count:game.count,
       hint:'Chop Swag · Twisty · '+game.count+' guest run'+(game.count===1?'':'s')+'. No saves or rewards.'};
     return {url:game.url,action:'focus',hint:'Open '+game.name+' on Chop Swag.'+(game.playing?' You’ll play this game yourself.':'')};
@@ -258,6 +268,16 @@ async function launch(e) {
   const {url,hint,error,...task}=plan();
   if(error){status(error);return}
   destination();
+  if(task.action==='race'){
+    setBusy(true);
+    try{
+      await chrome.tabs.create({url,active:true});
+      el('task').value=el('address').value='';
+      status('Use Take control or Stop in the race tab.');
+    }catch{status('Chrome couldn’t open the race tab. Try again.')}
+    finally{setBusy(false);destination()}
+    return;
+  }
   if(copyId&&currentUrl===url)return command(task);
   if(copyId)task.previous=copyId;
   const permission = {origins:[new URL(url).origin+'/*']};
@@ -318,6 +338,10 @@ document.addEventListener('keydown',e=>{
   try {
     const reply=await chrome.runtime.sendMessage({type:'pickerReady'});
     ready=!!reply?.ok;
+    if(ready&&['invite','friends'].includes(reply.preset)){
+      el('task').value=reply.preset==='invite'?'Invite an online friend':'Show online friends';
+      choose(null,el('newTab'));
+    }
     if(reply?.native)el('details').textContent='Your original stays open. Keep this window open to give Drip Cat more tasks.';
   }
   catch { ready = false }
