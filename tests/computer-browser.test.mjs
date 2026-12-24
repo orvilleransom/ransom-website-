@@ -1550,7 +1550,7 @@ test('Chrome picker command is gesture driven, pins the approved copy and accept
   assert.equal($('brSharePanel').open,false);
   assert.equal($('dcBrowser').hidden,false);
   assert.equal(tabs().length,2);
-  assert.match($('brPage').textContent,/Working copy/);
+  assert.match($('brPage').textContent,/Connected Chrome tab/);
   ask('Scroll down');await tick();
   assert.equal(requests.at(-1).action,'down');
   assert.equal(requests.at(-1).id,tab.id);

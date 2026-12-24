@@ -6799,9 +6799,10 @@ navigate()
   <h3 id="shareHeading">Recent in Drip Cat</h3>
   <div id="shareHistory"></div>
   <p id="shareInfo"></p>
+  <p id="shareUpgrade" hidden>Older Drip Cat Tabs detected. <a href="/Drip-Cat-Tabs.zip" download>Download 1.5</a>, replace the files in your extension folder and click Reload at chrome://extensions. Refresh this page.</p>
   <details id="shareSetup">
    <summary>Connect Chrome or Edge on a computer</summary>
-   <p>Drip Cat Tabs 1.4 works directly from your desktop Chrome toolbar, even with this site closed. You can allow a local tab list or type a public address. Chrome asks before granting access to that site.</p>
+   <p>Drip Cat Tabs 1.5 works directly from your desktop Chrome toolbar, even with this site closed. You can allow a local tab list or type a public address. Chrome asks before granting access to that site.</p>
    <ol>
     <li><a href="/Drip-Cat-Tabs.zip" download>Download Drip-Cat-Tabs.zip</a> and unzip it.</li>
     <li>Open <b>chrome://extensions</b> or <b>edge://extensions</b>. Turn on <b>Developer mode</b> and choose <b>Load unpacked</b>.</li>
@@ -6809,7 +6810,7 @@ navigate()
     <li>Pin <b>Drip Cat Tabs</b> in Chrome’s Extensions menu. Click it and choose <b>Open my tab</b>. Choose <b>New tab</b> and try “Play Daredevil Races” or “Play Chopswag”. Ask “Invite an online friend” to check availability and choose who to invite. Or choose a public tab and try “Scroll down then find pizza”.</li>
     <li>Allow the optional <b>🌈 Drip Cat tab group</b> to see its label change color in Chrome as he works. Use the cursor button on the copy to give another task. Closing the control window ends sharing.</li>
    </ol>
-   <p>The new tab uses your browser’s sign-in. Only choose public pages. To share the original instead, click the extension on that page and choose <b>Share this tab</b>. Sharing ends on navigation, when you stop or after 30 minutes.</p>
+   <p>Choose a public tab and leave <b>Use this open tab</b> checked to keep your place. Uncheck it for a fresh copy. A different destination opens in a new tab. Sharing ends on navigation, when you stop or after 30 minutes.</p>
   </details>
  </dialog>
 <section id="dcBrowser" aria-label="Drip Cat’s browser" hidden>
@@ -10262,7 +10263,9 @@ function arcadeTask(raw,context='') {
     .replace(/(?:^| )(?:(?:https?:\/\/)?(?:www\.)?chop ?swag(?:\.com| dot com)?\/?)(?= |$)/g,' @arcade ').replace(/\s+/g,' ').trim();
   s=s.replace(/^(?:i(?:'d| would) like to|i want to|let me|let['’]?s|can we|could we) /,'')
     .replace(/^(?:fire up|boot up|get me into|take me to) /,'launch ')
-    .replace(/^(?:play|start|launch|start playing|play a game of) @arcade$/,'play chop swag game');
+    .replace(/^(?:go to|open|visit) @arcade (?:and (?:then )?|then )?(?=(?:play|start) (?:the )?(?:game )?@arcade$)/,'')
+    .replace(/^(?:play|start|launch|start playing|play a (?:game|round) of) (?:(?:the )?game (?:called |named )?|the |some )?@arcade(?: game)?(?: (?:on|at) @arcade)?$/,'play chop swag game')
+    .replace(/^(?:open|go to|show me) (?:the )?game (?:called |named )?@arcade$/,'open chop swag game');
   const viaArcade=s.includes('@arcade')||/chop ?swag/i.test(raw);
   const social=s.replace(/^(?:(?:play|open|go to|start) )?@arcade (?:and (?:then )?|then )?/,'')
     .replace(/ (?:on|in|to|to play) @arcade$/,'');
@@ -11484,7 +11487,7 @@ function arcadeGames(){
       }
       if(!supportsPick){
         $('shareSetup').open=true;
-        $('shareFeedback').textContent='Chrome tabs need Drip Cat Tabs 1.4 on a computer. On a phone, paste a public link or choose a page here.';
+        $('shareFeedback').textContent='Chrome tabs need Drip Cat Tabs 1.5 on a computer. On a phone, paste a public link or choose a page here.';
         $('shareSetup').scrollIntoView?.({block:'nearest'});return
       }
       waitingForCopy=true;
@@ -11492,7 +11495,7 @@ function arcadeGames(){
       if(!reply.ok){
         waitingForCopy=false;
         if(version===sharingVersion)$('shareFeedback').textContent='Couldn’t open Chrome. Click Chrome tabs to try again.';
-      }else if(sharePanel.open)$('shareFeedback').textContent='Choose a page in the Chrome window. Your original tab stays open.'
+      }else if(sharePanel.open)$('shareFeedback').textContent='Select a Chrome tab and choose whether to use it or open a copy.'
     }finally{openingPicker=false}
   }
   $('shareChrome').onclick=chromePicker;
@@ -11500,27 +11503,30 @@ function arcadeGames(){
   function linkedPage(view){
     const tab=view.connection;
     brText('small','Chrome · '+hostOf(tab.origin));
-    brText('h2',view.closed?'Sharing ended':'Working copy');
+    brText('h2',view.closed?'Sharing ended':'Connected Chrome tab');
     if(view.closed){brAction('Choose a tab',()=>myTabs());return}
-    brText('p','Watch Drip Cat in the new Chrome tab. Use the Drip Cat button there to come back.');
+    brText('p','Watch Drip Cat in your selected Chrome tab. Use the Drip Cat button there to come back.');
     const buttons=brText('div','');buttons.className='liveControls';
     for(const [text,action] of [['View tab','focus'],['Scroll up','up'],['Scroll down','down'],['Unshare','unshare']]){
       buttons.append(dcButton(text,()=>controlShared(tab,action)))
+    }
+    if(tab.copy)for(const kind of ['links','buttons','headings']){
+      buttons.append(dcButton('Show '+kind,()=>controlShared(tab,'page',kind)));
     }
     const form=brText('form',''),field=document.createElement('input'),submit=document.createElement('button');
     form.className='liveFind';field.type='search';field.autocomplete='off';field.maxLength=80;field.required=true;
     field.placeholder='Find on this page';field.setAttribute('aria-label',field.placeholder);
     submit.textContent='Find';submit.type='submit';form.append(field,submit);
     form.onsubmit=e=>{e.preventDefault();controlShared(tab,'find',field.value.trim())};
-    announce(view.busy?'Drip Cat is working…':'Ask me to find text or scroll.');
+    announce(view.busy?'Drip Cat is working…':'Try “Show links”, “Pause video” or “Find a phrase”.');
   }
   const friendNotice='Check the Chop Swag tab for availability and choose who to invite.';
   async function copyNotice(m){
     if(typeof m.id!=='string')return;
-    const summary=m.outcome==='friends_panel'?friendNotice:m.outcome==='started'?'Play started in Chrome. Watch your copy for progress.':
+    const summary=m.outcome==='page_action'?'Check the Chrome tab for the result.':m.outcome==='friends_panel'?friendNotice:m.outcome==='started'?'Play started in Chrome. Watch your copy for progress.':
       m.outcome==='no_start'?'I couldn’t start the game. Open the Chrome copy to try again.':
       m.outcome==='not_found'?'No matching text on this page.':
-      m.outcome==='interrupted'?'Stopped when you took over.':'Your copy is open. What should I do next?';
+      m.outcome==='interrupted'?'Stopped when you took over.':'Your tab is connected. What should I do next?';
     const update=()=>{
       const existing=tabs.map(tabView).find(v=>v.kind==='connected'&&v.connection.id===m.id&&!v.closed);
       if(!existing)return false;
@@ -11545,6 +11551,10 @@ function arcadeGames(){
   }
   function linkedIntent(command){
     if(here().kind!=='connected'||here().closed)return false;
+    if(here().connection.copy){
+      const page=command.toLowerCase().replace(/[.!?]+$/,'').match(/^(?:(?:show|list)(?: me)? (?:the )?(buttons|links|headings|controls)|(pause|mute|unmute|resume)(?: (?:the )?(?:video|audio|player))?)$/);
+      if(page)return {action:'page',text:page[1]||page[2]};
+    }
     const match=command.replace(/[.!?]+$/,'').match(/^(?:scroll (up|down|to (?:the )?(?:top|bottom))|(?:find|highlight|look for) (.+?)(?: (?:in|on) (?:this|the) (?:tab|page))?|(?:open|show|switch to) (?:the |this )?(?:copy|chrome tab)|unshare(?: this tab)?)$/i);
     if(!match)return false;
     return {action:match[1]?match[1].toLowerCase().split(' ').at(-1):match[2]?'find':/^unshare/i.test(command)?'unshare':'focus',text:match[2]||''}
@@ -11553,7 +11563,10 @@ function arcadeGames(){
   const sharedInstructions='On a public page, choose Drip Cat Tabs → Share this tab. Then ask me to find a word or scroll.';
   const sharedHelp='Choose a page or paste a link to open a copy. Chrome tabs need the desktop extension.';
   function setOwnerTabs(reply){
-    if(reply.ok&&typeof reply.picker==='boolean')supportsPick=reply.picker;
+    if(reply.ok&&typeof reply.picker==='boolean'){
+      supportsPick=reply.picker;
+      $('shareUpgrade').hidden=!supportsPick||reply.pageControls===true;
+    }
     linked=!!reply.ok||['expired','not_found'].includes(reply.error);
     ownerTabs=(Array.isArray(reply.tabs)?reply.tabs:[]).filter(t=>{
       if(!t||typeof t.id!=='string'||!/^[a-z0-9-]{8,64}$/i.test(t.id)||typeof t.origin!=='string')return false;
@@ -11635,7 +11648,7 @@ function arcadeGames(){
     }
     setOwnerTabs(reply);
     if(panel&&sharePanel.open)drawShared();
-    const info=reply.outcome==='friends_panel'?friendNotice:reply.ok?({
+    const info=reply.outcome==='page_action'?'Check the selected Chrome tab.':reply.outcome==='friends_panel'?friendNotice:reply.ok?({
       focus:'Switched to your tab.',up:'Scrolled up.',down:'Scrolled down.',top:'At the top.',bottom:'At the bottom.',
       find:'Highlighted the match.',unshare:'Stopped sharing this tab.'
     })[action]:reply.error==='interrupted'?'Stopped when you took over.':reply.error==='not_found'?'I couldn’t find that text.':reply.error==='blocked'?'Press the button again to allow this action.':'That tab is no longer connected. Share it again.';

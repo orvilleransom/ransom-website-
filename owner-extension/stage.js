@@ -214,6 +214,104 @@
     })||'friends_unavailable';
   }
 
+  // Only the shipped Chop Swag game may receive these two game-specific clicks.
+  async function startChop(level){
+    if(url!=='https://chopswag.com/chopswag/index.html'||
+       !/^(christmas|mine|space|jungle|forest|farm|island|beach|backyard|hogwarts|benparty|birthday)$/.test(level))return 'unavailable';
+    const until=Date.now()+12000;
+    while(doc.documentElement.dataset.arcadeSaveReady!=='true'){
+      if(!active()||doc.hidden||Date.now()>until)return 'unavailable';
+      await new Promise(resolve=>setTimeout(resolve,100));
+    }
+    const visible=selector=>{
+      const el=doc.querySelector(selector);
+      return el&&!el.disabled&&el.getClientRects().length&&getComputedStyle(el).visibility==='visible'&&el;
+    };
+    if(visible('#game'))return 'active_game';
+    if(!active()||doc.hidden||doc.querySelector('dialog[open]'))return 'unavailable';
+    const start=visible('#start button#startBtn');
+    if(start)start.click();
+    const choice=visible('#picker button.level[data-level="'+level+'"]');
+    if(!choice||!active()||doc.hidden)return 'unavailable';
+    choice.click();
+    return visible('#game')?'level_started':'unavailable';
+  }
+
+  // Discover visible targets at command time. Labels stay inside this document.
+  const panel=doc.createElement('div');
+  panel.style.cssText='pointer-events:auto;max-width:min(310px,85vw);max-height:55vh;overflow:auto;background:#171827;color:white;border-radius:16px;padding:12px;margin-top:6px;font:14px/1.45 system-ui;box-shadow:0 6px 25px #0006';
+  panel.setAttribute('role','region');panel.setAttribute('aria-label','Drip Cat page controls');
+  let clearPanel;
+  function showPanel(message){
+    clearTimeout(clearPanel);
+    const close=doc.createElement('button');
+    close.textContent='Close';close.type='button';
+    close.style.cssText='float:right;background:#38394b;color:white;border:none;border-radius:10px;padding:8px;cursor:pointer;margin-left:8px';
+    close.onclick=()=>panel.remove();
+    panel.replaceChildren(close,doc.createTextNode(message));root.append(panel);
+  }
+  function pageItems(kind){
+    const selectors={links:'a[href]',buttons:'button,[role="button"],summary',headings:'h1,h2,h3,h4,h5,h6,[role="heading"]',
+      expand:'details:not([open]) > summary',collapse:'details[open] > summary',media:'audio,video'};
+    const selector=selectors[kind]||[selectors.links,selectors.buttons,selectors.headings].join(',');
+    const items=[];
+    for(const node of doc.querySelectorAll(selector)){
+      if(node.closest('[hidden],[aria-hidden="true"],[inert],[contenteditable],:disabled,[aria-disabled="true"]')||
+         !node.getClientRects().length||getComputedStyle(node).visibility!=='visible')continue;
+      const label=(node.getAttribute('aria-label')||node.innerText||node.title||node.querySelector('img')?.alt||'').trim().replace(/\s+/g,' ');
+      if(label||kind==='media')items.push({node,label});
+      if(items.length===500)break;
+    }
+    return items;
+  }
+  function reveal(node){
+    if(!active()||!node.isConnected||doc.hidden)return;
+    panel.remove();
+    node.scrollIntoView({block:'center',inline:'nearest'});
+    node.focus({preventScroll:true});
+    node.animate?.([{outline:'4px solid #09dbea'},{outline:'4px solid #aa70ff'}],{duration:900,iterations:6,direction:'alternate'});
+  }
+  async function pageTask(text){
+    panel.remove();
+    if(/^(play|pause|resume|mute|unmute|restart)$/.test(text)){
+      const players=pageItems('media').map(item=>item.node);
+      const playing=players.filter(player=>!player.paused);
+      const player=players.length===1?players[0]:playing.length===1?playing[0]:null;
+      if(!player)return 'unavailable';
+      if(text==='pause')player.pause();
+      else if(text==='mute'||text==='unmute')player.muted=text==='mute';
+      else{
+        if(text==='restart')player.currentTime=0;
+        await player.play();
+      }
+      return 'media_changed';
+    }
+    const [kind,...words]=text.split(' '),query=words.join(' ').toLowerCase();
+    let matches=pageItems(kind);
+    if(query){
+      const exact=matches.filter(item=>item.label.toLowerCase()===query);
+      matches=exact.length?exact:matches.filter(item=>item.label.toLowerCase().includes(query));
+    }
+    if(!matches.length)return 'unavailable';
+    const choose=node=>{
+      if(!active()||!node.isConnected||doc.hidden)return 'interrupted';
+      if(kind==='expand'||kind==='collapse')node.parentElement.open=kind==='expand';
+      reveal(node);
+      return kind==='expand'||kind==='collapse'?'section_changed':'highlighted';
+    };
+    if(query&&matches.length===1)return choose(matches[0].node);
+    showPanel('Choose a match to highlight it on the page.');
+    for(const {node,label} of matches.slice(0,50)){
+      const b=doc.createElement('button');
+      b.type='button';b.textContent=label.slice(0,120);
+      b.style.cssText='display:block;width:100%;min-height:44px;margin-top:6px;padding:8px;text-align:left;overflow-wrap:anywhere;color:white;background:#2b2d42;border:0;border-radius:10px;cursor:pointer;font:inherit';
+      b.onclick=e=>{if(e.isTrusted)choose(node)};
+      panel.append(b);
+    }
+    panel.querySelector('button').focus();
+    return 'choices';
+  }
+
   function listen(m,sender,respond) {
     if (sender?.id!==runtime.id || sender.tab || !m) return;
     if (m.type==='retire') {retire();respond('retired');return}
@@ -223,6 +321,21 @@
     const {action,text}=m;
     if(guest&&['twisty','take','resume','stop'].includes(action))return gameAction(action,m.count,respond);
     if(game){respond('playing');return}
+    if(action==='chop'||action==='page'){
+      if(busy||doc.hidden){respond('interrupted');return}
+      busy=true;
+      const run=action==='chop'?startChop(text):pageTask(text);
+      run.catch(()=>'unavailable').then(result=>{
+        busy=false;
+        if(!active()){respond('expired');return}
+        if(result==='unavailable'||result==='active_game'){
+          showPanel(result==='active_game'?'Already playing. Exit this level first.':'No available match. Check the page and try again.');
+          clearPanel=setTimeout(()=>panel.remove(),6500);
+        }
+        respond(result);
+      });
+      return true;
+    }
     if(['invite','friends'].includes(action)&&origin==='https://chopswag.com'&&!guest){
       if(busy||doc.hidden){respond('interrupted');return}
       busy=true;
