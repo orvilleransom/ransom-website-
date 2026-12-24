@@ -641,3 +641,90 @@ test('Race handoff uses the source window and rejects non-practice destinations'
   assert.equal(state.requests[1].windowId,10);
   assert.equal(state.requests[1].url,url);
 });
+
+test('Game Arcade selection understands the screenshot and works on the selected tab without grouping it',async t=>{
+  const {window:w}=new (require('jsdom').JSDOM)(data('picker.html'),{runScripts:'outside-only'});
+  t.after(()=>w.close());
+  const $=id=>w.document.getElementById(id),tick=()=>new Promise(r=>setImmediate(r)),calls=[];
+  w.HTMLElement.prototype.scrollIntoView=()=>{};
+  w.chrome={tabs:{query:async()=>[{id:31,title:'Game Arcade',url:'https://chopswag.com/'}]},
+    permissions:{request:async()=>true,remove:async()=>true},runtime:{sendMessage:async m=>{
+      calls.push(structuredClone(m));return m.type==='pickerReady'?{ok:true,native:true}:{ok:false,error:'changed'}
+    }}};
+  w.eval(data('safe.js')+'\n'+data('picker.js'));await tick();
+  $('showTabs').click();await tick();$('results').firstChild.click();
+  async function submit(text){$('task').value=text;$('task').oninput();$('launch').click();await tick();return calls.at(-1)}
+  for(const prompt of ['play the game chop swag','Can you please play the game called Chopswag?', 'Open Chop Swag then play the game Chop Swag']){
+    const m=await submit(prompt);
+    assert.equal(m.url,'https://chopswag.com/chopswag/index.html',prompt);
+    assert.equal(m.action,'chop');assert.equal(m.text,'farm');assert.equal(m.tabId,undefined);
+  }
+  assert.equal((await submit('Play Chop Swag on beach')).text,'beach');
+  assert.equal((await submit('open the game chop swag')).action,'focus');
+  for(const [prompt,text] of [['show links','links'],['list the headings','headings'],['pause the video','pause'],['click the Help button','target Help'],['expand Rules','expand Rules']]){
+    const m=await submit(prompt);
+    assert.equal(m.tabId,31);assert.equal(m.group,false);assert.equal(m.action,'page');assert.equal(m.text,text);
+  }
+  $('existing').checked=false;
+  assert.equal((await submit('show controls')).tabId,undefined);
+});
+
+test('Selected tab IDs are rechecked and stale selections never launch a substitute',async()=>{
+  for(const change of [null,{url:'https://other.org/'},{incognito:true},{pendingUrl:'https://other.org/'}]){
+    const {start,source,copy,state,chrome}=standaloneFixture();
+    const url=source.url,get=chrome.tabs.get;
+    chrome.tabs.get=async id=>id===source.id?{...source,...change}:get(id);
+    const result=await start({url,tabId:source.id});
+    assert.equal(state.requests.length,0);
+    assert.equal(state.grouped,undefined);
+    if(change)assert.equal(result.error,'changed');
+    else{assert.ok(result.ok);assert.deepEqual(state.actions,[[source.id,'down']]);assert.notEqual(source.id,copy.id)}
+  }
+  for(const input of [{action:'chop',text:'farm'},{action:'page',text:'buy now'},{action:'page',text:'mute',next:[{action:'top'}]}]){
+    const {start,state}=standaloneFixture();
+    assert.equal((await start(input)).error,'blocked');assert.equal(state.requests.length,0);
+  }
+});
+
+test('Game launcher waits for the real controls and page actions keep activation with the person',async t=>{
+  const {window:w}=new (require('jsdom').JSDOM)(`<style>.hidden{display:none}</style>
+    <div id="start"><button id="startBtn">Start Game</button></div>
+    <div id="picker" class="hidden"><button class="level" data-level="farm">Sunny Farm</button></div>
+    <div id="game" class="hidden"></div><button aria-label="Help"></button>
+    <details><summary aria-label="Rules">Rules</summary></details><video></video>`,
+    {url:'https://chopswag.com/chopswag/index.html',runScripts:'outside-only',pretendToBeVisual:true});
+  t.after(()=>w.close());
+  const d=w.document,q=s=>d.querySelector(s);
+  let listen,clicks=0;
+  w.HTMLElement.prototype.getClientRects=function(){return this.closest('.hidden')?[]:[{}]};
+  w.HTMLElement.prototype.scrollIntoView=()=>{};
+  d.documentElement.dataset.arcadeSaveReady='true';
+  q('#startBtn').onclick=()=>{clicks++;q('#start').className='hidden';q('#picker').className=''};
+  q('.level').onclick=()=>{clicks++;q('#picker').className='hidden';q('#game').className=''};
+  q('[aria-label="Help"]').onclick=()=>clicks++;
+  w.chrome={runtime:{id:'test',onMessage:{addListener:fn=>listen=fn,removeListener(){}},sendMessage:async()=>{}}};
+  w.eval(data('motion.js')+'\n'+data('stage.js'));
+  const act=(action,text)=>new Promise(resolve=>listen({type:'pilot',origin:w.location.origin,action,text},{id:'test'},resolve));
+  assert.equal(await act('chop','farm'),'level_started');
+  assert.equal(await act('chop','farm'),'active_game');
+  assert.equal(await act('page','target Help'),'highlighted');
+  assert.equal(d.activeElement,q('[aria-label="Help"]'));
+  assert.equal(await act('page','expand Rules'),'section_changed');assert.ok(q('details').open);
+  assert.equal(await act('page','mute'),'media_changed');assert.ok(q('video').muted);
+  assert.equal(await act('page','buttons'),'choices');
+  assert.equal(await act('page','target Missing'),'unavailable');
+  assert.equal(clicks,2);
+});
+
+test('Switching tabs releases the previous document and keeps the same native picker',async()=>{
+  const {start,dispatch,picker,state,source}=standaloneFixture();
+  const first=await start();
+  assert.equal((await dispatch({type:'chooseAnother'},{...picker,documentId:'stale'})).error,'expired');
+  assert.ok((await dispatch({type:'chooseAnother'},picker)).ok);
+  assert.equal((await dispatch({type:'nativeAction',id:first.id,action:'down'},picker)).error,'expired');
+  const second=await dispatch({type:'launch',tabId:source.id,url:source.url,action:'up'},picker);
+  assert.equal(second.native,true);
+  assert.notEqual(second.id,first.id);
+  assert.equal(state.requests.length,1);
+  assert.deepEqual(state.actions.at(-1),[source.id,'up']);
+});

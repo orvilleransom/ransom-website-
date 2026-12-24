@@ -1,9 +1,9 @@
 {
   "manifest_version": 3,
   "name": "Drip Cat Tabs",
-  "version": "1.4.0",
+  "version": "1.5.0",
   "minimum_chrome_version": "106",
-  "description": "Open a working copy from your Chrome toolbar. Watch the rainbow Drip Cat group as he opens games, helps invite friends, finds text or scrolls.",
+  "description": "Work in a selected Chrome tab or a copy. Start games, explore page controls, navigate headings and control media.",
   "permissions": [
     "activeTab",
     "scripting",
