@@ -1,5 +1,5 @@
 import {bundleTabs} from "./bundle-tabs.mjs";
-import {mkdirSync, readFileSync, rmSync, writeFileSync} from 'node:fs';
+import {copyFileSync, mkdirSync, readFileSync, rmSync, writeFileSync} from 'node:fs';
 
 const address = process.env.DRIP_CAT_PUBLIC_EMAIL || '';
 const placeholder = '<meta name="drip-cat-contact" content="">';
@@ -17,17 +17,41 @@ if (address) {
   page = parts.join(`<meta name="drip-cat-contact" content="${address}">`);
 }
 
+// Replace only the known legacy icon block in the published page. Local
+// standalone HTML keeps working; public browsers get the supplied RM logo.
+const legacyIconBlock = /<link rel="icon" href="\/favicon\.ico"[^>]*>\s*<link rel="icon" type="image\/png"[^>]*href="\/favicon\.png">\s*<link rel="apple-touch-icon"[^>]*>\s*<link rel="icon" [^>]*href="data:image\/png;base64,[^"]+"\/?>\s*<meta property="og:image"[^>]*>/g;
+const png = readFileSync(new URL('../site-icons/favicon.png', import.meta.url));
+if (png.readUInt32BE(16) !== 128 || png.readUInt32BE(20) !== 128)
+  throw new Error('Expected a 128x128 RM logo');
+const html = page.toString('utf8');
+if (Array.from(html.matchAll(legacyIconBlock)).length !== 1)
+  throw new Error('Expected exactly one legacy icon block');
+page = html.replace(legacyIconBlock, [
+  '<link rel="icon" href="/favicon.ico?v=rm2" sizes="16x16 32x32 48x48 64x64 128x128">',
+  '<link rel="icon" type="image/png" sizes="128x128" href="/favicon.png?v=rm2">',
+  '<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=rm2">',
+  '<link rel="manifest" href="/site.webmanifest?v=rm2">',
+  '<meta property="og:image" content="https://ransommccauley.com/favicon.png?v=rm2">'
+].join('\n'));
+
 rmSync(output, {force:true, recursive:true});
 mkdirSync(output);
 writeFileSync(new URL('index.html', output), page);
 writeFileSync(new URL('Drip-Cat-Tabs.zip', output), bundleTabs());
-
-// Give launchers real URLs while keeping the standalone HTML icon as the source.
-const icon = page.toString().match(/<link rel="icon" [^>]*href="data:image\/png;base64,([^"]+)"/);
-if (!icon) throw new Error('Missing embedded site icon');
-const png = Buffer.from(icon[1], 'base64');
-writeFileSync(new URL('favicon.png', output), png);
-// Single 64px PNG entry in an ICO container.
-const header = Buffer.from([0,0,1,0,1,0,64,64,0,0,1,0,32,0,0,0,0,0,22,0,0,0]);
-header.writeUInt32LE(png.length, 14);
-writeFileSync(new URL('favicon.ico', output), Buffer.concat([header,png]));
+for (const name of ['favicon.png', 'favicon.ico', 'apple-touch-icon.png', 'icon-192.png', 'icon-512.png']) {
+  copyFileSync(new URL('../site-icons/' + name, import.meta.url), new URL(name, output));
+}
+writeFileSync(new URL('site.webmanifest', output), JSON.stringify({
+  name: 'Ransom McCauley — Game Developer',
+  short_name: 'Ransom McCauley',
+  start_url: '/',
+  display: 'browser',
+  background_color: '#090909',
+  theme_color: '#090909',
+  icons: [128, 192, 512].map(size => ({
+    src: (size === 128 ? '/favicon.png' : '/icon-' + size + '.png') + '?v=rm2',
+    sizes: size + 'x' + size,
+    type: 'image/png',
+    purpose: 'any'
+  }))
+}, null, 2));
